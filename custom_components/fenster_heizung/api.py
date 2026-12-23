@@ -944,6 +944,18 @@ async def ws_koennen_get(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], d.stand(msg["teil"], msg["ym"]))
 
 
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/waerme_get"})
+@callback
+def ws_waerme_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Modul 1: geschätzte Wärme je Raum – heute, gestern bis zur selben Uhrzeit und die letzten 13 Tage."""
+    out = {}
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        ctrl = getattr(entry, "runtime_data", None)
+        if ctrl is not None and hasattr(ctrl, "waerme_info"):
+            out[entry.entry_id] = ctrl.waerme_info()
+    connection.send_result(msg["id"], {"raeume": out})
+
+
 @websocket_api.websocket_command({
     vol.Required("type"): "fenster_heizung/koennen_act", vol.Required("act"): vol.In(["name", "sonne"]), vol.Required("geraet"): vol.All(str, vol.Length(max=80)),
     vol.Optional("kwh", default=0): vol.All(vol.Coerce(float), vol.Range(min=0, max=100)), vol.Optional("dur", default=0): vol.All(vol.Coerce(float), vol.Range(min=0, max=172800)),
@@ -3603,6 +3615,6 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
         ws_garten_get, ws_garten_save, ws_garten_reset, ws_n2_user_get, ws_n2_user_set,
         ws_protokoll_get, ws_protokoll_zurueck, ws_protokoll_immer, ws_saetze_get, ws_saetze_set, ws_saetze_zurueck, ws_regeln_get, ws_profil_get, ws_profil_set, ws_hausplan_get, ws_hausplan_act,
-        ws_meldungen_get, ws_meldungen_act, ws_ergebnisse_get, ws_ergebnisse_act, ws_koennen_get, ws_koennen_act,
+        ws_meldungen_get, ws_meldungen_act, ws_ergebnisse_get, ws_ergebnisse_act, ws_koennen_get, ws_koennen_act, ws_waerme_get,
     ):
         websocket_api.async_register_command(hass, command)

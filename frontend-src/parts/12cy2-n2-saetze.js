@@ -2,7 +2,7 @@
      Der Knopf „Einstellungen“ einer Modulseite öffnet ein Blatt mit Sätzen statt Feldern: Vorlage, Sätze, Räume, Folgen,
      Verlauf. Alles rechnet das Backend (kern/saetze.py): Hier liegt nur der Entwurf {Pfad: Wert}; jede Änderung holt das Blatt neu,
      gespeichert wird erst mit „Speichern“. „Alle Felder“ öffnet die bisherigen Einstellungen; fehlt der Dienst, öffnen sie sich direkt. */
-  static N2SA = ["fh", "ww", "ev", "wx", "en", "gs", "sf", "dt", "sp", "mu", "ef", "abrechnung"];
+  static N2SA = ["ww", "ev", "wx", "en", "gs", "sf", "dt", "sp", "mu", "ef", "abrechnung"];
   static N2SA_F = {   /* Fühler je Aufgabe: Einheit und Name; Leistung, Netz, Akku stehen schon in N2_SV */
     speicher: { t: "Oben im Speicher", unit: /°C/, name: /speicher|warmwasser|boiler|\bww\b|ww_|puffer|oben|tank/i, not: /vorlauf|rücklauf|ruecklauf|außen|aussen|raum|zimmer/i, v: 1 },
     preis: { t: "Strompreis", unit: /ct|€|EUR/i, name: /preis|price|tarif|strom|energy_cost|nordpool|epex|tibber/i, not: /gas|wasser|einspeis/i },
@@ -20,7 +20,7 @@
       if (this._n2Sa !== S || nr !== S.nr) return;
       if (!S.b) b.saetze.forEach((s) => s.teile.forEach((t) => { if (t.p) S.start[t.p] = t.v; }));
       S.b = b; S.fehler = ""; this._n2SaNeu();
-    }).catch((x) => { if (this._n2Sa !== S) return; if (!S.b) { this._n2SaAlle(); return; } S.fehler = (x && x.message) || "Keine Verbindung"; this._n2SaNeu(); });
+    }).catch((x) => { if (this._n2Sa !== S) return; if (!S.b && S.eb) { S.leer = true; this._n2SaNeu(); return; } if (!S.b) { this._n2SaAlle(); return; } S.fehler = (x && x.message) || "Keine Verbindung"; this._n2SaNeu(); });
   }
   _n2SaBlatt() {
     const r = this.shadowRoot; let b = r.querySelector("sw-blatt.n2sab");
@@ -63,7 +63,7 @@
     return `<h4>So sieht der Tag damit aus</h4><div class="n2peg n2sak"><svg viewBox="0 0 480 94" role="img" aria-label="Soll-Temperatur über den Tag"><path d="${pfad(F.neu)}V78H0Z" class="f"/>${anders && F.alt.length ? `<path d="${pfad(F.alt)}" class="a"/>` : ""}<path d="${pfad(F.neu)}" class="n"/><g>${[0, 6, 12, 18, 24].map((h) => `<text x="${Math.min(466, h * 20)}" y="92">${h}</text>`).join("")}</g></svg>${anders && F.alt.length ? `<div class="n2sal"><span><i></i>neu</span><span><i class="a"></i>bisher</span></div>` : ""}${F.text ? `<p>${this._n2PeTxt(F.text)}</p>` : ""}</div>`;
   }
   _n2SaNeu() {
-    const S = this._n2Sa, B = S && S.b; if (!B) return;
+    const S = this._n2Sa, B = S && S.b; if (S && S.eb) { if (this._modal && this._modal.type === "fh") this._renderModal(); return; } if (!B) return;   /* Modul 1 zeichnet die Sätze in seinem Blatt */
     const bl = this._n2SaBlatt(); let titel = B.titel, h, fuss;
     if (S.fuehler) { const t = this._n2SaFeld(S.fuehler), rolle = this._n2SaRolle(t); titel = rolle.t; h = `<button class="lnk n2pez0" data-act="n2safz">‹ Zurück zu den Sätzen</button><div class="n2safl">${this._n2SaFListe()}</div>`; fuss = ""; }
     else {

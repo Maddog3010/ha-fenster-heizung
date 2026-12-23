@@ -30,8 +30,9 @@
   }
 
   /* ---- Modul 1 ---- */
-  _koVorheizen(rooms) {
-    const an = this._labOn("vh"), adm = this._admin(), dk = this._labV("vh_dk"), mx = this._labV("vh_max"), S = this._koS();
+  /* Wann jeder Raum mit dem Aufheizen beginnt (steht in den Einstellungen von Modul 1 unter „Heizplan“) */
+  _koVorheizen(rooms, an, mx) {
+    const dk = this._labV("vh_dk");
     const Z = rooms.map((r) => {
       if (this._learn[r.id] === undefined) { this._learnFor(r.id); }
       const d = this._learn[r.id], s = this._rkState(r); if (!s.planOn || !(s.pts || []).length) return null;
@@ -44,11 +45,7 @@
     }).filter(Boolean);
     if (!Z.length) return "";
     const lernt = Z.filter((x) => x.lead == null).length;
-    return `<sw-karte slot="details" titel="Vorheizen nach Aufheizzeit">
-      <div class="kosw"><span><b>${an ? "Räume heizen rechtzeitig vor" : "Räume heizen erst zur Planzeit"}</b><small>${an ? "Der Heizplan beginnt so viel früher, wie der Raum erfahrungsgemäß braucht." : "Eingeschaltet beginnt der Heizplan früher, damit es zur Planzeit schon warm ist."}</small></span>${this._koSchalter("vh", an, "Vorheizen nach Aufheizzeit")}</div>
-      <div class="koli">${Z.map((x) => `<div><i style="background:${x.r.color}"></i><span><b>${esc(x.r.name)}</b><small>${num(x.t, 1)} °C ${x.wann}</small></span><em>${x.laedt ? "…" : x.lead == null ? "lernt noch" : x.lead < 5 ? "schon warm" : `${an ? "" : "wäre "}ab ${x.ab}`}</em></div>`).join("")}</div>
-      ${lernt ? `<p class="mut sm">Nach ein paar Aufheizphasen kennt jeder Raum seine Zeit.</p>` : ""}
-      ${an && adm ? `<div class="kofd"><span>Höchstens so früh</span>${this._labStep(["vh_max", "Höchstens vorziehen", "", "Min.", 15, 180, 15], adm)}</div>` : ""}</sw-karte>`;
+    return `<div class="koli">${Z.map((x) => `<div><i style="background:${x.r.color}"></i><span><b>${esc(x.r.name)}</b><small>${num(x.t, 1)} °C ${x.wann}</small></span><em>${x.laedt ? "…" : x.lead == null ? "lernt noch" : x.lead < 5 ? "schon warm" : `${an ? "" : "wäre "}ab ${x.ab}`}</em></div>`).join("")}</div>${lernt ? `<p class="mut sm">Nach ein paar Aufheizphasen kennt jeder Raum seine Zeit.</p>` : ""}`;
   }
   _koLuft(rooms) {
     const o = this._out(), th = this._labV("lx_diff"); if (o.t == null || o.rh == null) return [];
@@ -60,15 +57,6 @@
       return { r, rh: a.rh, d, min, lohnt, offen: auf, seit, noch: Math.max(0, min - seit), trocken: a.rh < 40 };
     }).filter(Boolean).sort((a, b) => b.lohnt - a.lohnt || b.rh - a.rh);
   }
-  _koLueften(rooms) {
-    const L = this._koLuft(rooms); if (!L.length) return "";
-    const n = L.filter((x) => x.lohnt && !x.offen).length, min = L[0].min;
-    const satz = n ? `Ja, in ${n === L.length && n > 1 ? "allen Räumen" : `${n} von ${L.length} ${L.length === 1 ? "Raum" : "Räumen"}`}: ${min} Minuten weit öffnen reichen.` : L.some((x) => x.offen) ? (L.some((x) => x.offen && !x.noch) ? "Genug gelüftet, das Fenster kann zu." : "Es wird schon gelüftet.") : L.some((x) => x.rh >= 60) ? "Gerade bringt es wenig, draußen ist die Luft kaum trockener." : "Gerade nicht nötig.";
-    return `<sw-karte slot="details" titel="Jetzt lüften?"><p class="kosatz">${satz}</p><div class="koli">${L.map((x) => {
-      const t = x.offen ? (x.noch ? `noch ${x.noch} Min.` : "Fenster schließen") : x.lohnt ? `${x.min} Min.` : "warten", w = x.trocken ? "Luft ist schon trocken" : Math.abs(x.d) < 0.2 ? "draußen gleich feucht" : x.d >= 0 ? `draußen ${num(x.d, 1)} g/m³ trockener` : `draußen ${num(-x.d, 1)} g/m³ feuchter`;
-      return `<div><i style="background:${x.r.color}"></i><span><b>${esc(x.r.name)}</b><small>${num(x.rh, 0)} % Luftfeuchte · ${w}</small></span><em class="${x.lohnt || (x.offen && !x.noch) ? "g" : ""}">${t}</em></div>`; }).join("")}</div></sw-karte>`;
-  }
-
   /* ---- Modul 2 ---- */
   _koMuster(sh, erz) {
     this._labLoad(); const D = this._labSnap().dz; if (!D) return "";

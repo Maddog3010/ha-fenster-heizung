@@ -13,6 +13,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     async_call_later,
@@ -34,6 +35,9 @@ from .messwerk import Messwerk
 from . import heizung_protokoll
 from .geraete import GeraeteManager
 from .hersteller import logic as hs_logic, lookup as hs_lookup
+from .kern.fuehler_logic import KONTAKT_HALT, PAUSEN, alt as fuehler_alt, kontakt_offen, merke
+from .kern.waerme_logic import Tageswaerme, leistung, mittel
+from .mx_logic import valve as oeffnung
 from .raumregelung import RoomRegulator
 from .praesenz import RoomPresence
 from .sicherheit import SicherheitManager, async_register_services as sf_services
@@ -199,6 +203,7 @@ class WindowController:
         self._kwh_history: dict[str, float] = {}
         self._kwh_archived = 0.0
         self._last_tick = None
+        self._w_tick = None
         self._unsub_e: CALLBACK_TYPE | None = None
         self._unsub_p: CALLBACK_TYPE | None = None
         self._plan: dict[str, Any] = {"enabled": False, "entries": [], "mode": "heat"}
@@ -211,6 +216,9 @@ class WindowController:
         self._was_open = False
         self._weiter = False  # next2 N7: Pause zurückgenommen – heizt weiter, bis alle Fenster einmal zu waren
         self._halten: dict[str, Any] | None = None  # next2 N7: Heizplan zurückgenommen {"punkt", "temp", "bis"}
+        self._win: dict[str, dict[str, Any]] = {}  # Fensterkontakt -> letzter echter Stand {"offen", "weg"}
+        self._fg: dict[str, Any] = {"pausen": []}  # Lebenszeichen des Raumfühlers {"pausen", "zuletzt", "alt"}
+        self.waerme = Tageswaerme()  # Wärme je Tag (geschätzt)
         self.heater = HeaterRoom(self)
         self.rt = RoomRegulator(self)  # Regelung mit Raumsensor (Offset-Ausgleich, Abschalten bei Ziel)
         self.pr = RoomPresence(self)  # Präsenzmelder: Mensch im Raum = heizen auf … °C
@@ -249,6 +257,9 @@ class WindowController:
             la = data.get("last_aired")
             self._last_aired = la if isinstance(la, str) and dt_util.parse_datetime(la) else None
             self.heater.load(data.get("heater"))
+            self.waerme.laden(data.get("waerme"))
+            self._win = {k: {"offen": True, "weg": None} for k in (data.get("win_offen") or []) if isinstance(k, str)}
+            self._fg["pausen"] = [float(x) for x in (data.get("fg_pausen") or []) if isinstance(x, (int, float))][-PAUSEN:]
             self.rt.load(data.get("rt"))
             self.pr.load(data.get("pr"))
             self._learn = [x for x in (data.get("learn") or []) if isinstance(x, dict)][-LEARN_MAX_SAMPLES:]
@@ -280,6 +291,7 @@ class WindowController:
                 self.hass, [self.cfg[CONF_HEATING_ENTITY]], self._heating_changed
             )
         self._last_tick = dt_util.now() if self.active else None
+        self._w_tick = dt_util.now()
         self._unsub_p = async_track_time_change(self.hass, self._plan_tick, second=0)
         self._unsub_e = async_track_time_interval(
             self.hass, self._energy_tick, timedelta(seconds=60)
@@ -719,7 +731,7 @@ class WindowController:
     def sensor_temp(self, use: str | None = None) -> float | None:
         """Wert des optionalen Raumtemperatur-Sensors (None: nicht gesetzt, aus, ausgefallen oder unplausibel)."""
         eid = self.cfg.get(CONF_ROOM_TEMP)
-        if not eid or (use and self.cfg.get(use) == "off"):
+        if not eid or (use and self.cfg.get(use) == "off") or self.sensor_alt():
             return None
         st = self.hass.states.get(eid)
         if st is None or st.state in ("unknown", "unavailable", ""):
@@ -734,6 +746,43 @@ class WindowController:
         elif unit == "K":
             val -= 273.15
         return round(val, 2) if -20 <= val <= 50 else None
+
+    def _lebenszeichen(self) -> float | None:
+        """Zeitstempel der letzten Meldung des Raumfühler-Geräts. None: unbekannt, zum Beispiel Helfer und Vorlagen ohne Gerät."""
+        eid = self.cfg.get(CONF_ROOM_TEMP)
+        reg = er.async_get(self.hass)
+        ent = reg.async_get(eid) if eid else None
+        if ent is None or not ent.device_id:
+            return None
+        zeiten = []
+        for e in er.async_entries_for_device(reg, ent.device_id):
+            st = self.hass.states.get(e.entity_id)
+            if st is not None and st.state not in ("unavailable", "unknown"):
+                zeiten.append((getattr(st, "last_reported", None) or st.last_updated).timestamp())
+        return max(zeiten) if zeiten else None
+
+    def sensor_alt(self) -> bool:
+        """Raumfühler ohne Lebenszeichen (Batterie leer, Funkloch): Sein alter Wert zählt nicht mehr."""
+        return bool(self._fg.get("alt"))
+
+    def _fuehler_pruefen(self) -> None:
+        """Jede Minute: Funkstille des Raumfühlers messen, übliche Pausen lernen, Ausfall und Rückkehr melden."""
+        z, fg = self._lebenszeichen(), self._fg
+        if z is None:
+            fg["alt"] = False
+            return
+        if (vor := fg.get("zuletzt")) is not None and z > vor:
+            fg["pausen"] = merke(fg["pausen"], z - vor)
+        fg["zuletzt"] = z
+        neu = fuehler_alt(dt_util.now().timestamp() - z, fg["pausen"])
+        if neu != bool(fg.get("alt")):
+            fg["alt"] = neu
+            eid = self.cfg.get(CONF_ROOM_TEMP)
+            if neu:
+                diag_log(self.hass, "warning", f"Raumfühler meldet sich nicht mehr (Batterie leer oder Funkloch?): {eid}. Das Thermostat regelt wieder allein.", entity=eid, room=self.entry.title)
+            else:
+                diag_log(self.hass, "info", f"Raumfühler meldet sich wieder: {eid}", entity=eid, room=self.entry.title)
+            self._signal()
 
     def thermostat_temperature(self) -> float | None:
         for eid in self.cfg[CONF_THERMOSTATS]:
@@ -961,6 +1010,8 @@ class WindowController:
                         add("info", "Die Heizung bleibt bei offenem Fenster unverändert (so eingestellt)")
                     else:
                         add("info", f"Die Heizung pausiert in etwa {span(left)}" if left else "Die Heizung wird gleich pausiert")
+        elif weg := self._kontakte_weg():
+            add("warn", f"Fensterkontakt ohne Verbindung: Das Fenster war zuletzt offen und gilt 30 Minuten weiter als offen ({len(weg)} {'Kontakt' if len(weg) == 1 else 'Kontakte'})")
         else:
             add("ok", "Alle Fenster sind geschlossen")
             if self.active:
@@ -995,7 +1046,10 @@ class WindowController:
                 add("info", f"Offset-Ausgleich: Thermostat misst {abs(big):.1f} K {'mehr' if big >= 0 else 'weniger'} als der Raum, Soll wird angepasst".replace(".", ","))
         if any(self.rt.ext_active(e) for e in cfg[CONF_THERMOSTATS]):
             add("info", "Der Raumsensor wird an das Thermostat gesendet, es bekommt das echte Ziel")
-        if (self.rt.comp_on or self.rt.cut_on or self.rt.ext_on) and cfg.get(CONF_ROOM_TEMP) and self.sensor_temp() is None:
+        if self.sensor_alt():
+            std = round((now.timestamp() - (self._fg.get("zuletzt") or now.timestamp())) / 3600)
+            add("warn", f"Raumfühler meldet sich seit {std} Stunden nicht: Das Thermostat regelt allein, bitte Batterie prüfen")
+        elif (self.rt.comp_on or self.rt.cut_on or self.rt.ext_on) and cfg.get(CONF_ROOM_TEMP) and self.sensor_temp() is None:
             add("warn", "Raumsensor liefert keinen Wert: Die Thermostate regeln wieder allein")
         if self._away_temp is not None:
             add("warn", f"Abwesenheit oder Urlaub: Absenkung auf {deg(self._away_temp)}")
@@ -1018,6 +1072,8 @@ class WindowController:
         return out[:8]
 
     async def _plan_tick(self, _now) -> None:
+        self._fuehler_pruefen()
+        self._kontakte_pruefen()
         self._learn_step()
         await self.pr.step()
         await self._plan_apply_if_due()
@@ -1048,9 +1104,33 @@ class WindowController:
         dt = min(max((now - last).total_seconds(), 0.0), 300.0)
         self._kwh += self.room_power_kw() * dt / 3600
 
+    def _waerme_step(self) -> None:
+        """Jede Minute: Wärme zählen, die der Raum gerade bekommt (Schätzung aus Ventilöffnung und Heizleistung)."""
+        now = dt_util.now()
+        dt, self._w_tick = min(max((now - (self._w_tick or now)).total_seconds(), 0.0), 300.0), now
+        self.waerme.wechsel(now.date().isoformat(), (now.date() - timedelta(days=1)).isoformat())
+        auf = 0.0
+        if not self.active and not self._heating_off():
+            sts = [self.hass.states.get(e) for e in self.cfg[CONF_THERMOSTATS]]
+            auf = mittel(oeffnung(st.state, {**st.attributes, "valve_position": v / 100} if (v := self.rt.valve_of(st.entity_id, st.attributes)) is not None else dict(st.attributes))
+                         if st is not None and is_heating(st) else 0.0 for st in sts)
+        aussen, cfg = self._outdoor_now(), self.cfg
+        innen = self.room_temperature()
+        kw = leistung(float(cfg.get(CONF_ROOM_AREA) or 0), float(cfg.get(CONF_HEAT_LOAD, DEFAULT_HEAT_LOAD)), self._fixed_kw(), innen if innen is not None else 20.0, aussen, float(cfg.get(CONF_DESIGN_TEMP, DEFAULT_DESIGN_TEMP)))
+        self.waerme.plus(now.hour, kw * auf * dt / 3600, aussen)
+        if auf > 0 or now.minute == 0:
+            self._store.async_delay_save(self._data, 300)
+
+    def waerme_info(self, tage: int = 14) -> dict[str, Any]:
+        now = dt_util.now()
+        g = self.waerme.gestern_bis(now.hour, now.minute)
+        return {"heute": round(self.waerme.heute(), 2), "gestern_bis": round(g, 2) if g is not None else None,
+                "tage": self.waerme.verlauf([(now.date() - timedelta(days=i)).isoformat() for i in range(tage - 1, 0, -1)])}
+
     @callback
     def _energy_tick(self, _now) -> None:
         self._energy_step()
+        self._waerme_step()
         if self.active:
             self._store.async_delay_save(self._data, 120)
             self._signal()
@@ -1088,6 +1168,9 @@ class WindowController:
             "learn": self._learn,
             "last_aired": self._last_aired,
             "heater": self.heater.data(),
+            "waerme": self.waerme.daten(),
+            "win_offen": [k for k, v in self._win.items() if v.get("offen")],
+            "fg_pausen": self._fg["pausen"],
             "rt": self.rt.data(),
             "pr": self.pr.data(),
         }
@@ -1097,11 +1180,35 @@ class WindowController:
 
     # --- Logik -------------------------------------------------------------
     def _any_open(self) -> bool:
+        """Ist ein Fenster offen? Ein Kontakt ohne Verbindung behält 30 Minuten seinen letzten Stand (kern/fuehler_logic.py)."""
+        jetzt, offen = dt_util.now().timestamp(), False
         for eid in self.cfg[CONF_WINDOWS]:
             st = self.hass.states.get(eid)
-            if st and st.state in (STATE_ON, "open"):
-                return True
-        return False
+            z, w = st.state if st else None, self._win.setdefault(eid, {"offen": False, "weg": None})
+            if z in (None, "unavailable", "unknown"):
+                if w["weg"] is None:
+                    w["weg"] = jetzt
+            else:
+                w["offen"], w["weg"] = z in (STATE_ON, "open"), None
+            offen = kontakt_offen(z, w["offen"], jetzt - w["weg"] if w["weg"] is not None else None) or offen
+        return offen
+
+    def _kontakte_weg(self) -> list[str]:
+        """Kontakte ohne Verbindung, deren Fenster zuletzt offen war."""
+        return [e for e in self.cfg[CONF_WINDOWS] if (w := self._win.get(e)) and w["offen"] and w["weg"] is not None]
+
+    def _kontakte_pruefen(self) -> None:
+        """Jede Minute: Ist die Frist für einen Kontakt ohne Verbindung abgelaufen, gilt das Fenster nicht mehr als offen."""
+        jetzt = dt_util.now().timestamp()
+        ab = [e for e in self._kontakte_weg() if jetzt - self._win[e]["weg"] >= KONTAKT_HALT]
+        if not ab:
+            return
+        for e in ab:
+            self._win[e]["offen"] = False
+        diag_log(self.hass, "warning", f"Fensterkontakt seit 30 Minuten nicht erreichbar: {', '.join(ab)}. Die Heizung richtet sich nicht mehr nach ihm.", entity=ab[0], room=self.entry.title)
+        self._was_open = self._any_open()
+        self._evaluate()
+        self._signal()
 
     @callback
     def _window_changed(self, event: Event) -> None:

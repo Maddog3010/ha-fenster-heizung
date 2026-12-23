@@ -623,6 +623,7 @@ class ModeSensor(_Base):
             "raumtemperatur_sensor": self._ctrl.cfg.get(CONF_ROOM_TEMP),
             "raumtemperatur_nutzung": {k: self._ctrl.cfg.get(k) != "off" for k in RT_USES},
             "raumtemperatur_wert": self._ctrl.sensor_temp(),
+            "raumtemperatur_alt": self._ctrl.sensor_alt(),
             "lueftungshinweise": "aus" if self._ctrl.cfg.get(CONF_AIR_HINT) == "off" else "an",
             "wetter_anpassung": "aus" if self._ctrl.cfg.get(CONF_WEATHER_ADJ) == "off" else "an",
             "heizer": self._ctrl.heater.attrs(),

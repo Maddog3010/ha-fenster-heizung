@@ -247,14 +247,17 @@ def test_konflikt_bleibt_im_blatt(seite):
 
 
 def test_heizung_mit_raeumen(seite):
+    """Modul 1 zeigt die Sätze seit 2027.1.1n6 in seinem Einstellungen-Blatt unter „Heizplan“."""
     pg = seite(modul="fh")
-    b = auf(pg)
+    pg.evaluate("() => el._fhxAuf('plan')")
+    pg.wait_for_timeout(400)
+    b = pg.locator("#modal")
     b.locator(".n2sav button", has_text="Sparen").click()
-    expect(b.locator("[data-act=n2sas]")).to_have_text("2 Räume ändern")
-    assert "2 °C kühler, das bleibt so" in b.locator(".n2sar", has_text="Flur").inner_text().replace("\u00a0", " ")
-    b.locator(".n2sar", has_text="Flur").click()
-    expect(b.locator("[data-act=n2sas]")).to_have_text("1 Raum ändern")
-    expect(b.locator(".n2sar", has_text="Flur")).to_have_attribute("aria-checked", "false")
+    expect(b.locator(".fhxc1", has_text="Flur")).to_contain_text("2 °C kühler")
+    b.locator(".fhxc1", has_text="Flur").click()
+    expect(b.locator(".fhxc1", has_text="Flur")).to_have_attribute("aria-checked", "false")
+    expect(b.locator(".fhxf")).to_contain_text("noch nicht gespeichert")
+    assert "auch wenn niemand da ist" not in b.inner_text(), "Abwesend-Temperatur steht unter „Anwesenheit“"
 
 
 def test_fuehler_waehlen(seite):
@@ -281,7 +284,7 @@ def test_alle_felder_oeffnet_das_bisherige_blatt(seite):
 
 
 @pytest.mark.parametrize("g", ["imac", "iphone"])
-@pytest.mark.parametrize("modul", ["fh", "ww", "ev", "wx", "en", "gs", "sf", "dt", "sp", "mu", "ef"])
+@pytest.mark.parametrize("modul", ["ww", "ev", "wx", "en", "gs", "sf", "dt", "sp", "mu", "ef"])
 def test_jedes_modul_auf_jedem_geraet(seite, g, modul):
     pg = seite(g, modul)
     b = auf(pg)

@@ -61,45 +61,35 @@ def _seite(browser, groesse="imac"):
     return ctx, pg, fehler
 
 
-def _karten(pg):
-    return pg.evaluate("() => [...el.shadowRoot.querySelectorAll('sw-modulseite.n2fh sw-karte')].map((k) => k.getAttribute('titel'))")
-
-
-def test_heizer_bericht_karte(browser):
+def test_geraete_und_heizer_reiter(browser):
     ctx, pg, fehler = _seite(browser)
-    assert "Heizer-Bericht · 7 Tage" in _karten(pg)
-    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.n2fhb').length") == 7
-    assert pg.evaluate("() => el.shadowRoot.querySelector('.n2fhbz').textContent").startswith("14,4")
-    assert pg.evaluate("() => el.shadowRoot.querySelector('.n2fhbd').getAttribute('aria-label')").startswith("Heizenergie der letzten 7 Tage")
-    pg.evaluate("() => el.shadowRoot.querySelector('.n2fhz [data-act=hrep]').click()")
+    txt = pg.locator(".fhge").inner_text()
+    assert "Entfeuchter Bad" in txt and "Tank 62 %" in txt and "2,4 kWh heute" in txt
+    pg.click("[data-act=fhtabw][data-k=h]")
+    pg.wait_for_timeout(200)
+    assert pg.locator(".n2fhb").count() == 7
+    assert pg.locator(".n2fhbz").inner_text().startswith("14,4")
+    assert pg.locator(".n2fhbd").get_attribute("aria-label").startswith("Heizenergie der letzten 7 Tage")
+    pg.click(".n2fhz [data-act=hrep]")
     pg.wait_for_timeout(300)
     assert pg.evaluate("() => el._modal && el._modal.type") == "hrep"
     assert not fehler, fehler
     ctx.close()
 
 
-def test_alle_raeume_oeffnet_gesamtbericht(browser):
+def test_entfeuchter_oeffnet_seine_karte(browser):
     ctx, pg, fehler = _seite(browser)
-    pg.evaluate("() => el.shadowRoot.querySelector('[data-act=hrepall]').click()")
+    pg.click(".fhge [data-act=lfrk]")
     pg.wait_for_timeout(300)
-    assert pg.evaluate("() => el._modal && el._modal.type") == "hrepall"
+    assert pg.evaluate("() => !!el._modal") and not fehler, fehler
     ctx.close()
 
 
-def test_luftentfeuchter_karte(browser):
-    ctx, pg, fehler = _seite(browser)
-    assert "Luftentfeuchter · 1" in _karten(pg)
-    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.n2fhe .lfbox').length") == 1
-    assert not fehler, fehler
-    ctx.close()
-
-
-def test_ohne_heizer_und_geraete_keine_karten(browser):
+def test_ohne_heizer_und_geraete_keine_karte(browser):
     ctx, pg, fehler = U.neue_seite(browser, "imac")
     pg.evaluate(MOCK)
     pg.evaluate("() => { el._lfD = { ts: Date.now() + 1e10, rooms: [], cfg: { devs: [] }, devs: {} }; for (const k of Object.keys(window.__states)) { const s = window.__states[k]; if (s.attributes && s.attributes.heizer) delete s.attributes.heizer; } el.hass = window.__mkHass(window.__states); }")
     U.zeige(pg, "fh")
     pg.wait_for_timeout(500)
-    t = _karten(pg)
-    assert not any(x.startswith(("Heizer-Bericht", "Luftentfeuchter")) for x in t), t
+    assert pg.locator(".fhge").count() == 0 and pg.locator("[data-act=fhtabw][data-k=h]").count() == 0
     ctx.close()

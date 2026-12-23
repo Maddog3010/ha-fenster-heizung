@@ -95,7 +95,7 @@
      (Feinabstimmung, Diagnose, Sonderfälle). Erkannt werden sie an ihrer Zwischenüberschrift (.lsec); die Module selbst bleiben
      unverändert. Neue Installationen (noch kein Raum) starten mit „Einfach“, bestehende mit „Experte“. Gespeichert im Layout. */
   static ST_XP = {
-    fh: ["Regelung im Detail", "Stufen am Gerät", "Kopfkarten-Hintergrund"],
+    fh: [],   /* Modul 1 unterscheidet „Einfach“ und „Experte“ selbst (12cc2) */
     wwset: ["Vorzeichen prüfen", "Tagessummen für Woche, Monat und Jahr"],
     enset: ["Vorzeichen prüfen", "Tagessummen für Woche, Monat und Jahr"],
     gsset: ["Startempfehlung", "Darstellung"],

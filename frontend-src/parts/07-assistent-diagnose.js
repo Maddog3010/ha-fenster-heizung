@@ -416,6 +416,7 @@
     efxmgr: ["Hausfluss", "house", "#34d399", "md"], look: ["Darstellung", "palette", "#c084fc", "lk"], hzset: ["Startseite", "house", "#34d399", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"] };
   _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && this.constructor.ST_EMB[m.type]); }
   _renderModal() {
+    if (!this._modal && this._fhxBack) this._fhxHeim();   /* Unterfenster von Modul 1 geschlossen: zurück ins Blatt */
     if (this._stEmb()) { if (this.shadowRoot.getElementById("stpage")) this._stPageFill(); else this._render(); return; }
     if (this._stEmbWas) { this._stEmbWas = false; this._renderModal0(); if (this._stOpen) { this._render(); return; } }
     this._renderModal0(); this._dkApply(this.shadowRoot.getElementById("modal")); if (this._n2Blatt) this._n2Blatt();
@@ -439,6 +440,14 @@
     const old = box.querySelector(".sheet"), top = old ? old.scrollTop : 0;
     if (!m) { box.innerHTML = ""; return; }
     const r = this._collect().find((x) => x.id === m.id) || this._msList().find((x) => x.id === m.id) || { name: "" };
+    if (m.type === "fh" || m.type === "fhr") {   /* Modul 1: eigene Rollbereiche im Blatt behalten ihre Stelle */
+      const L = [".fhxl", ".fhxc"].map((q) => { const e = this.shadowRoot.querySelector(`#modal ${q}`); return [q, e ? e.scrollTop : 0]; });
+      if (m.type === "fh" && m.tab) { m.s = this.constructor.FHX_ALT[m.tab] || ""; delete m.tab; }
+      box.innerHTML = m.type === "fh" ? this._fhxModal() : this._fhrModal(); if (!box.innerHTML) { this._modal = null; return; }
+      L.forEach(([q, y]) => { const e = box.querySelector(q); if (e) e.scrollTop = y; }); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top;
+      if (m.type === "fhr" && m.tab === "v") { const dd = box.querySelector(".rdays"); if (dd) dd.scrollLeft = m.keepScroll ?? 99999; if (this._repData) { const D = this._repData, ev = D.ev.find((e) => e.c === "#60a5fa"), last = D.pts[D.pts.length - 1].t; this._repHover(ev ? ev.t + 2 : Math.min(12 * 60, last)); } }
+      return;
+    }
     if (m.type === "advent") { box.innerHTML = this._advModal(); return; }
     if (m.type === "tm2room") { box.innerHTML = this._tm2RoomModal(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; this._tm2Charts(); return; }
     if (m.type === "tm2x") { box.innerHTML = m.k === "gs" ? this._tm2GsModal(m) : m.k === "ev" ? this._tm2EvModal() : m.k === "sp" ? this._tm2SpModal(m) : this._tm2EnModal(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -529,32 +538,6 @@
           <div class="pbs"><input type="file" accept="image/*" data-f="rfile" hidden><button class="lnk" data-act="rphoto">${ph ? "Foto ersetzen" : "Foto auswählen"}</button>${ph ? `<button class="lnk dng" data-act="rphotodel">Foto entfernen</button>` : ""}</div></div>
         <div class="mut sm" style="margin:0 0 8px">Das Foto wird verkleinert (ca. 560 px) und für alle Nutzer gespeichert. Höchstens 12 Fotos.</div>
         <div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
-    } else if (m.type === "fh") {
-      if (m.tab === "pv") { this._ehListOpen({ type: "fh", tab: "gr" }); return; }  /* Reiter „Elektroheizer“ gibt es nicht mehr (Build 3): alte Links und Suche führen zu Geräte › Elektroheizer */
-      const g = this._gen, sm = g.summer, S = this._sum(), wa = g.wxadj, wadj = this._wxAdj(), pv = this._pv();
-      const sumInfo = S.active ? `Aktiv${S.out != null ? `: ${num(S.out, 1)} °C draußen` : ""}. Der Heizplan ruht, die Fenstermeldung bleibt.` : sm.mode === "off" ? "Aus. Der Heizplan läuft wie gewohnt." : `Inaktiv${S.out != null ? `: ${num(S.out, 1)} °C draußen, Schwelle ${num(sm.temp, 1)} °C` : ""}.`;
-      const open = this._fhOpenSet(), pvn = this._pvNow(), rp = this._rate("price"), rf = this._rate("feed"), dn = (n) => (n === 1 ? "1 Tag" : n + " Tage");
-      /* Stufe 3 (A5): Reiter statt Aufklappen. Jeder Abschnitt steht offen in seinem Reiter. */
-      const TABS = [["rg", "Regeln", "sliders"], ["gr", "Geräte", "tools"], ...(this._labFields("fh") ? [["lb", "Labs", "flask"]] : [])], tab = TABS.some((x) => x[0] === m.tab) ? m.tab : "rg", IN = { sum: "rg", wx: "rg", pv: "pv" }, HID = { sum: "general.summer.mode", wx: "general.wxadj.on", pv: "general.pv.reserve" };
-      const sec = (id, ico, ttl, txt, chip, tone, body) => IN[id] !== tab ? "" : `<div class="fhs open fhst"><div class="sxrow stinfo"><span class="sxi">${ic(ico, 20)}</span><span class="sxt"><b>${ttl}${this._stHelpBtn(HID[id])}</b><small>${txt}</small></span><em class="sxc ${tone}">${chip}</em></div><div class="fhb">${body}</div></div>`;
-      box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
-        <div class="sh"><div><b>Modul 1 · Einstellungen</b><span>Fenster &amp; Heizung, gilt für alle Nutzer</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-        <div class="seg mdtabs" role="tablist">${TABS.map(([k, l, i]) => `<button class="${tab === k ? "sel" : ""}" data-act="fhtab" data-k="${k}" role="tab" aria-selected="${tab === k}">${ic(i, 15)}<span>${l}</span></button>`).join("")}</div>
-        ${sec("sum", "sun", "Sommermodus", sm.mode === "off" ? "Die Heizpläne laufen wie gewohnt." : sm.mode === "on" ? "Die Heizpläne ruhen." : `Automatisch ab ${num(sm.temp, 1)} °C, Mittel über ${dn(sm.days)}.`, S.active ? "Aktiv" : sm.mode === "off" ? "Aus" : "Bereit", S.active ? "ok" : "off", `
-        <div class="mut sm" style="margin:10px 0 8px">Wenn es draußen warm genug ist, ruhen die Heizpläne. Die Fenstermeldung und alle Erinnerungen bleiben aktiv.</div>
-        <div class="seg">${[["off", "Aus"], ["auto", "Automatisch"], ["on", "Immer an"]].map(([k, l]) => `<button class="${sm.mode === k ? "sel" : ""}" data-act="gsum" data-k="${k}">${l}</button>`).join("")}</div>
-        ${sm.mode === "auto" ? `<div class="of"><div class="ol"><b>Ab einer Außentemperatur von</b><span>Mittel der letzten Tage, Sensor siehe Darstellung.</span></div><div class="oc"><span class="onum"><input type="number" inputmode="decimal" data-f="gth" value="${sm.temp}" min="5" max="35" step="0.5"><i>°C</i></span></div></div>
-        <div class="of"><div class="ol"><b>Gemittelt über</b></div><div class="oc"><div class="seg oseg">${[1, 3, 7].map((d) => `<button class="${sm.days === d ? "sel" : ""}" data-act="gdays" data-k="${d}">${d === 1 ? "1 Tag" : d + " Tage"}</button>`).join("")}</div></div></div>` : ""}
-        <div class="gst ${S.active ? "on" : ""}">${ic(S.active ? "sun" : "info", 15)}${sumInfo}</div>`)}
-        ${sec("wx", "partly", "Wetterabhängige Absenkung", wa.on ? `Mild ab ${num(wa.mild, 0)} °C um ${num(wa.down, 1)} K senken, bei Frost bis ${num(wa.frost, 0)} °C um ${num(wa.up, 1)} K anheben.` : "Die Zieltemperatur bleibt wie im Heizplan.", !wa.on ? "Aus" : wadj && wadj.d ? "Aktiv" : "An", wa.on ? "ok" : "off", `
-        <div class="mut sm" style="margin:2px 0 4px">Bei Sonne oder milder Luft sinkt die Zieltemperatur, bei Frost steigt sie. Gilt für alle Räume, die du nicht ausnimmst.</div>
-        <div class="ltog"><span>Zieltemperatur nach Wetter anpassen</span><button class="sw ${wa.on ? "on" : ""}" data-act="gwx" aria-pressed="${wa.on}" aria-label="Wetter-Anpassung"></button></div>
-        ${wa.on ? [["mild", "Mild ab", "°C", "Bei Sonne schon ab 5 °C weniger."], ["down", "Dann absenken um", "K", ""], ["frost", "Frost bis", "°C", ""], ["up", "Dann anheben um", "K", ""]].map(([k, l, u, h]) => `<div class="of"><div class="ol"><b>${l}</b>${h ? `<span>${h}</span>` : ""}</div><div class="oc"><span class="onum"><input type="number" inputmode="decimal" data-f="gwxn" data-k="${k}" value="${wa[k]}" min="${k === "mild" || k === "frost" ? -20 : 0}" max="${k === "mild" || k === "frost" ? 40 : 5}" step="0.5"><i>${u}</i></span></div></div>`).join("") : ""}
-        <div class="gst ${wadj && wadj.d ? "on" : ""}">${ic(wadj && wadj.d ? (wadj.fr ? "snow" : "sun") : "info", 15)}${!wa.on ? "Aus." : wadj && wadj.d ? `Aktiv: ${wadj.d > 0 ? "+" : "−"}${num(Math.abs(wadj.d), 1)} °C (${wadj.why}).` : "Gerade keine Anpassung nötig."}</div>`)}
-        ${tab === "lb" ? `<div class="mut sm" style="margin:2px 0 6px">Eingeschaltete Labs mit Einstellungen für Modul 1.</div>${this._labFields("fh")}` : ""}
-        ${tab !== "gr" ? "" : `<div class="fhs">${this._ehGeraeteRow()}<button class="sxrow" data-act="lfxset"><span class="sxi">${ic("fan", 20)}</span><span class="sxt"><b>Luftentfeuchter</b><small>${(() => { const L = this._lfDevs(); return L.length === 1 ? `${esc(L[0].name)} · Ein über ${num(L[0].hi, 0)} %, aus bei ${num(L[0].lo, 0)} %` : L.length ? `${L.length} Geräte: ${esc(L.map((x) => x.name).join(", "))}` : "Mobile Entfeuchter einbinden und mit der Raumfeuchte regeln"; })()}</small></span><em class="sxc ${this._lfDevs().length ? "ok" : ""}">${this._lfDevs().length ? "Eingerichtet" : "Neu"}</em><span class="sxg">${ic("chev", 16)}</span></button>
-        <button class="sxrow" data-act="diag"><span class="sxi">${ic("shield", 20)}</span><span class="sxt"><b>Ventile &amp; Batterien</b><small>Diagnose, Batterie schwach ab ${num((g.valve || {}).warn || 20, 0)} %, Meldung bei Problemen</small></span><span class="sxg">${ic("chev", 16)}</span></button></div>`}
-        <div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
     } else if (m.type === "gen") {
       const g = this._gen, rs = m.restore, u = this._upd;
       box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
@@ -573,18 +556,6 @@
         <ul class="news">${(u.notes || []).map(([i, t]) => `<li>${ic(i, 18)}<span>${esc(t)}</span></li>`).join("")}</ul>
         <div class="mut sm" style="margin:10px 0">Aktualisieren kannst du ${this._isMkt() ? "im Marketplace (Einstellungen → Marketplace oder Einstellungen → Updates)" : "in HACS"}. Danach Home Assistant neu starten.</div>
         <div class="foot2"><button class="btn2" data-act="skipv">Überspringen</button><button class="btn2 pri" data-act="hacs">Im ${this._storeName()} öffnen</button></div></div>`;
-    } else if (m.type === "my") {
-      const my = this._my(), all = this._collect(true), ids = all.map((r) => r.id);
-      const ord = my.order.length ? [...my.order.filter((i) => ids.includes(i)), ...ids.filter((i) => !my.order.includes(i))] : ids, byId = Object.fromEntries(all.map((r) => [r.id, r]));
-      box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
-        <div class="sh"><div><b>Meine Ansicht</b><span>nur für dich, andere Nutzer sehen die gemeinsame Ansicht</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-        <div class="ltog"><span>Eigene Ansicht verwenden</span><button class="sw ${my.on ? "on" : ""}" data-act="mytog" aria-pressed="${my.on}" aria-label="Eigene Ansicht"></button></div>
-        <div class="lsec">${ic("home", 15)}Räume</div>
-        ${ord.map((id, i) => `<div class="myrow ${my.hidden.includes(id) ? "off" : ""}"><button class="sw ${my.hidden.includes(id) ? "" : "on"}" data-act="myvis" data-id="${esc(id)}" aria-label="Raum anzeigen"></button><span>${esc(byId[id].name)}</span>
-          <button class="ibtn" data-act="mymv" data-id="${esc(id)}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Nach oben">${ic("up", 16)}</button><button class="ibtn" data-act="mymv" data-id="${esc(id)}" data-d="1" ${i === ord.length - 1 ? "disabled" : ""} aria-label="Nach unten">${ic("chev", 16)}</button></div>`).join("")}
-        <div class="lsec">${ic("grid", 15)}Bereiche</div>
-        ${Object.entries(BLOCKS).map(([k, l]) => `<div class="myrow"><button class="sw ${my.hb.includes(k) ? "" : "on"}" data-act="myblk" data-id="${k}" aria-label="${l} anzeigen"></button><span>${l}</span></div>`).join("")}
-        <div class="foot2" style="margin-top:12px"><button class="btn2" data-act="myreset">Zurücksetzen</button><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
     } else if (m.type === "hrep") {
       const rr = this._collect(true).find((x) => x.id === m.id) || { name: "", htr: null };
       box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
@@ -607,12 +578,6 @@
         <div class="ltog"><span>Außentemperatur und Wetter anzeigen</span><button class="sw ${w.on ? "on" : ""}" data-act="lwx" aria-pressed="${w.on}" aria-label="Wetter anzeigen"></button></div>
         ${w.on ? `<div class="hslk">${this._hsLink("wx", `Wetter ${w.entity ? esc(this._wzName(w.entity)) : "automatisch"}${w.outdoor ? " · Außentemperatur " + esc(this._wzName(w.outdoor)) : ""}`)}</div>` : ""}
         <div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
-    } else if (m.type === "opt") {
-      box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
-        <div class="sh"><div><b>Raumeinstellungen</b><span>${esc(m.name || r.name)} · gilt nach dem Speichern</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-        <div class="osecs">${this._optBody(m)}</div>
-        <div class="olinks"><button class="lnk" data-act="ohost">${ic("sliders", 15)}In den Home-Assistant-Einstellungen öffnen</button><button class="lnk dng" data-act="odel">${ic("trash", 15)}Raum entfernen</button></div>
-        <div class="foot2"><button class="btn2" data-act="close">Abbrechen</button><button class="btn2 pri" data-act="osave" ${m.busy ? "disabled" : ""}>${m.busy ? "Speichert …" : "Speichern"}</button></div></div>`;
     } else if (m.type === "rep") {
       box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
         <div class="sh"><div><b>Bericht</b><span>${esc(r.name)} · ${m.day.split("-").reverse().join(".")}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
@@ -647,25 +612,6 @@
         <div class="mut sm" style="margin:2px 0 0">${d.preheat ? `Am Bis-Tag gilt ab ${d.preheat_time} Uhr wieder der Heizplan.` : "Der Heizplan gilt wieder ab dem Tag nach dem Bis-Datum."}</div>
         <div class="mut sm" style="margin:10px 0 0">Die Absenktemperatur und die automatische Erkennung stellst du unter „Einstellungen“ ein.</div>
         <div class="foot2" style="margin-top:14px"><button class="btn2" data-act="close">Abbrechen</button><button class="btn2 pri" data-act="vsave">Urlaub starten</button></div></div>`;
-    } else if (m.type === "pset") {
-      const d = m.draft, persons = Object.keys(this._hass.states).filter((e) => e.startsWith("person."));
-      box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
-        <div class="sh"><div><b>Einstellungen</b><span>Anwesenheit &amp; Urlaub</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-        <div class="mut sm" style="margin:0 0 4px">Absenkung</div>
-        <div class="vrow"><span>Temperatur bei Abwesenheit und Urlaub</span><div class="step"><button data-act="vtm" aria-label="kälter">${ic("minus", 18)}</button><b style="color:${heat(d.temp)}">${num(d.temp, 1)} °C</b><button data-act="vtp" aria-label="wärmer">${ic("plus", 18)}</button></div></div>
-        <div class="mut sm" style="margin:14px 0 4px">Belegung nach Kalender</div>
-        <div class="vrow"><span>Kalender</span><select class="lsel" data-f="vcal" style="max-width:60%"><option value="">– keiner –</option>${Object.keys(this._hass.states).filter((e) => e.startsWith("calendar.")).sort().map((e) => `<option value="${esc(e)}" ${d.cal === e ? "selected" : ""}>${esc(this._hass.states[e].attributes.friendly_name || e)}</option>`).join("")}${d.cal && !this._hass.states[d.cal] ? `<option value="${esc(d.cal)}" selected>${esc(d.cal)} (nicht gefunden)</option>` : ""}</select></div>
-        ${d.cal ? `<div class="vrow"><span>Vorheizen vor Terminbeginn</span><div class="step"><button data-act="vcpm" aria-label="früher">${ic("minus", 18)}</button><b>${d.cal_pre ? (d.cal_pre >= 60 ? num(d.cal_pre / 60, 1) + " Std." : d.cal_pre + " Min.") : "aus"}</b><button data-act="vcpp" aria-label="später">${ic("plus", 18)}</button></div></div>
-        <div class="vrow"><span>Nur Termine mit</span><input class="lsel" type="text" value="${esc(d.cal_kw || "")}" data-f="vcalkw" placeholder="alle Termine" maxlength="60" style="max-width:60%"></div>
-        <div class="mut sm" style="margin:0 0 6px">${d.cal_kw ? `Nur Termine, deren Titel „${esc(d.cal_kw)}“ enthält (mehrere Stichwörter mit Komma, Groß-/Kleinschreibung egal). Die Termine werden alle 5 Minuten abgefragt.` : "Leer = jeder Termin zählt. Mit Stichwort (z. B. „Belegung“ oder „Gast, Familie“) geht auch ein gemischter Kalender."}</div>
-        <div class="mut sm" style="margin:2px 0 0">Läuft ein Termin (oder beginnt er innerhalb der Vorheizzeit), gilt „Zu Hause“, sonst „Abwesend“. Umgeschaltet wird nur beim Wechsel – was du dazwischen von Hand umstellst, bleibt bis zum nächsten Termin-Wechsel. Ein geplanter Urlaub hat Vorrang. Ideal für Ferienhaus und Ferienwohnung.</div>` : `<div class="mut sm" style="margin:2px 0 0">Zum Beispiel für ein Ferienhaus: Belegungen als Termine im Kalender, die Integration schaltet selbst um.</div>`}
-        <div class="mut sm" style="margin:14px 0 4px">Automatisch erkennen</div>
-        ${d.cal ? `<div class="mut sm" style="margin:0 0 4px">Mit Kalender entscheidet der Kalender – die Erkennung über Personen ruht.</div>` : `<div class="vrow"><span>Abwesend, wenn niemand zu Hause ist</span><button class="sw ${d.auto ? "on" : ""}" data-act="vauto" aria-pressed="${d.auto}"></button></div>`}
-        ${d.auto && !d.cal ? `<div class="dchips">${persons.map((e) => `<button class="dc ${d.persons.includes(e) ? "sel" : ""}" data-act="vper" data-e="${esc(e)}">${esc(this._hass.states[e].attributes.friendly_name || e)}</button>`).join("")}</div>
-        <div class="vrow"><span>Nach</span><div class="step"><button data-act="vawm" aria-label="weniger">${ic("minus", 18)}</button><b>${d.away_after} Min.</b><button data-act="vawp" aria-label="mehr">${ic("plus", 18)}</button></div></div>` : ""}
-        <div class="mut sm" style="margin:14px 0 4px">Für eigene Automationen</div>
-        <div class="mut sm" style="margin:0">Auswahl <code>select.strom_waerme_anwesenheit</code> (Zu Hause, Abwesend, Urlaub) und Dienst <code>fenster_heizung.anwesenheit_setzen</code> (modus, von, bis, temperatur).</div>
-        <div class="foot2" style="margin-top:14px"><button class="btn2" data-act="close">Abbrechen</button><button class="btn2 pri" data-act="psetsave">Speichern</button></div></div>`;
     } else {
       const d = m.draft, pts = points(d.entries), today = Math.floor(nowMin() / 1440);
       box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">

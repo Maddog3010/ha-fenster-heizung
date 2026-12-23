@@ -54,6 +54,10 @@ Dieser Plan ist die Arbeitsliste: Jede neue Sitzung liest hier, welcher Schritt 
 | 34 | Not-Aus | jeder darf ihn drücken, wieder einschalten nur ein Administrator |
 | 35 | Ruhezeit | bei bestehenden Installationen aus, das Haus fragt einmal; neue: 22:00–6:30 Uhr |
 | 36 | Rangfolge im Hausplan | Komfort und Sicherheit (fest), Ziel des Autos, Akku für den Abend, Warmwasser, Geräte, Einspeisen (bis auf das Erste umsortierbar) |
+| 37 | Modul 1, Raum antippen | Raum-Blatt in Modul 1 mit Verweis zu „Räume“ |
+| 38 | Modul 1, Regeln | gelten fürs Haus, jeder Raum darf abweichen; Pausenzeit entfällt, Pausen-Sensoren werden nur gelöscht, wenn nichts sie nutzt |
+| 39 | Modul 1, Wärme | kWh für alle, Euro je Raum nur Max; Automatik verschiebt das Ziel zusammen um höchstens 2 °C |
+| 40 | Messräume | ziehen nach „Räume“ um; Luftentfeuchter bleibt in Modul 1, bis Modul 5 fertig ist |
 
 ## N0 Vorbereitung
 
@@ -227,6 +231,10 @@ Grundlage: Konzept „NEXT2 – wirklich next“ (9. Fassung, 22.12.2026). Reihe
   _Fertig, wenn:_ jede Karte mit echten Werten arbeitet und alles Schaltende ab Werk aus ist
 - [x] **N13b Optik & Handy** (2 × L) – Leiste unten mit „Mehr“, Tablet-Wand und Ruhebildschirm mit Wetterhaus, Diagramme und Balken in Glas, 3D-Bilder für Keller, Garage, Draußen und Raum (22.12.2026, 2027.1.1n4, Paket `n2-optik-handy`)  
   _Fertig, wenn:_ iMac, iPad und iPhone fehlerfrei laufen
+- [ ] **N16 Modul 1 neu gegliedert** (3 Teile) – Konzept 23.12.2026  
+  - [x] **N16a** ein Einstellungen-Blatt, neue Seite, stumme Fühler und Fensterkontakte (2027.1.1n6, Paket `n2-modul1-neu`)
+  - [ ] **N16b** Wärme-Kern: Ziel-Kette, Vorheizen, Ersparnis, alt und neu nebeneinander (n7)
+  - [ ] **N16c** Haus-Werte mit Erben, Umzug mit Sicherung, Aufräumen, Doku (n8)
 - [ ] **N14 Technik** (M) – erster Teil fertig (22.12.2026, 2027.1.1n4, Paket `n2-tempo`), offen: Zusammenführen next2 → next, nur mit Ja. Startzeit (mit Glas rund 20 ms mehr), Start unter 0,2 MB, Bild-Tests, Szenarien; next2 → next
 - [ ] **N15 Freigabe** (L + M) – Module auf 2.0, offene Beta (mindestens zwei Wochen), Doku, Release 2027.1.1
 - [ ] **N12 nach dem Release** (5 × M–L) – Module 7, 6, 13, 5, 12; danach Ausbau von 10, 15, 18, 21, 23

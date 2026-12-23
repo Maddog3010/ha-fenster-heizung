@@ -298,7 +298,10 @@ def test_verlauf_mit_filter_und_zurueck(seite):
 @pytest.mark.parametrize("modul,anzahl", [("fh", 2), ("ww", 2), ("ev", 1)])
 def test_karte_in_den_modulen(seite, modul, anzahl):
     pg = seite(modul=modul)
-    k = pg.locator("sw-karte.n2pem")
+    if modul == "fh":   # seit 2027.1.1n6 ein Reiter der Auswertung
+        pg.locator("[data-act=fhtabw][data-k=v]").click()
+        pg.wait_for_timeout(200)
+    k = pg.locator("sw-karte.fhau" if modul == "fh" else "sw-karte.n2pem")
     assert k.locator(".n2pez").count() == anzahl
     k.locator("[data-act=n2pev]").first.click()
     expect(pg.locator("sw-blatt.n2peb .n2pec .on")).to_have_text({"fh": "Heizung", "ww": "Warmwasser", "ev": "E-Auto"}[modul])

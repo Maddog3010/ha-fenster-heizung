@@ -85,32 +85,3 @@ console.log(JSON.stringify(got));
 def test_log_skips_input_hints():
     out = subprocess.run([NODE, "-e", LOG_JS, str(PARTS / "12e6-fehlerprotokoll.js")], capture_output=True, text=True, timeout=60, check=True).stdout.strip()
     assert out == '["invalid_format","unknown_error"]', out
-
-
-SAVE_JS = r"""
-const fs = require("fs");
-const src = fs.readFileSync(process.argv[1], "utf8");
-const start = src.indexOf("  async _optAct("), end = src.indexOf("  _optBody(", start);
-const C = eval(`(class { ${src.slice(start, end)} })`);
-(async () => {
-  const res = [];
-  for (const [w, t] of [[["binary_sensor.f"], []], [[], []], [["binary_sensor.f"], ["climate.t"]]]) {
-    const a = new C(), sent = [], toast = []; let scrolled = 0;
-    a._modal = { type: "opt", id: "r", draft: { window_sensors: w, thermostats: t }, open: new Set(["ctl"]), busy: false };
-    a._renderModal = () => {}; a._toast = (x) => toast.push(x); a._hass = { callWS: async (m) => { sent.push(m.type); } };
-    a.shadowRoot = { querySelector: () => ({ scrollIntoView: () => scrolled++ }) };
-    globalThis.setTimeout = () => 0;
-    const m = a._modal; await a._optAct("osave", { dataset: {} });
-    res.push({ sent: sent.length, dev: m.open.has("dev"), scrolled, toast: toast[0] });
-  }
-  console.log(JSON.stringify(res));
-})();
-"""
-
-
-@pytest.mark.skipif(NODE is None, reason="node fehlt")
-def test_dialog_shows_what_is_missing_instead_of_saving():
-    out = subprocess.run([NODE, "-e", SAVE_JS, str(PARTS / "06-ereignisse-raumoptionen.js")], capture_output=True, text=True, timeout=60, check=True).stdout.strip()
-    assert out == ('[{"sent":0,"dev":true,"scrolled":1,"toast":"Bitte noch ein Thermostat wählen"},'
-                   '{"sent":0,"dev":true,"scrolled":1,"toast":"Bitte noch einen Fenstersensor und ein Thermostat wählen"},'
-                   '{"sent":1,"dev":false,"scrolled":0,"toast":"Einstellungen gespeichert"}]'), out

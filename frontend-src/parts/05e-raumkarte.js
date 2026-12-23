@@ -331,7 +331,7 @@
     const need = ventMin(this._out().t);
     const foot = s.anyOpen
       ? (() => { const c = cdown(s.since, need); return `<div class="rk2fl${c.left <= 0 ? " done" : ""}" data-since="${s.since}" data-need="${need}">${ic("windy", 15)}<span><i class="pre">Lüften empfohlen: </i><b data-cd>${c.txt}</b></span></div>`; })()
-      : `<div class="rk2fl">${ic("clock", 15)}<span>${d.min ? `Heute <b>${num(d.min)} Min.</b> pausiert · ~${num(d.gas, 2)} ${unitOf(F)}` : "Heute nicht pausiert"}${r.pauses ? ` · ${r.pauses}×` : ""}</span></div>`;
+      : `<div class="rk2fl">${ic("clock", 15)}<span>${r.pauses ? `Heute <b>${r.pauses}×</b> gelüftet · ≈ ${num(d.gas, 2)} ${unitOf(F)} gespart` : "Heute noch nicht gelüftet"}</span></div>`;
     return `<div class="card room rk2 rk-${s.k}${edit ? " ed" : ""}" data-m="${m.c}" data-sort="room" data-id="${id}" style="--c:${s.col}">${top}
       <div class="rk2mid">${this._rkRing(s)}<div class="rk2ls">${this._rkLines(r, s)}</div></div>
       ${this._rkBand(r, s)}${notes}${this._rkDevs(r, s)}${air}${this._lfMove(r.id)}

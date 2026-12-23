@@ -81,7 +81,7 @@
     const [k, v] = String(go || "").split(":"); const b = document.createElement("button"); b.dataset.k = "";
     this._modal = null; this._renderModal();
     if (k === "hs") { this._stOpen = true; this._stA = "hs"; this._stS = v; this._render(); return; }
-    if (k === "room") { this._optOpen(v); return; }
+    if (k === "room") { this._fhxAuf("rau", v); return; }
     if (k === "mess") { this._msOpen(v); return; }
     if (k === "fm") { const t = String(go).split(":")[2] || ""; b.dataset.k = v; b.dataset.t = t; this._act("fmxset", b); return; }
     if (k === "mod") { const m = { mu: "muxopen", li: "lixopen" }[v] || (MOD_SET[v] || {}).act; if (m) this._act(m, b); return; }

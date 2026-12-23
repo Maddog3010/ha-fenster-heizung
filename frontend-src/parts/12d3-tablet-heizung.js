@@ -188,16 +188,17 @@
   }
   _tm2Sums(rooms) {
     const F = this._tm2Fuel(rooms);
-    return `<div class="tm2sums">${[["day", "today", "Heute", "var(--teal)"], ["month", "month", "Monat", "#60a5fa"], ["year", "year", "Jahr", "#a78bfa"], ["total", "total", "Gesamt", "#f472b6"]].map(([sc, i, l, c]) => `<div class="tm2sum" style="--a:${c}"><span>${ic(i, 18)}${l}</span><b>${num(rooms.reduce((a, r) => a + (r.sc[sc]?.min || 0), 0))}<small> Min.</small></b><em>${num(F.amt(sc), 2)} ${unitOf(F.F)} gespart</em></div>`).join("")}</div>`;
+    return `<div class="tm2sums">${[["day", "today", "Heute", "var(--teal)"], ["month", "month", "Monat", "#60a5fa"], ["year", "year", "Jahr", "#a78bfa"], ["total", "total", "Gesamt", "#f472b6"]].map(([sc, i, l, c]) => `<div class="tm2sum" style="--a:${c}"><span>${ic(i, 18)}${l}</span><b>≈ ${num(F.amt(sc), F.amt(sc) < 10 ? 1 : 0)}<small> ${unitOf(F.F)}</small></b><em>gespart</em></div>`).join("")}</div>`;
   }
   _tm2FhStats() {
     const rooms = this._collect(); if (!rooms.length) return `<div class="card empty tm2none">${ic("chart", 44)}<div>Noch keine Räume mit Heizung.</div></div>`;
     const H = window.innerHeight, per = this._tm2Land() ? (H >= 1000 ? 9 : H >= 760 ? 6 : H >= 640 ? 5 : 3) : H >= 1150 ? 5 : H >= 880 ? 3 : 2;
-    const list = [...rooms].sort((a, b) => (b.sc.day?.min || 0) - (a.sc.day?.min || 0)), p = this._tm2Page("fhstat", list.length, per);
+    const W = this._fhwSumme(rooms), kw = (r) => { const x = W && W.R.find((z) => z.r.id === r.id); return x ? x.w.heute : 0; };
+    const list = [...rooms].sort((a, b) => kw(b) - kw(a)), p = this._tm2Page("fhstat", list.length, per);
     const hs = this._htrRooms(), kwh = hs.reduce((a, r) => a + (Number(r.htr.heute_kwh) || 0), 0), pvk = hs.reduce((a, r) => a + (Number(r.htr.heute_pv_kwh) || 0), 0);
     const htr = hs.length ? `<div class="tm2htr">${ic("bolt", 22)}<span><b>${hs.some((r) => htrFrost(r.htr)) ? "Elektroheizer" : "PV-Heizer"} heute: ${num(kwh, 1)} kWh</b><small>${hs.every((r) => r.htr.modus === "frost") ? `Netzstrom ${num(hs.reduce((a, r) => a + (Number(r.htr.heute_kosten) || 0), 0), 2)} €` : `${kwh > 0 ? Math.round((pvk / kwh) * 100) : 0} % aus Überschuss`} · jetzt ${wfmt(this._htrTotal())}</small></span></div>` : "";
-    const row = (r) => `<button class="tm2sr" data-act="rep" data-id="${esc(r.id)}" aria-label="Bericht ${esc(r.name)}"><i style="background:${r.color}"></i><span><b>${esc(r.name)}</b><small>${num(r.sc.day?.min || 0)} Min. · ${r.pauses || 0}× · ${num(r.sc.day?.gas || 0, 2)} ${unitOf(FUELS[r.fuel || "erdgas"])}</small></span>${ic("chev", 18)}</button>`;
-    return `${this._tm2Sums(rooms)}<div class="tm2stat"><div class="card tm2cc"><h2>${ic("clock", 18)}Pausenzeit pro Tag · 14 Tage</h2><div class="tm2ch" data-tm2ch="fh"></div></div>
+    const row = (r) => `<button class="tm2sr" data-act="rep" data-id="${esc(r.id)}" aria-label="Bericht ${esc(r.name)}"><i style="background:${r.color}"></i><span><b>${esc(r.name)}</b><small>≈ ${num(kw(r), 1)} kWh Wärme${r.pauses ? ` · ${r.pauses}× gelüftet` : ""}</small></span>${ic("chev", 18)}</button>`;
+    return `${this._tm2Sums(rooms)}<div class="tm2stat"><div class="card tm2cc"><h2>${ic("flame", 18)}Wärme pro Tag · 14 Tage</h2><div class="fhwt">${W ? this._fhwBalken(W).h : `<div class="n2leer">Die Wärme je Raum wird gerade geladen.</div>`}</div></div>
       <section class="card tm2sl" data-sw="fhstat" style="--n:${per}"><h2>${ic("chart", 18)}Heute je Raum</h2><div class="tm2srs">${list.slice(p.from, p.to).map(row).join("")}</div>${this._tm2Pager("fhstat", p, "")}${htr}</section></div>`;
   }
   /* ---------- Raumfenster ---------- */

@@ -1,73 +1,181 @@
-  /* ================= next2 N4.4a: Modul 1 Fenster & Heizung in der Schablone =================
-     Hauptbild sind die Räume (bisherige Raumkarten, mit allen Tasten). Details: Zeitleiste für einen
-     gewählten Raum (Verlauf 12 Std., jetzt, geplant), der Heizplan dieses Raums für heute und die Pausenzeit der letzten
-     14 Tage. Seitenspalte: Anwesenheit, PV-Heizer, „Verbunden mit“, Tipp. Im Anpassen-Modus und im Tablet-Modus bleibt die
-     bisherige Seite (Karten verschieben); Grundriss, Bericht, Entfeuchter und Messräume folgen in N4.4b. */
+  /* ================= next2 · Modul 1 Fenster & Heizung (neu gegliedert, 2027.1.1n6) =================
+     Sechs Blöcke in fester Reihenfolge: Anwesenheit, Kennzahlen, „Jetzt wichtig“, Räume, Geräte, Auswertung. Ein Tipp auf einen Raum
+     öffnet das Raum-Blatt (Jetzt · Heizplan · Verlauf). Alles zum Einstellen steht in 12cc2-n2-fh-einstellungen.js.
+     Die Wärme je Raum kommt aus dem Backend (kern/waerme_logic.py) und ist geschätzt, deshalb immer mit „≈“. */
   _n2FhAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit; }
-  _n2FhRaum(rooms) {
-    const st = rooms.map((r) => ({ r, s: this._rkState(r) })), gew = st.find((x) => x.r.id === this._n2FhR);
-    if (gew) return gew;
-    return st.find((x) => x.s.anyOpen) || st.find((x) => x.r.mode === "heizung_pausiert") || st.find((x) => x.s.heating) || st[0];
+  static FH_BILD = { wohnen: "wohnen", esszimmer: "wohnen", wintergarten: "wohnen", schlafen: "schlafen", bad: "bad", kind: "kind", kueche: "kueche", buero: "buero", flur: "flur", hwr: "keller", werkstatt: "keller", dachboden: "raum", fitness: "raum", garage: "garage", carport: "garage" };
+  /* Raumbild: eigenes Foto, sonst das 3D-Bild aus „Räume“ nach Zustand (offen, heizt, Abend) */
+  _n2FhBild(r, ruhig) {
+    const L = this._cfg.layout || {}, foto = (L.photos || {})[r.id]; if (foto) return foto;
+    const s = this._rkState(r), ra = this._raZu && this._raZu(r.id), T = this.constructor.FH_BILD, eigen = (L.rtype || {})[r.id];
+    const b = eigen ? T[eigen] || "raum" : ra && ra.bild && ra.bild !== "aussen" && ra.bild !== "raum" ? ra.bild : T[this._rkType(r)] || "raum";
+    return `/fenster_heizung_static/img/raum/${b}${ruhig ? "" : s.anyOpen ? "-auf" : s.heating ? "-heizt" : s.night ? "-an" : ""}.webp?v=1`;
   }
+  /* Wärme je Raum, höchstens jede Minute neu */
+  _fhwLade() {
+    const W = this._fhW || (this._fhW = { ts: 0, d: null }); if (Date.now() - W.ts < 60000 || !this._hass) return W.d;
+    W.ts = Date.now();
+    this._hass.callWS({ type: "fenster_heizung/waerme_get" }).then((x) => { const neu = JSON.stringify(x && x.raeume) !== JSON.stringify(W.d); W.d = (x && x.raeume) || {}; if (neu && !this._stOpen && (this._tmOn() || this._mdActive() === "fh")) this._render(); }).catch(() => { /* älteres Backend: ohne Wärme */ });
+    return W.d;
+  }
+  _fhwSumme(rooms) {
+    const D = this._fhwLade(); if (!D) return null;
+    const R = rooms.map((r) => ({ r, w: D[r.id] })).filter((x) => x.w); if (!R.length) return null;
+    const g = R.map((x) => x.w.gestern_bis).filter((v) => v != null), T = R[0].w.tage.map(([d], i) => { const Z = R.map((x) => x.w.tage[i]).filter((z) => z && z[1] != null), a = Z.map((z) => z[2]).filter((v) => v != null); return { d, kwh: Z.length ? Z.reduce((s, z) => s + z[1], 0) : null, t: a.length ? a.reduce((s, v) => s + v, 0) / a.length : null }; });
+    return { R, heute: R.reduce((s, x) => s + x.w.heute, 0), gestern: g.length ? g.reduce((s, v) => s + v, 0) : null, tage: T };
+  }
+
+  /* ---- Heizplan heute als Band 0–24 Uhr: jede Stufe mit ihrer Temperatur */
   _n2FhPlan(s) {
-    /* Heizplan heute als Band 0–24 Uhr: jede Stufe mit ihrer Temperatur */
-    if (!s.planOn || !(s.pts || []).length) return `<div class="mut sm">Für diesen Raum ist kein Heizplan eingeschaltet. Der Plan steht in den Raumeinstellungen.</div>`;
+    if (!(s.pts || []).length) return `<div class="mut sm">Für diesen Raum gibt es noch keinen Heizplan.</div>`;
     const d = s.today * 1440, pts = [...s.pts].sort((a, b) => a.w - b.w), vor = [...pts].reverse().find((p) => p.w <= d) || pts[pts.length - 1];
     const heute = pts.filter((p) => p.w > d && p.w < d + 1440), stufen = [{ m: 0, t: vor.t }, ...heute.map((p) => ({ m: p.w - d, t: p.t }))];
     const lo = Math.min(...stufen.map((x) => x.t)), hi = Math.max(...stufen.map((x) => x.t)), col = (t) => (hi - lo < 0.1 ? "#2dd4bf" : `color-mix(in srgb, #fb923c ${Math.round((t - lo) / (hi - lo) * 100)}%, #60a5fa)`);
     const jetzt = s.now - d, segs = stufen.map((x, i) => { const bis = i + 1 < stufen.length ? stufen[i + 1].m : 1440; return `<i style="left:${x.m / 14.4}%;width:${(bis - x.m) / 14.4}%;background:${col(x.t)}" title="${fmtT(x.m)}–${fmtT(bis % 1440)} · ${num(x.t, 1)} °C"><b>${num(x.t, 1)}°</b></i>`; }).join("");
-    const liste = stufen.map((x) => `<span><time>${fmtT(x.m)}</time> ${num(x.t, 1)} °C</span>`).join("");
-    return `<div class="n2fhp" role="img" aria-label="Heizplan heute: ${stufen.map((x) => `${fmtT(x.m)} ${num(x.t, 1)} Grad`).join(", ")}">${segs}${jetzt >= 0 && jetzt < 1440 ? `<em style="left:${jetzt / 14.4}%"></em>` : ""}</div>
-      <div class="n2fhs" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div><div class="n2fhl">${liste}</div>`;
+    return `<div class="n2fhp${s.planOn ? "" : " aus"}" role="img" aria-label="Heizplan heute: ${stufen.map((x) => `${fmtT(x.m)} ${num(x.t, 1)} Grad`).join(", ")}">${segs}${jetzt >= 0 && jetzt < 1440 ? `<em style="left:${jetzt / 14.4}%"></em>` : ""}</div>
+      <div class="n2fhs" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div><div class="n2fhl">${stufen.map((x) => `<span><time>${fmtT(x.m)}</time> ${num(x.t, 1)} °C</span>`).join("")}</div>`;
   }
-  _n2FhBericht(adm) {
-    /* Heizer-Bericht: letzte 7 Tage als Säulen (Netz + PV), je Raum heutige Heizenergie und Tasten zum Tagesbericht */
-    const rs = this._htrRooms(); if (!rs.length) return "";
-    const today = this._isoDay(0), days = Array.from({ length: 7 }, (_, i) => this._isoDay(i - 6)), wd = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
-    const kw = (r, iso) => (iso === today ? Number(r.htr.heute_kwh) || 0 : r.htr.verlauf && r.htr.verlauf[iso] ? Number(r.htr.verlauf[iso][0]) || 0 : 0), pvd = (r, iso) => (iso === today ? Number(r.htr.heute_pv_kwh) || 0 : r.htr.verlauf && r.htr.verlauf[iso] ? Number(r.htr.verlauf[iso][1]) || 0 : 0);
-    const tot = days.map((d) => rs.reduce((a, r) => a + kw(r, d), 0)), pv = days.map((d) => rs.reduce((a, r) => a + pvd(r, d), 0)), mx = Math.max(0.1, ...tot), sum = tot.reduce((a, b) => a + b, 0), pvs = pv.reduce((a, b) => a + b, 0);
-    const bars = days.map((d, i) => `<div class="n2fhb" title="${wd(d)} · ${num(tot[i], 1)} kWh, davon ${num(pv[i], 1)} kWh PV"><span class="n2fhbs"><i class="pv" style="height:${pv[i] / mx * 100}%"></i><i class="ne" style="height:${Math.max(0, tot[i] - pv[i]) / mx * 100}%"></i></span><em>${d === today ? "heute" : wd(d)}</em></div>`).join("");
-    const rows = rs.map((r) => `<div class="n2fhz"><span class="n2fhzn"><i style="background:${r.color}"></i>${esc(r.name)}</span><span>${num(Number(r.htr.heute_kwh) || 0, 1)} kWh heute</span><button class="lnk" data-act="hrep" data-id="${esc(r.id)}">Tagesbericht ›</button></div>`).join("");
-    return `<sw-karte slot="details" titel="Heizer-Bericht · 7 Tage"><button slot="aktion" class="lnk" data-act="hrepall">Alle Räume ›</button>
-      <div class="n2fhbz"><b>${num(sum, 1)}</b> kWh gesamt${pvs > 0 ? ` · <b>${num(pvs, 1)}</b> kWh davon aus PV (${Math.round(pvs / Math.max(0.01, sum) * 100)} %)` : ""}</div>
-      <div class="n2fhbd" role="img" aria-label="Heizenergie der letzten 7 Tage: ${days.map((d, i) => `${wd(d)} ${num(tot[i], 1)} kWh`).join(", ")}">${bars}</div>
-      <div class="n2fhlg"><span><i class="pv"></i>PV-Überschuss</span><span><i class="ne"></i>Netz</span></div>${rows}</sw-karte>`;
+
+  /* ---- Block 1: Anwesenheit */
+  _fhpAnw() {
+    const p = this._pres(), adm = this._admin(), P = this._ortPersons().filter((x) => !p.persons.length || p.persons.includes(x.id));
+    const temp = `${num(p.temp, 1).replace(",0", "")} °C`, T = p.mode === "vacation" && p.effective === "home" ? `Urlaub geplant: ${this._fmtD(p.from)} bis ${this._fmtD(p.to)}` : p.mode === "vacation" ? `Bis ${this._fmtD(p.to)} auf ${temp} abgesenkt` : p.mode === "away" ? `Alle Räume auf ${temp} abgesenkt`
+      : p.cal ? "Belegung nach Kalender" : p.auto ? `Von selbst abwesend, wenn alle ${p.away_after} Minuten weg sind` : "";
+    const wer = P.length ? P.map((x) => `<span class="fhper${x.home ? " da" : ""}"><i></i>${esc(x.name)}${x.home ? "" : x.unavailable && !x.tr.length ? " · keine Ortung" : x.dist != null ? ` · ${this._ortFmtD(x.dist)}` : " · unterwegs"}</span>`).join("") : "";
+    return `<div class="fhanw" slot="bilanz"><div class="fhmo" role="group" aria-label="Anwesenheit">${[["home", "house", "Zu Hause"], ["away", "key", "Abwesend"], ["vacation", "vacation", "Urlaub"]].map(([k, i, l]) => `<button class="${p.mode === k ? "on" : ""}" aria-pressed="${p.mode === k}" data-act="pm" data-k="${k}" ${adm ? "" : "disabled"}>${this._gx(i, 20) || ""}${l}</button>`).join("")}</div><div class="fhanwt">${wer}${T ? `<small>${esc(T)}</small>` : ""}</div></div>`;
   }
-  _n2FhEntf() {
-    /* Luftentfeuchter: eigene Karte mit allen Geräten (Standort, Tank, Warum), statt im Raumbild versteckt */
-    const L = this._lfDevs(); if (!L.length) return "";
-    return `<sw-karte slot="details" titel="Luftentfeuchter · ${L.length}"><div class="n2fhe">${L.map((d) => this._lfBox1(d)).join("")}</div></sw-karte>`;
+
+  /* ---- Block 3: Jetzt wichtig – höchstens eine Zeile, der Rest auf Tipp. Reihenfolge = Dringlichkeit */
+  _fhpWichtig(S) {
+    const Z = [], o = this._out(), need = ventMin(o.t), rm = (r) => `data-act="fhraum" data-id="${esc(r.id)}"`, drau = o.t != null ? `Bei ${num(o.t, 0).replace("-", "−")} °C draußen` : "Jetzt";
+    const plus = (c, g, t, u, act, knopf) => Z.push({ c, g, t, u, act, knopf });
+    S.filter((x) => x.s.cur != null && x.s.cur < 8).forEach((x) => plus("schlecht", "frost", `${esc(x.r.name)}: nur ${num(x.s.cur, 1)} °C`, "Frostgefahr für Rohre und Heizkörper", rm(x.r), "Ansehen"));
+    S.forEach((x) => { const a = this._airData(x.r); if (a && a.lvl === 2 && !a.open) plus("schlecht", "humidity", `${esc(x.r.name)}: Schimmelgefahr an kalten Wänden`, a.dry ? `Jetzt ${need} Minuten weit lüften, Möbel von der Außenwand abrücken` : "Draußen ist es feuchter, lüften hilft kaum. Etwas wärmer heizen oder entfeuchten.", rm(x.r), "Ansehen"); });
+    S.filter((x) => x.s.anyOpen && Date.now() >= x.s.since + need * 60000).forEach((x) => plus("info", "windowOpen", `${esc(x.r.name)}: genug gelüftet, Fenster schließen`, `${drau} reichen ${need} Minuten.${x.r.mode === "heizung_pausiert" ? " Danach heizt der Raum von selbst weiter." : ""}`, rm(x.r), "Warum?"));
+    S.filter((x) => x.r.rtAlt || x.s.rt.fail || x.s.rt.missing).forEach((x) => plus("warnung", "sensor", `${esc(x.r.name)}: Temperaturfühler meldet sich nicht`, "Das Thermostat regelt so lange allein. Bitte Batterie prüfen.", rm(x.r), "Ansehen"));
+    this._lfDevs().forEach((d) => { const L = d.S.live || {}, A = d.S.ask || {}, ort = !d.S.loc || A.phase === "open" || A.phase === "missed"; if (ort) plus("info", "dehumid", `${esc(d.name)}: Wo steht er heute?`, d.S.loc ? `Gestern stand er in ${esc(this._lfRoomName(d.S.loc) || "einem anderen Raum")}` : "Ohne Standort bleibt er aus", `data-act="lfxloc" data-d="${esc(d.id)}"`, "Bestätigen"); else if (L.full) plus("warnung", "dehumid", `${esc(d.name)}: Tank ist voll`, "Er läuft erst nach dem Leeren weiter", `data-act="lfrk" data-id="${esc(d.S.loc)}" data-d="${esc(d.id)}"`, "Ansehen"); });
+    const L = this._koLuft(S.map((x) => x.r)).filter((x) => x.lohnt && !x.offen && x.rh >= 60); if (L.length) plus("info", "window", `Lüften lohnt in ${L.length === 1 ? esc(L[0].r.name) : `${L.length} Räumen`}`, `${L[0].min} Minuten weit öffnen reichen. ${L.slice(0, 3).map((x) => `${esc(x.r.name)} ${num(x.rh, 0)} %`).join(", ")}`, L.length === 1 ? rm(L[0].r) : "", "Ansehen");
+    const alt = S.map((x) => ({ r: x.r, a: this._airData(x.r) ? null : this._airLite(x.r) })).filter((x) => x.a && x.a.due && !x.a.open); if (alt.length) plus("info", "window", `${alt.length === 1 ? esc(alt[0].r.name) : `${alt.length} Räume`} länger nicht gelüftet`, `${drau} reichen ${need} Minuten`, alt.length === 1 ? rm(alt[0].r) : "", "Ansehen");
+    if (this._sum().active) plus("info", "sun", "Sommermodus: Die Heizpläne ruhen", this._sum().out != null ? `Gerade ${num(this._sum().out, 1)} °C draußen` : "", this._admin() ? `data-act="fhxopen" data-k="wet"` : "", "Einstellen");
+    const D = this._n2SchabloneAn() ? this._pnStand() : null, b = D && D.bereit && !D.stopp ? D.bloecke.filter((x) => x.zeile === "heizung" && x.e > Date.now() / 1000).sort((x, y) => x.s - y.s)[0] : null;
+    if (b) plus("akzent", "schedule", `Im Hausplan: ${esc(b.titel)}`, `${this._pnLos(b) ? "läuft " : ""}${this._pnZeit(b)} Uhr · ${b.frei ? "der Plan steuert" : "nur Vorschlag"}`, `data-act="n2pnw" data-k="${esc(b.id)}"`, "Warum?");
+    const w = this._wxAdj(); if (w && w.d) plus("info", w.fr ? "frost" : "sun", `Ziel gerade ${num(Math.abs(w.d), 1).replace(",0", "")} °C ${w.d > 0 ? "wärmer" : "kühler"}`, `Anpassung ans Wetter: ${esc(w.why)}`, this._admin() ? `data-act="fhxopen" data-k="wet"` : "", "Einstellen");
+    if (!Z.length) return "";
+    const auf = !!this._fhMehr && Z.length > 1, zeile = (z, i) => `<div class="fhw1" style="--c:var(--sw-${z.c})">${this._gx(z.g, 34) || ""}<span><b>${z.t}</b>${z.u ? `<small>${z.u}</small>` : ""}</span>${z.act ? `<button class="pillbtn" ${z.act}>${z.knopf}</button>` : ""}${i === 0 && Z.length > 1 ? `<button class="lnk" data-act="fhmehr" aria-expanded="${auf}">${auf ? "Weniger" : `${Z.length - 1} ${Z.length === 2 ? "weiterer" : "weitere"} ›`}</button>` : ""}</div>`;
+    return `<section class="card fhwi" slot="bilanz" aria-label="Jetzt wichtig">${(auf ? Z : Z.slice(0, 1)).map(zeile).join("")}</section>`;
   }
+
+  /* ---- Block 4: Räume */
+  _fhpRaum(r, s, zeile) {
+    const id = esc(r.id), t = s.cur != null ? `${num(s.cur, 1)}°` : "–", ziel = s.ziel != null && !s.thOff ? `Ziel ${num(s.ziel, 1).replace(",0", "")}°` : s.thOff ? "aus" : "", lab = `${r.name}: ${t} Grad, ${ziel}, ${s.lab}`;
+    if (zeile) return `<button class="fhrz" data-act="fhraum" data-id="${id}" style="--c:${s.col}" aria-label="${esc(lab)}"><span class="fhrzb" style="background-image:url('${esc(this._n2FhBild(r))}')"></span><span class="fhrzt"><b>${esc(r.name)}</b><small><i></i>${esc(s.lab)}</small></span><span class="fhrzw"><b>${t}</b><small>${ziel}</small></span></button>`;
+    const nx = s.pts.length && s.planOn ? nextPt(s.pts, s.now) : null, morgen = nx && !(nx.w % 10080 >= s.today * 1440 && nx.w < (s.today + 1) * 1440);
+    const band = s.pts.length ? `<span class="fhrb${s.planOn ? "" : " aus"}">${segs(s.pts, s.today).map((g) => `<i style="flex:${g.e - g.s};background:${this._rkCol(g.t, s.lo, s.hi)}"></i>`).join("")}<em style="left:${(s.now % 1440 / 14.4).toFixed(2)}%"></em></span>` : "";
+    return `<button class="fhrk" data-act="fhraum" data-id="${id}" style="--c:${s.col}" aria-label="${esc(lab)}"><span class="fhrkb" style="background-image:url('${esc(this._n2FhBild(r))}')"><span class="fhch"><i></i>${esc(s.lab)}</span><b>${esc(r.name)}</b></span>
+      <span class="fhrkt"><span class="fhrkw"><b>${t}</b><small>${ziel}</small><em>${s.hum != null ? `${num(s.hum, 0)} %` : ""}</em></span>${band}<small>${nx ? `ab ${morgen ? "morgen " : ""}${fmtT(nx.w % 1440)} <b>${num(nx.t, 1).replace(",0", "")}°</b>` : s.pts.length ? (s.away ? "Heizplan ruht: abwesend" : s.summer ? "Heizplan ruht: Sommer" : "Heizplan ausgeschaltet") : "ohne Heizplan"}</small></span></button>`;
+  }
+  _fhpRaeume(S) {
+    const zeile = this._fhxSchmal() || this._view() === "compact", raster = (L) => `<div class="${zeile ? "fhrzl" : `fhrg${L.length === 4 ? " v4" : ""}`}">${L.map((x) => this._fhpRaum(x.r, x.s, zeile)).join("")}</div>`;
+    const G = (this._cfg.layout.groups || []).filter((g) => g && g.name), zu = this._collapsed();
+    if (!G.length) return raster(S) + this._msSection();
+    const drin = new Set(G.flatMap((g) => g.rooms || [])), L = G.map((g) => ({ ...g, m: S.filter((x) => (g.rooms || []).includes(x.r.id)) })), rest = S.filter((x) => !drin.has(x.r.id)); if (rest.length) L.push({ id: "_rest", name: "Weitere Räume", m: rest });
+    return L.filter((g) => g.m.length).map((g) => { const auf = !zu.has(g.id), offen = g.m.filter((x) => x.s.anyOpen).length, heizt = g.m.filter((x) => x.s.heating).length; return `<section class="fhgr"><button class="fhgk" data-act="gtog" data-g="${esc(g.id)}" aria-expanded="${auf}">${ic(g.icon || "layers", 18)}<b>${esc(g.name)}</b><small>${[`${g.m.length} ${g.m.length === 1 ? "Raum" : "Räume"}`, heizt ? `${heizt} ${heizt === 1 ? "heizt" : "heizen"}` : "", offen ? `${offen}× Fenster offen` : ""].filter(Boolean).join(" · ")}</small>${ic("chev", 16)}</button>${auf ? raster(g.m) : ""}</section>`; }).join("") + this._msSection();
+  }
+
+  /* ---- Block 5: Geräte (nur wenn vorhanden) */
+  _fhpGeraete(rooms) {
+    const Z = [], z = (g, act, t, u, c = "") => Z.push(`<button class="fhgz" ${act}>${g}<span><b>${t}</b><small${c ? ` style="color:var(--sw-${c})"` : ""}>${u}</small></span>${ic("chev", 16)}</button>`);
+    this._lfDevs().forEach((d) => { const L = d.S.live || {}, [k, t] = this._lfState(L), fill = L.fill != null ? Math.min(100, Math.round(L.fill * 100)) : null, ort = d.S.loc ? this._lfRoomName(d.S.loc) : "";
+      z(this._gx("dehumid", 38, { lvl: fill != null ? fill : L.full ? 100 : 30, on: k === "run" }), d.S.loc ? `data-act="lfrk" data-id="${esc(d.S.loc)}" data-d="${esc(d.id)}"` : `data-act="lfxloc" data-d="${esc(d.id)}"`, esc(d.name), [ort ? esc(ort) : "ohne Standort", esc(t), fill != null ? `Tank ${fill} %` : L.full ? "Tank voll" : "", L.today_min ? `heute ${hmin(L.today_min)}` : ""].filter(Boolean).join(" · ")); });
+    this._htrRooms().filter((r) => rooms.some((x) => x.id === r.id)).forEach((r) => { const h = r.htr, [lab] = HTR[h.status] || HTR.aus, on = htrOn(h) && h.watt_now > 0;
+      z(this._gx("heater", 38, { stage: on ? Math.min(3, h.stufe || 2) : 0, on }), `data-act="rkhtr" data-id="${esc(r.id)}"`, esc(this._ehName ? this._ehName(r) : "Elektroheizer"), [esc(r.name), on ? `läuft mit ${wfmt(h.watt_now)}` : esc(lab), h.heute_kwh > 0 ? `${num(h.heute_kwh, 1)} kWh heute` : ""].filter(Boolean).join(" · ")); });
+    return Z.length ? `<sw-karte titel="Geräte" class="fhge">${Z.join("")}</sw-karte>` : "";
+  }
+
+  /* ---- Block 6: Auswertung */
+  _fhpAusw(o, W) {
+    const T = [["w", "Wärme"], ["e", "Ersparnis"], ...(this._htrRooms().length ? [["h", "Heizer"]] : []), ["v", "Verlauf"]], tab = T.some((x) => x[0] === this._fhTab) ? this._fhTab : "w";
+    const kopf = `<span class="rasg fhtab" slot="aktion" role="group" aria-label="Auswertung">${T.map(([k, t]) => `<button class="${k === tab ? "on" : ""}" aria-pressed="${k === tab}" data-act="fhtabw" data-k="${k}">${t}</button>`).join("")}</span>`;
+    const h = tab === "w" ? this._fhpWaerme(W) : tab === "e" ? this._fhpSpar(o) : tab === "h" ? this._fhpHeizer() : this._fhpVerlauf();
+    return `<sw-karte titel="Auswertung" class="fhau">${kopf}${h}</sw-karte>`;
+  }
+  /* 14 Tage Wärme als Balken, dazu die Außentemperatur als Linie (auch im Tablet-Modus) */
+  _fhwBalken(W) {
+    const N = [...W.tage, { d: this._isoDay(0), kwh: W.heute, t: this._out().t, heute: true }], da = N.filter((x) => x.kwh != null), mx = Math.max(0.5, ...da.map((x) => x.kwh)), Ts = N.map((x) => x.t).filter((v) => v != null), lo = Math.min(...Ts, 0) - 1, hi = Math.max(...Ts, 0) + 1, tg = (d) => new Date(d + "T12:00").toLocaleDateString("de-DE", { day: "numeric", month: "numeric" });
+    const P = N.map((x, i) => (x.t == null ? null : [(i + 0.5) / N.length * 100, 92 - (x.t - lo) / (hi - lo) * 80])).filter(Boolean), linie = P.length > 1 ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${P.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}" vector-effect="non-scaling-stroke"/></svg>` : "";
+    return { da, h: `<div class="fhwb" role="img" aria-label="Geschätzte Wärme je Tag: ${da.map((x) => `${x.heute ? "heute bisher" : tg(x.d)} ${num(x.kwh, 1)} Kilowattstunden${x.t != null ? ` bei ${num(x.t, 0)} Grad` : ""}`).join(", ")}">${N.map((x) => `<i class="${x.heute ? "h" : ""}${x.kwh == null ? " l" : ""}" style="height:${x.kwh == null ? 100 : Math.max(2, x.kwh / mx * 100).toFixed(0)}%" title="${x.heute ? "heute bisher" : tg(x.d)}: ${x.kwh == null ? "noch nicht gezählt" : `≈ ${num(x.kwh, 1)} kWh`}${x.t != null ? `, ${num(x.t, 0)} °C draußen` : ""}"></i>`).join("")}${linie}</div>
+      <div class="fhwx" aria-hidden="true"><span>${tg(N[0].d)}</span><span><i class="k"></i>bis ${num(mx, 1)} kWh${Ts.length ? ` <i class="t"></i>${num(Math.min(...Ts), 0).replace("-", "−")} bis ${num(Math.max(...Ts), 0).replace("-", "−")} °C draußen` : ""}</span><span>heute</span></div>` };
+  }
+  _fhpWaerme(W) {
+    if (!W) return `<div class="n2leer">Die Wärme je Raum wird gerade geladen.</div>`;
+    const { da, h } = this._fhwBalken(W);
+    const R = [...W.R].sort((a, b) => b.w.heute - a.w.heute), rm = Math.max(0.05, ...R.map((x) => x.w.heute));
+    return `${h}${da.length < 2 ? `<p class="mut sm">Gezählt wird ab heute. Der Vergleich wächst Tag für Tag.</p>` : ""}
+      <h4 class="fhh">Heute je Raum</h4>${R.map(({ r, w }) => `<div class="kobk"><span>${esc(r.name)}</span><b>≈ ${num(w.heute, 1)} kWh</b><i><u style="width:${Math.max(w.heute > 0 ? 2 : 0, w.heute / rm * 100).toFixed(0)}%;--f:var(--sw-fuell-warnung,var(--sw-warnung))"></u></i></div>`).join("")}
+      <p class="mut sm">Geschätzt aus Ventilöffnung, Raumgröße und Außentemperatur.</p>`;
+  }
+  _fhpSpar(o) {
+    const { amt, F } = o, K = [["Dieser Monat", "month"], ["Dieses Jahr", "year"], ["Insgesamt", "total"]];
+    return `<div class="fhsp">${K.map(([t, k]) => `<div><small>${t}</small><b>≈ ${num(amt(k), amt(k) < 10 ? 1 : 0)}</b><span>${unitOf(F)} ${esc(String(F.label).replace(/^(m³|l|kg|kWh)\s*/, ""))}</span></div>`).join("")}</div><p class="mut sm">So viel haben die Fensterpausen ungefähr gespart. Es ist eine grobe Schätzung, die echte Ersparnis liegt meist etwas darunter.</p>`;
+  }
+  _fhpHeizer() {
+    const rs = this._htrRooms(), today = this._isoDay(0), days = Array.from({ length: 7 }, (_, i) => this._isoDay(i - 6)), wd = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
+    const kw = (r, iso, i, k) => (iso === today ? Number(r.htr[k]) || 0 : r.htr.verlauf && r.htr.verlauf[iso] ? Number(r.htr.verlauf[iso][i]) || 0 : 0);
+    const tot = days.map((d) => rs.reduce((a, r) => a + kw(r, d, 0, "heute_kwh"), 0)), pv = days.map((d) => rs.reduce((a, r) => a + kw(r, d, 1, "heute_pv_kwh"), 0)), mx = Math.max(0.1, ...tot), sum = tot.reduce((a, b) => a + b, 0), pvs = pv.reduce((a, b) => a + b, 0);
+    return `<div class="n2fhbz"><b>${num(sum, 1)}</b> kWh in 7 Tagen${pvs > 0 ? ` · <b>${num(pvs, 1)}</b> kWh davon aus Sonne (${Math.round(pvs / Math.max(0.01, sum) * 100)} %)` : ""}</div>
+      <div class="n2fhbd" role="img" aria-label="Heizenergie der letzten 7 Tage: ${days.map((d, i) => `${wd(d)} ${num(tot[i], 1)} kWh`).join(", ")}">${days.map((d, i) => `<div class="n2fhb" title="${wd(d)} · ${num(tot[i], 1)} kWh, davon ${num(pv[i], 1)} kWh Sonne"><span class="n2fhbs"><i class="pv" style="height:${pv[i] / mx * 100}%"></i><i class="ne" style="height:${Math.max(0, tot[i] - pv[i]) / mx * 100}%"></i></span><em>${d === today ? "heute" : wd(d)}</em></div>`).join("")}</div>
+      <div class="n2fhlg"><span><i class="pv"></i>Sonne</span><span><i class="ne"></i>Netz</span></div>${rs.map((r) => `<div class="n2fhz"><span class="n2fhzn"><i style="background:${r.color}"></i>${esc(r.name)}</span><span>${num(Number(r.htr.heute_kwh) || 0, 1)} kWh heute</span><button class="lnk" data-act="hrep" data-id="${esc(r.id)}">Tagesbericht ›</button></div>`).join("")}${rs.length > 1 ? `<button class="lnk fhvl" data-act="hrepall">Alle Heizer im Vergleich ›</button>` : ""}`;
+  }
+  _fhpVerlauf() {
+    const L = this._n2PeBuendel(this._n2PeHeute("fh"));
+    return `${L.length ? `<div class="n2pel eng">${L.slice(0, 6).map((e) => this._n2PeZeile(e)).join("")}</div>` : `<div class="mut sm">Heute hat die Heizung noch nichts von selbst geschaltet.</div>`}<button class="lnk fhvl" data-act="n2pev" data-k="fh">Die letzten 30 Tage ›</button>`;
+  }
+
+  /* ---- Seite */
   _n2FhPage(o) {
-    const { rooms, sum, amt, F, paused, adm } = o, J = (x) => esc(JSON.stringify(x));
-    const S = rooms.map((r) => ({ r, s: this._rkState(r) })), offen = S.filter((x) => x.s.anyOpen), heizt = S.filter((x) => x.s.heating);
+    const { rooms, adm } = o, J = (x) => esc(JSON.stringify(x)), my = this._my(), zeig = (k) => !(my.on && my.hb.includes(k));
+    const S = rooms.map((r) => ({ r, s: this._rkState(r) })), offen = S.filter((x) => x.s.anyOpen), heizt = S.filter((x) => x.s.heating), W = this._fhwSumme(rooms), nm = (L) => L.map((x) => x.r.name).slice(0, 2).join(", ") + (L.length > 2 ? " …" : "");
     const bil = [
-      { titel: `Heute gespart`, wert: num(amt("day"), 2), einheit: F.label, art: "gut", vergleich: `Monat ${num(amt("month"), 1)} · Jahr ${num(amt("year"), 0)} ${unitOf(F)}` },
-      { titel: "Pausiert heute", wert: num(sum("day", "min")), einheit: "Min.", art: "info", vergleich: `${paused} von ${rooms.length} ${rooms.length === 1 ? "Raum" : "Räumen"} gerade pausiert` },
-      { titel: "Fenster offen", wert: String(offen.length), einheit: "", art: offen.length ? "warnung" : "gut", vergleich: offen.length ? offen.map((x) => x.r.name).slice(0, 2).join(", ") + (offen.length > 2 ? " …" : "") : "alle zu" },
-      { titel: "Wärme heute", wert: num(sum("day", "kwh"), 1), einheit: "kWh", art: "warnung", vergleich: heizt.length ? `${heizt.length} ${heizt.length === 1 ? "Raum heizt" : "Räume heizen"} gerade` : "kein Raum heizt gerade" },
+      { titel: "Fenster offen", wert: String(offen.length), einheit: "", art: offen.length ? "info" : "gut", vergleich: offen.length ? nm(offen) : "alle zu" },
+      { titel: "Heizt gerade", wert: String(heizt.length), einheit: this._fhxSchmal() ? "" : `von ${rooms.length} ${rooms.length === 1 ? "Raum" : "Räumen"}`, art: heizt.length ? "warnung" : "gut", vergleich: heizt.length ? nm(heizt) : "alle warm genug" },
+      { titel: "Wärme heute", wert: W ? `≈ ${num(W.heute, 1)}` : "–", einheit: "kWh", art: "warnung", vergleich: W && W.gestern != null ? `gestern bis jetzt ${num(W.gestern, 1)}` : "geschätzt" },
     ];
-    const satz = offen.length ? `${offen.length === 1 ? `${offen[0].r.name}: Fenster offen` : `${offen.length} Räume mit offenem Fenster`} – ${offen.some((x) => x.r.mode === "heizung_pausiert") ? "die Heizung pausiert dort" : "Heizung prüft gleich"}. Heute ${num(amt("day"), 2)} ${F.label} gespart.`
-      : `Alle Fenster zu, ${rooms.length} ${rooms.length === 1 ? "Raum regelt" : "Räume regeln"} normal. Heute ${num(amt("day"), 2)} ${F.label} gespart.`;
-    /* Warum gerade so? – ein Raum, Wahl über Chips */
-    const W = this._n2FhRaum(rooms), zl = W ? (() => { let h = this._zlHtml(W.r); const i = h.lastIndexOf('<div class="lsec">'); if (i > 0) h = h.slice(0, i); return h.replace(/^<div class="lsec">[^]*?<\/div>/, ""); })() : "";
-    const chips = rooms.map((r) => `<button class="n2fhc${W && W.r.id === r.id ? " on" : ""}" data-act="fhwahl" data-k="${esc(r.id)}" aria-pressed="${W && W.r.id === r.id}">${esc(r.name)}</button>`).join("");
-    const warum = W ? `<sw-karte slot="details" titel="Zeitleiste · ${esc(W.r.name)}"><button slot="aktion" class="lnk" data-act="why" data-id="${esc(W.r.id)}">Alle Gründe ›</button><div class="n2fhcs" role="group" aria-label="Raum wählen">${chips}</div>${zl || `<div class="mut sm">Die Zeitleiste gibt es mit den neuen Raumkarten.</div>`}</sw-karte>` : "";
-    const plan = W ? `<sw-karte slot="details" titel="Heizplan heute · ${esc(W.r.name)}">${adm ? `<button slot="aktion" class="lnk" data-act="plan" data-id="${esc(W.r.id)}">Wochenplan ›</button>` : ""}${this._n2FhPlan(W.s)}</sw-karte>` : "";
-    const cr = [...rooms].sort((a, b) => a.ci - b.ci);
-    const chart = `<sw-karte slot="details" titel="Pausenzeit pro Tag · letzte 14 Tage" style="grid-column:1/-1">${this._chart(cr)}<div class="legend">${cr.map((r) => `<span><i style="background:${r.color}"></i>${esc(r.name)}</span>`).join("")}</div></sw-karte>`;
-    let tipp = "";
-    const lang = offen.find((x) => Date.now() >= x.s.since + ventMin(this._out().t) * 60000);
-    if (lang) tipp = `${lang.r.name}: ${ventMin(this._out().t)} Minuten Lüften reichen bei ${this._out().t != null ? num(this._out().t, 0) + " °C draußen" : "dieser Außentemperatur"} – jetzt schließen spart Wärme.`;
-    else if (!offen.length && this._out().t != null && this._out().t < 5) tipp = `Bei ${num(this._out().t, 0)} °C draußen reichen ${ventMin(this._out().t)} Minuten Stoßlüften – kurz und weit öffnen statt kippen.`;
-    const verb = this._n2Verbunden([["wx", "weather", "liefert"], ["lu", "fan", "nutzt"], ["en", "energyMix", "liefert"], ["wp", "heatpump", "nutzt"], ["sf", "smoke", ""], ["ra", "flat", "legt die Räume an"]]);
-    const pres = this._presenceCard(), pv = this._pvBlock();
-    return `<sw-modulseite class="n2fh" modul="fh" symbol="radiator" titel="Fenster &amp; Heizung" satz="${esc(satz)}" ${adm ? `einstellungen data-n2act="mdst"` : ""}>
-      <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
-      <sw-karte titel="Räume · ${rooms.length}"><div class="n2fhr">${this._lfLocCard()}${this._groupsHtml(rooms)}</div></sw-karte>
-      ${this._koPlan("fh", 'slot="bilanz"')}${this._koLueften(rooms)}${this._koVorheizen(rooms)}${warum}${plan}${this._n2FhEntf()}${this._n2FhBericht(adm)}${chart}
-      ${this._n2PeModul("fh")}${pres ? `<div slot="seite" class="n2fhk">${pres}</div>` : ""}${pv ? `<div slot="seite" class="n2fhk">${pv}</div>` : ""}
-      ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
-      ${tipp ? `<sw-tipp slot="seite">${esc(tipp)}</sw-tipp>` : ""}
+    const p = this._pres(), satz = offen.length ? `${offen.length === 1 ? `${offen[0].r.name}: Fenster offen` : `${offen.length} Räume mit offenem Fenster`}, ${offen.some((x) => x.r.mode === "heizung_pausiert") ? "die Heizung pausiert dort" : "die Heizung prüft gleich"}.`
+      : (p.effective ?? p.mode) !== "home" ? "Niemand da, alle Räume sind abgesenkt." : heizt.length ? `Alle Fenster zu, ${heizt.length} ${heizt.length === 1 ? "Raum heizt" : "Räume heizen"}.` : "Alle Fenster zu, alle Räume sind warm genug.";
+    const ger = zeig("pv") ? this._fhpGeraete(rooms) : "", aus = zeig("chart") ? this._fhpAusw(o, W) : "";
+    return `<sw-modulseite class="n2fh" modul="fh" symbol="radiator" titel="Fenster &amp; Heizung" satz="${esc(satz)}" breitbild einstellungen data-n2act="fhset">
+      ${zeig("presence") ? this._fhpAnw() : ""}${zeig("tiles") ? `<sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>` : ""}${this._fhpWichtig(S)}
+      <sw-karte titel="Räume · ${rooms.length}" class="fhrm">${this._fhpRaeume(S)}</sw-karte>
+      ${ger || aus ? `<div class="fhpg${ger && aus ? " zwei" : ""}">${ger}${aus}</div>` : ""}
     </sw-modulseite>`;
+  }
+
+  /* ---- Raum-Blatt: Jetzt · Heizplan · Verlauf */
+  _fhrAuf(id, tab = "j") { this._modal = { type: "fhr", id, tab, day: this._isoDay(0), keepScroll: 99999 }; if (tab === "v") this._repLoad(this._modal); this._renderModal(); const sh = this.shadowRoot.querySelector("#modal .sheet"); if (sh) sh.scrollTop = 0; }
+  _fhrModal() {
+    const m = this._modal, r = this._collect(true).find((x) => x.id === m.id); if (!r) return "";
+    const s = this._rkState(r), adm = this._admin(), id = esc(r.id), a = this._airData(r), W = this._fhwLade(), w = W && W[r.id], T = [["j", "Jetzt"], ["p", "Heizplan"], ["v", "Verlauf"]];
+    let h;
+    if (m.tab === "p") h = `<h4>Heute</h4>${this._n2FhPlan(s)}${s.pts.length && !s.planOn ? `<div class="mut sm">${s.away ? "Der Plan ruht, solange niemand da ist." : s.summer ? "Der Plan ruht im Sommermodus." : "Der Plan ist ausgeschaltet."}</div>` : ""}${adm ? `<button class="btn2 fhrw" data-act="fhrplan" data-id="${id}">${ic("plan", 16)}${s.pts.length ? "Wochenplan ändern" : "Heizplan einrichten"}</button>` : ""}${this._learnBox(r)}`;
+    else if (m.tab === "v") h = this._repBody(r, m);
+    else {
+      const G = this._rkDevs(r, s), zl = this._zlHtml(r).replace(/^<div class="lsec">[^]*?<\/div>/, "").replace(/<div class="lsec">[^]*$/, "");
+      h = `<div class="fhrj"><b>${s.cur != null ? num(s.cur, 1) + "°" : "–"}</b><span><b>${s.ziel != null && !s.thOff ? `Ziel ${num(s.ziel, 1)} °C` : "Heizung aus"}</b><small>${[s.hum != null ? `Feuchte ${num(s.hum, 0)} %${a ? ` · Schimmel ${MOLD[a.lvl][0]}` : ""}` : "", s.ventil != null ? `Ventil ${s.ventil} %` : "", w ? `heute ≈ ${num(w.heute, 1)} kWh Wärme` : ""].filter(Boolean).join(" · ")}</small></span></div>
+        ${a && (a.open || a.lvl >= 1 || a.rh >= 60) ? this._airMsg(a) : ""}<h4>Was passiert</h4>${zl || `<div class="mut sm">Noch kein Verlauf.</div>`}
+        <h4>Warum gerade so?</h4><div class="why-l">${(r.why || []).map((x) => `<div class="wl ${x.s || "info"}"><i></i><span>${esc(x.t || x)}</span></div>`).join("") || `<div class="mut sm">Keine Angaben.</div>`}</div>
+        ${this._stMode() === "experte" ? this._regDiag(r) : ""}${G || this._lfMove(r.id) ? `<h4>Geräte</h4>${G}${this._lfMove(r.id)}` : ""}
+        ${r.sw ? `<div class="fhxg">${this._fhxZeile("Fensterregelung in diesem Raum", "Aus: Offene Fenster pausieren die Heizung hier nicht.", `<button class="sw ${r.on ? "on" : ""}" role="switch" aria-checked="${!!r.on}" data-act="sw" data-sw="${esc(r.sw)}" aria-label="Fensterregelung in ${esc(r.name)}"></button>`, "eng")}</div>` : ""}`;
+    }
+    return `<div class="ov" data-act="close"></div><div class="sheet fhr" role="dialog" aria-modal="true" aria-label="${esc(r.name)}">
+      <div class="sh"><div class="fhrb0" style="background-image:url('${esc(this._n2FhBild(r))}');--c:${s.col}"><b>${esc(r.name)}</b><span class="fhch"><i></i>${esc(s.lab)}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button><div class="seg" role="tablist">${T.map(([k, t]) => `<button class="${m.tab === k ? "sel" : ""}" role="tab" aria-selected="${m.tab === k}" data-act="fhrtab" data-k="${k}">${t}</button>`).join("")}</div></div>
+      <div class="fhrc">${h}</div>
+      <div class="foot2">${adm ? `<button class="btn2" data-act="fhxopen" data-id="${id}">${ic("sliders", 16)}${esc(r.name)} einstellen</button>` : ""}<button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
+  }
+  _fhpAct(a, b) {
+    if (a === "fhraum") { this._fhrAuf(b.dataset.id); return true; }
+    if (a === "fhrtab") { this._fhrAuf(this._modal.id, b.dataset.k); return true; }
+    if (a === "fhrplan") { const m = this._modal; this._fhxBack = { ...m }; this._openPlan(b.dataset.id); return true; }
+    if (a === "fhmehr") { this._fhMehr = !this._fhMehr; this._render(); return true; }
+    if (a === "fhtabw") { this._fhTab = b.dataset.k; this._render(); return true; }
+    return false;
   }

@@ -212,7 +212,6 @@ def _passt(pg):
 
 @pytest.mark.parametrize("g", ["imac", "iphone"])
 @pytest.mark.parametrize(("wo", "texte"), [
-    ("fh", ["Jetzt lüften?", "72 % Luftfeuchte · draußen", "g/m³ trockener", "Vorheizen nach Aufheizzeit", "Räume heizen erst zur Planzeit", "wäre ab 15:45", "lernt noch"]),
     ("ww", ["Verbrauchsmuster", "Bis Mitternacht wird üblicherweise noch einmal", "Legionellenschutz am sonnigen Tag"]),
     ("wx", ["Was das Wetter für dein Haus heißt", "Bis 54 km/h Wind", "Frost bis −3 °C", "Vorheizen hilft"]),
     ("gs", ["Starte bei Sonne", "850 W Überschuss", "läuft: Eco 50, noch etwa 40 Min.", "Programm B", "Standby", "mehr als sonst"]),
@@ -231,7 +230,24 @@ def test_karten_da_und_passen(seite, wo, texte, g):
 def test_fuehler_ohne_wert_macht_keine_aussage(seite):
     pg = seite("fh")
     pg.evaluate("() => { el._airData = () => ({ rh: 60, t: NaN, open: 0, since: 0 }); el._render(); }")
-    assert "Jetzt lüften?" not in _t(pg) and "NaN" not in _t(pg)
+    assert "Lüften lohnt" not in _t(pg) and "NaN" not in _t(pg)
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_heizung_lueften_und_vorheizen(seite, g):
+    """Seit 2027.1.1n6: Lüften steht unter „Jetzt wichtig“, Vorheizen in den Einstellungen beim Heizplan."""
+    pg = seite("fh", g)
+    assert "genug gelüftet, Fenster schließen" in _t(pg) or pg.locator("[data-act=fhmehr]").count()
+    pg.evaluate("""() => { const S = window.__states, w = S['binary_sensor.fenster_bad']; S['binary_sensor.fenster_bad'] = { ...w, state: 'off' }; el.hass = window.__mkHass(S);
+      const ad = el._airData; el._airData = function (r) { const a = ad.call(this, r); return a && { ...a, lvl: 0, open: 0 }; }; el._fhMehr = true; el._render(); }""")
+    pg.wait_for_timeout(200)
+    t = _t(pg)
+    assert "Lüften lohnt in Bad" in t and "72 %" in t and "undefined" not in t and "NaN" not in t and _passt(pg)
+    pg.evaluate("() => el._fhxAuf('plan')")
+    pg.wait_for_timeout(300)
+    t = _t(pg, "#modal")
+    for x in ("Räume rechtzeitig vorheizen", "wäre ab 15:45", "lernt noch"):
+        assert x in t, x
 
 
 def test_im_hausplan_auf_den_modulseiten(seite):
@@ -245,8 +261,14 @@ def test_im_hausplan_auf_den_modulseiten(seite):
 def test_schalter_bleiben_im_layout_und_labs_verlieren_die_festen(seite):
     pg = seite("fh")
     assert pg.evaluate("() => el._labCat().every((x) => !['lx', 'vh', 'wl', 'dz', 'ld'].includes(x.id))")
-    _klick(pg, '#main [data-act="n2kolab"][data-k="vh"]')
-    assert pg.evaluate("() => window.__lay.on") == ["vh"] and "Räume heizen rechtzeitig vor" in _t(pg)
+    pg.evaluate("() => el._fhxAuf('plan')")
+    pg.wait_for_timeout(300)
+    _klick(pg, '#modal [data-act="fhxl"][data-k="vh"]')
+    assert not pg.evaluate("() => el._labOn('vh')"), "gilt erst mit Speichern"
+    _klick(pg, '#modal [data-act="fhxok"]')
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("() => window.__lay.on") == ["vh"]
+    pg.evaluate("() => { el._modal = null; el._renderModal(); }")
     pg.evaluate("() => el._labSet({ on: ['vh', 'st'] })")
     pg.evaluate("() => { const b = document.createElement('button'); b.dataset.act = 'laboff'; el.shadowRoot.querySelector('#main').append(b); b.click(); }")
     assert pg.evaluate("() => window.__lay.on") == ["vh"]                 # „Alle Labs aus“ lässt feste Funktionen in Ruhe

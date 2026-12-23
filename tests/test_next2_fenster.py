@@ -1,4 +1,4 @@
-"""next2 N4.4a: Modul 1 Fenster & Heizung in der Schablone – Räume, Warum-Zeitleiste, Heizplan heute, Pausenzeit."""
+"""next2 N4.4a: Modul 1 Fenster & Heizung in der Schablone. Seit n6 sechs Blöcke, Raum-Blatt und keine Pausenzeit mehr."""
 from __future__ import annotations
 
 import pathlib
@@ -10,6 +10,7 @@ pytest.importorskip("playwright.sync_api")
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ui"))
+import fh_daten as F  # noqa: E402
 import umgebung as U  # noqa: E402
 
 MOCK = """() => {
@@ -55,39 +56,84 @@ def _seite(browser, groesse="imac"):
     return ctx, pg, fehler
 
 
+def _voll(browser, groesse="ipad", admin=True):
+    ctx, pg, fehler = U.neue_seite(browser, groesse)
+    pg.evaluate(MOCK)
+    F.einrichten(pg, admin)
+    U.zeige(pg, "fh")
+    pg.wait_for_timeout(500)
+    return ctx, pg, fehler
+
+
 def test_seite_in_der_schablone(browser):
-    ctx, pg, fehler = _seite(browser)
-    assert pg.evaluate(f"() => {MS}.satz").startswith("Bad: Fenster offen – die Heizung pausiert dort. Heute 0,48")
-    w = pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2fh sw-bilanz').werte.map((x) => [x.titel, x.wert])")
-    assert w == [["Heute gespart", "0,48"], ["Pausiert heute", "79"], ["Fenster offen", "1"], ["Wärme heute", "4,8"]], w
-    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('sw-modulseite.n2fh .n2fhr [data-act=rkmenu]').length") >= 4, "Raumkarten mit ihrem Menü (Warum?, Bericht …)"
+    ctx, pg, fehler = _voll(browser, "imac")
+    assert pg.evaluate(f"() => {MS}.satz") == "Bad: Fenster offen, die Heizung pausiert dort."
+    w = pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2fh sw-bilanz').werte.map((x) => [x.titel, x.wert, x.vergleich])")
+    assert w == [["Fenster offen", "1", "Bad"], ["Heizt gerade", "1", "Küche"], ["Wärme heute", "≈ 3,7", "gestern bis jetzt 4,3"]], w
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.n2fh .fhrk[data-act=fhraum]').length") == 4
     assert pg.evaluate("() => el.shadowRoot.querySelector('sw-kopf').daten.titel") == "Fenster & Heizung"
+    txt = pg.evaluate("() => el.shadowRoot.querySelector('.n2fh').textContent")
+    assert "Pausenzeit" not in txt and "Verbunden mit" not in txt
     assert not fehler, fehler
     ctx.close()
 
 
-def test_warum_zeitleiste_und_raumwahl(browser):
+def test_ohne_waerme_dienst_keine_erfundene_zahl(browser):
     ctx, pg, fehler = _seite(browser)
-    k = "() => el.shadowRoot.querySelector('sw-modulseite.n2fh sw-karte[titel^=Zeitleiste]').titel"
-    assert pg.evaluate(k) == "Zeitleiste · Bad", "zuerst der Raum mit offenem Fenster"
-    pg.wait_for_timeout(300); pg.evaluate("() => el._render()"); pg.wait_for_timeout(300)
-    txt = pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2fh .wtl').textContent")
-    assert "Fenster Bad geöffnet" in txt and "Heizplan" in txt and "geplant" in txt
-    pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.n2fhc')].find((b) => b.textContent === 'Küche').click()")
-    pg.wait_for_timeout(300)
-    assert pg.evaluate(k) == "Zeitleiste · Küche"
+    w = pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2fh sw-bilanz').werte[2]")
+    assert w["wert"] == "–", "die geschätzte Ersparnis (4,8) darf hier nie wieder als Wärme stehen"
     assert not fehler, fehler
     ctx.close()
 
 
-def test_heizplan_heute_als_band(browser):
-    ctx, pg, fehler = _seite(browser)
-    lab = pg.evaluate("() => el.shadowRoot.querySelector('.n2fhp').getAttribute('aria-label')")
+def test_jetzt_wichtig_eine_meldung_rest_auf_tipp(browser):
+    ctx, pg, fehler = _voll(browser)
+    pg.evaluate("() => { window.__states['sensor.modus_ku'].attributes.raumtemperatur_alt = true; el.hass = window.__mkHass(window.__states); el._render(); }")
+    pg.wait_for_timeout(200)
+    assert pg.locator(".fhw1").count() == 1 and "genug gelüftet, Fenster schließen" in pg.locator(".fhw1").inner_text()
+    pg.click("[data-act=fhmehr]")
+    pg.wait_for_timeout(200)
+    assert "Küche: Temperaturfühler meldet sich nicht" in pg.locator(".fhwi").inner_text()
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_stummer_fuehler_zeigt_thermostatwert(browser):
+    ctx, pg, _f = _voll(browser)
+    pg.evaluate("() => { const S = window.__states; S['sensor.temp_wz'].state = '12.0'; S['sensor.modus_wz'].attributes.raumtemperatur_alt = true; el.hass = window.__mkHass(S); }")
+    assert pg.evaluate("() => el._rt(el._collect().find((r) => r.id === 'e_wz'), 'show').t") == 21.4
+    ctx.close()
+
+
+def test_raum_blatt_mit_drei_reitern(browser):
+    ctx, pg, fehler = _voll(browser)
+    pg.click(".fhrk[data-id=e_bad]")
+    pg.wait_for_timeout(500)
+    txt = pg.locator("#modal .fhr").inner_text()
+    assert "18,2°" in txt and "Ziel 22,0 °C" in txt and "Fenster seit 25 Min. offen" in txt
+    pg.click("[data-act=fhrtab][data-k=p]")
+    lab = pg.locator("#modal .n2fhp").get_attribute("aria-label")
     assert lab == "Heizplan heute: 00:00 17,0 Grad, 05:30 21,0 Grad, 08:30 18,0 Grad, 17:00 22,0 Grad, 22:00 17,0 Grad", lab
-    assert pg.evaluate("() => !!el.shadowRoot.querySelector('.n2fhp em')"), "Jetzt-Strich"
-    pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.n2fhc')].find((b) => b.textContent === 'Küche').click()")
-    pg.wait_for_timeout(300)
-    assert "kein Heizplan" in pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2fh sw-karte[titel^=\\'Heizplan heute\\']').textContent".replace("\\'", '"'))
+    assert pg.locator("#modal .n2fhp em").count() == 1, "Jetzt-Strich"
+    pg.click("[data-act=fhrtab][data-k=v]")
+    pg.wait_for_timeout(500)
+    assert pg.locator("#modal .rdays").count() == 1
+    pg.click("#modal [data-act=fhxopen]")
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("() => [el._modal.type, el._modal.s, el._modal.r]") == ["fh", "rau", "e_bad"]
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_auswertung_reiter(browser):
+    ctx, pg, fehler = _voll(browser)
+    assert pg.locator(".fhwb i").count() == 14 and pg.locator(".fhwb i.l").count() == 3, "nicht gezählte Tage bleiben leer"
+    pg.click("[data-act=fhtabw][data-k=e]")
+    pg.wait_for_timeout(200)
+    assert "grobe Schätzung" in pg.locator(".fhau").inner_text()
+    pg.click("[data-act=fhtabw][data-k=v]")
+    pg.wait_for_timeout(200)
+    assert pg.locator("[data-act=n2pev]").count() >= 1
     assert not fehler, fehler
     ctx.close()
 
@@ -102,8 +148,31 @@ def test_anpassen_modus_bleibt_bisherig(browser):
     ctx.close()
 
 
-def test_handy_schmale_kopfzeile(browser):
-    ctx, pg, fehler = _seite(browser, "iphone")
+def test_handy_zeilen_und_nichts_ragt_heraus(browser):
+    ctx, pg, fehler = _voll(browser, "iphone")
     assert pg.evaluate("() => el.hasAttribute('n2schmal')") and pg.evaluate(f"() => {MS}.form") == "schmal"
+    assert pg.locator(".fhrz").count() == 4 and pg.locator(".fhrk").count() == 0
+    zu_breit = "() => [...el.shadowRoot.querySelectorAll('.n2fh *, #modal *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1; }).map((e) => e.className).slice(0, 5)"
+    assert pg.evaluate(zu_breit) == []
+    for s in ("", "plan", "fen", "anw", "wet", "mel", "kos", "rau", "ger", "ans"):
+        pg.evaluate("(s) => el._fhxAuf(s)", s)
+        pg.wait_for_timeout(250)
+        assert pg.evaluate(zu_breit) == [], s
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_tablet_modus_waerme_statt_pausenzeit(browser):
+    ctx, pg, fehler = _voll(browser)
+    pg.evaluate("() => { el._tmMode = () => 'on'; el._tmTouch = () => true; el._tm2T = { fh: 'stats' }; el._render(); }")
+    pg.wait_for_timeout(500)
+    pg.get_by_text("Heizung", exact=True).first.click()
+    pg.wait_for_timeout(400)
+    pg.get_by_text("Statistik", exact=True).first.click()
+    pg.wait_for_timeout(900)
+    t = pg.evaluate("() => el.shadowRoot.querySelector('.tm2stat').textContent")
+    assert "Wärme pro Tag" in t and "≈ 1,7 kWh Wärme" in t and "Pausenzeit" not in t
+    h = pg.evaluate("() => { const b = el.shadowRoot.querySelector('.tm2stat .fhwb').getBoundingClientRect(); return [b.height, b.bottom <= innerHeight]; }")
+    assert h[0] >= 80 and h[1], h
     assert not fehler, fehler
     ctx.close()

@@ -2,6 +2,31 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n6] - 2026-12-23
+
+Sechste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 1 Fenster & Heizung ist neu gegliedert, alle Einstellungen stehen an einem Ort, und zwei Schwächen der Regelung sind behoben.
+
+### Neu
+- **Modul 1 · Einstellungen an einem Ort:** Heizplan, Fenster, Anwesenheit, Wetter, Meldungen, Kosten, Räume, Geräte und Ansicht stehen in einem Blatt. Du öffnest es mit „Einstellungen“ auf der Modulseite oder wie gewohnt unter Einstellungen › Module.
+- **Modul 1 · Regeln fürs ganze Haus:** Eine Regel stellst du einmal für alle Räume ein. Räume, die davon abweichen, bleiben unverändert und werden genannt, „Angleichen“ holt sie dazu.
+- **Modul 1 · Raum antippen:** Ein Blatt zeigt, was gerade passiert und warum, den Heizplan und den Verlauf des Raums.
+- **Modul 1 · Wärme je Raum:** Geschätzte Wärme für heute und die letzten 14 Tage in kWh, dazu die Außentemperatur und der Vergleich mit gestern zur gleichen Zeit.
+
+### Geändert
+- **Modul 1 · Seite:** Oben steht „Jetzt wichtig“ mit der dringendsten Meldung, darunter Räume, Geräte und Auswertung. Am Handy erscheinen die Räume als Zeilen.
+- **Modul 1 · Speichern:** Änderungen gelten erst mit „Speichern“ und lassen sich danach rückgängig machen. Offene Änderungen gehen beim Schließen nicht verloren.
+- **Modul 1 · Pausenzeit:** Das Diagramm und die Minuten je Raum sind weg, auch im Tablet-Modus. Dort steht jetzt die Wärme je Tag.
+
+### Behoben
+- **Modul 1 · Wärme heute:** Die Zahl zeigte die geschätzte Ersparnis statt der Wärme.
+- **Modul 1 · Temperaturfühler:** Meldete sich ein Fühler nicht mehr, regelte der Raum weiter mit dem alten Wert. Jetzt übernimmt das Thermostat, und ein Hinweis erscheint.
+- **Modul 1 · Fensterkontakt:** Ein Kontakt ohne Verbindung galt sofort als geschlossen. Jetzt bleibt ein offenes Fenster noch 30 Minuten als offen gemerkt, danach heizt der Raum wieder und meldet den Ausfall.
+
+### Hinweise
+- Deine Einstellungen bleiben, wie sie sind. Die Wärme je Raum zählt ab dem Update, ältere Tage bleiben leer.
+- Die Sensoren zur Pausenzeit bleiben vorerst erhalten.
+- Nur mit Sponsor Max. Update von 2027.1.1n5 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n5] - 2026-12-23
 
 Fünfte Vorabversion der neuen Oberfläche für Sponsor Max: Jeder Raum hat jetzt einen Grundriss, dazu Korrekturen zu Räume, Plan und Bericht nach den ersten Rückmeldungen.
