@@ -1845,3 +1845,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Betrifft nur den Ordner statistik-worker im Repo; die Integration ändert sich nicht."
+
+  - id: statistik-worker-32
+    name: "Statistik-Worker Build 32: Reiter „Server“ für den eigenen Server"
+    art: technik
+    modul: "Statistik-Worker"
+    kanal: next
+    versionen: [2026.12.3n53]
+    commits:
+      next: ["98216554"]
+    braucht: [statistik-worker-31]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-23
+    status: offen
+    lounge: nein
+    weglassen: "Betrifft nur den Ordner statistik-worker im Repo; die Integration ändert sich nicht."
