@@ -2,36 +2,32 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [2027.1.1n4] - 2026-12-22
+## [2027.1.1n4] - 2026-12-23
 
-Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, was es von selbst geschaltet hat, du kannst es zurücknehmen, Einstellungen liest du als Sätze, und alles erscheint in der neuen Optik „Glas“.
+Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, was es von selbst geschaltet hat, du kannst es zurücknehmen, Einstellungen liest du als Sätze, und alles erscheint in der neuen Optik „Glas“. Neu sind auch Räume, Hausplan und Bericht.
 
 ### Neu
 - **Startseite · Heute entschieden:** Eine neue Karte zeigt die letzten Schaltungen von Heizung, Warmwasser und E-Auto. Über „Anpassen“ lässt sie sich verschieben oder ausblenden.
 - **Warum?:** Jede Schaltung nennt ihren Grund und die Bedingungen mit Soll und Ist, zum Beispiel „Überschuss mindestens 2 kW, gerade 2,6 kW“.
 - **Rückgängig:** Administratoren nehmen eine Entscheidung mit einem Tipp zurück. Vorher steht da, was passiert und wie lange es gilt. „Wieder automatisch“ beendet es vorzeitig.
 - **Verlauf:** Alle Entscheidungen der letzten 30 Tage, nach Tagen sortiert und nach Modul gefiltert.
-
 - **Einstellen in Sätzen:** Der Einstellungen-Knopf von Modul 1, 2, 3, 4, 8, 9, 11, 14, 16, 17, 19 und 20 öffnet ein Blatt mit Sätzen, zum Beispiel „Sonst sind es 42 °C“. Ein Tipp auf den Wert ändert ihn, gespeichert wird erst mit „Speichern“. „Alle Felder“ öffnet die bisherigen Einstellungen.
 - **Vorlagen:** Heizung, Warmwasser, E-Auto und Warnungen haben je drei Vorlagen, zum Beispiel Komfort, Ausgewogen und Sparen. Bei der Heizung wählst du, für welche Räume sie gelten.
 - **Fühler wählen:** Zu jedem Fühler stehen aktueller Wert, Verlauf und die Prüfung, ob Name, Einheit und Verlauf passen.
 - **Einstellungen · Haus-Profile:** „Sparen“, „Urlaub“ und „Gäste“ stellen Heizung, Warmwasser und E-Auto zusammen um. Deine Einstellungen bleiben unverändert und gelten danach wieder.
 - **Haus-Profile von selbst (Sponsoren):** „Sparen“, wenn alle weg sind, und „Urlaub“ nach einem Termin im Kalender.
 - **Immer so:** Nach „Rückgängig“ lässt sich die Entscheidung dauerhaft merken. Alle gemerkten Regeln stehen unter Einstellungen › Regeln und lassen sich dort zurücknehmen.
-
 - **Räume:** Eine neue Seite zeigt alle Räume deines Hauses nach Etagen mit Temperatur, Fenstern, Licht, Alarm und einer Komfort-Note.
 - **Raum-Seite:** Jeder Raum hat eine eigene Seite mit Lage-Satz, Klima, Fenstern, Heizung, Geräten, Licht, Meldern und dem Tagesverlauf.
 - **Räume anlegen, einstellen und löschen:** Das geht jetzt an einer Stelle, auch für Räume ohne Heizung. Gelöschte Räume lassen sich 30 Tage lang zurückholen.
 - **Suche · „Wo ist …?“:** Die Suche findet Räume und nennt zu einem Gerät den Raum.
 - **Modul 9 · Sturm und Starkregen:** Die Fenster-Erinnerung nennt zuerst die Räume, deren Fenster zum Wind zeigen.
-
 - **Plan:** Eine neue Seite zeigt für die nächsten 24 Stunden, wann Auto, Warmwasser, Heizung und Geräte am günstigsten laufen, mit Sonne, Akku und Strompreis in einem Bild. Dazu stehen Kosten mit und ohne Plan. Am Handy ist der Plan eine Liste.
 - **Plan · Freigaben:** Für jedes Gerät stellst du ein, ob der Plan nur zeigt, vorschlägt oder steuert. „Steuern“ stellen Administratoren ein, ab Sponsor. Nach dem Update steuert der Plan nichts.
 - **Plan · Not-Aus:** Ein Knopf nimmt alles zurück, was der Plan angestoßen hat. Drücken darf ihn jeder, wieder einschalten nur ein Administrator.
 - **Startseite · Hausplan:** Der Plan ist das Hauptbild, umschaltbar auf „Ohne Plan“. „Wartet auf dein Ja“ zeigt offene Vorschläge.
 - **Plan · Vorschläge aufs Handy:** Auf Wunsch höchstens drei am Tag und nie nachts.
 - **Warum? · Elektroheizer und Luftentfeuchter:** Auch sie nennen jetzt den Grund und lassen sich zurücknehmen.
-
 - **Bericht:** Eine neue Seite sagt in einem Satz, wie der Monat war, zum Beispiel „26 € weniger als im November 2025“. Dazu Stromkosten, Sonnenanteil, Komfort-Note, die Ersparnis durch den Plan und die letzten 12 Monate.
 - **Bericht · Ziele (Sponsoren):** Setze dir ein Ziel für Sonnenanteil, Autarkie, Stromkosten oder Komfort-Note. Den Vorschlag gibt es aus deinen Werten, die Hochrechnung steht auch auf der Startseite.
 - **Bericht · Vorjahr und PDF (Sponsoren):** Der Bericht vergleicht mit dem Vorjahr und lässt sich drucken.
@@ -39,20 +35,17 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 - **Ruhezeit:** Nachts wartet alles bis zum Morgen und kommt dann gesammelt. Alarm, Frost und Unwetter kommen immer sofort.
 - **Verlauf der Mitteilungen:** Unter Bericht › Mitteilungen steht, was in den letzten 14 Tagen aufs Handy ging.
 - **Tipps auf der Modulseite (Sponsoren):** Der Energie-Coach zeigt seinen Tipp dort, wo er hingehört.
-
 - **Optik „Glas“:** Karten, Kopf, Seitenleiste und Knöpfe sind Glasscheiben vor einem Zimmer, hell am Tag und dunkel am Abend. Hell oder dunkel folgt dem Thema in Home Assistant.
 - **107 neue Symbole:** Alle farbigen Symbole sind neu gezeichnet. Ausgeschaltetes ist grau, der Akku zeigt seinen Stand als Füllung.
 - **Startseite · Haus nach Wetter:** Im Kopf steht ein 3D-Haus. Es zeigt Tag und Abend und das Wetter vor deiner Tür: klar, bewölkt, Regen, Gewitter, Schnee, Wind oder Nebel. Solarmodule hat es nur, wenn eine Solaranlage eingerichtet ist. Mit „Lebendig“ (Profil › Ruhiger Modus) bewegen sich Regen, Schnee und Blätter.
 - **Modul 9 · Vor der Tür:** Dasselbe Haus steht mit Temperatur auf der Wetter-Seite.
 - **Neues Logo:** Flamme und Blitz erscheinen in der Glas-Optik.
 - **Einstellungen · Darstellung · Durchsicht der Karten:** Automatisch, klar oder dicht, je Gerät. Automatisch zeigt auf langsamen Geräten Karten ohne Durchsicht.
-
 - **Handy · Leiste unten:** Heute, Räume, Module, Plan und Mehr sind immer mit dem Daumen erreichbar. Unter „Mehr“ stehen Bericht, Ziele, Mitteilungen, Einstellungen und Hilfe.
 - **Handy · Favoriten:** In der Modulauswahl legst du über „Favoriten ändern“ bis zu drei Favoriten fest.
 - **Tablet-Modus · Übersicht:** „Start“ zeigt Uhr und Wetter, den Haus-Puls mit Solar, Haus und Akku, Dringendes, „Heute im Haus“ aus dem Plan und deine Räume. Ein Tipp auf einen Raum öffnet den Regler. Die Modulkacheln wählst du in den Tablet-Einstellungen unter „Startseite“.
 - **Tablet-Modus · Ruhebild:** Hinter der Uhr steht das 3D-Haus mit dem Wetter vor deiner Tür. „Uhr“ zeigt weiter das schlichte Bild.
 - **Räume · Neue 3D-Bilder:** Keller, Garage, Draußen und allgemeine Räume haben jetzt eigene Bilder.
-
 - **Modul 1 · Jetzt lüften?:** Für jeden Raum mit Feuchtefühler steht da, ob Lüften gerade hilft und wie viele Minuten reichen.
 - **Modul 1 · Vorheizen nach Aufheizzeit:** Der Heizplan beginnt früher, damit der Raum zur Planzeit schon warm ist. Du siehst je Raum die Startzeit, bevor du es einschaltest.
 - **Modul 1 · Wochenplan zum Ziehen:** Schaltpunkte verschiebst du im Wochenbild mit dem Finger, der Maus oder den Pfeiltasten.
@@ -86,7 +79,6 @@ Vierte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus erklärt, w
 ### Behoben
 - **Handy · Modul 8:** Alle vier Reiter sind sichtbar, „Fahrzeuge“ war abgeschnitten. Der Einstellungen-Knopf steht am Handy jetzt in allen Modulen oben rechts.
 - **Startseite · Akku-Hinweise:** Meldet ein Gerät „Batterie schwach“ und einen Prozentwert, erscheint nur noch ein Hinweis. „Nie melden“ gilt für das ganze Gerät.
-
 - **Räume nach Änderung der Optionen:** Ein Raum blieb danach bis zum Neustart ohne Funktion. Betroffen waren nur Vorabversionen.
 - **Startseite · Solar jetzt:** Die Verlaufskurve war schwarz, jetzt hat sie die Farbe der Kennzahl.
 - **Store, Labs, Lounge und Personen & Standort:** Neben dem Titel fehlte das Symbol.
