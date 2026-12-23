@@ -387,3 +387,11 @@ Der Support läuft über Tickets im Worker; Telegram meldet nur noch „Neues Ti
 - **Telegram (optional):** Secrets `BOT_TOKEN` und `ADMIN_CHAT_ID`; ohne sie gibt es nur das Dashboard.
 - Der alte `support-worker/` wird nicht mehr gebraucht.
 - Test: `node test/test_build29.js`.
+
+## Build 31: Bericht aus dem Fehler-Check (ab Integration 2027.1.1n9)
+
+- **Diagnose vollständig:** Große Diagnosen werden nicht mehr mitten im Text abgeschnitten. Passt etwas nicht, fallen ganze Teile weg und die Datei bleibt lesbar. Alte, abgeschnittene Diagnosen zeigt das Dashboard weiter an.
+- **Bericht am Ticket:** Ergebnis, Prüfkette und Messwerte stehen im Ticket, auch wenn der Bericht erst mit einer Antwort kommt. Als Datei unter `/tickets/<id>/<n>.json`.
+- **Liste:** Spalte mit dem Ergebnis und Filter danach (`?e=`).
+- Keine Datenbank-Änderung.
+- Test: `node test/test_build31.js`.

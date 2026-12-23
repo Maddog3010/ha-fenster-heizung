@@ -32,6 +32,16 @@ const INST_RE = /^[0-9a-f]{16}$/, TID_RE = /^[0-9a-f]{10}$/;
 const randomId = () => [...crypto.getRandomValues(new Uint8Array(5))].map((x) => x.toString(16).padStart(2, "0")).join("");
 const clean = (t, n) => String(t ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").replace(/\r\n?/g, "\n").trim().slice(0, n);
 const line = (t, n) => clean(t, n).replace(/\s+/g, " ");
+/** Diagnose als JSON-Text. Nie mitten im Text abschneiden: Ist sie zu lang, fallen erst Daten des Fehler-Checks weg, dann alles bis auf die Eckdaten. */
+export function diagText(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return "";
+  let s = JSON.stringify(d);
+  if (s.length <= TK_DIAG) return s;
+  const c = d.fehlercheck && typeof d.fehlercheck === "object" ? { ...d.fehlercheck, daten: {}, gekuerzt: ["daten weggelassen (zu groß)"] } : undefined;
+  s = JSON.stringify({ ...d, ...(c ? { fehlercheck: c } : {}) });
+  return s.length <= TK_DIAG ? s : JSON.stringify({ version: line(d.version, 30), ha: line(d.ha, 30), zu_gross: true });
+}
+const lesen = (s) => { try { const o = JSON.parse(s); return o && typeof o === "object" ? o : null; } catch { return null; } };   // auch früher abgeschnittene Diagnosen dürfen die Seite nicht verhindern
 const bad = (code, error) => ({ code, body: { ok: false, error } });
 const rank = { max: 0, sponsor: 1, free: 2 };
 
@@ -114,7 +124,7 @@ export async function ticketNew(DB, env, d, nowMs, x = {}) {
   const img = image(d.image, TK_IMG_B64);
   if (!img.ok) return bad(400, "image");
   if (!text && !img.v) return bad(400, "empty");
-  const diag = d.diag && typeof d.diag === "object" && !Array.isArray(d.diag) ? JSON.stringify(d.diag).slice(0, TK_DIAG) : "";
+  const diag = diagText(d.diag);
   const now = Math.floor(nowMs / 1000), who = await tierOf(DB, d.proof, a.inst, nowMs, x);
   if (!(await rate(DB, a.inst, who.tier, now))) return bad(429, "too_many");
   if ((await DB.prepare("SELECT COUNT(*) n FROM tickets WHERE inst=? AND status!='geloest'").bind(a.inst).first()).n >= TK_OPEN_MAX) return bad(429, "zu_viele_offen");
@@ -139,7 +149,7 @@ export async function ticketReply(DB, env, d, nowMs, x = {}) {
   if (!(await rate(DB, a.inst, t.tier, now))) return bad(429, "too_many");
   const n = (await DB.prepare("SELECT COALESCE(MAX(n),0) m FROM ticket_msgs WHERE tid=?").bind(t.id).first()).m + 1;
   if (n > TK_MSGS_MAX) return bad(429, "voll");
-  await DB.prepare("INSERT INTO ticket_msgs(tid, n, who, text, ts, img, diag) VALUES(?,?,?,?,?,?,'')").bind(t.id, n, "me", text, now, img.v).run();
+  await DB.prepare("INSERT INTO ticket_msgs(tid, n, who, text, ts, img, diag) VALUES(?,?,?,?,?,?,?)").bind(t.id, n, "me", text, now, img.v, diagText(d.diag)).run();
   await DB.prepare("UPDATE tickets SET status='offen', updated=?, last_user=? WHERE id=?").bind(now, now, t.id).run();
   await notify(env, `💬 <b>Antwort im Ticket</b> · ${tierTag(t.tier)}\n${e(t.subject)}\nhttps://${env && env.DASH_HOST || "dash.stromwaerme.dev"}/tickets/${t.id}`, x.fetcher);
   return { code: 200, body: { ok: true, n, ts: now } };
@@ -208,7 +218,25 @@ const ago = (ts, now) => { const m = Math.max(0, Math.round((now - ts) / 60)); r
 const dt = (ts) => { const d = new Date(ts * 1000); return `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}. ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
 const tierHtml = (t) => (t === "max" ? `<span class="tg" style="background:#3b2f0e;color:#fbbf24">★ Max</span>` : t === "sponsor" ? `<span class="tg" style="background:#0e3b36;color:#2dd4bf">♥ Sponsor</span>` : `<span class="tg" style="background:#2a2a28;color:#a8a79f">Nutzer</span>`);
 const stHtml = (s) => `<span class="tg" style="background:${{ offen: "#4a1d1d", arbeit: "#3b2f0e", wartet: "#1e3a5f", geloest: "#143d2a" }[s] || "#2a2a28"};color:${{ offen: "#fca5a5", arbeit: "#fbbf24", wartet: "#93c5fd", geloest: "#86efac" }[s] || "#ccc"}">${e(ST_TXT[s] || s)}</span>`;
-export const TICKET_CSS = `.tkm{margin:10px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);max-width:760px}.tkm.me{background:#1b2230}.tkm.dev{background:#16302a;margin-left:24px}.tkm small{display:block;color:var(--mut);margin-bottom:4px}.tkm img{max-width:100%;max-height:320px;border-radius:8px;display:block;margin-top:8px}.tkm pre{white-space:pre-wrap;word-break:break-word;margin:0;font:inherit}.tkf textarea{width:100%;min-height:110px;box-sizing:border-box;background:var(--bg2,#1a1a19);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}.tkf .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}.tkd{max-height:300px;overflow:auto;font-size:.78rem}`;
+export const TICKET_CSS = `.tkm{margin:10px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);max-width:760px}.tkm.me{background:#1b2230}.tkm.dev{background:#16302a;margin-left:24px}.tkm small{display:block;color:var(--mut);margin-bottom:4px}.tkm img{max-width:100%;max-height:320px;border-radius:8px;display:block;margin-top:8px}.tkm pre{white-space:pre-wrap;word-break:break-word;margin:0;font:inherit}.tkf textarea{width:100%;min-height:110px;box-sizing:border-box;background:var(--bg2,#1a1a19);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}.tkf .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}.tkd{max-height:300px;overflow:auto;font-size:.78rem}.fcb{margin:10px 0 4px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.18)}.fch{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.fch a{margin-left:auto}.fcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:10px 0}.fcg>div{border:1px solid var(--line);border-radius:8px;padding:8px}.fcg small{margin:4px 0 0!important;overflow-wrap:anywhere}.fcb ul{margin:4px 0 8px;padding-left:18px}`;
+
+// ---- Bericht aus dem Fehler-Check (Build 31)
+export const FC_ERG = { programm: ["Programmfehler", "#4a1d1d", "#fca5a5"], einstellung: ["Einstellung", "#3b2f0e", "#fbbf24"], geraet: ["Gerät", "#3b2412", "#fdba74"], eingriff: ["Eingriff von außen", "#2e2352", "#c4b5fd"], nichts: ["Nichts gefunden", "#143d2a", "#86efac"] };
+const ergHtml = (a) => { const x = FC_ERG[a]; return x ? `<span class="tg" style="background:${x[1]};color:${x[2]}">${x[0]}</span>` : ""; };
+export function berichtHtml(c, id, n) {
+  const Z = { ok: ["✓", "#86efac"], warn: ["!", "#fbbf24"], bad: ["!", "#fca5a5"], na: ["–", "#8b8a84"] }, G = Array.isArray(c.glieder) ? c.glieder : [], E = c.ergebnis || {}, P = c.problem || {};
+  const li = (L) => L.map((x) => `<li>${e(typeof x === "string" ? x : x && x.text)}</li>`).join("");
+  return `<div class="fcb"><div class="fch"><b>Fehler-Check ${e(c.id)}</b> ${ergHtml(E.art)} <a href="/tickets/${id}/${n}.json" download="${e(line(c.id, 12))}.json">Daten herunterladen</a></div>
+<div class="u">${[P.modulname, P.text, P.ort, P.wann, P.davor && "davor: " + P.davor, P.erwartet && "erwartet: " + P.erwartet].filter(Boolean).map(e).join(" · ")}</div>
+<div class="fcg">${G.map((g) => { const z = Z[g.art] || Z.na; return `<div><b style="color:${z[1]}">${z[0]} ${e(g.n)}</b>${(g.funde || []).filter((f) => f && f.art !== "na").slice(0, 4).map((f) => `<small${f.art === "bad" ? ` style="color:#fca5a5"` : ""}>${e(f.text)}</small>`).join("") || "<small>nicht geprüft</small>"}</div>`; }).join("")}</div>
+${Array.isArray(c.offen) && c.offen.length ? `<div class="u">Nicht prüfbar:</div><ul>${li(c.offen)}</ul>` : ""}<details><summary>Daten ansehen</summary><pre class="tkd">${e(JSON.stringify({ panel: c.panel, daten: c.daten, gekuerzt: c.gekuerzt }, null, 2))}</pre></details></div>`;
+}
+/** Bericht einer Nachricht als Datei fürs Dashboard */
+export async function ticketDashBericht(DB, id, n) {
+  if (!TID_RE.test(id) || !(await ticketsReady(DB))) return null;
+  const r = await DB.prepare("SELECT diag FROM ticket_msgs WHERE tid=? AND n=?").bind(id, n).first(), o = r && r.diag ? lesen(r.diag) : null;
+  return o && o.fehlercheck ? JSON.stringify(o.fehlercheck, null, 1) : null;
+}
 
 export async function ticketDash({ DB, env, id, form, query = {}, nowMs }) {
   if (!(await ticketsReady(DB))) return { html: `<div class="c"><div class="empty">Die Tabellen für Tickets fehlen noch (migrate-build29.sql).</div></div>` };
@@ -245,13 +273,18 @@ export async function ticketDash({ DB, env, id, form, query = {}, nowMs }) {
     const t = await DB.prepare("SELECT * FROM tickets WHERE id=?").bind(id).first();
     if (!t) return { html: `<div class="c"><div class="empty">Dieses Ticket gibt es nicht (mehr).</div></div>`, code: 404 };
     const ms = (await DB.prepare("SELECT n, who, text, ts, (img!='') hasimg, diag FROM ticket_msgs WHERE tid=? ORDER BY n").bind(id).all()).results;
-    const diag = (ms.find((m) => m.diag) || {}).diag || "";
-    const msg = (m) => `<div class="tkm ${m.who}"><small>${m.who === "me" ? e(t.name || "Nutzer") : "Du"} · ${dt(m.ts)}</small><pre>${e(m.text)}</pre>${m.hasimg ? `<a href="/tickets/${id}/${m.n}.jpg" target="_blank" rel="noopener"><img src="/tickets/${id}/${m.n}.jpg" alt="Bild"></a>` : ""}</div>`;
+    const diagHtml = (m) => {
+      if (!m.diag) return "";
+      const o = lesen(m.diag);
+      if (!o) return `<details style="margin:8px 0"><summary>Diagnose anzeigen (unvollständig)</summary><pre class="tkd">${e(m.diag)}</pre></details>`;
+      const { fehlercheck: c, ...rest } = o;
+      return (c ? berichtHtml(c, id, m.n) : "") + (Object.keys(rest).length ? `<details style="margin:8px 0"><summary>Diagnose anzeigen</summary><pre class="tkd">${e(JSON.stringify(rest, null, 2))}</pre></details>` : "");
+    };
+    const msg = (m) => `<div class="tkm ${m.who}"><small>${m.who === "me" ? e(t.name || "Nutzer") : "Du"} · ${dt(m.ts)}</small><pre>${e(m.text)}</pre>${m.hasimg ? `<a href="/tickets/${id}/${m.n}.jpg" target="_blank" rel="noopener"><img src="/tickets/${id}/${m.n}.jpg" alt="Bild"></a>` : ""}${diagHtml(m)}</div>`;
     const sel = `<select name="status">${STATUS.map((s) => `<option value="${s}"${s === "wartet" ? " selected" : ""}>${e(ST_TXT[s])}</option>`).join("")}</select>`;
     const html = `<div class="c"><h2>${e(t.subject)} ${stHtml(t.status)}</h2>
 <div class="u">#${t.id} · ${e(CAT_TXT[t.cat] || t.cat)} · ${tierHtml(t.tier)}${t.name ? " · " + e(t.name) : ""} · Installation ${e(t.inst.slice(0, 4))} · eröffnet ${dt(t.created)}</div>
 ${ms.map(msg).join("")}
-${diag ? `<details style="margin:8px 0"><summary>Diagnose anzeigen</summary><pre class="tkd">${e(JSON.stringify(JSON.parse(diag), null, 2))}</pre></details>` : ""}
 <form method="post" enctype="multipart/form-data" class="tkf" style="margin-top:14px"><input type="hidden" name="act" value="reply"><textarea name="text" maxlength="4000" placeholder="Antwort an den Nutzer" required></textarea>
 <div class="row"><label>Danach: ${sel}</label><label>Bild: <input type="file" name="bild" accept="image/jpeg"></label><button class="b1">Antwort senden</button></div></form>
 <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><form method="post" style="display:inline"><input type="hidden" name="act" value="status"><input type="hidden" name="status" value="geloest"><button>Als gelöst schließen</button></form>
@@ -260,17 +293,19 @@ ${diag ? `<details style="margin:8px 0"><summary>Diagnose anzeigen</summary><pre
 <a href="/tickets">Zur Liste</a></div></div>`;
     return { html };
   }
-  const f = ["aktiv", "wartet", "geloest", "alle"].includes(query.f) ? query.f : "aktiv";
+  const f = ["aktiv", "wartet", "geloest", "alle"].includes(query.f) ? query.f : "aktiv", fe = FC_ERG[query.e] ? query.e : "";
   const rows = (await DB.prepare("SELECT id, inst, tier, name, subject, cat, status, created, updated, last_user, last_dev FROM tickets ORDER BY updated DESC LIMIT 400").all()).results;
-  const list = rows.filter((r) => (f === "alle" ? true : f === "aktiv" ? r.status === "offen" || r.status === "arbeit" : f === "wartet" ? r.status === "wartet" : r.status === "geloest"))
+  const erg = {};   // jüngstes Ergebnis des Fehler-Checks je Ticket; json_extract scheitert an alten, abgeschnittenen Diagnosen, daher json_valid
+  for (const r of (await DB.prepare("SELECT tid, n, json_extract(diag,'$.fehlercheck.ergebnis.art') a FROM ticket_msgs WHERE diag!='' AND json_valid(diag) ORDER BY n").all()).results) if (FC_ERG[r.a]) erg[r.tid] = r.a;
+  const list = rows.filter((r) => !fe || erg[r.id] === fe).filter((r) => (f === "alle" ? true : f === "aktiv" ? r.status === "offen" || r.status === "arbeit" : f === "wartet" ? r.status === "wartet" : r.status === "geloest"))
     .sort((a, b) => (f === "aktiv" ? (rank[a.tier] - rank[b.tier]) || (a.last_user - b.last_user) : b.updated - a.updated));
   const cnt = (fn) => rows.filter(fn).length;
-  const ln = (k, t, n) => `<a href="/tickets${k === "aktiv" ? "" : `?f=${k}`}" class="${f === k ? "on" : ""}">${t}${n != null ? ` <small>${n}</small>` : ""}</a>`;
+  const ln = (k, t, n) => `<a href="/tickets${k === "aktiv" && !fe ? "" : `?f=${k}${fe ? `&e=${fe}` : ""}`}" class="${f === k ? "on" : ""}">${t}${n != null ? ` <small>${n}</small>` : ""}</a>`;
   const away = await kvGet(DB, "tickets_away");
-  const body = list.length ? `<table class="et"><tr><th>Ticket</th><th>Stufe</th><th>Status</th><th class="hide">Art</th><th class="num">wartet seit</th></tr>${list.map((r) =>
-    `<tr><td><a href="/tickets/${r.id}"><b>${e(r.subject)}</b></a><small>#${r.id}${r.name ? " · " + e(r.name) : ""}</small></td><td>${tierHtml(r.tier)}</td><td>${stHtml(r.status)}</td><td class="hide">${e(CAT_TXT[r.cat] || r.cat)}</td><td class="num">${r.status === "offen" || r.status === "arbeit" ? ago(r.last_user, now) : "–"}</td></tr>`).join("")}</table>`
+  const body = list.length ? `<table class="et"><tr><th>Ticket</th><th>Stufe</th><th>Status</th><th>Fehler-Check</th><th class="hide">Art</th><th class="num">wartet seit</th></tr>${list.map((r) =>
+    `<tr><td><a href="/tickets/${r.id}"><b>${e(r.subject)}</b></a><small>#${r.id}${r.name ? " · " + e(r.name) : ""}</small></td><td>${tierHtml(r.tier)}</td><td>${stHtml(r.status)}</td><td>${ergHtml(erg[r.id]) || "–"}</td><td class="hide">${e(CAT_TXT[r.cat] || r.cat)}</td><td class="num">${r.status === "offen" || r.status === "arbeit" ? ago(r.last_user, now) : "–"}</td></tr>`).join("")}</table>`
     : `<div class="empty">${rows.length ? "Keine Tickets in dieser Ansicht." : "Noch keine Tickets."}</div>`;
-  const html = `<div class="bar2"><div class="flt">${ln("aktiv", "Zu bearbeiten", cnt((r) => r.status === "offen" || r.status === "arbeit"))}${ln("wartet", "Wartet auf Nutzer", cnt((r) => r.status === "wartet"))}${ln("geloest", "Gelöst", cnt((r) => r.status === "geloest"))}${ln("alle", "Alle", rows.length)}</div></div>
+  const html = `<div class="bar2"><div class="flt">${ln("aktiv", "Zu bearbeiten", cnt((r) => r.status === "offen" || r.status === "arbeit"))}${ln("wartet", "Wartet auf Nutzer", cnt((r) => r.status === "wartet"))}${ln("geloest", "Gelöst", cnt((r) => r.status === "geloest"))}${ln("alle", "Alle", rows.length)}</div>${Object.keys(erg).length ? `<div class="flt">${Object.entries(FC_ERG).filter(([k]) => Object.values(erg).includes(k)).map(([k, x]) => `<a href="/tickets?f=${f}${fe === k ? "" : `&e=${k}`}" class="${fe === k ? "on" : ""}">${x[0]} <small>${rows.filter((r) => erg[r.id] === k).length}</small></a>`).join("")}</div>` : ""}</div>
 <div class="c">${body}</div>
 <div class="c"><h2>Abwesend</h2><div class="u">Der Text erscheint im Panel über neuen Tickets. Leer lassen = nicht abwesend.</div>
 <form method="post" style="margin-top:8px"><input type="hidden" name="act" value="away"><input name="text" value="${e(away)}" maxlength="200" size="50" placeholder="z. B. Bis Montag im Urlaub"> <button>Speichern</button></form></div>`;

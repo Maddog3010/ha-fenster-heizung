@@ -1,0 +1,359 @@
+{
+ "laeufe": {
+  "fh.ventil_zu": {
+   "b": {
+    "schema": 1,
+    "id": "FC-3T3B",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "fh.ventil_zu",
+     "modul": "fh",
+     "modulname": "Fenster & Heizung",
+     "text": "Ventil bleibt zu",
+     "ort": "Raum A",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "Raum A: Fenster geschlossen, Raum 18,1 °C."
+       },
+       {
+        "g": "messwert",
+        "art": "ok",
+        "text": "3 Sensoren liefern einen passenden Wert."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "info",
+        "text": "1 von 1 Thermostaten im Heizbetrieb."
+       },
+       {
+        "g": "rechnung",
+        "art": "info",
+        "text": "Heizplan: aktuell 21,0 °C, ab 22:00 Uhr 17,0 °C."
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Alle Fenster sind geschlossen."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "ok",
+      "funde": [
+       {
+        "g": "befehl",
+        "art": "ok",
+        "text": "Befehl an Thermostat 1 um 09:00:00 Uhr gesendet."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "geraet",
+        "art": "bad",
+        "text": "Thermostat 1 hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.",
+        "erg": "geraet",
+        "hilfe": "Wechsle zuerst die Batterie und prüfe Kindersicherung und Grenzen am Thermostat.",
+        "go": [
+         "diag",
+         ""
+        ]
+       },
+       {
+        "g": "geraet",
+        "art": "warn",
+        "text": "Die Batterie von Thermostat 1 ist schwach: 12 %.",
+        "erg": "geraet",
+        "hilfe": "Wechsle die Batterie bald."
+       },
+       {
+        "g": "geraet",
+        "art": "ok",
+        "text": "Keine Änderung durch andere erkennbar."
+       }
+      ],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "geraet",
+     "titel": "Gerät",
+     "text": "Ein Gerät oder Home Assistant liefert nicht, was gebraucht wird.",
+     "fund": "Thermostat 1 hat den Befehl nicht übernommen: gesendet 21,0 °C, gemeldet 17,0 °C.",
+     "glied": "geraet",
+     "sicher": true,
+     "hilfe": "Wechsle zuerst die Batterie und prüfe Kindersicherung und Grenzen am Thermostat.",
+     "go": [
+      "diag",
+      ""
+     ]
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [
+     "Sensor 1 wird in 6 Modulen genutzt"
+    ],
+    "offen": [],
+    "panel": {},
+    "daten": {
+     "einstellungen": {
+      "Raum A": {
+       "thermostats": [
+        "Thermostat 1"
+       ],
+       "window_sensors": [
+        "Kontakt 1"
+       ],
+       "open_delay": 60,
+       "close_delay": 30,
+       "action": "off"
+      }
+     },
+     "werte": [
+      {
+       "e": "Thermostat 1",
+       "art": "climate",
+       "wert": "heat",
+       "alter_s": 0,
+       "temperature": 17.0,
+       "current_temperature": 18.1,
+       "min_temp": 5,
+       "max_temp": 30
+      },
+      {
+       "e": "Kontakt 1",
+       "art": "binary_sensor",
+       "wert": "off",
+       "alter_s": 0
+      }
+     ],
+     "protokoll": [],
+     "aenderungen": [],
+     "fehler": []
+    },
+    "dauer_ms": 0,
+    "namen": "kurz"
+   }
+  },
+  "ef.anz.flackert": {
+   "b": {
+    "schema": 1,
+    "id": "FC-EXSP",
+    "zeit": "13.01.2027, 09:00",
+    "version": "2027.1.1n9",
+    "ha": "2026.2.3",
+    "problem": {
+     "id": "ef.anz.flackert",
+     "modul": "ef",
+     "modulname": "Hausfluss",
+     "text": "Seite flackert oder springt",
+     "ort": "",
+     "wann": "Gerade jetzt",
+     "erwartet": "",
+     "davor": "Nichts davon"
+    },
+    "glieder": [
+     {
+      "k": "messwert",
+      "n": "Messwert",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "einstellung",
+      "n": "Einstellung",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "rechnung",
+      "n": "Rechnung",
+      "art": "bad",
+      "funde": [
+       {
+        "g": "rechnung",
+        "art": "bad",
+        "text": "Die Seite wurde in 15 Sekunden 42-mal neu gezeichnet, aus Home Assistant kamen aber nur 6 Aktualisierungen.",
+        "erg": "programm"
+       },
+       {
+        "g": "rechnung",
+        "art": "warn",
+        "text": "1 Text ist breiter als der Platz: „Text 1“ (span.efw).",
+        "erg": "programm"
+       },
+       {
+        "g": "rechnung",
+        "art": "ok",
+        "text": "Kein Programmfehler in den letzten 3 Tagen."
+       }
+      ],
+      "mehr": 0
+     },
+     {
+      "k": "befehl",
+      "n": "Befehl",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     },
+     {
+      "k": "geraet",
+      "n": "Gerät",
+      "art": "na",
+      "funde": [],
+      "mehr": 0
+     }
+    ],
+    "ergebnis": {
+     "art": "programm",
+     "titel": "Verdacht auf Programmfehler",
+     "text": "Das liegt wahrscheinlich an Strom & Wärme, nicht an dir.",
+     "fund": "Die Seite wurde in 15 Sekunden 42-mal neu gezeichnet, aus Home Assistant kamen aber nur 6 Aktualisierungen.",
+     "glied": "rechnung",
+     "sicher": true
+    },
+    "vorab": [
+     {
+      "art": "ok",
+      "text": "Strom & Wärme läuft seit 3 Tagen."
+     },
+     {
+      "art": "ok",
+      "text": "Home Assistant zeichnet den Verlauf auf."
+     }
+    ],
+    "hinweise": [],
+    "offen": [],
+    "panel": {
+     "sek": 15,
+     "neu": 42,
+     "werte": 6,
+     "spruenge": 38,
+     "antwort": 84,
+     "breite": 1280,
+     "hoehe": 800,
+     "fe": "2027.1.1n9",
+     "be": "2027.1.1n9",
+     "geraet": "tablet",
+     "browser": "Fully Kiosk",
+     "thema": "dunkel",
+     "seite": "modul ef",
+     "eng": [
+      {
+       "was": "Text 1",
+       "wo": "span.efw"
+      }
+     ]
+    },
+    "daten": {
+     "einstellungen": {
+      "hero": {
+       "show": true
+      },
+      "keep_old": false,
+      "lines": "mono",
+      "fx": "punkte",
+      "view": "brett",
+      "cvd": false,
+      "sankey": false,
+      "banner": "band",
+      "theme": "nacht",
+      "shape": "kachel",
+      "mobile": "fluss",
+      "today": true,
+      "hd_mig": 2,
+      "hub": {
+       "on": true,
+       "name": "<text>",
+       "image": "<entfernt>",
+       "image_alt": "",
+       "color": "",
+       "top": "",
+       "top_label": "",
+       "bottom": "",
+       "bottom_label": "",
+       "left": "",
+       "left_label": "",
+       "right": "",
+       "right_label": "",
+       "calc": "total",
+       "ring": true,
+       "chips": []
+      },
+      "nodes": {}
+     },
+     "werte": [
+      {
+       "e": "Sensor 1",
+       "art": "sensor",
+       "wert": "4100",
+       "alter_s": 0,
+       "unit_of_measurement": "W",
+       "state_class": "measurement"
+      },
+      {
+       "e": "Sensor 2",
+       "art": "sensor",
+       "wert": "-3400",
+       "alter_s": 0,
+       "unit_of_measurement": "W",
+       "state_class": "measurement"
+      }
+     ],
+     "protokoll": [],
+     "aenderungen": [],
+     "fehler": []
+    },
+    "dauer_ms": 0,
+    "namen": "kurz"
+   }
+  }
+ }
+}
