@@ -4,11 +4,14 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2026.12.2.9] - 2026-12-24
 
-Modul 8 springt beim Lesen nicht mehr nach oben.
+Seiten bleiben beim Lesen stehen, Schalter reagieren sofort und Module springen nicht mehr weg.
 
 ### Behoben
 - **Modul 8 · Seite sprang nach oben:** Unten in der Statistik rutschte die Seite bei jedem neuen Wert ein Stück nach oben. Sie bleibt jetzt stehen, auch in Laden, Planung, Fahrzeuge und Einstellungen
 - **Alle Module · Scrollposition:** Wird eine Seite kurz niedriger, kehrt sie danach an die alte Stelle zurück. Aufgeklappte Bereiche lösen keinen Sprung mehr aus
+- **Alle Module · Schalter in Fenstern:** Ein Schalter in einem offenen Fenster (zum Beispiel „Fensterregelung in diesem Raum“) legt jetzt sofort sichtbar um. Klappt das Schalten nicht, springt er zurück und es erscheint ein Hinweis
+- **Alle Module · Offene Fenster:** Jedes Fenster zeigt jetzt laufend die aktuellen Werte. Scrollstelle und angefangene Eingaben bleiben dabei erhalten
+- **Alle Module · Sprung in den Hausfluss:** Fehlte der Sponsor-Status eine Weile, konnte die Ansicht später von selbst in den Hausfluss wechseln. Wer schon auf einer anderen Seite ist, bleibt dort
 - **Karten · Schrift zu klein und zu grau:** In Karten auf der Startseite und in Modulen mit verschiebbaren Karten waren Überschriften, Werte und Knöpfe teils versehentlich klein und grau. Sie haben wieder ihre richtige Größe und Farbe
 
 ### Hinweise

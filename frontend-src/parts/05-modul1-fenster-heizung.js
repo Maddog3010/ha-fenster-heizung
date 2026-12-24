@@ -118,7 +118,7 @@
       const rooms = this._collect(), g = L.groups.find((x) => x.id === b.dataset.g);
       const ids = g ? g.rooms : rooms.filter((r) => !L.groups.some((x) => x.rooms.includes(r.id))).map((r) => r.id);
       const mem = rooms.filter((r) => ids.includes(r.id) && r.sw), all = mem.every((r) => r.on);
-      if (mem.length) this._hass.callService("switch", all ? "turn_off" : "turn_on", { entity_id: mem.map((r) => r.sw) });
+      if (mem.length) this._schalte(mem.map((r) => r.sw), !all, b);
     }
     else if (a === "gmv") {
       const i = L.groups.findIndex((x) => x.id === b.dataset.g), j = i + +b.dataset.dir;
@@ -828,6 +828,7 @@
   }
   /* Die Modulleiste behält beim Neuzeichnen ihre Scrollposition. Beim Wechsel des Moduls wird das gewählte Tab in die Mitte geholt. */
   _render() {
+    if (this._weg) return;   /* verlassene Seite */
     if (this._press || (this._hold && Date.now() < this._hold)) { this._prPend = true; return; }
     const sr0 = this.shadowRoot, ae0 = sr0 && sr0.activeElement;
     /* Läuft gerade eine Eingabe (Uhrzeit, Zahl, Text), wird die Seite nicht neu aufgebaut. Home Assistant meldet laufend neue Werte, das würde das Feld mitten im Tippen wegwerfen. Nach dem Verlassen des Feldes wird nachgezogen. */
@@ -842,6 +843,7 @@
     }
     const bar = sr0 && sr0.querySelector(".mbar"), x = bar ? bar.scrollLeft : null, id = this._mdActive();
     /* Wischleisten (Werkzeuge im Baukasten, Ebenen, Etagen): Position merken, sonst springen sie bei jedem Neuaufbau an den Anfang zurück */
+    const scL = sr0 ? this._scListe(sr0.getElementById("main")) : [];
     const HS = ".grrail,.grl,.sffl", hsx = {}; if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { if (e.scrollLeft) hsx[e.className.split(" ")[0] + "|" + n] = e.scrollLeft; });
     /* senkrechte Listen im Baukasten (Gegenstands-Katalog): Position und Suchtext merken */
     const VS = ".grkl,.grprops,.grrail", vsx = {}; if (sr0) sr0.querySelectorAll(VS).forEach((e, n) => { if (e.scrollTop) vsx[e.className.split(" ")[0] + "|" + n] = e.scrollTop; });
@@ -853,6 +855,7 @@
     const at = this._animSave(kk);  /* Stand der laufenden Bewegung (Flüsse, Wolken …), sonst beginnt sie bei jedem neuen Wert von vorn */
     try { this._render0(); this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
     this._dkApply(sr0 && sr0.getElementById("main"));  /* aufgeklappte Bereiche vor dem Zurückscrollen öffnen, sonst ist die Seite dafür noch zu kurz */
+    if (scL.length && sr0) { const mn = sr0.getElementById("main"); if (this._scKey && this._scKey.split("|")[0] === id) this._scZurueck(mn, scL); }
     { const k = id + "|" + (this._efT || "") + "|" + (this._efPr ? this._efPr.range : ""); if (sc && sy > 0 && k === this._scKey) { try { if (Math.abs(sc.scrollTop - sy) > 2) sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); this._scMerk(sc, id, sy); } catch (_) { /* egal */ } } this._scKey = k; }  /* gleiche Seite: alte Position zurück */
     if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { const v = hsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollLeft = v; });
     if (sr0) sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; });

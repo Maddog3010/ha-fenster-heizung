@@ -24,7 +24,8 @@
   _efxPut(cfg) {
     this._efBandV = (this._efBandV || 0) + 1;  /* Banner sofort neu zeichnen */
     this._efL = null;  /* der Rechner meldet die neuen Kacheln gleich selbst */
-    return this._hass.callWS({ type: "fenster_heizung/ef_set", cfg }).then((r) => { this._efxD = r; }).catch(() => this._toast("Das hat nicht geklappt"));
+    const alt = this._efxD; if (alt) { this._efxD = { ...alt, cfg }; if (this._modal) this._renderModal(); }   /* sofort zeigen, nicht erst nach der Antwort */
+    return this._hass.callWS({ type: "fenster_heizung/ef_set", cfg }).then((r) => { this._efxD = r; }).catch(() => { if (alt) this._efxD = alt; this._toast("Das hat nicht geklappt"); });
   }
   _efTab() { if (!this._efT) { try { this._efT = localStorage.getItem("fh_ef_tab") === "strom" ? "strom" : "now"; } catch (e) { this._efT = "now"; } } return this._efT; }
   _efSize() { if (!this._efS) { try { this._efS = localStorage.getItem("fh_ef_size") || "auto"; } catch (e) { this._efS = "auto"; } } return this._efS; }

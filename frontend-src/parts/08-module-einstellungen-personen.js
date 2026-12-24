@@ -63,7 +63,11 @@
       if (q && this._mdList().some((m) => m.id === q)) s.active = q;
       else if (this._hzOn() && this._hzCfg().open === "start") s.active = "st";
     }
-    return this._mdList().some((m) => m.id === s.active) ? s.active : this._hzOn() ? "st" : "fh";
+    const da = this._mdList().some((m) => m.id === s.active); if (da) { this._mdFb = 0; return s.active; }
+    const er = this._hzOn() ? "st" : "fh";
+    /* Das gemerkte Modul gibt es gerade nicht (z. B. Hausfluss, solange der Sponsor-Status fehlt). Wer schon eine Weile auf der Ersatzseite ist, bleibt dort und wird nicht später weggerissen. */
+    if (this._cfgOk) { const t = Date.now(); if (!this._mdFb) this._mdFb = t; else if (t - this._mdFb > 4000) { s.active = er; this._mdFb = 0; } }
+    return er;
   }
   _stDone(id) {
     if (id === "fh") { const n = this._collect().length; return n ? n + (n === 1 ? " Raum" : " Räume") : ""; }

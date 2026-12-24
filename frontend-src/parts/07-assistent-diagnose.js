@@ -386,7 +386,7 @@
     this._dkBusy = true;
     try { root.querySelectorAll("details").forEach((d) => { const k = this._dKey(d); if (k && k in M && d.open !== M[k]) d.open = M[k]; }); } finally { setTimeout(() => { this._dkBusy = false; }, 0); }
   }
-  _renderModal() { this._renderModal0(); this._dkApply(this.shadowRoot.getElementById("modal")); }
+  _renderModal() { if (this._weg) return; this._mlMit(() => { this._renderModal0(); this._dkApply(this.shadowRoot.getElementById("modal")); }); }
   _renderModal0() {
     const box = this.shadowRoot.getElementById("modal"), m = this._modal;
     const old = box.querySelector(".sheet"), top = old ? old.scrollTop : 0;

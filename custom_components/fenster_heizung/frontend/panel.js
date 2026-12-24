@@ -815,7 +815,7 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2.9","d":"2026-12-24","t":["Behoben: Modul 8 · Seite sprang nach oben","Behoben: Alle Module · Scrollposition","Behoben: Karten · Schrift zu klein und zu grau"],"c":[]},{"v":"2026.12.2.8","d":"2026-12-24","t":["Behoben: Modul 1 · Automatisch abwesend","Behoben: Modul 1 · Neustart und Ausfall der Ortung","Behoben: Modul 1 · Eigene Home-Zone"],"c":[]},{"v":"2026.12.2.7","d":"2026-12-21","t":["Modul 1 · Fehlende Messräume","Modul 1 · Fehlende Messräume","Nach dem Update Home Assistant neu starten"],"c":[]},{"v":"2026.12.2.6","d":"2026-12-20","t":["Behoben: Modul 4 · Beste Startzeit","Behoben: Modul 4 · Rückfall auf das 7-Tage-Mittel","Behoben: Morgen-Briefing, Wächter „Woche voraus“ und Haus-Autopilot"],"c":[]},{"v":"2026.12.2.5","d":"2026-12-16","t":["Behoben: Support · Test-Adresse"],"c":[]},{"v":"2026.12.2.4","d":"2026-12-16","t":["Behoben: Support · Fehlermeldungen"],"c":[]},{"v":"2026.12.2.3","d":"2026-12-16","t":["Support · Tickets","Support · Geführtes Formular","Support · Hinweis"],"c":[]},{"v":"2026.12.2.2","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]}];
+const REL = [{"v":"2026.12.2.9","d":"2026-12-24","t":["Behoben: Modul 8 · Seite sprang nach oben","Behoben: Alle Module · Scrollposition","Behoben: Alle Module · Schalter in Fenstern"],"c":[]},{"v":"2026.12.2.8","d":"2026-12-24","t":["Behoben: Modul 1 · Automatisch abwesend","Behoben: Modul 1 · Neustart und Ausfall der Ortung","Behoben: Modul 1 · Eigene Home-Zone"],"c":[]},{"v":"2026.12.2.7","d":"2026-12-21","t":["Modul 1 · Fehlende Messräume","Modul 1 · Fehlende Messräume","Nach dem Update Home Assistant neu starten"],"c":[]},{"v":"2026.12.2.6","d":"2026-12-20","t":["Behoben: Modul 4 · Beste Startzeit","Behoben: Modul 4 · Rückfall auf das 7-Tage-Mittel","Behoben: Morgen-Briefing, Wächter „Woche voraus“ und Haus-Autopilot"],"c":[]},{"v":"2026.12.2.5","d":"2026-12-16","t":["Behoben: Support · Test-Adresse"],"c":[]},{"v":"2026.12.2.4","d":"2026-12-16","t":["Behoben: Support · Fehlermeldungen"],"c":[]},{"v":"2026.12.2.3","d":"2026-12-16","t":["Support · Tickets","Support · Geführtes Formular","Support · Hinweis"],"c":[]},{"v":"2026.12.2.2","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
 const FE_VER = "2026.12.2.9";
 const CSS_MAIN = `
@@ -4536,6 +4536,7 @@ class FensterHeizungPanel extends HTMLElement {
     this._learn = {}; this._st = null; this._stOpen = false; this._labOpen = false; this._loOpen = false; this._ortOpen = false; this._igOpen = false; this._pollN = 0;
   }
   connectedCallback() {
+    if (this._weg) { this._weg = false; if (this._hass) setTimeout(() => { if (this.isConnected) { this._render(); this._resume(); } }, 0); }   /* wieder eingehängt: Stand nachholen */
     this._ro = new ResizeObserver(() => { if (this._hass && !this._dragging && Math.abs(this.clientWidth - (this._w || 0)) > 24) this._render(); });
     this._ro.observe(this);
     this._ti = setInterval(() => this._tick(), 1000);
@@ -4543,7 +4544,8 @@ class FensterHeizungPanel extends HTMLElement {
     this._vis = () => { if (document.visibilityState !== "visible" || !this._hass) return; setTimeout(() => this._resume(), 400); };
     document.addEventListener("visibilitychange", this._vis);
   }
-  disconnectedCallback() { this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
+  /* Verlassen: Home Assistant legt beim nächsten Öffnen eine neue Seite an. Diese hier darf ab jetzt nichts mehr zeichnen und keine Adresse mehr setzen. */
+  disconnectedCallback() { this._weg = true; ["_holdT", "_prT", "_mlT", "_wbT"].forEach((k) => clearTimeout(this[k])); this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
   _tick() {
     this._tmTick();
     if (this._sfAlarmTick) this._sfAlarmTick();
@@ -4638,7 +4640,74 @@ class FensterHeizungPanel extends HTMLElement {
     /* Tippt jemand gerade in ein Suchfeld (Katalog im Baukasten), wird nicht neu gezeichnet: Das Feld würde sonst verschwinden und die Tastatur schließen. Nach dem Tippen wird nachgeholt. */
     const fo = this.shadowRoot && this.shadowRoot.activeElement;
     if (fo && fo.classList && (fo.classList.contains("grkq") || fo.classList.contains("grzr"))) this._renderHeld = true; else { this._renderHeld = false; this._render(); }
-    if (this._modal && ["why", "rkhtr", "ehlist", "tm2s6li"].includes(this._modal.type)) this._renderModal();  // Gründe bleiben aktuell
+    if (this._modal && !this._weg) this._mlPruefe();   /* jedes offene Fenster folgt den Werten, die es zeigt */
+  }
+  /* ================= Fenster, Schalter und Scrollstellen: eine Regel für alle Module =================
+     Früher standen vier Fensterarten in einer Liste, die bei neuen Werten mitgezeichnet wurden. Alle anderen blieben stehen: Der Schalter war
+     umgelegt, das Fenster zeigte den alten Stand. Jetzt merkt sich jedes Fenster, welche Entitäten es beim Zeichnen gelesen hat, und wird neu
+     gezeichnet, sobald sich eine davon ändert. Nie während einer Eingabe, eines Tipps oder beim Scrollen. */
+  _mlMit(tun) {
+    const h = this._hass; if (!h || !h.states || this._mlRec) return tun();
+    const rec = this._mlRec = new Set(), roh = h.states;
+    this._hass = { ...h, states: new Proxy(roh, { get(t, k) { if (typeof k === "string") rec.add(k); return t[k]; }, has(t, k) { if (typeof k === "string") rec.add(k); return k in t; } }) };
+    const ers = this._hass;
+    try { return tun(); } finally { this._mlRec = null; if (this._hass === ers) this._hass = h; this._mlIds = rec; this._mlStand = roh; this._mlFuer = this._modal; }
+  }
+  _mlSchmutzig(box) {   /* getippt, aber noch nicht übernommen: Fenster nicht anfassen */
+    for (const e of box.querySelectorAll("input,textarea,select")) {
+      if (e.tagName === "SELECT") { const o = [...e.options], vor = o.findIndex((x) => x.defaultSelected); if (e.selectedIndex !== (vor < 0 ? (e.multiple || !o.length ? -1 : 0) : vor)) return true; }
+      else if (e.type === "checkbox" || e.type === "radio") { if (e.checked !== e.defaultChecked) return true; }
+      else if (e.type === "file") { if (e.value) return true; }
+      else if (e.type !== "hidden" && e.value !== e.defaultValue) return true;
+    }
+    return false;
+  }
+  _mlPruefe() {
+    const m = this._modal, box = this.shadowRoot && this.shadowRoot.getElementById("modal"), neu = this._hass && this._hass.states, alt = this._mlStand;
+    if (!m || !box || !box.firstElementChild || this._mlFuer !== m || !this._mlIds || !neu || !alt || alt === neu) return;
+    let anders = false; for (const id of this._mlIds) if (alt[id] !== neu[id]) { anders = true; break; }
+    if (!anders) return;
+    clearTimeout(this._mlT);
+    const ae = this.shadowRoot.activeElement, warte = (ms) => { this._mlT = setTimeout(() => this._mlPruefe(), ms); };
+    if (this._press || this._dragging || (this._hold && Date.now() < this._hold)) { warte(300); return; }
+    if ((ae && box.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) || this._mlSchmutzig(box)) { warte(1500); return; }
+    const seit = performance.now() - (this._mlZ || -1e4); if (seit < 700) { warte(720 - seit); return; }   /* höchstens rund einmal pro Sekunde */
+    this._mlZ = performance.now();
+    const st = this._scListe(box); this._renderModal(); this._scZurueck(box, st);
+  }
+  /* Gescrollte Listen innerhalb einer Seite oder eines Fensters: Stelle über den Neuaufbau hinweg behalten (nicht mehr je Liste einzeln eingetragen) */
+  _scListe(wurzel) {
+    const out = [], S = this._scBew; if (!S || !wurzel) return out;
+    S.forEach((e) => {
+      if (!e.isConnected) { S.delete(e); return; }
+      if (!wurzel.contains(e) || (!e.scrollTop && !e.scrollLeft)) return;
+      const kl = this._scKl(e); out.push({ kl, n: [...wurzel.querySelectorAll(e.localName)].filter((x) => this._scKl(x) === kl).indexOf(e), y: e.scrollTop, x: e.scrollLeft });
+    });
+    return out;
+  }
+  _scKl(e) { return e.localName + "|" + String((e.getAttribute && e.getAttribute("class")) || "").trim().split(/\s+/)[0]; }
+  _scZurueck(wurzel, st) {
+    st.forEach((s) => { const e = [...wurzel.querySelectorAll(s.kl.split("|")[0])].filter((x) => this._scKl(x) === s.kl)[s.n]; if (!e) return;
+      if (s.y && Math.abs(e.scrollTop - s.y) > 1) e.scrollTop = s.y; if (s.x && Math.abs(e.scrollLeft - s.x) > 1) e.scrollLeft = s.x; });
+  }
+  /* Schalter einer Entität: sofort sichtbar umlegen, dann schalten. Bis Home Assistant den neuen Zustand meldet (höchstens 6 s), gilt die Wahl;
+     klappt es nicht, springt er zurück und es steht da, warum. */
+  _schalte(ids, an, b) {
+    const L = [].concat(ids).filter(Boolean); if (!L.length) return;
+    const S = this._swSoll || (this._swSoll = {}), zeichne = () => { this._render(); if (this._modal) this._renderModal(); };
+    L.forEach((e) => { S[e] = { an, t: Date.now() }; });
+    if (b && b.classList) { b.classList.toggle("on", an); ["aria-checked", "aria-pressed"].forEach((x) => { if (b.hasAttribute(x)) b.setAttribute(x, String(an)); }); }
+    const art = L[0].split(".")[0];
+    Promise.resolve(this._hass.callService(art, an ? "turn_on" : "turn_off", { entity_id: L.length === 1 ? L[0] : L }))
+      .catch(() => { L.forEach((e) => { delete S[e]; }); this._toast("Schalten hat nicht geklappt"); zeichne(); });
+    zeichne();
+    setTimeout(() => { const offen = L.filter((e) => S[e] && Date.now() - S[e].t >= 5900); if (offen.length) { offen.forEach((e) => { delete S[e]; }); zeichne(); } }, 6000);
+  }
+  _istAn(eid, st) {
+    const an = !!st && st.state === "on", s = this._swSoll && this._swSoll[eid];
+    if (!s) return an;
+    if (an === s.an || Date.now() - s.t > 6000) { delete this._swSoll[eid]; return an; }
+    return s.an;
   }
   set narrow(v) { this._narrow = v; this._render(); }
   set panel(_) {}
@@ -4709,7 +4778,7 @@ class FensterHeizungPanel extends HTMLElement {
         rooms.set(key, r);
       }
       const a = st.attributes || {};
-      if (eid.startsWith("switch.")) { if (a.funktion === "heizplan") { r.planOn = st.state === "on"; } else if (a.funktion === "heizer") { r.htrSw = eid; r.htrOn = st.state === "on"; } else { r.sw = eid; r.on = st.state === "on"; } }
+      if (eid.startsWith("switch.")) { if (a.funktion === "heizplan") { r.planOn = st.state === "on"; } else if (a.funktion === "heizer") { r.htrSw = eid; r.htrOn = st.state === "on"; } else { r.sw = eid; r.on = this._istAn(eid, st); } }
       else if (a.zeitraum) {
         r.fuel = FUELS[a.brennstoff] ? a.brennstoff : "erdgas";
         r.sc[a.zeitraum] = { min: Number(st.state) || 0, gas: Number(a.gespart_menge ?? a.gespartes_gas_m3) || 0, kwh: a.gespartes_gas_kwh || 0 };
@@ -4922,7 +4991,7 @@ class FensterHeizungPanel extends HTMLElement {
       const rooms = this._collect(), g = L.groups.find((x) => x.id === b.dataset.g);
       const ids = g ? g.rooms : rooms.filter((r) => !L.groups.some((x) => x.rooms.includes(r.id))).map((r) => r.id);
       const mem = rooms.filter((r) => ids.includes(r.id) && r.sw), all = mem.every((r) => r.on);
-      if (mem.length) this._hass.callService("switch", all ? "turn_off" : "turn_on", { entity_id: mem.map((r) => r.sw) });
+      if (mem.length) this._schalte(mem.map((r) => r.sw), !all, b);
     }
     else if (a === "gmv") {
       const i = L.groups.findIndex((x) => x.id === b.dataset.g), j = i + +b.dataset.dir;
@@ -5632,6 +5701,7 @@ class FensterHeizungPanel extends HTMLElement {
   }
   /* Die Modulleiste behält beim Neuzeichnen ihre Scrollposition. Beim Wechsel des Moduls wird das gewählte Tab in die Mitte geholt. */
   _render() {
+    if (this._weg) return;   /* verlassene Seite */
     if (this._press || (this._hold && Date.now() < this._hold)) { this._prPend = true; return; }
     const sr0 = this.shadowRoot, ae0 = sr0 && sr0.activeElement;
     /* Läuft gerade eine Eingabe (Uhrzeit, Zahl, Text), wird die Seite nicht neu aufgebaut. Home Assistant meldet laufend neue Werte, das würde das Feld mitten im Tippen wegwerfen. Nach dem Verlassen des Feldes wird nachgezogen. */
@@ -5646,6 +5716,7 @@ class FensterHeizungPanel extends HTMLElement {
     }
     const bar = sr0 && sr0.querySelector(".mbar"), x = bar ? bar.scrollLeft : null, id = this._mdActive();
     /* Wischleisten (Werkzeuge im Baukasten, Ebenen, Etagen): Position merken, sonst springen sie bei jedem Neuaufbau an den Anfang zurück */
+    const scL = sr0 ? this._scListe(sr0.getElementById("main")) : [];
     const HS = ".grrail,.grl,.sffl", hsx = {}; if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { if (e.scrollLeft) hsx[e.className.split(" ")[0] + "|" + n] = e.scrollLeft; });
     /* senkrechte Listen im Baukasten (Gegenstands-Katalog): Position und Suchtext merken */
     const VS = ".grkl,.grprops,.grrail", vsx = {}; if (sr0) sr0.querySelectorAll(VS).forEach((e, n) => { if (e.scrollTop) vsx[e.className.split(" ")[0] + "|" + n] = e.scrollTop; });
@@ -5657,6 +5728,7 @@ class FensterHeizungPanel extends HTMLElement {
     const at = this._animSave(kk);  /* Stand der laufenden Bewegung (Flüsse, Wolken …), sonst beginnt sie bei jedem neuen Wert von vorn */
     try { this._render0(); this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
     this._dkApply(sr0 && sr0.getElementById("main"));  /* aufgeklappte Bereiche vor dem Zurückscrollen öffnen, sonst ist die Seite dafür noch zu kurz */
+    if (scL.length && sr0) { const mn = sr0.getElementById("main"); if (this._scKey && this._scKey.split("|")[0] === id) this._scZurueck(mn, scL); }
     { const k = id + "|" + (this._efT || "") + "|" + (this._efPr ? this._efPr.range : ""); if (sc && sy > 0 && k === this._scKey) { try { if (Math.abs(sc.scrollTop - sy) > 2) sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); this._scMerk(sc, id, sy); } catch (_) { /* egal */ } } this._scKey = k; }  /* gleiche Seite: alte Position zurück */
     if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { const v = hsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollLeft = v; });
     if (sr0) sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; });
@@ -8813,6 +8885,7 @@ class FensterHeizungPanel extends HTMLElement {
     sr.addEventListener("touchmove", (e) => { const t = e.touches[0]; if (t && Math.abs(t.clientX - tx) + Math.abs(t.clientY - ty) > 8) { this._tmv = true; hold(5000); } }, { passive: true, capture: true });
     ["touchend", "touchcancel"].forEach((n) => sr.addEventListener(n, () => { if (this._tmv) { this._tmv = false; hold(1400); } }, { passive: true, capture: true }));
     sr.addEventListener("wheel", () => hold(450), { passive: true, capture: true });
+    this._scBew = new Set(); sr.addEventListener("scroll", (e) => { const t = e.target; if (t && t.nodeType === 1) this._scBew.add(t); }, { passive: true, capture: true });   /* welche Listen gescrollt wurden */
     sr.addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (!b) return; if (e.detail !== 0 && !(this._pd && this._pd.s === sig(b) && Date.now() - this._pd.t < 2000)) return; if (b.dataset.act === "mdst" && Date.now() - (this._t0 || 0) < 1200) return; try { this._act(b.dataset.act, b); } catch (err) { console.error("fenster_heizung", b.dataset.act, err); this._toast("Fehler bei „" + b.dataset.act + "“: " + (err && err.message || err)); } });
     /* Wischen auf der Modulleiste soll nicht die Seitenleiste von Home Assistant öffnen. */
     sr.addEventListener("touchstart", (e) => { if (e.target.closest && e.target.closest(".mbar,.rdays,.sxl,.ohint")) e.stopPropagation(); }, { passive: true });
@@ -8950,7 +9023,7 @@ class FensterHeizungPanel extends HTMLElement {
     else if (a === "rep") this._repOpen(id);
     else if (a === "repday") { m.day = b.dataset.d; m.keepScroll = b.closest(".rdays").scrollLeft; this._repLoad(m).then(() => {}); this._renderModal(); }
     else if (a === "repnav") { const ds = this._repDays(), k = ds.findIndex((x) => x.iso === m.day) + +b.dataset.s; if (ds[k]) { m.day = ds[k].iso; m.keepScroll = this.shadowRoot.querySelector(".rdays")?.scrollLeft; this._repLoad(m).then(() => {}); this._renderModal(); } }
-    else if (a === "sw") this._hass.callService("switch", "toggle", { entity_id: b.dataset.sw });
+    else if (a === "sw") { const e = b.dataset.sw; this._schalte(e, !this._istAn(e, (this._hass.states || {})[e]), b); }
     else if (a === "edit") { this._edit = true; this._render(); }
     else if (a === "done") { this._edit = false; this._render(); }
     else if (a === "view") { try { localStorage.setItem("fh_view", b.dataset.k); } catch (_) { /* Speicher gesperrt */ } this._render(); }
@@ -9616,7 +9689,7 @@ class FensterHeizungPanel extends HTMLElement {
     this._dkBusy = true;
     try { root.querySelectorAll("details").forEach((d) => { const k = this._dKey(d); if (k && k in M && d.open !== M[k]) d.open = M[k]; }); } finally { setTimeout(() => { this._dkBusy = false; }, 0); }
   }
-  _renderModal() { this._renderModal0(); this._dkApply(this.shadowRoot.getElementById("modal")); }
+  _renderModal() { if (this._weg) return; this._mlMit(() => { this._renderModal0(); this._dkApply(this.shadowRoot.getElementById("modal")); }); }
   _renderModal0() {
     const box = this.shadowRoot.getElementById("modal"), m = this._modal;
     const old = box.querySelector(".sheet"), top = old ? old.scrollTop : 0;
@@ -9998,7 +10071,11 @@ class FensterHeizungPanel extends HTMLElement {
       if (q && this._mdList().some((m) => m.id === q)) s.active = q;
       else if (this._hzOn() && this._hzCfg().open === "start") s.active = "st";
     }
-    return this._mdList().some((m) => m.id === s.active) ? s.active : this._hzOn() ? "st" : "fh";
+    const da = this._mdList().some((m) => m.id === s.active); if (da) { this._mdFb = 0; return s.active; }
+    const er = this._hzOn() ? "st" : "fh";
+    /* Das gemerkte Modul gibt es gerade nicht (z. B. Hausfluss, solange der Sponsor-Status fehlt). Wer schon eine Weile auf der Ersatzseite ist, bleibt dort und wird nicht später weggerissen. */
+    if (this._cfgOk) { const t = Date.now(); if (!this._mdFb) this._mdFb = t; else if (t - this._mdFb > 4000) { s.active = er; this._mdFb = 0; } }
+    return er;
   }
   _stDone(id) {
     if (id === "fh") { const n = this._collect().length; return n ? n + (n === 1 ? " Raum" : " Räume") : ""; }
@@ -19382,7 +19459,8 @@ class FensterHeizungPanel extends HTMLElement {
   _efxPut(cfg) {
     this._efBandV = (this._efBandV || 0) + 1;  /* Banner sofort neu zeichnen */
     this._efL = null;  /* der Rechner meldet die neuen Kacheln gleich selbst */
-    return this._hass.callWS({ type: "fenster_heizung/ef_set", cfg }).then((r) => { this._efxD = r; }).catch(() => this._toast("Das hat nicht geklappt"));
+    const alt = this._efxD; if (alt) { this._efxD = { ...alt, cfg }; if (this._modal) this._renderModal(); }   /* sofort zeigen, nicht erst nach der Antwort */
+    return this._hass.callWS({ type: "fenster_heizung/ef_set", cfg }).then((r) => { this._efxD = r; }).catch(() => { if (alt) this._efxD = alt; this._toast("Das hat nicht geklappt"); });
   }
   _efTab() { if (!this._efT) { try { this._efT = localStorage.getItem("fh_ef_tab") === "strom" ? "strom" : "now"; } catch (e) { this._efT = "now"; } } return this._efT; }
   _efSize() { if (!this._efS) { try { this._efS = localStorage.getItem("fh_ef_size") || "auto"; } catch (e) { this._efS = "auto"; } } return this._efS; }
