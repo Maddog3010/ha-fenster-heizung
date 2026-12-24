@@ -25,12 +25,12 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-23
+stand: 2026-12-24
 seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüft; d9b76aa = Abzweig von next2 (next 2026.12.3n51): auf next2 zählen nur eigene Commits
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n9   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md); dritte Vorabversion (N6.7)
+next2: 2027.1.1n10   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md); dritte Vorabversion (N6.7)
 
 pakete:
 
@@ -3066,3 +3066,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt gibt es keinen Fehler-Check, und der Datenschutz-Hinweis der Tickets bleibt bei Fassung 1."
+  - id: n2-abwesend-wartezeit
+    name: "Modul 1 – Automatisch abwesend: Wartezeit zählt ab dem Weggehen, nicht ab dem letzten Ortswechsel (auch main 2026.12.2.8)"
+    art: korrektur
+    modul: 1
+    kanal: next2
+    versionen: [2027.1.1n10]
+    commits:
+      next2: ["563e47ad"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-24
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt beginnt die Wartezeit bei jedem Ortswechsel einer Person von vorn, und das Haus schaltet oft erst Stunden später auf Abwesend."
