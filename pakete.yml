@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n10   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md); dritte Vorabversion (N6.7)
+next2: 2027.1.1n11   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md); dritte Vorabversion (N6.7)
 
 pakete:
 
@@ -3082,3 +3082,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt beginnt die Wartezeit bei jedem Ortswechsel einer Person von vorn, und das Haus schaltet oft erst Stunden später auf Abwesend."
+  - id: n2-scrollposition
+    name: "Alle Module – Scrollposition bleibt beim Neuzeichnen, Kartenschrift wieder richtig (auch main 2026.12.2.9)"
+    art: korrektur
+    modul: alle
+    kanal: next2
+    versionen: [2027.1.1n11]
+    commits:
+      next2: ["b5e55633"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-24
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleibt eine kurz niedrigere Seite weiter oben hängen, und Kartentexte sind teils klein und grau."
