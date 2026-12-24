@@ -157,6 +157,19 @@ def clean_presence(raw: Any) -> dict[str, Any]:
     return out
 
 
+def clean_weg(raw: Any, now: datetime) -> dict[str, datetime]:
+    """Gespeicherter Beginn der Abwesenheit je Person. Ungültiges und Zeiten in der Zukunft fallen weg."""
+    out: dict[str, datetime] = {}
+    for pid, v in list(raw.items())[:20] if isinstance(raw, dict) else []:
+        try:
+            t = datetime.fromisoformat(v)
+            if isinstance(pid, str) and pid.startswith("person.") and t <= now:
+                out[pid] = t
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
 def vacation_window(p: dict[str, Any]) -> tuple[datetime, datetime]:
     """Beginn (0 Uhr des Von-Tags) und Ende des Urlaubsmodus.
 
@@ -178,10 +191,14 @@ class PresenceManager:
         self._store = SafeStore(hass, 1, f"{DOMAIN}_presence")
         self.data: dict[str, Any] = clean_presence({})
         self.override: dict[str, tuple[bool, datetime, datetime]] = {}  # Person -> (zu Hause?, seit, bis), zum Beispiel per Tag
+        self._weg: dict[str, datetime] = {}  # Person -> durchgehend unterwegs seit
+        self._da: set[str] = set()  # beim letzten Takt zu Hause gesehen
         self._unsub: CALLBACK_TYPE | None = None
 
     async def async_start(self) -> None:
-        self.data = clean_presence(await self._store.async_load())
+        raw = await self._store.async_load()
+        self.data = clean_presence(raw)
+        self._weg = clean_weg(raw.get("weg") if isinstance(raw, dict) else None, dt_util.now())
         self._unsub = async_track_time_change(self.hass, self._tick, second=0)
         await self._tick(dt_util.now())
 
@@ -189,6 +206,10 @@ class PresenceManager:
         if self._unsub:
             self._unsub()
             self._unsub = None
+
+    async def _save(self) -> None:
+        """Zustand sichern, samt Beginn der Abwesenheit je Person (damit ein Neustart die Wartezeit nicht von vorn beginnt)."""
+        await self._store.async_save({**self.data, "weg": {k: v.isoformat() for k, v in self._weg.items()}})
 
     def effective(self, now: datetime | None = None) -> str:
         p = self.data
@@ -223,13 +244,40 @@ class PresenceManager:
         else:
             new["since"] = dt_util.now().isoformat()
         self.data = new
-        await self._store.async_save(self.data)
+        await self._save()
         await self._tick(dt_util.now(), sync=False)
         await self._sync()
         return self.snapshot()
 
     def _person_states(self):
-        """Zählende Personen als Liste (zu Hause?, letzte Änderung)."""
+        """Zählende Personen als Liste (zu Hause?, zu Hause: letzte Änderung, unterwegs: durchgehend weg seit)."""
+        return [(home, last) if home else (home, self._weg.get(pid, last)) for pid, home, last in self._person_list()]
+
+    def _merken(self, now: datetime) -> bool:
+        """Je Person festhalten, seit wann sie durchgehend unterwegs ist. True, wenn sich etwas geändert hat.
+
+        last_changed der Ortung taugt dafür nicht: Es springt bei jedem Ortswechsel (Arbeit, unterwegs, Sport), nach einem
+        Ausfall der Ortung und nach einem Neustart auf „jetzt“, und die Wartezeit begann jedes Mal von vorn. Ein Ausfall
+        der Ortung unterbricht die Abwesenheit nicht, nur „zu Hause“ beendet sie.
+        """
+        vorher = dict(self._weg)
+        zaehlt = self.data["persons"]
+        people = self.data["people"]
+        for pid in list(self._weg):
+            if (zaehlt and pid not in zaehlt) or not people.get(pid, {}).get("count", True):
+                del self._weg[pid]
+        for pid, home, last in self._person_list():
+            if home:
+                self._weg.pop(pid, None)
+                self._da.add(pid)
+            elif pid not in self._weg:
+                # eben noch da: ab jetzt. Sonst (erster Takt) ist die letzte Änderung der Ortung der beste Anhalt.
+                self._weg[pid] = now if pid in self._da or last is None else min(last, now)
+                self._da.discard(pid)
+        return self._weg != vorher
+
+    def _person_list(self):
+        """Zählende Personen als Liste (Person, zu Hause?, letzte Änderung der Ortung)."""
         d = self.data
         ids = d["persons"] or list(self.hass.states.async_entity_ids("person"))
         out = []
@@ -243,7 +291,7 @@ class PresenceManager:
             if ov and now < ov[2]:
                 home, last = ov[0], ov[1]
             if home is not None:
-                out.append((home, last))
+                out.append((pid, home, last))
         return out
 
     async def async_person(self, pid: str, home: bool, hours: int = 12) -> bool:
@@ -264,12 +312,13 @@ class PresenceManager:
         return any(h and (t0 is None or (t is not None and t >= t0)) for h, t in states)
 
     async def _tick(self, now: datetime, sync: bool = True) -> None:
-        p, changed = self.data, False
+        p, changed, gemerkt = self.data, False, False
         stamp = {"since": now.isoformat()}
         if p["mode"] == "vacation":
             if now >= vacation_window(p)[1]:  # Urlaub vorbei: zurück auf "Zu Hause"
                 self.data, changed = {**p, "mode": "home", "origin": "auto", **stamp}, True
         elif p["auto"]:
+            gemerkt = self._merken(now)
             states = self._person_states()
             if p["mode"] == "home" and states and not any(h for h, _ in states):
                 latest = max((t for _, t in states if t is not None), default=now)
@@ -284,8 +333,11 @@ class PresenceManager:
             ):
                 # automatisch abwesend: zurück, sobald jemand da ist. Von Hand abwesend: zurück, sobald jemand ankommt.
                 self.data, changed = {**p, "mode": "home", "origin": "auto", **stamp}, True
-        if changed:
-            await self._store.async_save(self.data)
+        if not self.data["auto"] or self.data["mode"] == "vacation" or self.data.get("cal"):
+            self._weg.clear()  # hier entscheiden nicht die Personen: später nicht mit alten Zeiten weiterzählen
+            self._da.clear()
+        if changed or gemerkt:
+            await self._save()
         if sync:
             await self._sync()
 
