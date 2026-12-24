@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2.9] - 2026-12-24
+
+Modul 8 springt beim Lesen nicht mehr nach oben.
+
+### Behoben
+- **Modul 8 · Seite sprang nach oben:** Unten in der Statistik rutschte die Seite bei jedem neuen Wert ein Stück nach oben. Sie bleibt jetzt stehen, auch in Laden, Planung, Fahrzeuge und Einstellungen
+- **Alle Module · Scrollposition:** Wird eine Seite kurz niedriger, kehrt sie danach an die alte Stelle zurück. Aufgeklappte Bereiche lösen keinen Sprung mehr aus
+- **Karten · Schrift zu klein und zu grau:** In Karten auf der Startseite und in Modulen mit verschiebbaren Karten waren Überschriften, Werte und Knöpfe teils versehentlich klein und grau. Sie haben wieder ihre richtige Größe und Farbe
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten und die Seite einmal neu laden
+
 ## [2026.12.2.8] - 2026-12-24
 
 Das Haus schaltet pünktlich auf „Abwesend“.

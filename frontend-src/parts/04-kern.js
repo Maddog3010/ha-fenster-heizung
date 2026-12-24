@@ -83,11 +83,11 @@ class FensterHeizungPanel extends HTMLElement {
     sr.querySelectorAll(".hero.m3x > .m3ss").forEach((sc) => this._msnSpan(sc));  /* nur beim Neuaufbau messen: beobachtet würde Ring → Textumbruch → Höhe → Szenenbreite → Ring endlos hin und her springen */  /* Energie-Szene: Breite für Ring und Text */
     sr.querySelectorAll(".mublks").forEach((g) => {
       const items = [...g.children]; if (items.length < 2) return;
-      g.classList.remove("msn"); const hs = items.map((it) => it.getBoundingClientRect().height);
-      g.classList.add("msn"); items.forEach((it, i) => { it.style.gridRowEnd = `span ${Math.max(1, Math.ceil((hs[i] + 14) / 2))}`; if (ro) ro.observe(it); });
+      g.classList.remove("mauer"); const hs = items.map((it) => it.getBoundingClientRect().height);
+      g.classList.add("mauer"); items.forEach((it, i) => { it.style.gridRowEnd = `span ${Math.max(1, Math.ceil((hs[i] + 14) / 2))}`; if (ro) ro.observe(it); });
     });
   }
-  _msnSpan(it) { if (it.classList.contains("m3ss")) { const w = Math.round(it.getBoundingClientRect().width); if (w && it.parentElement) it.parentElement.style.setProperty("--m3w", w + "px"); return; } if (!it.parentElement || !it.parentElement.classList.contains("msn")) return; const sp = `span ${Math.max(1, Math.ceil((it.getBoundingClientRect().height + 14) / 2))}`; if (it.style.gridRowEnd !== sp) it.style.gridRowEnd = sp; }
+  _msnSpan(it) { if (it.classList.contains("m3ss")) { const w = Math.round(it.getBoundingClientRect().width); if (w && it.parentElement) it.parentElement.style.setProperty("--m3w", w + "px"); return; } if (!it.parentElement || !it.parentElement.classList.contains("mauer")) return; const sp = `span ${Math.max(1, Math.ceil((it.getBoundingClientRect().height + 14) / 2))}`; if (it.style.gridRowEnd !== sp) it.style.gridRowEnd = sp; }
   /* Nach Rückkehr in die App oder neuer Verbindung zu Home Assistant: Daten des offenen Moduls frisch holen.
      Die angezeigten Werte bleiben stehen, bis die neuen da sind – nichts springt auf 0. */
   _resume() {

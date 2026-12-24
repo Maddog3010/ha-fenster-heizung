@@ -815,9 +815,9 @@ const MV = {
    Seite nach dem Zurückwechseln teils neu auf – dann wird sofort der letzte Stand gezeigt und im Hintergrund aktualisiert. */
 const FH_CACHE = (window.__fhCache = window.__fhCache || {});
 /* Automatisch aus CHANGELOG.md erzeugt (frontend-src/build.py). Nicht von Hand ändern. */
-const REL = [{"v":"2026.12.2.8","d":"2026-12-24","t":["Behoben: Modul 1 · Automatisch abwesend","Behoben: Modul 1 · Neustart und Ausfall der Ortung","Behoben: Modul 1 · Eigene Home-Zone"],"c":[]},{"v":"2026.12.2.7","d":"2026-12-21","t":["Modul 1 · Fehlende Messräume","Modul 1 · Fehlende Messräume","Nach dem Update Home Assistant neu starten"],"c":[]},{"v":"2026.12.2.6","d":"2026-12-20","t":["Behoben: Modul 4 · Beste Startzeit","Behoben: Modul 4 · Rückfall auf das 7-Tage-Mittel","Behoben: Morgen-Briefing, Wächter „Woche voraus“ und Haus-Autopilot"],"c":[]},{"v":"2026.12.2.5","d":"2026-12-16","t":["Behoben: Support · Test-Adresse"],"c":[]},{"v":"2026.12.2.4","d":"2026-12-16","t":["Behoben: Support · Fehlermeldungen"],"c":[]},{"v":"2026.12.2.3","d":"2026-12-16","t":["Support · Tickets","Support · Geführtes Formular","Support · Hinweis"],"c":[]},{"v":"2026.12.2.2","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]},{"v":"2026.12.2.1","d":"2026-12-16","t":["Modul 8 · Ladestatistik","Modul 8 · Energie ohne Ladung","Behoben: Modul 8 · Kosten und Menge im Monat"],"c":[]}];
+const REL = [{"v":"2026.12.2.9","d":"2026-12-24","t":["Behoben: Modul 8 · Seite sprang nach oben","Behoben: Alle Module · Scrollposition","Behoben: Karten · Schrift zu klein und zu grau"],"c":[]},{"v":"2026.12.2.8","d":"2026-12-24","t":["Behoben: Modul 1 · Automatisch abwesend","Behoben: Modul 1 · Neustart und Ausfall der Ortung","Behoben: Modul 1 · Eigene Home-Zone"],"c":[]},{"v":"2026.12.2.7","d":"2026-12-21","t":["Modul 1 · Fehlende Messräume","Modul 1 · Fehlende Messräume","Nach dem Update Home Assistant neu starten"],"c":[]},{"v":"2026.12.2.6","d":"2026-12-20","t":["Behoben: Modul 4 · Beste Startzeit","Behoben: Modul 4 · Rückfall auf das 7-Tage-Mittel","Behoben: Morgen-Briefing, Wächter „Woche voraus“ und Haus-Autopilot"],"c":[]},{"v":"2026.12.2.5","d":"2026-12-16","t":["Behoben: Support · Test-Adresse"],"c":[]},{"v":"2026.12.2.4","d":"2026-12-16","t":["Behoben: Support · Fehlermeldungen"],"c":[]},{"v":"2026.12.2.3","d":"2026-12-16","t":["Support · Tickets","Support · Geführtes Formular","Support · Hinweis"],"c":[]},{"v":"2026.12.2.2","d":"2026-12-16","t":["Modul 4 · Startzeit nur mit genug Sonne","Modul 4 · Hinweis auf Dauerverbraucher","Modul 16 · Beste Zeit"],"c":[]}];
 /* Version dieser Oberfläche (aus manifest.json). Weicht sie von der installierten ab, läuft im Browser noch die alte Seite. */
-const FE_VER = "2026.12.2.8";
+const FE_VER = "2026.12.2.9";
 const CSS_MAIN = `
 .room.hph,.crow.hph{background-size:cover;background-position:center}
 .room.hph{background-image:linear-gradient(180deg,color-mix(in srgb,var(--card) 50%,transparent) 0,color-mix(in srgb,var(--card) 84%,transparent) 34%,color-mix(in srgb,var(--card) 95%,transparent) 100%),var(--ph)}
@@ -2920,7 +2920,7 @@ a.btn2{text-decoration:none;color:inherit;display:inline-flex;align-items:center
 .evchg{display:flex;flex-direction:column;gap:8px;background:var(--soft,rgba(127,127,127,.08));border-radius:12px;padding:10px 12px;max-height:180px;overflow:auto}.evchg small{color:var(--mut);font-size:.72rem}.evchg ul{margin:2px 0 0;padding-left:18px}.evchg li{font-size:.84rem}
 .evsft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}.evsft .lnk{margin-left:auto}
 .evsesh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}.evsesh span{background:var(--soft,rgba(127,127,127,.08));border-radius:12px;padding:8px 10px}.evsesh small{display:block;color:var(--mut);font-size:.72rem}.evsesh b{font-size:1.02rem}
-.evses small{display:block;color:var(--mut);font-size:.74rem}.evsk{text-align:right}.evsbar{height:6px;border-radius:9px;background:var(--amber);overflow:hidden}.evsbar i{display:block;height:100%;background:var(--teal)}
+.evses b{font-size:.84rem}.evses small{display:block;color:var(--mut);font-size:.74rem}.evsk{text-align:right}.evsbar{height:6px;border-radius:9px;background:var(--amber);overflow:hidden}.evsbar i{display:block;height:100%;background:var(--teal)}
 .evvr{display:flex;align-items:center;gap:12px;padding:8px 0}.evvt{flex:1;min-width:0}.evvt small{color:var(--mut);font-size:.76rem}.evbb.sm{height:7px;margin:5px 0 4px}
 .evcr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line,#2a3440)}.evcr small{display:block;color:var(--mut);font-size:.74rem}.evcr>span:last-child{text-align:right}
 .evest{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;margin:10px 0;border-radius:14px;background:color-mix(in srgb,var(--teal) 8%,transparent)}.evest>div{flex:1 1 240px;display:grid;gap:3px}
@@ -3344,8 +3344,8 @@ div.rk2pl{cursor:default}
 .hs2[data-an=voll] .hsau,.m3ss[data-an=voll] .hsau{animation:rkGlow 4s ease-in-out infinite alternate}
 /* Bewegung nur, wenn sichtbar (H2) */
 [data-vis="0"],[data-vis="0"] *{animation-play-state:paused!important}
-/* Karten lückenlos (Mauerwerk) */
-.mublks.msn{grid-auto-rows:2px;row-gap:0}.mublks.msn>*{align-self:start}
+/* Karten lückenlos (Mauerwerk); nicht „msn“: so heißt schon die kleine graue Notiz am Messraum */
+.mublks.mauer{grid-auto-rows:2px;row-gap:0}.mublks.mauer>*{align-self:start}
 /* Elektroheizer 2.0: Einrichtungs-Assistent */
 .ehbar{display:flex;gap:6px;margin:0 0 14px}.ehbar i{flex:1;height:4px;border-radius:4px;background:var(--line)}.ehbar i.on{background:var(--teal)}
 .ehrooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
@@ -4611,11 +4611,11 @@ class FensterHeizungPanel extends HTMLElement {
     sr.querySelectorAll(".hero.m3x > .m3ss").forEach((sc) => this._msnSpan(sc));  /* nur beim Neuaufbau messen: beobachtet würde Ring → Textumbruch → Höhe → Szenenbreite → Ring endlos hin und her springen */  /* Energie-Szene: Breite für Ring und Text */
     sr.querySelectorAll(".mublks").forEach((g) => {
       const items = [...g.children]; if (items.length < 2) return;
-      g.classList.remove("msn"); const hs = items.map((it) => it.getBoundingClientRect().height);
-      g.classList.add("msn"); items.forEach((it, i) => { it.style.gridRowEnd = `span ${Math.max(1, Math.ceil((hs[i] + 14) / 2))}`; if (ro) ro.observe(it); });
+      g.classList.remove("mauer"); const hs = items.map((it) => it.getBoundingClientRect().height);
+      g.classList.add("mauer"); items.forEach((it, i) => { it.style.gridRowEnd = `span ${Math.max(1, Math.ceil((hs[i] + 14) / 2))}`; if (ro) ro.observe(it); });
     });
   }
-  _msnSpan(it) { if (it.classList.contains("m3ss")) { const w = Math.round(it.getBoundingClientRect().width); if (w && it.parentElement) it.parentElement.style.setProperty("--m3w", w + "px"); return; } if (!it.parentElement || !it.parentElement.classList.contains("msn")) return; const sp = `span ${Math.max(1, Math.ceil((it.getBoundingClientRect().height + 14) / 2))}`; if (it.style.gridRowEnd !== sp) it.style.gridRowEnd = sp; }
+  _msnSpan(it) { if (it.classList.contains("m3ss")) { const w = Math.round(it.getBoundingClientRect().width); if (w && it.parentElement) it.parentElement.style.setProperty("--m3w", w + "px"); return; } if (!it.parentElement || !it.parentElement.classList.contains("mauer")) return; const sp = `span ${Math.max(1, Math.ceil((it.getBoundingClientRect().height + 14) / 2))}`; if (it.style.gridRowEnd !== sp) it.style.gridRowEnd = sp; }
   /* Nach Rückkehr in die App oder neuer Verbindung zu Home Assistant: Daten des offenen Moduls frisch holen.
      Die angezeigten Werte bleiben stehen, bis die neuen da sind – nichts springt auf 0. */
   _resume() {
@@ -5618,6 +5618,18 @@ class FensterHeizungPanel extends HTMLElement {
     for (let i = 0; n && i < 40; i++) { n = n.parentNode && n.parentNode.host ? n.parentNode.host : n.parentNode; if (n && n.nodeType === 1) { const o = getComputedStyle(n).overflowY; if ((o === "auto" || o === "scroll") && n.scrollHeight > n.clientHeight + 4) { e = n; break; } } }
     if (e) this._scEl = e; return e || document.scrollingElement || document.documentElement;  /* nur ein echter Container wird gemerkt */
   }
+  /* Wird die Seite kurz niedriger (eine Zeile oder Karte fehlt für einen Moment), kann die alte Stelle nicht gehalten werden.
+     Dann merken, wo der Nutzer war, und dorthin zurück, sobald die Seite wieder hoch genug ist. Sonst rutscht sie bei jedem Mal ein Stück weiter
+     nach oben. Hat er inzwischen selbst gescrollt oder das Modul gewechselt, gilt nur noch die neue Stelle. */
+  _scSoll(sc, id) {
+    const y = sc ? sc.scrollTop : 0, z = this._scZiel;
+    if (z && z.sc === sc && z.id === id && Math.abs(y - z.ist) <= 2 && Date.now() - z.t < 60000) return z.soll;
+    this._scZiel = null; return y;
+  }
+  _scMerk(sc, id, soll) {
+    const ist = sc.scrollTop, z = this._scZiel;
+    this._scZiel = soll - ist > 2 ? { sc, id, soll, ist, t: z && z.soll === soll ? z.t : Date.now() } : null;
+  }
   /* Die Modulleiste behält beim Neuzeichnen ihre Scrollposition. Beim Wechsel des Moduls wird das gewählte Tab in die Mitte geholt. */
   _render() {
     if (this._press || (this._hold && Date.now() < this._hold)) { this._prPend = true; return; }
@@ -5641,15 +5653,15 @@ class FensterHeizungPanel extends HTMLElement {
     const keep = {}; if (sr0) sr0.querySelectorAll("img[data-keep]").forEach((i) => { keep[i.getAttribute("src")] = i; });  /* Bilder behalten, sonst flackern sie bei jedem Neuaufbau */
     const kk = {}; if (sr0) sr0.querySelectorAll("#main [data-kk]").forEach((e) => { kk[e.dataset.kk] = e; });  /* Raumbilder (Raumkarte 2.0): gleicher Zustand = altes Bild bleibt, Bewegung läuft weiter */
     /* Seitenposition merken: ändert sich beim Neuaufbau die Höhe (Daten laden nach, Zeilen kommen oder gehen), schiebt der Browser die Seite sonst ein Stück – besonders ganz unten ruckt es dann einmal */
-    const sc = this._scrollEl(), sy = sc ? sc.scrollTop : 0, sh = sc ? sc.scrollHeight : 0;
+    const sc = this._scrollEl(), sy = this._scSoll(sc, id);
     const at = this._animSave(kk);  /* Stand der laufenden Bewegung (Flüsse, Wolken …), sonst beginnt sie bei jedem neuen Wert von vorn */
     try { this._render0(); this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
-    { const k = id + "|" + (this._efT || "") + "|" + (this._efPr ? this._efPr.range : ""); if (sc && sy > 0 && k === this._scKey && Math.abs(sc.scrollTop - sy) > 2) { try { sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); } catch (_) { /* egal */ } } this._scKey = k; }  /* gleiche Seite: alte Position zurück */
+    this._dkApply(sr0 && sr0.getElementById("main"));  /* aufgeklappte Bereiche vor dem Zurückscrollen öffnen, sonst ist die Seite dafür noch zu kurz */
+    { const k = id + "|" + (this._efT || "") + "|" + (this._efPr ? this._efPr.range : ""); if (sc && sy > 0 && k === this._scKey) { try { if (Math.abs(sc.scrollTop - sy) > 2) sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); this._scMerk(sc, id, sy); } catch (_) { /* egal */ } } this._scKey = k; }  /* gleiche Seite: alte Position zurück */
     if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { const v = hsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollLeft = v; });
     if (sr0) sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; });
     if (this._grKatApply && sr0) this._grKatApply(sr0); if (this._grFit && sr0) this._grFit(sr0); if (this._grMarkDraw && sr0) this._grMarkDraw(sr0); if (this._grMeasDraw && sr0) this._grMeasDraw(sr0); if (this._grBelDraw && sr0) this._grBelDraw(sr0); if (this._grZrDraw && sr0) this._grZrDraw(sr0); if (this._grWlDraw && sr0) this._grWlDraw(sr0); if (this._grLnDraw && sr0) this._grLnDraw(sr0); if (this._grSchDraw && sr0) this._grSchDraw(sr0); if (this._grGdDraw && sr0) this._grGdDraw(sr0); if (this._grSlDraw && sr0) this._grSlDraw(sr0); if (this._grVbDraw && sr0) this._grVbDraw(sr0);
     if (kqv && sr0) { const q = sr0.querySelector(".grkq"); if (q) { q.value = kqv; q.dispatchEvent(new Event("input", { bubbles: true })); if (kqf) q.focus(); sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; }); } }
-    this._dkApply(sr0 && sr0.getElementById("main"));
     this._umfDot();
     const nb = sr0 && sr0.querySelector(".mbar"); if (!nb) { this._mbId = id; return; }
     if (this._mbId !== id || x == null) {
