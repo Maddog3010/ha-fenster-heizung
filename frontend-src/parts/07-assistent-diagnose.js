@@ -407,7 +407,8 @@
     tfset: ["Dynamischer Stromtarif", "price", "#fbbf24", "md"], sfset: ["Rauch- & Sicherheitsmelder", "shield", "#94a3b8", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
     efxmgr: ["Hausfluss", "house", "#34d399", "md"], look: ["Darstellung", "palette", "#c084fc", "lk"], hzset: ["Startseite", "house", "#34d399", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"] };
   _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && this.constructor.ST_EMB[m.type]); }
-  _renderModal() {
+  _renderModal() { if (this._weg) return; return this._mlMit(() => this._renderModalJetzt()); }
+  _renderModalJetzt() {
     if (!this._modal && this._fhxBack) this._fhxHeim();   /* Unterfenster von Modul 1 geschlossen: zurück ins Blatt */
     if (this._stEmb()) { if (this.shadowRoot.getElementById("stpage")) this._stPageFill(); else this._render(); return; }
     if (this._stEmbWas) { this._stEmbWas = false; this._renderModal0(); if (this._stOpen) { this._render(); return; } }

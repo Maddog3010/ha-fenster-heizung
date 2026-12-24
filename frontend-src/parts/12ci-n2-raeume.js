@@ -111,7 +111,8 @@
   }
   _raZeile(z) {
     const F = this.constructor.RA_FARBE, s = (z.s === "plug" && this._gsHd({ typ: z.typ, name: z.t })) || z.s;
-    const r = z.ent ? `<button class="sw ${z.an ? "on" : ""}" role="switch" aria-checked="${!!z.an}" aria-label="${esc(z.t)}" data-act="n2rali" data-k="${esc(z.ent)}"></button>` : z.warum ? `<button class="lnk" data-act="n2pev" data-k="fh">Warum?</button>` : z.w ? `<em style="--c:${F[z.art] || "var(--sw-text)"}">${esc(z.w)}</em>` : "";
+    const lst = z.ent && (this._hass.states || {})[z.ent], zan = lst ? this._istAn(z.ent, lst) : !!z.an;   /* Schalter folgt der Lampe selbst, nicht dem letzten Raum-Abruf */
+    const r = z.ent ? `<button class="sw ${zan ? "on" : ""}" role="switch" aria-checked="${zan}" aria-label="${esc(z.t)}" data-act="n2rali" data-k="${esc(z.ent)}"></button>` : z.warum ? `<button class="lnk" data-act="n2pev" data-k="fh">Warum?</button>` : z.w ? `<em style="--c:${F[z.art] || "var(--sw-text)"}">${esc(z.w)}</em>` : "";
     return `<div class="raz"><i aria-hidden="true">${this._gx(s, 26) || this._gx("plug", 26) || ""}</i><span><b>${esc(z.t)}</b>${z.u ? `<small>${esc(z.u)}</small>` : ""}</span>${r}</div>`;
   }
   _raSeite(r) {
@@ -237,7 +238,7 @@
     if (a === "n2raet") { S.et = k; this._render(); return true; }
     if (a === "n2ratag") { S.tag = Math.max(0, Math.min(30, S.tag + +k)); this._render(); if (!S.t[S.raum + S.tag]) this._raTagHole(); return true; }
     if (a === "n2rafh") { this._mdActiveSet("fh"); this._render(); setTimeout(() => { const el = this.shadowRoot.querySelector(`[data-rid="${k}"]`); if (el) el.scrollIntoView({ block: "center" }); }, 150); return true; }
-    if (a === "n2rali") { this._hass.callService("light", "toggle", { entity_id: k }).catch(() => this._toast("Das hat nicht geklappt")); return true; }
+    if (a === "n2rali") { this._schalte(k, !this._istAn(k, (this._hass.states || {})[k])); return true; }
     if (!this._admin()) return true;
     if (a === "n2raxopen") { this._raAuf("einst", { f: {} }); return true; }
     if (a === "n2raneu") { this._raAuf("raum", { id: "", f: this._raFeld({}), g: new Set() }); return true; }

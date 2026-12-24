@@ -8,6 +8,7 @@ class FensterHeizungPanel extends HTMLElement {
     this._learn = {}; this._st = null; this._stOpen = false; this._labOpen = false; this._loOpen = false; this._ortOpen = false; this._igOpen = false; this._pollN = 0;
   }
   connectedCallback() {
+    if (this._weg) { this._weg = false; if (this._hass) setTimeout(() => { if (this.isConnected) { this._render(); this._resume(); } }, 0); }   /* wieder eingehängt: Stand nachholen */
     this._ro = new ResizeObserver(() => { const w = this.clientWidth; if (this._hass && !this._dragging && Math.abs(w - (this._w || 0)) > 24) { this._w = w; this._render(); } });   /* N6.7: Breite merken – sonst zeichnete jede Höhenänderung neu */
     this._ro.observe(this);
     this._ti = setInterval(() => this._tick(), 1000);
@@ -15,7 +16,8 @@ class FensterHeizungPanel extends HTMLElement {
     this._vis = () => { if (document.visibilityState !== "visible" || !this._hass) return; setTimeout(() => this._resume(), 400); };
     document.addEventListener("visibilitychange", this._vis);
   }
-  disconnectedCallback() { if (this._raAb) { this._raAb(); this._raAb = null; } if (this._n2PfAb) { this._n2PfAb(); this._n2PfAb = null; } if (this._n2PeAb) { this._n2PeAb(); this._n2PeAb = null; } this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
+  /* Verlassen: Home Assistant legt beim nächsten Öffnen eine neue Seite an. Diese hier darf ab jetzt nichts mehr zeichnen und keine Adresse mehr setzen. */
+  disconnectedCallback() { this._weg = true; ["_holdT", "_prT", "_mlT", "_wbT"].forEach((k) => clearTimeout(this[k])); ["_pnAb", "_meAb"].forEach((k) => { if (this[k]) { this[k](); this[k] = null; } }); if (this._raAb) { this._raAb(); this._raAb = null; } if (this._n2PfAb) { this._n2PfAb(); this._n2PfAb = null; } if (this._n2PeAb) { this._n2PeAb(); this._n2PeAb = null; } this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
   _tick() {
     this._tmTick();
     if (this._sfAlarmTick) this._sfAlarmTick();
@@ -114,7 +116,74 @@ class FensterHeizungPanel extends HTMLElement {
     if (first || this._renderHeld || this._lesNoetig(alt, h)) { this._renderHeld = false; this._render(); }
     else { try { if (globalThis.swNext2) globalThis.swNext2.messung.gespart = (globalThis.swNext2.messung.gespart || 0) + 1; } catch (_) { /* Messpunkt */ } }
     if (first) try { globalThis.swNext2 && globalThis.swNext2.bildFertig(); } catch (_) { /* next2-Messpunkt: erstes Bild */ }
-    if (this._modal && ["why", "rkhtr", "ehlist", "tm2s6li", "wbset"].includes(this._modal.type)) this._renderModal();  // Gründe bleiben aktuell
+    if (this._modal && !this._weg) this._mlPruefe();   /* jedes offene Fenster folgt den Werten, die es zeigt */
+  }
+  /* ================= Fenster, Schalter und Scrollstellen: eine Regel für alle Module =================
+     Früher standen vier Fensterarten in einer Liste, die bei neuen Werten mitgezeichnet wurden. Alle anderen blieben stehen: Der Schalter war
+     umgelegt, das Fenster zeigte den alten Stand. Jetzt merkt sich jedes Fenster, welche Entitäten es beim Zeichnen gelesen hat, und wird neu
+     gezeichnet, sobald sich eine davon ändert. Nie während einer Eingabe, eines Tipps oder beim Scrollen. */
+  _mlMit(tun) {
+    const h = this._hass; if (!h || !h.states || this._mlRec) return tun();
+    const rec = this._mlRec = new Set(), roh = h.states;
+    this._hass = { ...h, states: new Proxy(roh, { get(t, k) { if (typeof k === "string") rec.add(k); return t[k]; }, has(t, k) { if (typeof k === "string") rec.add(k); return k in t; } }) };
+    const ers = this._hass;
+    try { return tun(); } finally { this._mlRec = null; if (this._hass === ers) this._hass = h; this._mlIds = rec; this._mlStand = roh; this._mlFuer = this._modal; }
+  }
+  _mlSchmutzig(box) {   /* getippt, aber noch nicht übernommen: Fenster nicht anfassen */
+    for (const e of box.querySelectorAll("input,textarea,select")) {
+      if (e.tagName === "SELECT") { const o = [...e.options], vor = o.findIndex((x) => x.defaultSelected); if (e.selectedIndex !== (vor < 0 ? (e.multiple || !o.length ? -1 : 0) : vor)) return true; }
+      else if (e.type === "checkbox" || e.type === "radio") { if (e.checked !== e.defaultChecked) return true; }
+      else if (e.type === "file") { if (e.value) return true; }
+      else if (e.type !== "hidden" && e.value !== e.defaultValue) return true;
+    }
+    return false;
+  }
+  _mlPruefe() {
+    const m = this._modal, box = this.shadowRoot && this.shadowRoot.getElementById("modal"), neu = this._hass && this._hass.states, alt = this._mlStand;
+    if (!m || !box || !box.firstElementChild || this._mlFuer !== m || !this._mlIds || !neu || !alt || alt === neu) return;
+    let anders = false; for (const id of this._mlIds) if (alt[id] !== neu[id]) { anders = true; break; }
+    if (!anders) return;
+    clearTimeout(this._mlT);
+    const ae = this.shadowRoot.activeElement, warte = (ms) => { this._mlT = setTimeout(() => this._mlPruefe(), ms); };
+    if (this._press || this._dragging || (this._hold && Date.now() < this._hold)) { warte(300); return; }
+    if ((ae && box.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) || this._mlSchmutzig(box)) { warte(1500); return; }
+    const seit = performance.now() - (this._mlZ || -1e4); if (seit < 700) { warte(720 - seit); return; }   /* höchstens rund einmal pro Sekunde */
+    this._mlZ = performance.now();
+    const st = this._scListe(box); this._renderModal(); this._scZurueck(box, st);
+  }
+  /* Gescrollte Listen innerhalb einer Seite oder eines Fensters: Stelle über den Neuaufbau hinweg behalten (nicht mehr je Liste einzeln eingetragen) */
+  _scListe(wurzel) {
+    const out = [], S = this._scBew; if (!S || !wurzel) return out;
+    S.forEach((e) => {
+      if (!e.isConnected) { S.delete(e); return; }
+      if (!wurzel.contains(e) || (!e.scrollTop && !e.scrollLeft)) return;
+      const kl = this._scKl(e); out.push({ kl, n: [...wurzel.querySelectorAll(e.localName)].filter((x) => this._scKl(x) === kl).indexOf(e), y: e.scrollTop, x: e.scrollLeft });
+    });
+    return out;
+  }
+  _scKl(e) { return e.localName + "|" + String((e.getAttribute && e.getAttribute("class")) || "").trim().split(/\s+/)[0]; }
+  _scZurueck(wurzel, st) {
+    st.forEach((s) => { const e = [...wurzel.querySelectorAll(s.kl.split("|")[0])].filter((x) => this._scKl(x) === s.kl)[s.n]; if (!e) return;
+      if (s.y && Math.abs(e.scrollTop - s.y) > 1) e.scrollTop = s.y; if (s.x && Math.abs(e.scrollLeft - s.x) > 1) e.scrollLeft = s.x; });
+  }
+  /* Schalter einer Entität: sofort sichtbar umlegen, dann schalten. Bis Home Assistant den neuen Zustand meldet (höchstens 6 s), gilt die Wahl;
+     klappt es nicht, springt er zurück und es steht da, warum. */
+  _schalte(ids, an, b) {
+    const L = [].concat(ids).filter(Boolean); if (!L.length) return;
+    const S = this._swSoll || (this._swSoll = {}), zeichne = () => { this._render(); if (this._modal) this._renderModal(); };
+    L.forEach((e) => { S[e] = { an, t: Date.now() }; });
+    if (b && b.classList) { b.classList.toggle("on", an); ["aria-checked", "aria-pressed"].forEach((x) => { if (b.hasAttribute(x)) b.setAttribute(x, String(an)); }); }
+    const art = L[0].split(".")[0];
+    Promise.resolve(this._hass.callService(art, an ? "turn_on" : "turn_off", { entity_id: L.length === 1 ? L[0] : L }))
+      .catch(() => { L.forEach((e) => { delete S[e]; }); this._toast("Schalten hat nicht geklappt"); zeichne(); });
+    zeichne();
+    setTimeout(() => { const offen = L.filter((e) => S[e] && Date.now() - S[e].t >= 5900); if (offen.length) { offen.forEach((e) => { delete S[e]; }); zeichne(); } }, 6000);
+  }
+  _istAn(eid, st) {
+    const an = !!st && st.state === "on", s = this._swSoll && this._swSoll[eid];
+    if (!s) return an;
+    if (an === s.an || Date.now() - s.t > 6000) { delete this._swSoll[eid]; return an; }
+    return s.an;
   }
   set narrow(v) { this._narrow = v; this._render(); }
   set panel(_) {}
@@ -147,6 +216,9 @@ class FensterHeizungPanel extends HTMLElement {
     const H = this._n2H();
     if (!H || !this._route || !this._n2Bereit()) return;   /* vor dem Laden: wird nach dem ersten Bild nachgeholt */
     if (!this._n2Ok) { this._n2Sync(); return; }   /* erste Adresse: über den Erststart (ersetzt statt neuer Eintrag) */
+    /* Nur die echte Adresse zählt: Eine verspätet hereingereichte alte Adresse hat sonst mitten in einem anderen Modul in das alte zurückgeworfen. */
+    { const v = String(this._route.prefix || "").replace(/\/$/, ""), p = location.pathname, echt = v && p.startsWith(v + "/") ? H.seiteAusPfad(p.slice(v.length)) : null, neu = H.seiteAusPfad(this._route.path);
+      if (this._weg || (echt && neu && (echt.art !== neu.art || echt.id !== neu.id))) return; }
     const s = H.router.ausRoute(this._route);
     if (!s) return;
     if (this._n2Setze(s)) { this._render(); try { const sc = this._scrollEl(); if (sc) sc.scrollTop = 0; } catch (_) { /* egal */ } }
@@ -498,7 +570,7 @@ class FensterHeizungPanel extends HTMLElement {
         rooms.set(key, r);
       }
       const a = st.attributes || {};
-      if (eid.startsWith("switch.")) { if (a.funktion === "heizplan") { r.planOn = st.state === "on"; } else if (a.funktion === "heizer") { r.htrSw = eid; r.htrOn = st.state === "on"; } else { r.sw = eid; r.on = st.state === "on"; } }
+      if (eid.startsWith("switch.")) { if (a.funktion === "heizplan") { r.planOn = st.state === "on"; } else if (a.funktion === "heizer") { r.htrSw = eid; r.htrOn = st.state === "on"; } else { r.sw = eid; r.on = this._istAn(eid, st); } }
       else if ("thermostate" in a) {
         r.modeEid = eid; r.mode = st.state; r.why = a.grund || []; r.windows = a.fenster || []; r.thermos = Object.keys(a.thermostate || {}); if (a.entry_id) r.id = a.entry_id; r.humEid = a.luftfeuchte_sensor || ""; r.rtEid = a.raumtemperatur_sensor || ""; r.rtUse = a.raumtemperatur_nutzung || {}; r.rtAlt = a.raumtemperatur_alt === true; r.rtVal = typeof a.raumtemperatur_wert === "number" ? a.raumtemperatur_wert : null; r.wxOff = a.wetter_anpassung === "aus"; r.htr = a.heizer || null; r.reg = a.regelung || null; r.pres = a.praesenz || null; r.airOff = a.lueftungshinweise === "aus"; r.airEvery = a.lueften_nach_h != null ? Number(a.lueften_nach_h) : 8; r.lastAir = a.zuletzt_gelueftet ? new Date(a.zuletzt_gelueftet).getTime() : 0;
         const E = a.ersparnis || {}; r.fuel = FUELS[E.brennstoff] ? E.brennstoff : "erdgas"; r.apk = Number(E.menge_pro_kwh) || 0.1; r.pauses = E.pausen || 0; r.kw = E.kw || 0; r.sparAb = E.neu_ab || "";

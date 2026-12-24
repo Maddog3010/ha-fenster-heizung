@@ -4,10 +4,13 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n11] - 2026-12-24
 
-Elfte Vorabversion der neuen Oberfläche für Sponsor Max: Seiten bleiben beim Lesen stehen.
+Elfte Vorabversion der neuen Oberfläche für Sponsor Max: Seiten bleiben beim Lesen stehen, Schalter reagieren sofort und Module springen nicht mehr weg.
 
 ### Behoben
 - **Modul 8 · Seite sprang nach oben:** Wird die Seite kurz niedriger, bleibt sie nicht mehr weiter oben hängen
+- **Alle Module · Schalter in Fenstern:** Ein Schalter in einem offenen Fenster (zum Beispiel „Fensterregelung in diesem Raum“) legt jetzt sofort sichtbar um. Klappt das Schalten nicht, springt er zurück und es erscheint ein Hinweis
+- **Alle Module · Offene Fenster:** Jedes Fenster zeigt jetzt laufend die aktuellen Werte. Scrollstelle und angefangene Eingaben bleiben dabei erhalten
+- **Alle Module · Sprung in ein anderes Modul:** Nach dem Zurückkehren ins Dashboard konnte die Ansicht nach kurzer Zeit in das früher geöffnete Modul springen, zum Beispiel in den Hausfluss. Das passiert nicht mehr
 - **Karten · Schrift zu klein und zu grau:** In Karten auf der Startseite und in Modulen mit verschiebbaren Karten waren Überschriften, Werte und Knöpfe teils versehentlich klein und grau. Sie haben wieder ihre richtige Größe und Farbe
 
 ### Hinweise

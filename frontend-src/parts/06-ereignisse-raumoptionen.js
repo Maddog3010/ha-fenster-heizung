@@ -86,6 +86,7 @@
     sr.addEventListener("touchmove", (e) => { const t = e.touches[0]; if (t && Math.abs(t.clientX - tx) + Math.abs(t.clientY - ty) > 8) { this._tmv = true; hold(5000); } }, { passive: true, capture: true });
     ["touchend", "touchcancel"].forEach((n) => sr.addEventListener(n, () => { if (this._tmv) { this._tmv = false; hold(1400); } }, { passive: true, capture: true }));
     sr.addEventListener("wheel", () => hold(450), { passive: true, capture: true });
+    this._scBew = new Set(); sr.addEventListener("scroll", (e) => { const t = e.target; if (t && t.nodeType === 1) this._scBew.add(t); }, { passive: true, capture: true });   /* welche Listen gescrollt wurden */
     sr.addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (!b) return; if (e.detail !== 0 && !(this._pd && this._pd.s === sig(b) && Date.now() - this._pd.t < 2000)) return; if (b.dataset.act === "mdst" && Date.now() - (this._t0 || 0) < 1200) return; try { this._act(b.dataset.act, b); } catch (err) { console.error("fenster_heizung", b.dataset.act, err); this._toast("Fehler bei „" + b.dataset.act + "“: " + (err && err.message || err)); } });
     /* Wischen auf der Modulleiste soll nicht die Seitenleiste von Home Assistant öffnen. */
     sr.addEventListener("touchstart", (e) => { if (e.target.closest && e.target.closest(".mbar,.rdays,.sxl,.ohint,.mrc")) e.stopPropagation(); }, { passive: true });
@@ -242,7 +243,7 @@
     else if (a === "rep") this._repOpen(id);
     else if (a === "repday") { m.day = b.dataset.d; m.keepScroll = b.closest(".rdays").scrollLeft; this._repLoad(m).then(() => {}); this._renderModal(); }
     else if (a === "repnav") { const ds = this._repDays(), k = ds.findIndex((x) => x.iso === m.day) + +b.dataset.s; if (ds[k]) { m.day = ds[k].iso; m.keepScroll = this.shadowRoot.querySelector(".rdays")?.scrollLeft; this._repLoad(m).then(() => {}); this._renderModal(); } }
-    else if (a === "sw") this._hass.callService("switch", "toggle", { entity_id: b.dataset.sw });
+    else if (a === "sw") { const e = b.dataset.sw; this._schalte(e, !this._istAn(e, (this._hass.states || {})[e]), b); }
     else if (a === "edit") { this._edit = true; this._render(); }
     else if (a === "done") { this._edit = false; this._render(); }
     else if (a === "view") { try { swLS.setItem("fh_view", b.dataset.k); } catch (_) { /* Speicher gesperrt */ } this._render(); }
