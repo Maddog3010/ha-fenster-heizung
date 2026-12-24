@@ -286,8 +286,8 @@ const CSS_RK = `
 .hs2[data-an=voll] .hsau,.m3ss[data-an=voll] .hsau{animation:rkGlow 4s ease-in-out infinite alternate}
 /* Bewegung nur, wenn sichtbar (H2) */
 [data-vis="0"],[data-vis="0"] *{animation-play-state:paused!important}
-/* Karten lückenlos (Mauerwerk) */
-.mublks.msn{grid-auto-rows:2px;row-gap:0}.mublks.msn>*{align-self:start}
+/* Karten lückenlos (Mauerwerk); nicht „msn“: so heißt schon die kleine graue Notiz am Messraum */
+.mublks.mauer{grid-auto-rows:2px;row-gap:0}.mublks.mauer>*{align-self:start}
 /* Elektroheizer 2.0: Einrichtungs-Assistent */
 .ehbar{display:flex;gap:6px;margin:0 0 14px}.ehbar i{flex:1;height:4px;border-radius:4px;background:var(--line)}.ehbar i.on{background:var(--teal)}
 .ehrooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}

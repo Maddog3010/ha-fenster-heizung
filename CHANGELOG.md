@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n11] - 2026-12-24
+
+Elfte Vorabversion der neuen Oberfläche für Sponsor Max: Seiten bleiben beim Lesen stehen.
+
+### Behoben
+- **Modul 8 · Seite sprang nach oben:** Wird die Seite kurz niedriger, bleibt sie nicht mehr weiter oben hängen
+- **Karten · Schrift zu klein und zu grau:** In Karten auf der Startseite und in Modulen mit verschiebbaren Karten waren Überschriften, Werte und Knöpfe teils versehentlich klein und grau. Sie haben wieder ihre richtige Größe und Farbe
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n10 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n10] - 2026-12-24
 
 Zehnte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus schaltet pünktlich auf „Abwesend“.

@@ -90,6 +90,7 @@
       if (this._n2HaltN !== tok) return;
       if (sc && sy > 0 && Math.abs(sc.scrollTop - sy) > 2) { try { sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); } catch (_) { /* egal */ } }
       main.style.minHeight = "";
+      if (sc && sy > 0) this._scMerk(sc, this._mdActive(), sy);   /* erst jetzt zeigt sich, ob die Seite zu kurz ist: Stelle merken */
     };
     const frist = new Promise((ok) => setTimeout(ok, 1500));   /* Sicherheitsnetz: ein Baustein, der nie fertig meldet, hält die Höhe nicht fest */
     Promise.race([Promise.all(lit.map((n) => n.updateComplete.catch(() => true))), frist]).then(() => requestAnimationFrame(los), los);
