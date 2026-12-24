@@ -4,6 +4,10 @@ Interne Schritt-Einträge des Neuaufbaus „next2“ (Plan: `docs/next2/PLAN.md`
 (2026.12.3x1 …) und ist in `pakete.yml` eingebucht. Neue Schritte kommen hier oben dazu; das `CHANGELOG.md` enthält nur die
 Einträge für Nutzer (Release-Notes nach `docs/Release-Notes-Vorlage.md`).
 
+### Korrektur – Automatisch abwesend (2027.1.1n10)
+
+- `presence.py` merkt sich je Person, seit wann sie durchgehend unterwegs ist (`_merken`, gespeichert als `weg`). `last_changed` der Ortung sprang bei jedem Ortswechsel, Ausfall und Neustart, damit begann die Wartezeit von vorn. Gleiche Korrektur in main (2026.12.2.8).
+
 ### N17a – Fehler-Check (2027.1.1n9)
 
 - **Katalog** `kern/fehlercheck_katalog.py`: 38 allgemeine Punkte und 105 je Modul, jeder mit Bausteinen. `fehlercheck.py` führt sie aus (nur lesen, höchstens 20 Sekunden), `kern/fehlercheck_logic.py` bewertet: Das erste Glied der Kette, das nicht stimmt, ist der Fund.

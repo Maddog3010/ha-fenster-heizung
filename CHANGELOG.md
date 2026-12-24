@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n10] - 2026-12-24
+
+Zehnte Vorabversion der neuen Oberfläche für Sponsor Max: Das Haus schaltet pünktlich auf „Abwesend“.
+
+### Behoben
+- **Modul 1 · Automatisch abwesend:** Das Haus schaltet jetzt nach der eingestellten Wartezeit um. Bisher begann sie bei jedem Ortswechsel einer Person (zum Beispiel Arbeit, unterwegs, Sport) von vorn, dadurch dauerte es oft viel länger
+- **Modul 1 · Neustart und Ausfall der Ortung:** Beides startet die Wartezeit nicht mehr neu
+- **Modul 1 · Eigene Home-Zone:** Beim Verlassen gilt immer die volle Wartezeit. Bisher konnte das Haus sofort umschalten
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n9 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n9] - 2026-12-23
 
 Neunte Vorabversion der neuen Oberfläche für Sponsor Max: Der neue Fehler-Check prüft Probleme selbst und füllt das Ticket für dich aus.

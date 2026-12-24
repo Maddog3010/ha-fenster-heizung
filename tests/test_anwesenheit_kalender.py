@@ -82,7 +82,7 @@ def _mgr(cal_state, data):
     m = P.PresenceManager.__new__(P.PresenceManager)
     m.hass = SimpleNamespace(states=SimpleNamespace(get=lambda e: cal_state if e == "calendar.fh" else None))
     m.data = P.clean_presence(data)
-    m.override = {}
+    m.override, m._weg, m._da = {}, {}, set()
     saved = []
 
     async def save(d):
