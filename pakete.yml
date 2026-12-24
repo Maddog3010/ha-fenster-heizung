@@ -3098,3 +3098,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt eine kurz niedrigere Seite weiter oben hängen, und Kartentexte sind teils klein und grau."
+  - id: n2-bestaendig
+    name: "Alle Module – Schalter und offene Fenster folgen sofort, kein Sprung in ein anderes Modul, Dauertest (auch main 2026.12.2.9)"
+    art: korrektur
+    modul: alle
+    kanal: next2
+    versionen: [2027.1.1n11]
+    commits:
+      next2: ["cd7bf9e8"]
+    braucht: [n2-scrollposition]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-25
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleiben Schalter in offenen Fenstern optisch stehen, und die Ansicht springt gelegentlich in ein früher geöffnetes Modul."
