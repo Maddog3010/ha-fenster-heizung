@@ -8,8 +8,15 @@
     const D = globalThis.swNext2 && globalThis.swNext2.daten; if (!D || this._btAb || !this._hass) return;
     const nimm = () => { const w = D.stand("batterie").wert; if (w && w.cfg) this._btD = w; };
     this._btAb = D.abo("batterie", () => { nimm(); if (this._btB) this._btNeu(); if (!this._modal && this._mdActive() === "bt" && !this._stOpen) this._render(); });
-    nimm();
+    nimm(); if (!this._btD) setTimeout(() => this._btHol(), 5000);
   }
+  /* Kommt über das Abo nichts, direkt fragen. Antwortet auch das nicht, steht der Grund da statt ewig „wird geladen“. */
+  _btHol() {
+    if (this._btD || !this._hass) return;
+    this._hass.callWS({ type: "fenster_heizung/batterie_get" }).then((r) => { if (r && r.cfg) { this._btD = r; this._btStumm = false; } else this._btStumm = true; }).catch(() => { this._btStumm = true; })
+      .finally(() => { if (!this._btD) setTimeout(() => this._btHol(), 30000); if (!this._modal && !this._stOpen && (this._mdActive() === "bt" || (this._tm2Shows && this._tm2Shows("bt")))) this._render(); });
+  }
+  _btWart() { return this._btStumm ? "Die Steuerung antwortet nicht. Starte Home Assistant neu." : "Die Steuerung wird geladen."; }
   _n2BtAn() { return this._n2SchabloneAn(); }
   _btSatz(D, soc) {
     const X = this.constructor.BT_M, s = soc != null ? `Der Speicher steht bei ${num(soc, 0)} %. ` : "";
@@ -31,7 +38,7 @@
     this._btAbo();
     const D = this._btD, R = this._n2Reg("bt"), adm = this._admin(), J = (x) => esc(JSON.stringify(x)), X = this.constructor.BT_M;
     const soc = D && D.soc != null ? D.soc : this._soc();
-    if (!D) return this._n2Leer(R, soc != null ? `Der Speicher steht bei ${num(soc, 0)} %. Die Steuerung wird geladen.` : "Die Steuerung wird geladen.");
+    if (!D) return this._n2Leer(R, `${soc != null ? `Der Speicher steht bei ${num(soc, 0)} %. ` : ""}${this._btWart()}`);
     const lad = this._btSum(D, "laden"), ent = this._btSum(D, "entladen"), p = this._pv(), min = D.geraete.length ? D.geraete[0].min : p.soc_min != null && p.soc_sensor ? p.soc_min : null;
     const fluss = lad > 5 ? ["lädt", lad, "gut"] : ent > 5 ? ["entlädt", ent, "info"] : lad == null && ent == null ? ["kein Wert", null, "info"] : ["ruht", 0, "info"], zp = D.p1 && D.p1.w;
     const jetzt = D.an && !D.pause ? D.soll : D.ist;
@@ -120,7 +127,7 @@
     return { soc: D.soc != null ? D.soc : this._soc(), lad, ent, akku: lad ? l : ent ? e : l == null && e == null ? null : 0, netz: D.p1.w, pv: n && n.pv != null ? n.pv : null, night: this._tm2Tod() === "night" };
   }
   _tm2Bt() {
-    this._btAbo(); const D = this._btD, t = this._tm2Tab("bt"), adm = this._admin(); if (!D) return this._tm2None("battery", "Der Speicher wird geladen …");
+    this._btAbo(); const D = this._btD, t = this._tm2Tab("bt"), adm = this._admin(); if (!D) return this._tm2None("battery", this._btWart());
     return `<div class="tm2bt">${t === "hist" ? this._tm2BtHist() : t === "plan" ? this._tm2BtPlan(D, adm) : this._tm2BtJetzt(D, adm)}</div>`;
   }
   _tm2BtJetzt(D, adm) {

@@ -273,3 +273,21 @@ def test_tablet_optik_und_bedienung(seite):
     _klick(pg, '.tm2bt [data-g="btxopen"]')
     pg.wait_for_timeout(300)
     assert pg.evaluate("() => { const b = el.shadowRoot.querySelector('sw-blatt.n2btb'); return b && b.offen; }")
+
+
+# Der Stand kommt wie in echt über das Abo, nicht vorgegeben
+ABO = """([S, ART]) => { window.__bt = []; const mk = window.__mkHass; window.__mkHass = (s) => { const h = mk(s), alt = h.callWS;
+  h.callWS = async (m) => { if (m.type !== 'fenster_heizung/batterie_get') return alt(m); window.__bt.push(m); if (ART === 'tot') throw { message: 'Unbekannt' }; return m.verlauf ? null : S; };
+  h.connection = { ...(h.connection || {}), addEventListener() {}, subscribeMessage: async (cb, m) => { if (m.modul === 'batterie' && ART === 'abo') setTimeout(() => cb({ modul: 'batterie', nr: 1, daten: S }), 50); return () => {}; } }; return h; };
+  sessionStorage.removeItem('sw-n2-abo-batterie'); el._btD = null; el._btAb = null; el.hass = window.__mkHass(window.__states); el._mdState().on.bt = true; el._mdActiveSet('bt'); el._render(); }"""
+
+
+@pytest.mark.parametrize(("art", "warte"), [("abo", 700), ("frage", 5600), ("tot", 5600)])
+def test_stand_kommt_an(seite, art, warte):
+    pg = seite(stand())
+    pg.evaluate(ABO, [stand(), art])
+    pg.wait_for_timeout(warte)
+    if art == "tot":
+        assert "antwortet nicht" in " ".join(_t(pg, "#main .card.empty"))
+    else:
+        assert len(_t(pg, "#main .btm")) == 5

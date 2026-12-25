@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n14] - 2026-12-25
+
+Vierzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Korrektur für Modul 13.
+
+### Behoben
+- **Modul 13:** Die Seite blieb bei „Die Steuerung wird geladen“ stehen, der Speicher ließ sich nicht bedienen. Das galt für alle Geräte und den Tablet-Modus
+- **Modul 13:** Antwortet die Steuerung wirklich nicht, steht das jetzt nach einigen Sekunden da, statt endlos zu laden
+
+### Für Entwickler
+- Das Abo nimmt den Stand eines Moduls mit und ohne `async`. Fehler darin stehen einmal als Warnung im Protokoll. Ein Test abonniert jede Quelle in einem echten Home Assistant
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n13 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n13] - 2026-12-25
 
 Dreizehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 13 steuert deinen Batteriespeicher.

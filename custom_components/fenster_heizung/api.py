@@ -1,6 +1,7 @@
 """WebSocket-Schnittstelle für das Dashboard (Heizplan, Anordnung, Anwesenheit)."""
 from __future__ import annotations
 
+import inspect
 import json
 import logging
 import os
@@ -1998,14 +1999,19 @@ def ws_abo(hass: HomeAssistant, connection, msg: dict) -> None:
     key, meth, sig = QUELLEN[modul]
     dr = Drossel()
     halt: list = []
+    gemeldet: list = []
 
     async def schicken() -> None:
         mgr = hass.data.get(DOMAIN, {}).get(key)
         if mgr is None:
             return
         try:
-            daten = await getattr(mgr, meth)()
+            daten = getattr(mgr, meth)()
+            if inspect.isawaitable(daten):   # der Stand darf mit und ohne async geliefert werden
+                daten = await daten
         except Exception:  # noqa: BLE001 - ein Fehler im Modul beendet das Abo nicht
+            _LOGGER.log(logging.DEBUG if gemeldet else logging.WARNING, "Kein Stand für „%s“", modul, exc_info=True)
+            gemeldet.append(1)   # einmal je Abo ins Protokoll, nicht bei jeder Änderung
             return
         nachricht = dr.senden(modul, daten)
         if nachricht is not None:

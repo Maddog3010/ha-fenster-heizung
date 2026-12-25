@@ -372,3 +372,39 @@ async def test_verlauf_zaehlt_auch_ohne_steuerung(B):
     s = B.verlauf_stand()
     assert s["summe"]["heute"]["raus"] == pytest.approx(0.6, abs=0.03) and s["summe"]["heute"]["eur"] == pytest.approx(0.24, abs=0.02) and not B.cfg["steuern"]
     assert len(s["tage"]) == 30 and len(s["monate"]) == 12 and s["monate"][-1]["k"] == "2027-01" and s["monate"][0]["k"] == "2026-02" and s["soc"]
+
+
+async def test_abo_liefert_jeden_stand(B):
+    """Der echte Weg zur Oberfläche: jede Quelle abonnieren. In n13 kam für den Speicher nie etwas an."""
+    import json
+
+    from custom_components.fenster_heizung import api
+    from custom_components.fenster_heizung.kern.abo_logic import QUELLEN
+
+    class Con:
+        def __init__(self):
+            self.subscriptions, self.out, self.err = {}, [], []
+
+        def send_result(self, *_a):
+            pass
+
+        def send_error(self, *a):
+            self.err.append(a)
+
+        def send_message(self, m):
+            self.out.append(m["event"])
+
+    h, con = B.haus.h, Con()
+    for i, m in enumerate(QUELLEN):
+        api.ws_abo(h, con, {"id": i, "type": "x", "modul": m})
+    await h.async_block_till_done()
+    da = {m for m, (k, *_r) in QUELLEN.items() if h.data[D].get(k) is not None}   # der Müll-Manager startet erst mit seinem Modul
+    assert not con.err and "batterie" in da and {x["modul"] for x in con.out} == da
+    d = next(x for x in con.out if x["modul"] == "batterie")["daten"]
+    assert json.dumps(d) and d["geraete"][0]["name"] == "Hyper 2000" and d["bereit"]
+    con.out.clear()
+    await B.tun("steuern", {"an": True})
+    await B.haus.vor(seconds=2)
+    assert [x["daten"]["an"] for x in con.out if x["modul"] == "batterie"][-1] is True   # Änderungen kommen von selbst
+    for f in con.subscriptions.values():
+        f()
