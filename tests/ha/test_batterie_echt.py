@@ -128,7 +128,7 @@ async def test_falsch_herum_wird_erkannt(B):
     await B.tun("steuern", {"an": True})
     await B.tun("modus", {"modus": "netz"})
     B.S("sensor.zm_zustand", "2")          # entlädt statt zu laden
-    await vor(B, 2)
+    await vor(B, 4)
     assert B.netz is None and "entladen" in B.fehler
 
 
@@ -186,3 +186,189 @@ async def test_entladen_der_integration_stellt_zurueck(B):
     B.sp.clear()
     await B.async_stop()
     assert B.sp == ["smart"]
+
+
+# ---------------------------------------------------------------- v0.6: eigener Speicher
+MODUS, LADEN, SKRIPT = "select.akku_modus", "number.akku_leistung", "script.akku_laden"
+EIGEN = {"name": "Mein Akku", "arten": {
+    "auto": [{"e": MODUS, "v": "Auto"}], "halten": [{"e": LADEN, "v": 0}, {"e": MODUS, "v": "Manuell"}],
+    "netz": [{"e": LADEN, "v": "-w"}, {"e": MODUS, "v": "Manuell"}], "haus": [{"e": SKRIPT, "v": "run"}]}}
+
+
+@pytest.fixture
+async def E(B):
+    """Speicher ohne fertigen Treiber: Auswahl, Leistung in kW und ein Skript."""
+    h, B.gesendet = B.hass, []
+    h.states.async_set(MODUS, "Auto", {"options": ["Auto", "Manuell"]})
+    h.states.async_set(LADEN, "0", {"unit_of_measurement": "kW"})
+    h.states.async_set(SKRIPT, "off")
+
+    async def setze(c: ServiceCall):
+        e, v = c.data["entity_id"], c.data.get("option", c.data.get("value", "run"))
+        B.gesendet.append((e, v))
+        if c.domain != "script":
+            h.states.async_set(e, str(v), dict(h.states.get(e).attributes), context=c.context)
+
+    for d, s in (("select", "select_option"), ("number", "set_value"), ("script", "turn_on")):
+        h.services.async_register(d, s, setze)
+    B.haus_soc = lambda: B.soc
+    B.haus_akku = lambda: B.akku
+    B.soc, B.akku = 40, (0.0, 0.0)
+    await B.tun("einstellen", {"treiber": "eigen", "eigen": EIGEN})
+    yield B
+
+
+async def test_eigener_speicher_alle_arten(E):
+    s = E.snapshot()
+    assert s["treiber"]["id"] == "eigen" and s["treiber"]["zendure"] and s["bereit"] and s["moeglich"] == ["auto", "haus", "halten", "netz"], s
+    await E.tun("steuern", {"an": True})
+    assert E.gesendet == []                                     # steht schon auf Automatik
+    await E.tun("modus", {"modus": "netz"})
+    assert E.gesendet == [(LADEN, -0.8), (MODUS, "Manuell")]    # kW richtig umgerechnet, Leistung zuerst
+    await vor(E, 10)
+    assert len(E.gesendet) == 2 and E.snapshot()["ist"] == "netz"
+    E.gesendet.clear()
+    E.soc = 80
+    await vor(E, 1)
+    assert E.netz is None and E.gesendet == [(MODUS, "Auto")]
+    with pytest.raises(ValueError, match="kann dein Speicher nicht"):
+        await E.tun("modus", {"modus": "pv"})
+
+
+async def test_eigener_speicher_skript_laeuft_einmal(E):
+    await E.tun("steuern", {"an": True})
+    await E.tun("modus", {"modus": "haus"})
+    await vor(E, 10)
+    assert E.gesendet == [(SKRIPT, "run")]
+    await E.tun("steuern", {"an": False})
+    assert E.zuletzt == "auto"
+
+
+async def test_eigener_speicher_schutzregeln(E):
+    await E.tun("steuern", {"an": True})
+    await E.tun("modus", {"modus": "netz"})
+    E.akku = (0.0, 700.0)                                       # entlädt statt zu laden
+    await vor(E, 4)
+    assert E.netz is None and "entladen" in E.fehler
+    E.gesendet.clear()
+    E.S(MODUS, "Manuell", {"options": ["Auto", "Manuell"]}, context=Context(user_id="ich"))
+    await E.hass.async_block_till_done()
+    await vor(E, 3)
+    assert E.pause and "Mein Akku" in E.pause["text"] and E.gesendet == []
+
+
+async def test_andere_zuordnung_schaltet_die_steuerung_aus(E):
+    await E.tun("steuern", {"an": True})
+    await E.tun("modus", {"modus": "halten"})
+    E.gesendet.clear()
+    await E.tun("einstellen", {"netz_ziel": 90})
+    assert E.cfg["steuern"]                                     # kleine Änderung: läuft weiter
+    await E.tun("einstellen", {"eigen": {**EIGEN, "arten": {"auto": EIGEN["arten"]["auto"]}}})
+    assert E.gesendet == [(MODUS, "Auto")] and not E.cfg["steuern"]
+
+
+async def test_ohne_automatik_geht_nichts(E):
+    await E.tun("einstellen", {"eigen": {"name": "X", "arten": {"halten": EIGEN["arten"]["halten"]}}})
+    with pytest.raises(ValueError, match="Automatik"):
+        await E.tun("steuern", {"an": True})
+
+
+async def test_ohne_halten_keine_sperre(E):
+    await E.tun("einstellen", {"eigen": {"name": "X", "arten": {"auto": EIGEN["arten"]["auto"]}}})
+    await E.tun("steuern", {"an": True})
+    w = E.hass.data[D]["wallbox"]
+    w.cfg["enabled"], w.info = True, {"car": 2}
+    await E._takt()
+    assert E.fehler == "" and E.snapshot()["grund"] == "wahl" and E.gesendet == []
+
+
+# ---------------------------------------------------------------- v0.7: Plan nach Strompreis
+def _ct(stunde: int) -> float:
+    return 12.0 if stunde in (9, 10) else 48.0 if 17 <= stunde < 20 else 40.0
+
+
+@pytest.fixture
+async def Q(B):
+    """9 Uhr: Strom ist bis 11 Uhr billig, am Abend teuer."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    k = B.hass.data[D]["kern"]
+    k.register.anbieten("tarif.verlauf", "test", lambda std=48: [{"s": int(t.timestamp()), "d": 3600, "ct": _ct(t.hour)} for t in (dt_util.now().replace(minute=0, second=0, microsecond=0) + timedelta(hours=i) for i in range(20))], rang=99)
+    k.register.anbieten("solar.stunden", "test", lambda tag=0: [], rang=99)
+    B.haus_cap = lambda: 5.76
+    B.S(SOC, "25")
+    await B.tun("einstellen", {"preis": {"stufe": "zeigen", "vorteil": 5}})
+    yield B
+
+
+async def test_plan_nur_zeigen_schaltet_nichts(Q):
+    s = Q.snapshot()
+    assert s["plan"] and any(b["art"] == "netz" for b in s["plan"]["bloecke"]) and s["plan"]["spart"] > 0, s["plan"]
+    await Q.tun("steuern", {"an": True})
+    Q.sp.clear()
+    await vor(Q, 30)
+    assert Q.sp == [] and Q.netz is None
+
+
+async def test_plan_laedt_im_billigen_fenster(Q):
+    await Q.tun("steuern", {"an": True})
+    Q.sp.clear()
+    await Q.tun("einstellen", {"preis": {"stufe": "steuern"}})
+    assert Q.sp == [-800, "manual"] and Q.netz["plan"] and "Akku lädt günstigen Strom" in titel(Q) and Q.snapshot()["grund"] == "preis"
+    await vor(Q, 110)
+    assert Q.netz and Q.sp == [-800, "manual"]
+    await vor(Q, 15)                                            # 11 Uhr vorbei
+    assert Q.netz is None and "off" in Q.sp and Q.snapshot()["soll"] in ("auto", "halten")
+
+
+async def test_plan_zuruecknehmen_gilt_bis_mitternacht(Q):
+    await Q.tun("steuern", {"an": True})
+    await Q.tun("einstellen", {"preis": {"stufe": "steuern"}})
+    e = next(x for x in Q.haus.liste() if x["m"] == "bt" and x["a"] == "preis_laden")
+    Q.sp.clear()
+    k = Q.hass.data[D]["kern"].protokoll
+    await k.zurueck(e["id"], "T")
+    await vor(Q, 40)
+    assert Q.netz is None and Q.sp == [0, "off", "smart"] and Q.snapshot()["plan_aus"]
+
+
+async def test_plan_greift_nur_in_der_automatik(Q):
+    await Q.tun("steuern", {"an": True})
+    await Q.tun("modus", {"modus": "pv"})
+    await Q.tun("einstellen", {"preis": {"stufe": "steuern"}})
+    await vor(Q, 5)
+    assert Q.netz is None and Q.sp[-1] == "store_solar"
+
+
+async def test_plan_ohne_preise_sagt_was_fehlt(B):
+    await B.tun("einstellen", {"preis": {"stufe": "steuern"}})
+    s = B.snapshot()
+    assert s["plan"] is None and any("Strompreise" in x for x in s["plan_fehlt"])
+
+
+async def test_plan_haelt_fuer_den_abend(Q):
+    Q.S(SOC, "45")
+    k = Q.hass.data[D]["kern"]
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    k.register.anbieten("tarif.verlauf", "test", lambda std=48: [{"s": int(t.timestamp()), "d": 3600, "ct": 60.0 if i >= 4 else 28.0} for i, t in ((i, dt_util.now().replace(minute=0, second=0, microsecond=0) + timedelta(hours=i)) for i in range(12))], rang=100)
+    await Q.tun("steuern", {"an": True})
+    await Q.tun("einstellen", {"preis": {"stufe": "steuern", "vorteil": 30}})
+    assert Q.plan["bloecke"][0]["art"] == "halten" and Q.snapshot()["ist"] == "halten" and "Akku spart sich für teure Stunden auf" in titel(Q)
+
+
+async def test_verlauf_zaehlt_auch_ohne_steuerung(B):
+    k = B.hass.data[D]["kern"]
+    k._preis = lambda s="strom", when=None: {"ct": 40.0 if s == "strom" else 8.0}
+    B.haus_akku = lambda: (0.0, 0.0)
+    en = er.async_get(B.hass)
+    g = next(d for d in dr.async_get(B.hass).devices.values() if d.name == "Hyper 2000")
+    for eid, key in (("sensor.hyper_laden", "output_pack_power"), ("sensor.hyper_entladen", "pack_input_power")):
+        en.async_get_or_create("sensor", "zendure_ha", f"hyper_2000_{key}", suggested_object_id=eid.split(".")[1], device_id=g.id, translation_key=key)
+    B.S("sensor.hyper_laden", "0"), B.S("sensor.hyper_entladen", "600")
+    await vor(B, 60)
+    s = B.verlauf_stand()
+    assert s["summe"]["heute"]["raus"] == pytest.approx(0.6, abs=0.03) and s["summe"]["heute"]["eur"] == pytest.approx(0.24, abs=0.02) and not B.cfg["steuern"]
+    assert len(s["tage"]) == 30 and len(s["monate"]) == 12 and s["monate"][-1]["k"] == "2027-01" and s["monate"][0]["k"] == "2026-02" and s["soc"]

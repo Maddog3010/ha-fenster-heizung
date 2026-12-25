@@ -14,6 +14,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ui"))
 import musterhaus as M  # noqa: E402
 import umgebung as U  # noqa: E402
 from test_batterie_logic import ALLE, L, lage  # noqa: E402
+from test_batterie_plan import P  # noqa: E402
 
 FE = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "frontend"
 GER = {"name": "Hyper 2000", "sicherung": "group800", "status": 10, "soc": 64, "min": 20, "rein": 0, "raus": 420, "sonne": 60, "laden": 0, "entladen": 360}
@@ -21,12 +22,12 @@ GER = {"name": "Hyper 2000", "sicherung": "group800", "status": 10, "soc": 64, "
 
 def stand(an=True, pruef=None, **k):
     P = L.pruefen(lage(**(pruef or {})))
-    return {"cfg": L.sauber({"steuern": an}), "an": an, "bereit": L.bereit(P), "pruefung": P, "moeglich": L.moeglich(ALLE), "netz": None, "pause": None, "fehler": "", "ist": "auto", "op": "smart",
-            "soll": "auto", "grund": "wahl", "soc": 64, "geraete": [GER], "p1": {"ent": "sensor.netzleistung_zendure", "w": 35}, "wallbox": True, **k}
+    return {"cfg": L.sauber({"steuern": an}), "an": an, "bereit": L.bereit(P), "pruefung": P, "moeglich": L.moeglich(ALLE), "netz": None, "pause": None, "fehler": "", "ist": "auto", "aus": False, "treiber": {"id": "zendure", "name": "Zendure", "steller": "Der Zendure Manager", "zendure": True},
+            "soll": "auto", "grund": "wahl", "soc": 64, "plan": None, "plan_fehlt": [], "plan_aus": None, "geraete": [GER], "p1": {"ent": "sensor.netzleistung_zendure", "w": 35}, "wallbox": True, **k}
 
 
 MOCK = """(A) => { const [S, FEHLER] = A || [VORGABE, ""]; window.__bt = []; const mk = window.__mkHass; window.__mkHass = (s) => { const h = mk(s), alt = h.callWS;
-  h.callWS = async (m) => { if (!m.type.startsWith('fenster_heizung/batterie_')) return alt(m); window.__bt.push(m); if (FEHLER && m.type.endsWith('_act')) throw { message: FEHLER }; return el._btD; }; return h; };
+  h.callWS = async (m) => { if (!m.type.startsWith('fenster_heizung/batterie_')) return alt(m); window.__bt.push(m); if (m.verlauf) return window.__btv || null; if (FEHLER && m.type.endsWith('_act')) throw { message: FEHLER }; return el._btD; }; return h; };
   el.hass = window.__mkHass(window.__states); try { el._mdState().on.bt = true; } catch (_) {} el._btD = S; el._mdActiveSet('bt'); el._render(); }""".replace("VORGABE", json.dumps(stand()))   # ohne Angaben: test_next2_bestaendig.py
 
 
@@ -117,20 +118,142 @@ def test_einstellungen_blatt(seite):
     _klick(pg, 'sw-blatt.n2btb [data-act="n2btsp"]')
     pg.evaluate("() => { const s = el.shadowRoot.querySelector('sw-blatt.n2btb [data-btf=netz_ziel]'); s.value = '90'; s.dispatchEvent(new Event('change', { bubbles: true })); }")
     _klick(pg, 'sw-blatt.n2btb [data-act="n2btsave"]')
-    assert _acts(pg) == [["einstellen", {"auto_sperre": False, "netz_w": 800, "netz_ziel": 90}]]
+    assert _acts(pg) == [["einstellen", {"auto_sperre": False, "netz_w": 800, "netz_ziel": 90, "treiber": "zendure", "eigen": {"name": "", "arten": {}}, "preis": {"stufe": "aus", "vorteil": 5, "wirk": 80, "raus_w": 3000}}]]
     assert not pg.evaluate("() => el.shadowRoot.querySelector('sw-blatt.n2btb').offen")
-
-
-def test_entwuerfe_als_reiter(seite):
-    pg = seite(stand())
-    assert pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.gatabs button')].map((b) => b.dataset.k)") == ["b", "d", "e", "fp"]
-    _klick(pg, ".gatabs button[data-k=e]")
-    assert pg.evaluate("() => el.shadowRoot.querySelector('.gatabs button.on').dataset.k") == "e"
 
 
 def test_iphone_und_ohne_zendure(seite):
     pg = seite(stand(), "iphone")
     ok = "() => { const n = el.shadowRoot.querySelector('sw-modulseite.n2bt'); return n.scrollWidth <= n.clientWidth + 2; }"
     assert pg.evaluate(ok)
-    pg = seite(stand(an=False, pruef={"manager": False}, geraete=[], soc=None, op=None, ist="", moeglich=[], p1={"ent": "", "w": None}), "iphone")
+    pg = seite(stand(an=False, pruef={"manager": False}, geraete=[], soc=None, ist="", moeglich=[], p1={"ent": "", "w": None}), "iphone")
     assert any("HACS" in t for t in _t(pg, "#main .bteinr")) and pg.evaluate(ok)
+
+
+AKKU = """() => { const S = window.__states; const st = (e, s, a) => { S[e] = { entity_id: e, state: s, attributes: a, last_changed: '2026-12-19T08:00:00Z', last_updated: '2026-12-19T08:00:00Z' }; };
+  st('select.akku_modus', 'Eigenverbrauch', { friendly_name: 'Akku Betriebsmodus', options: ['Eigenverbrauch', 'Laden', 'Stopp'] }); st('number.akku_leistung', '0', { friendly_name: 'Akku Ladeleistung', unit_of_measurement: 'W' });
+  st('script.akku_halten', 'off', { friendly_name: 'Akku halten' }); st('light.flur', 'on', { friendly_name: 'Akku-Licht' }); el.hass = window.__mkHass(S); }"""
+
+
+def _zuordnen(pg, art, eid):
+    _klick(pg, f'sw-blatt.n2btb [data-act="n2btwn"][data-k="{art}"]')
+    _klick(pg, f'sw-blatt.n2btb [data-act="n2btwe"][data-k="{eid}"]')
+
+
+def _oeffnen(pg):
+    pg.evaluate(AKKU)
+    pg.evaluate("() => el._act('btxopen', document.createElement('button'))")
+    pg.wait_for_timeout(300)
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2bttr"][data-k="eigen"]')
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_anderer_speicher_zuordnen(seite, g):
+    pg = seite(stand(), g)
+    _oeffnen(pg)
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btwn"][data-k="auto"]')
+    x = " ".join(_t(pg, "sw-blatt.n2btb .btql .raz"))
+    assert "select.akku_modus" in x and "light.flur" not in x                 # nur was sich stellen lässt
+    pg.evaluate("() => { const i = el.shadowRoot.querySelector('sw-blatt.n2btb [data-btq]'); i.value = 'ladeleist'; i.dispatchEvent(new Event('input', { bubbles: true })); }")
+    assert len(_t(pg, "sw-blatt.n2btb .btql .raz")) == 1
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btwz"]')
+    _zuordnen(pg, "auto", "select.akku_modus")
+    _zuordnen(pg, "halten", "script.akku_halten")
+    _zuordnen(pg, "netz", "number.akku_leistung")
+    _zuordnen(pg, "netz", "select.akku_modus")
+    pg.evaluate("() => { const s = el.shadowRoot.querySelector('sw-blatt.n2btb [data-bts=\"netz|1\"]'); s.value = 'Laden'; s.dispatchEvent(new Event('change', { bubbles: true })); }")
+    assert any("geht die Steuerung aus" in t for t in _t(pg, "sw-blatt.n2btb .n2peh"))
+    assert pg.evaluate("() => { const b = el.shadowRoot.querySelector('sw-blatt.n2btb .pnfr'); return b.scrollWidth <= b.clientWidth + 2; }")
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btsave"]')
+    a, d = _acts(pg)[0]
+    assert a == "einstellen" and d["treiber"] == "eigen" and d["eigen"]["arten"] == {
+        "auto": [{"e": "select.akku_modus", "v": "Eigenverbrauch"}], "halten": [{"e": "script.akku_halten", "v": "run"}],
+        "netz": [{"e": "number.akku_leistung", "v": "w"}, {"e": "select.akku_modus", "v": "Laden"}]}
+    assert L.eigen_sauber(d["eigen"])["arten"] == d["eigen"]["arten"]           # das Backend nimmt es genau so an
+
+
+def test_seite_mit_anderem_speicher(seite):
+    pg = seite(stand(treiber={"id": "eigen", "name": "LUNA", "steller": "Der Speicher „LUNA“", "zendure": False}, moeglich=["auto", "halten", "netz"],
+                     geraete=[{"name": "LUNA", "soc": 64, "min": None, "rein": None, "raus": None, "sonne": None, "laden": 900, "entladen": 0}]))
+    assert len(_t(pg, "#main .btz .raz")) == 1 and "900 W" in _t(pg, "#main .btz .raz")[0]
+    assert "noch nicht zugeordnet" in _t(pg, '#main .btm[data-k="pv"]')[0]
+    assert "Zendure" not in " ".join(_t(pg, "#main section.card"))
+
+
+def plan(stufe="zeigen", **k):
+    t0 = 1797670800 // 3600 * 3600                                                # Sa 19.12.2026, 9 Uhr (feste Zeit der Testseite)
+    ct = [24, 22, 21, 19, 18, 21, 27, 34, 41, 43, 39, 31, 27, 25, 24, 22, 21, 20, 20, 21, 25, 32, 36, 33]
+    p = P.planen({"jetzt": t0 + 600, "preise": [(t0 + i * 3600, float(c)) for i, c in enumerate(ct)], "pv": {t0 + i * 3600: v for i, v in enumerate([.2, .3, .5, .5, .3, .1])}, "last": {}, "uhr": lambda t: 0,
+                  "soc": 40, "cap": 5.76, "min": 20, "ziel": 80, "lade": .8, "raus": .8, "wirk": .8, "vorteil": 5})
+    s = stand(soc=40, plan={"t": t0, "sonne": True, "gelernt": True, **p}, **k)
+    s["cfg"]["preis"]["stufe"] = stufe
+    return s
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_plan_nach_strompreis(seite, g):
+    S = plan()
+    assert any(b["art"] == "netz" for b in S["plan"]["bloecke"])
+    pg = seite(S, g)
+    assert len(pg.evaluate("() => [...el.shadowRoot.querySelectorAll('#main .btbi rect')]")) == 24
+    assert any("Aus dem Netz laden" in t for t in _t(pg, "#main .btpl .raz")) and "geschätzt" in _t(pg, "#main .btpl")[0]
+    assert pg.evaluate("() => { const n = el.shadowRoot.querySelector('.btpl'); return n.scrollWidth <= n.clientWidth + 2; }")
+    _klick(pg, '#main [data-act="n2btpr"][data-k="steuern"]')
+    assert _acts(pg) == [["einstellen", {"preis": {"stufe": "steuern", "vorteil": 5, "wirk": 80, "raus_w": 3000}}]]
+
+
+def test_plan_hinweise(seite):
+    pg = seite(plan("steuern", an=False))
+    assert any("Steuerung eingeschaltet" in t for t in _t(pg, "#main .btpl .n2peh"))
+    pg = seite(plan("steuern", plan_aus=1797720000))
+    assert any("Mitternacht" in t for t in _t(pg, "#main .btpl .n2peh"))
+    S = stand(plan_fehlt=["Strompreise je Stunde. Einrichten in Modul 14 mit einem dynamischen Tarif."])
+    S["cfg"]["preis"]["stufe"] = "zeigen"
+    pg = seite(S)
+    assert any("Modul 14" in t for t in _t(pg, "#main .btpl .n2per"))
+
+
+def verlauf():
+    from test_batterie_verlauf import V
+    v = V.Verlauf()
+    tage = [f"2026-{m}-{d:02d}" for m, r in (("11", range(20, 31)), ("12", range(1, 20))) for d in r]
+    v.tage = {t: [1.2 + i % 5 * .6, .4 + i % 3 * .5, 1.5 + i % 4 * .7, (1.5 + i % 4 * .7) * 34, (.4 + i % 3 * .5) * 21, (1.2 + i % 5 * .6) * 8] for i, t in enumerate(tage)}
+    return v.stand("2026-12-19", tage, [f"2026-{m:02d}" for m in range(1, 13)], 0, 5.76)
+
+
+SETZE_V = "(d) => { window.__btv = d; el._btV = { z: '7', t: Date.now(), d }; el._render(); }"
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_verlauf(seite, g):
+    pg = seite(stand(), g)
+    pg.evaluate(SETZE_V, verlauf())
+    pg.wait_for_timeout(200)
+    assert len(_t(pg, "#main .btvb > div")) == 7 and any("Ersparnis" in t and "€" in t for t in _t(pg, "#main .btvw > div"))
+    _klick(pg, '#main [data-act="n2btvz"][data-k="30"]')
+    assert len(_t(pg, "#main .btvb > div")) == 30
+    assert pg.evaluate("() => { const n = el.shadowRoot.querySelector('.btve'); return n.scrollWidth <= n.clientWidth + 2; }")
+    _klick(pg, '#main [data-act="n2btvz"][data-k="12"]')
+    assert len(_t(pg, "#main .btvb > div")) == 12 and not _acts(pg)
+
+
+def test_verlauf_wird_geholt_und_leer(seite):
+    pg = seite(stand())
+    pg.evaluate("() => { el._btV = null; el._render(); }")
+    pg.wait_for_timeout(200)
+    assert any(m.get("verlauf") for m in pg.evaluate("() => window.__bt"))
+    pg.evaluate(SETZE_V, {**verlauf(), "seit": ""})
+    assert "Noch keine Werte" in _t(pg, "#main .btve")[0]
+
+
+@pytest.mark.parametrize("g", ["fire", "ipad"])
+@pytest.mark.parametrize(("t", "sel"), [("now", ".tm2bt .btm"), ("plan", ".tm2bt .btbi"), ("hist", ".tm2bt .btvb")])
+def test_tablet_modus(seite, g, t, sel):
+    pg = seite(plan(), g)
+    pg.evaluate(SETZE_V, verlauf())
+    pg.evaluate("(t) => { el._tmOn = () => true; el._tmView = 'bt'; el._tm2Tab = () => t; el._render(); }", t)
+    pg.wait_for_timeout(400)
+    assert pg.evaluate("(s) => !!el.shadowRoot.querySelector(s)", sel)
+    r = pg.evaluate("() => { const n = el.shadowRoot.querySelector('.tm2bt'); return [n.scrollHeight - n.clientHeight, n.scrollWidth - n.clientWidth]; }")
+    assert r[0] <= 2 and r[1] <= 2, r                                             # ohne Scrollen auf eine Seite
+    assert "Entwicklung" not in " ".join(_t(pg, ".tmbody"))

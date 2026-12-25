@@ -65,3 +65,30 @@ def test_pruefung_gut():
     P = L.pruefen(lage())
     assert L.bereit(P) and all(x["art"] == "gut" for x in P) and any("Bezug 300 W" in x["u"] for x in P)
     assert L.vorzeichen_falsch(500, -480) and not L.vorzeichen_falsch(500, 480) and not L.vorzeichen_falsch(50, -500)
+
+
+# ---------------------------------------------------------------- v0.6: eigener Speicher
+def test_schritte_nur_was_passt():
+    S = L.schritte_sauber([{"e": "light.flur", "v": "on"}, {"e": "switch.a", "v": "vielleicht"}, {"e": "number.p", "v": "nan"}, {"e": "select.m", "v": ""}, "x", None,
+                           {"e": "script.los", "v": "egal"}, {"e": "number.p", "v": "-w"}, {"e": "switch.a", "v": "off"}, {"e": "select.m", "v": "Auto"}])
+    assert S == [{"e": "script.los", "v": "run"}, {"e": "number.p", "v": "-w"}, {"e": "switch.a", "v": "off"}]   # höchstens drei
+    e = L.eigen_sauber({"name": "<b>Akku</b>", "arten": {"auto": [{"e": "select.m", "v": "Auto"}], "quatsch": [{"e": "select.m", "v": "Auto"}], "netz": []}})
+    assert e == {"name": "bAkku/b", "arten": {"auto": [{"e": "select.m", "v": "Auto"}]}}
+    assert L.sauber({})["treiber"] == "zendure" and L.sauber({"treiber": "fremd"})["treiber"] == "zendure"
+    assert L.sauber({"treiber": "eigen", "netz_w": 3000})["netz_w"] == 3000 and L.sauber({"netz_w": 3000})["netz_w"] == 1200
+
+
+def test_ladeleistung_wird_eingesetzt():
+    e = L.eigen_sauber({"arten": {"netz": [{"e": "number.w", "v": "w"}, {"e": "number.k", "v": "-w"}, {"e": "number.f", "v": 5}]}})
+    assert L.eigen_soll(e, "netz", 800, {"number.w": "W", "number.k": "kW"}) == (("number.w", 800.0), ("number.k", -0.8), ("number.f", 5.0))
+    assert L.eigen_soll(e, "auto", 800, {}) is None
+    assert L.gleich("-0.8", -0.8) and L.gleich("802", 800.0) and not L.gleich("0", -800.0) and L.gleich("0.0", 0) and not L.gleich(None, 0) and not L.gleich("x", 1)
+
+
+def test_eigene_pruefung():
+    e = L.eigen_sauber({"arten": {"auto": [{"e": "select.m", "v": "Auto"}], "netz": [{"e": "select.m", "v": "Laden"}]}})
+    st = {"select.m": {"da": True, "name": "Modus", "opts": ["Auto", "Laden"]}}
+    assert L.bereit(L.eigen_pruefen(e, st, 50, True))
+    assert not L.bereit(L.eigen_pruefen(e, {"select.m": {"da": True, "name": "Modus", "opts": ["Auto"]}}, 50, True))
+    assert not L.bereit(L.eigen_pruefen(e, {}, 50, True)) and not L.bereit(L.eigen_pruefen(L.eigen_sauber({}), {}, 50, True))
+    assert {x["id"] for x in L.eigen_pruefen(e, st, None, False) if x["art"] == "warnung"} == {"soc", "akku"}

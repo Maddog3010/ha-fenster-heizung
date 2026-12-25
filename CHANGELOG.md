@@ -4,16 +4,24 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n13] - 2026-12-25
 
-Dreizehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 13 steuert jetzt Speicher von Zendure.
+Dreizehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 13 steuert deinen Batteriespeicher.
 
 ### Neu
-- **Modul 13 · Speicher steuern (Beta, v0.5):** Fünf Betriebsarten über den Zendure Manager: Automatik (lädt bei Überschuss, entlädt nach Verbrauch), PV laden, Haus aus Batterie, Halten und Netzladen bis zu einem Ziel. Die Steuerung ist ab Werk aus
-- **Modul 13 · Einrichtung:** Das Modul findet Manager und Speicher selbst und prüft Zähler, Vorzeichen, Sicherungsgruppe, HEMS und Verbindung. Fehlt etwas, steht dort, was zu tun ist
+- **Modul 13 · Speicher steuern (Beta, v0.7):** Fünf Betriebsarten: Automatik, PV laden, Haus aus Batterie, Halten und Netzladen bis zu einem Ziel. Die Steuerung ist ab Werk aus
+- **Modul 13 · Zendure:** Findet Zendure Manager und Speicher selbst und prüft Zähler, Vorzeichen, Sicherungsgruppe, HEMS und Verbindung. Fehlt etwas, steht dort, was zu tun ist
+- **Modul 13 · Andere Speicher:** Jeder Betriebsart lassen sich bis zu drei Schritte zuordnen: Auswahl, Schalter, Zahl oder Skript aus Home Assistant
+- **Modul 13 · Plan nach Strompreis:** Lädt in billigen Stunden aus dem Netz und hält den Akku für teure zurück. Stufen aus, zeigen und steuern, ab Werk aus
+- **Modul 13 · Verlauf:** Geladen aus Sonne und Netz, ins Haus geliefert und Ersparnis für 7 Tage, 30 Tage und 12 Monate. Gezählt wird ab diesem Update
 - **Modul 13 · Akku nicht ins Auto entladen:** Solange die Wallbox aus Modul 8 lädt, hält der Speicher seinen Ladestand. Abschaltbar und für eine Ladung zurücknehmbar
+- **Modul 13 · Tablet-Modus:** Reiter Jetzt, Preis-Plan und Verlauf statt der bisherigen Vorschau
+
+### Für Entwickler
+- Modul 13 hat Treiber (`batterie_treiber.py`): `zendure` und `eigen`. Neue Speicher kommen als eigene Klasse dazu
 
 ### Hinweise
-- Voraussetzung ist die Zendure-Integration aus HACS. Zeitplan, Netzladen nach Preis und Verlauf sind noch Entwürfe
-- Wird der Zendure Manager von Hand umgestellt, pausiert Modul 13, bis man es wieder übernehmen lässt
+- Für Zendure wird die Integration aus HACS gebraucht. Andere Speicher müssen in Home Assistant steuerbar sein und selbst auf den Zähler regeln können
+- Der Plan braucht stündliche Preise aus Modul 14, die Größe des Speichers und den Ladestand. Sonne aus Modul 16 und gelernter Verbrauch machen ihn genauer
+- Wird der Speicher von Hand umgestellt, pausiert Modul 13, bis man es wieder übernehmen lässt
 - Nur mit Sponsor Max. Update von 2027.1.1n12 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
 
 ## [2027.1.1n12] - 2026-12-25

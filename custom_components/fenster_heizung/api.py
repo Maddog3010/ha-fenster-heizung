@@ -984,14 +984,14 @@ async def ws_hausplan_act(hass: HomeAssistant, connection, msg: dict) -> None:
 
 
 # ---- Modul 13: Batteriespeicher
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/batterie_get"})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/batterie_get", vol.Optional("verlauf", default=False): bool})
 @websocket_api.async_response
 async def ws_batterie_get(hass: HomeAssistant, connection, msg: dict) -> None:
     b = hass.data.get(DOMAIN, {}).get("batterie")
     if b is None:
         connection.send_error(msg["id"], "not_ready", "Modul 13 ist noch nicht bereit")
         return
-    connection.send_result(msg["id"], b.snapshot())
+    connection.send_result(msg["id"], b.verlauf_stand() if msg["verlauf"] else b.snapshot())
 
 
 @websocket_api.require_admin

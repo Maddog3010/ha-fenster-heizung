@@ -1,0 +1,71 @@
+"""Modul 13: Plan für die nächsten Stunden (reine Logik)."""
+from __future__ import annotations
+
+import importlib.util
+import pathlib
+import random
+
+import pytest
+
+_s = importlib.util.spec_from_file_location("fh_batterie_plan", pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "batterie_plan.py")
+P = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(P)
+T0 = 1797663600 // 3600 * 3600
+
+
+def ein(preise, soc=30, pv=None, **k):
+    return {"jetzt": T0, "preise": [(T0 + i * 3600, float(c)) for i, c in enumerate(preise)], "pv": {T0 + i * 3600: v for i, v in enumerate(pv or [])}, "last": {}, "uhr": lambda t: 0,
+            "soc": soc, "cap": 5.76, "min": 20, "ziel": 80, "lade": 0.8, "raus": 0.8, "wirk": 0.8, "vorteil": 5, **k}
+
+
+def arten(p):
+    return [(b["art"], (b["s"] - T0) // 3600, (b["e"] - T0) // 3600) for b in p["bloecke"]]
+
+
+def test_flacher_preis_macht_nichts():
+    p = P.planen(ein([30] * 24))
+    assert p["bloecke"] == [] and p["spart"] == 0
+
+
+def test_billige_nacht_teurer_abend():
+    p = P.planen(ein([30, 12, 12, 30, 30, 30, 45, 45, 30], soc=20))
+    netz = [b for b in p["bloecke"] if b["art"] == "netz"]
+    assert netz and all(T0 + 3600 <= b["s"] and b["e"] <= T0 + 3 * 3600 for b in netz) and p["spart"] > 0
+    assert netz[0]["spaeter"]["ct"] == 45
+
+
+def test_halten_fuer_die_teure_stunde():
+    p = P.planen(ein([25, 25, 25, 48, 48], soc=35, vorteil=20))
+    assert p["bloecke"] and p["bloecke"][0]["art"] == "halten" and p["bloecke"][0]["e"] <= T0 + 3 * 3600
+
+
+def test_kleiner_unterschied_lohnt_nicht():
+    assert P.planen(ein([28, 30, 31, 33, 33], soc=20))["bloecke"] == []              # Verluste und Mindestvorteil fressen es auf
+
+
+def test_viel_sonne_kein_netzladen():
+    p = P.planen(ein([10, 10, 30, 30, 30, 30, 45, 45], soc=20, pv=[0, 0, 3, 3, 3, 0, 0, 0]))
+    assert not [b for b in p["bloecke"] if b["art"] == "netz"]
+
+
+def test_nie_teurer_und_immer_in_den_grenzen():
+    z = random.Random(13)
+    for _ in range(60):
+        soc = z.randint(5, 100)
+        p = P.planen(ein([z.uniform(-5, 60) for _ in range(z.randint(1, 36))], soc=soc, pv=[z.uniform(0, 2) for _ in range(12)]))
+        assert p["spart"] >= 0
+        for k in p["kurve"]:
+            assert min(soc, 20) - 1 <= k["soc"] <= 100
+        for b in p["bloecke"]:
+            assert b["s"] < b["e"] and b["kwh"] > 0
+            if b["art"] == "netz":
+                assert b["soc"] <= 81 and b["kwh"] <= 0.81 * (b["e"] - b["s"]) / 3600
+
+
+def test_preise_und_verbrauch_einlesen():
+    R = [{"s": T0 + i * 900, "d": 900, "ct": [10, 20, 30, 40][i % 4]} for i in range(8)]
+    assert P.stundenpreise(R, T0 + 600) == [(T0, 25.0), (T0 + 3600, 25.0)]
+    assert P.stundenpreise([{"s": T0, "d": 86400, "ct": 30}], T0) == [] and P.stundenpreise(None, T0) == []
+    assert len(P.stundenpreise([{"s": T0, "d": 3600, "ct": 1}, {"s": T0 + 7200, "d": 3600, "ct": 1}], T0)) == 1   # Lücke: nur bis dahin planen
+    S = {f"2026-12-{d:02d}": {"18": [0.1, 0.2, 0.3, 9]} for d in range(1, 6)} | {"2026-12-06": {"19": [1, 1, 1], "20": None}, "2026-12-09": {"18": [9, 9, 9]}}
+    assert P.verbrauch(S, "2026-12-09") == {18: pytest.approx(0.6)}

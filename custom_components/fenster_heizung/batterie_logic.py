@@ -1,10 +1,11 @@
 """Modul 13 Batteriespeicher: reine Logik (ohne Home Assistant, damit testbar).
 
-Fünf Betriebsarten gelten für jeden Speicher. Der Treiber (heute: Zendure Manager) übersetzt sie in Befehle. Die schnelle Regelung
+Fünf Betriebsarten gelten für jeden Speicher. Ein Treiber (batterie_treiber.py) übersetzt sie in Befehle. Die schnelle Regelung
 auf den Zähler macht immer der Speicher selbst, Modul 13 wählt nur die Betriebsart.
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 MODI = ("auto", "pv", "haus", "halten", "netz")
@@ -13,6 +14,11 @@ GRUND = ("auto", "pv", "haus", "halten")   # dauerhaft wählbar; Netzladen läuf
 NETZ_MAX_H = 8                             # spätestens dann ist Schluss, auch wenn der Ladestand nicht ankommt
 VERBUNDEN = (10, 11, 12)
 P1_ALT_S = 300
+TREIBER = ("zendure", "eigen")
+STELLBAR = re.compile(r"^(select|input_select|switch|input_boolean|number|input_number|script)\.[a-z0-9_]{1,200}$")
+MAX_SCHRITTE = 3
+LEISTUNG = ("w", "-w")                     # Platzhalter in einem Schritt: eingestellte Ladeleistung, plus oder minus
+Schritt = tuple[str, Any]                  # (Entität, Wert): Option, "on"/"off", Zahl oder "run" für ein Skript
 
 
 def _i(v: Any, lo: int, hi: int, d: int) -> int:
@@ -22,6 +28,13 @@ def _i(v: Any, lo: int, hi: int, d: int) -> int:
         return d
 
 
+def preis_sauber(raw: Any) -> dict[str, Any]:
+    """Laden und Halten nach Strompreis. Ab Werk aus."""
+    r = raw if isinstance(raw, dict) else {}
+    return {"stufe": r.get("stufe") if r.get("stufe") in ("aus", "zeigen", "steuern") else "aus", "vorteil": _i(r.get("vorteil"), 1, 30, 5), "wirk": _i(r.get("wirk"), 60, 98, 80),
+            "raus_w": _i(r.get("raus_w"), 200, 20000, 3000)}
+
+
 def sauber(raw: Any) -> dict[str, Any]:
     """Einstellungen prüfen. Ohne ausdrückliches Einschalten steuert das Modul nichts."""
     r = raw if isinstance(raw, dict) else {}
@@ -29,9 +42,96 @@ def sauber(raw: Any) -> dict[str, Any]:
         "steuern": r.get("steuern") is True,
         "modus": r.get("modus") if r.get("modus") in GRUND else "auto",
         "auto_sperre": r.get("auto_sperre") is not False,
-        "netz_w": _i(r.get("netz_w"), 100, 1200, 800),
+        "netz_w": _i(r.get("netz_w"), 100, 10000 if r.get("treiber") == "eigen" else 1200, 800),
         "netz_ziel": _i(r.get("netz_ziel"), 20, 100, 80),
+        "preis": preis_sauber(r.get("preis")),
+        "treiber": r.get("treiber") if r.get("treiber") in TREIBER else "zendure",
+        "eigen": eigen_sauber(r.get("eigen")),
     }
+
+
+def schritte_sauber(raw: Any) -> list[dict[str, Any]]:
+    """Schritte einer Betriebsart prüfen. Was nicht zur Art der Entität passt, fällt weg."""
+    out: list[dict[str, Any]] = []
+    for x in raw if isinstance(raw, list) else []:
+        e, v = (x.get("e"), x.get("v")) if isinstance(x, dict) else (None, None)
+        if not isinstance(e, str) or not STELLBAR.match(e):
+            continue
+        dom = e.split(".")[0]
+        if dom == "script":
+            v = "run"
+        elif dom in ("switch", "input_boolean"):
+            if v not in ("on", "off"):
+                continue
+        elif dom in ("number", "input_number"):
+            if v not in LEISTUNG:
+                try:
+                    v = float(v)
+                except (TypeError, ValueError):
+                    continue
+                if v != v or abs(v) > 1e6:
+                    continue
+        elif not isinstance(v, str) or not v or len(v) > 100:
+            continue
+        out.append({"e": e, "v": v})
+    return out[:MAX_SCHRITTE]
+
+
+def eigen_sauber(raw: Any) -> dict[str, Any]:
+    r = raw if isinstance(raw, dict) else {}
+    a = r.get("arten") if isinstance(r.get("arten"), dict) else {}
+    return {"name": re.sub(r"[<>\"'&]", "", str(r.get("name") or "").strip())[:30], "arten": {m: s for m in MODI if (s := schritte_sauber(a.get(m)))}}
+
+
+def eigen_soll(eigen: dict[str, Any], modus: str, watt: int, einheit: dict[str, str]) -> tuple[Schritt, ...] | None:
+    """Schritte einer Betriebsart mit eingesetzter Ladeleistung (kW, wenn die Entität in kW zählt)."""
+    S = eigen["arten"].get(modus)
+    if not S:
+        return None
+
+    def wert(e: str, v: Any) -> Any:
+        if v not in LEISTUNG:
+            return v
+        w = abs(float(watt)) / (1000 if einheit.get(e) == "kW" else 1)
+        return -w if v == "-w" else w
+
+    return tuple((x["e"], wert(x["e"], x["v"])) for x in S)
+
+
+def gleich(ist: str | None, soll: Any) -> bool:
+    """Steht die Entität schon auf dem gewünschten Wert?"""
+    if ist is None:
+        return False
+    if isinstance(soll, (int, float)):
+        try:
+            return abs(float(ist) - soll) <= max(0.005, abs(soll) * 0.005)
+        except ValueError:
+            return False
+    return ist == soll
+
+
+def eigen_pruefen(eigen: dict[str, Any], stand: dict[str, dict[str, Any]], soc: float | None, akku_w: bool) -> list[dict[str, str]]:
+    """Einrichtung eines eigenen Speichers. stand: Entität → {"da", "name", "opts"}."""
+    out: list[dict[str, str]] = []
+    A = eigen["arten"]
+    if not A.get("auto"):
+        out.append({"id": "auto", "art": "fehler", "t": "Automatik", "u": "Noch nicht zugeordnet. Ohne sie weiß Modul 13 nicht, wie dein Speicher wieder selbst regelt."})
+    for e in dict.fromkeys(x["e"] for S in A.values() for x in S):
+        s = stand.get(e) or {}
+        if not s.get("da"):
+            out.append({"id": e, "art": "fehler", "t": s.get("name") or e, "u": "Meldet sich gerade nicht oder fehlt in Home Assistant."})
+            continue
+        if weg := [x["v"] for S in A.values() for x in S if x["e"] == e and s.get("opts") is not None and x["v"] not in s["opts"]]:
+            out.append({"id": e, "art": "fehler", "t": s.get("name") or e, "u": f"Die Option „{weg[0]}“ gibt es nicht mehr. Ordne sie neu zu."})
+    if not out:
+        out.append({"id": "arten", "art": "gut", "t": eigen["name"] or "Eigener Speicher", "u": "Zugeordnet: " + ", ".join(NAMEN[m] for m in A)})
+    if soc is None:
+        out.append({"id": "soc", "art": "warnung", "t": "Ladestand", "u": "Fehlt. Wähle ihn unter Haus › Energiequellen, sonst geht Netzladen nicht."})
+    if A.get("netz") and not akku_w:
+        out.append({"id": "akku", "art": "warnung", "t": "Leistung der Batterie", "u": "Fehlt unter Haus › Energiequellen. Modul 13 kann dann nicht prüfen, ob beim Netzladen wirklich geladen wird."})
+    if any(x["e"].startswith("script.") for S in A.values() for x in S):
+        out.append({"id": "skript", "art": "warnung", "t": "Skripte", "u": "Modul 13 startet sie, kann aber nicht prüfen, ob der Speicher folgt."})
+    return out
 
 
 def befehl(modus: str, optionen: list[str], watt: int = 0) -> tuple[str, int | None] | None:
@@ -55,16 +155,14 @@ def erkennen(option: str | None, watt: float | None) -> str:
     return {"smart": "auto", "store_solar": "pv", "smart_charging": "pv", "smart_discharging": "haus"}.get(option or "", "")
 
 
-def passt(ist_option: str | None, ist_watt: float | None, soll: tuple[str, int | None]) -> bool:
-    return ist_option == soll[0] and (soll[1] is None or (ist_watt is not None and abs(ist_watt - soll[1]) < 1))
-
-
-def entscheiden(cfg: dict[str, Any], netz: dict[str, Any] | None, jetzt: float, soc: float | None, auto_laedt: bool, sperre_aus: bool = False) -> tuple[str, str]:
-    """(Betriebsart, Grund). Grund: wahl | auto_laedt | netz. Ein laufendes Netzladen pausiert, solange das Auto lädt."""
+def entscheiden(cfg: dict[str, Any], netz: dict[str, Any] | None, jetzt: float, soc: float | None, auto_laedt: bool, sperre_aus: bool = False, plan_haelt: bool = False) -> tuple[str, str]:
+    """(Betriebsart, Grund). Grund: wahl | auto_laedt | netz | preis (der Preis-Plan hält oder lädt). Ein laufendes Netzladen pausiert, solange das Auto lädt."""
     ziel = "netz" if netz else cfg["modus"]
     if auto_laedt and cfg["auto_sperre"] and not sperre_aus and ziel in ("auto", "haus", "netz"):
         return "halten", "auto_laedt"
-    return ziel, "netz" if netz else "wahl"
+    if plan_haelt and ziel == "auto":
+        return "halten", "preis"
+    return ziel, ("preis" if netz.get("plan") else "netz") if netz else "wahl"
 
 
 def netz_ende(netz: dict[str, Any] | None, jetzt: float, soc: float | None, p1_alt: float | None = 0) -> str:
@@ -76,7 +174,7 @@ def netz_ende(netz: dict[str, Any] | None, jetzt: float, soc: float | None, p1_a
     if soc >= netz["ziel"]:
         return f"{netz['ziel']} % sind erreicht"
     if jetzt >= netz["bis"]:
-        return f"Nach {NETZ_MAX_H} Stunden ist Schluss"
+        return "Das günstige Fenster ist vorbei" if netz.get("plan") else f"Nach {NETZ_MAX_H} Stunden ist Schluss"
     if (p1_alt or 0) > P1_ALT_S:   # der Manager schaltet nur, wenn der Zähler sich meldet
         return "Der Zähler meldet sich nicht mehr"
     return ""

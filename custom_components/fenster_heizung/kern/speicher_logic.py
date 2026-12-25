@@ -40,6 +40,7 @@ KATALOG: dict[str, tuple[str, str]] = {
     "hausplan": (EINFACH, "Hausplan: Freigaben, Zusagen, begonnene Blöcke (N10)"),
     "profil": (EINFACH, "Haus-Profil: gewähltes Profil, Ende, Automatik (N8)"),
     "protokoll": (EINFACH, "Entscheidungen der Module mit Grund (30 Tage, höchstens 2.000)"),
+    "batterie_verlauf": (EINFACH, "Verlauf des Speichers: Tageswerte und Ladestand, wächst ständig (Modul 13)"),
     "wallbox_log": (EINFACH, "Protokoll der Wallbox-Entscheidungen"),
     "wasser_cfgbak": (EINFACH, "ist selbst die Sicherung von Modul 2"),
     "mess_ignore": (EINFACH, "Messräume, für die „Nicht mehr fragen“ gewählt wurde – steuert nur den Hinweis (2026.12.2.7)"),

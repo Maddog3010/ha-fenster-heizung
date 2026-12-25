@@ -1,12 +1,11 @@
   /* ================= Tablet-Modus · Stufe 7 (2026.11.5b15) =================
-     Module in Entwicklung (5 Lüftung, 6 Rollläden, 7 Wärmepumpe, 10 Garten, 12 Pool, 13 Batterie) mit den Reitern „Jetzt“, „Vorschau“
+     Module in Entwicklung (5 Lüftung, 6 Rollläden, 7 Wärmepumpe, 10 Garten, 12 Pool) mit den Reitern „Jetzt“, „Vorschau“
      (Bild mit Zahlen zum Antippen) und „Fahrplan“, dazu Modul 0 · Haus & Grundriss als Wärmekarte. Alles ohne Scrollen. */
   static TM2_CS = {
     lu: { P: () => LU_PINS, S: () => LU_STEPS, I: () => LU_IDEAS, O: () => LU_OPEN, N: "Lüftung & Raumluft" },
     rb: { P: () => RB_PINS, S: () => RB_STEPS, I: () => RB_IDEAS, O: () => RB_OPEN, N: "Rollläden & Beschattung" },
     wp: { P: () => WP_PINS, S: () => WP_STEPS, I: () => WP_IDEAS, O: () => WP_OPEN, N: "Wärmepumpe" },
     pl: { P: () => PL_PINS, S: () => PL_STEPS, I: () => PL_IDEAS, O: () => PL_OPEN, N: "Pool & Sauna" },
-    bt: { P: () => BT_PINS, S: () => BT_STEPS, I: () => BT_IDEAS, O: () => BT_OPEN, N: "Batteriespeicher-Planung" },
     mk: { P: () => MK_PINS, S: () => MK_STEPS, I: () => MK_IDEAS, O: () => MK_OPEN, N: "Musik" }
   };
   _tm2CsOn(v) { return !!this.constructor.TM2_CS[v]; }
@@ -29,13 +28,6 @@
       if (!L.length) return { none: ["drop", "Noch keine Räume eingerichtet.", "Räume legst du in Modul 1 an."] };
       const tiles = L.slice(p.from, p.to).map(({ r, a }) => !a ? tl(esc(r.name), "–", "", "Kein Luftfeuchte-Sensor", "#8e99ae") : tl(esc(r.name), num(a.rh), "%", `Taupunkt ${num(a.td, 1)} °C · Schimmel ${MOLD[a.lvl][0]}`, a.rh >= 70 ? "#f87171" : a.rh >= 60 ? "#fbbf24" : "#34d399"));
       return { tiles, pager: this._tm2Pager("cslu", p, "Räume"), note: "Luftfeuchte, Taupunkt und Schimmelrisiko je Raum. Sensoren wählst du in den Raumeinstellungen von Modul 1." };
-    }
-    if (v === "bt") {
-      const soc = this._soc(), p = this._pv(), pv = this._pvNow();
-      return { tiles: [tl("Ladestand", soc != null ? num(soc, 0) : "–", soc != null ? "%" : "", soc != null ? "Sensor aus Modul 1" : "Noch kein Sensor gewählt", "#34d399"),
-        tl("PV-Überschuss", pv != null ? wfmt(pv) : "–", "", pv != null ? "Verfügbar zum Laden" : "Noch kein Sensor gewählt", "#fbbf24"),
-        tl("Untergrenze", p.soc_min != null && p.soc_sensor ? num(p.soc_min, 0) : "–", p.soc_min != null && p.soc_sensor ? "%" : "", "Heizer erst darüber (Modul 1)", "#60a5fa")],
-      modes: [["sun", "PV laden", "Überschuss in die Batterie"], ["shield", "Halten", "Ladestand nicht verändern"], ["home", "Haus aus Batterie", "Verbrauch aus dem Speicher decken"], ["energy", "Netzladen", "Bei günstigem Strom laden"]] };
     }
     if (v === "pl") {
       const pv = this._pvNow(), pr = this._price(), o = this._out();
