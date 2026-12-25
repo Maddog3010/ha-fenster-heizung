@@ -114,3 +114,19 @@ def test_verlassene_seite_und_alte_adresse_werfen_nicht_ins_andere_modul(browser
       B.remove(); document.body.append(A); sicht = A; await w(200); o.push(A._weg); return o; }""")
     assert r == ["/strom-waerme/m/ef", "/strom-waerme/m/en", "en/strom-waerme/m/en", "en/strom-waerme/m/en", "gs", False] and fehler == []
     ctx.close()
+
+
+def test_seitenleiste_nie_leer(browser):
+    """iPad, 25.12.2026: Leiste ohne Symbole, bis man die Seite verließ."""
+    ctx, pg, fehler = U.neue_seite(browser, "ipad")
+    assert M.einrichten(pg) == []
+    pg.set_viewport_size({"width": 1194, "height": 600})
+    r = pg.evaluate("""async () => { const w = (t) => new Promise((r) => setTimeout(r, t)), L = () => el.shadowRoot.querySelector('sw-seitenleiste'), n = () => L().shadowRoot.querySelectorAll('nav .e').length > 5, o = [];
+      el._mdActiveSet('fh'); el._render(); await w(400); o.push(n());
+      const nav = () => L().shadowRoot.querySelector('nav'); nav().scrollTop = 40; document.dispatchEvent(new Event('visibilitychange')); await w(100); o.push(nav().scrollTop, getComputedStyle(nav()).display);
+      el.remove(); await w(50); document.body.append(el); await w(300); o.push(n());
+      L().replaceWith(Object.assign(document.createElement('sw-seitenleiste'), { slot: 'leiste' })); el._render(); await w(200); o.push(n());
+      L().style.setProperty('--sw-glas-filter', 'blur(12px)');   /* wie mit Hintergrundbild: Weichzeichner nur auf der eigenen Ebene */
+      o.push(getComputedStyle(L()).backdropFilter, getComputedStyle(L().shadowRoot.querySelector('.glas')).backdropFilter !== 'none'); return o; }""")
+    assert r == [True, 40, "flex", True, True, "none", True] and fehler == []
+    ctx.close()

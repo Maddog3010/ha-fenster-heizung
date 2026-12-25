@@ -499,9 +499,10 @@ class FensterHeizungPanel extends HTMLElement {
     const ru = this._n2Ruhe(); if (this.getAttribute("n2ruhe") !== ru) this.setAttribute("n2ruhe", ru);   /* Banner am Desktop ohne Modulleiste und ohne die Knöpfe, die jetzt links stehen */
     if (!an) return;
     const d = this._n2LeisteDaten(), j = JSON.stringify(d);
-    if (j !== this._n2LJ) { this._n2LJ = j; L.daten = d; }
+    if (j !== this._n2LJ || !L.daten) { this._n2LJ = j; L.daten = d; }
+    else if (L.hasUpdated && !L.shadowRoot.querySelector("nav")) L.requestUpdate();   /* nie leer stehen bleiben */
     const Kf = sr.querySelector("sw-kopf");
-    if (Kf) { const k = this._n2KopfDaten(), kj = JSON.stringify(k); if (kj !== this._n2KJ) { this._n2KJ = kj; Kf.daten = k; } }
+    if (Kf) { const k = this._n2KopfDaten(), kj = JSON.stringify(k); if (kj !== this._n2KJ || !Kf.daten) { this._n2KJ = kj; Kf.daten = k; } }
   }
 
   async _load() {

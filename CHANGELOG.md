@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n12] - 2026-12-25
+
+Zwölfte Vorabversion der neuen Oberfläche für Sponsor Max: Korrektur für die Seitenleiste am iPad.
+
+### Behoben
+- **Seitenleiste am iPad:** Die Leiste links konnte ohne Symbole und Namen dastehen, bis man die Seite verließ und zurückkam. Sie ist jetzt anders aufgebaut und zeichnet sich beim Zurückkehren in die App selbst neu
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n11 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n11] - 2026-12-24
 
 Elfte Vorabversion der neuen Oberfläche für Sponsor Max: Seiten bleiben beim Lesen stehen, Schalter reagieren sofort und Module springen nicht mehr weg.

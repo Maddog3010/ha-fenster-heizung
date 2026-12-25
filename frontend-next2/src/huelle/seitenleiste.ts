@@ -26,9 +26,11 @@ export class SwSeitenleiste extends LitElement {
   declare klein: boolean;
   static styles = [fokus, css`
     :host { display: block; position: sticky; top: 12px; margin: 12px 0 12px 12px; height: calc(100vh - 24px); height: calc(100dvh - 24px); box-sizing: border-box; width: 88px;
-      ${SCHEIBE} border-radius: 24px; overflow: hidden; transition: width var(--sw-zeit-normal) ease; }
+      border: 1px solid transparent; border-radius: 24px; transition: width var(--sw-zeit-normal) ease; }
     :host([klein]) { width: 64px; }
-    nav { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 0 8px; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; }
+    /* Glasfläche als eigene Ebene hinter den Einträgen. Lagen sie als Scrollbereich in der weichgezeichneten Fläche, blieb die Leiste am iPad manchmal leer. */
+    .glas { position: absolute; inset: -1px; box-sizing: border-box; border-radius: 24px; pointer-events: none; ${SCHEIBE} }
+    nav { position: relative; border-radius: 24px; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 0 8px; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; }
     nav::-webkit-scrollbar { display: none; }
     button { all: unset; box-sizing: border-box; cursor: pointer; }
     .logo { position: relative; width: 48px; height: 48px; border-radius: 14px; margin-bottom: 5px; flex: none; }
@@ -65,6 +67,27 @@ export class SwSeitenleiste extends LitElement {
     this.klein = k;
   }
 
+  /** Safari (iPad) lässt nach dem Zurückkehren in die App manchmal den Inhalt weg: Einträge einmal neu malen, Scrollstelle bleibt. */
+  neuMalen = (): void => {
+    if (document.visibilityState === "hidden") return;
+    requestAnimationFrame(() => {
+      const n = this.renderRoot?.querySelector?.("nav") as HTMLElement | null;
+      if (!n) { if (this.daten) this.requestUpdate(); return; }
+      const y = n.scrollTop;
+      n.style.display = "none"; void n.offsetHeight; n.style.display = "";
+      if (y) n.scrollTop = y;
+    });
+  };
+  connectedCallback(): void {
+    super.connectedCallback();
+    document.addEventListener("visibilitychange", this.neuMalen); window.addEventListener("pageshow", this.neuMalen);
+    this.neuMalen();
+  }
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    document.removeEventListener("visibilitychange", this.neuMalen); window.removeEventListener("pageshow", this.neuMalen);
+  }
+
   private geh(act: string, k = ""): void { melde(this, "sw-navigiere", { act, k, seite: act !== "n2info" }); }
 
   private umschalten(): void {
@@ -81,7 +104,7 @@ export class SwSeitenleiste extends LitElement {
   render() {
     const d = this.daten;
     if (!d) return nothing;
-    return html`<nav aria-label="Seiten">
+    return html`<div class="glas" aria-hidden="true"></div><nav aria-label="Seiten">
       <button class="logo" @click=${() => this.geh("n2info")} title=${"Strom & Wärme · " + d.version} aria-label="Info zu Strom &amp; Wärme"><img src=${d.logo} alt="" draggable="false"><i>N</i></button>
       ${d.heute ? this.eintrag(d.heute, "mdgo", "st") : nothing}
       <div class="trenn"></div>
