@@ -76,7 +76,7 @@
     const D = this._rbD, R = this._n2Reg("rb"); if (!D) return this._n2Leer(R, "Die Rollläden werden geladen.");
     const J = (x) => esc(JSON.stringify(x)), L = D.laeden, adm = this._admin(), tab = ["plan", "auto"].includes(this._rbTb) ? this._rbTb : "haus", o = this._out(), t = D.wetter.t != null ? D.wetter.t : o.t, [kopf, satz] = this._rbLage(D);
     const ri = this.constructor.RB_RI[Math.round(D.sonne.a / 45) % 8][1], unten = L.filter((x) => x.zu > 3).length, offen = L.filter((x) => x.offen).length;
-    const bil = [{ titel: "Sonne", wert: D.sonne.h > 0 ? num(D.sonne.h, 0) : "–", einheit: D.sonne.h > 0 ? "°" : "", art: D.sonne.h > 0 ? "sonne" : "info", vergleich: D.sonne.h > 0 ? `im ${ri}` : "untergegangen" }, { titel: "Draußen", wert: t != null ? num(t, t % 1 ? 1 : 0) : "–", einheit: t != null ? "°C" : "", art: D.wetter.frost ? "warnung" : "info", vergleich: D.wetter.sturm ? "Sturm" : D.wetter.frost ? "kalt und nass" : D.hitze && D.hitze.hoch != null ? `heute bis ${num(D.hitze.hoch, 0)} °C` : D.wetter.da ? "aus Modul 9" : "Modul 9 ist aus" },
+    const mo = D.sonne.h < -0.8 ? this._rbhMond(Date.now() / 1000) : null, bil = [mo ? { titel: "Mond", wert: String(mo.prozent), einheit: "%", art: "info", vergleich: mo.name } : { titel: "Sonne", wert: D.sonne.h > 0 ? num(D.sonne.h, 0) : "–", einheit: D.sonne.h > 0 ? "°" : "", art: D.sonne.h > 0 ? "sonne" : "info", vergleich: D.sonne.h > 0 ? `im ${ri}` : "untergegangen" }, { titel: "Draußen", wert: t != null ? num(t, t % 1 ? 1 : 0) : "–", einheit: t != null ? "°C" : "", art: D.wetter.frost ? "warnung" : "info", vergleich: D.wetter.sturm ? "Sturm" : D.wetter.frost ? "kalt und nass" : D.hitze && D.hitze.hoch != null ? `heute bis ${num(D.hitze.hoch, 0)} °C` : D.wetter.da ? "aus Modul 9" : "Modul 9 ist aus" },
       { titel: "Unten", wert: L.length ? String(unten) : "–", einheit: L.length ? `von ${L.length}` : "", art: "info", vergleich: L.length ? "ganz oder teilweise" : "noch keiner ausgewählt" }, { titel: "Fenster offen", wert: String(offen), einheit: "", art: offen ? "warnung" : "gut", vergleich: offen ? L.filter((x) => x.offen).map((x) => x.name).slice(0, 2).join(", ") : "an diesen Rollläden" }];
     const reiter = `<div slot="steuerung" class="rasg rbt" role="tablist">${[["haus", "Haus"], ["plan", "Tagesplan"], ["auto", "Automatik"]].map(([k, n]) => `<button role="tab" class="${k === tab ? "on" : ""}" aria-selected="${k === tab}" data-act="n2rbtab" data-k="${k}">${n}</button>`).join("")}</div>`;
     const alle = L.some((x) => x.probe) ? `<div class="rbks"><button class="rbk" data-act="n2rba" data-k="auf" ${this._rbBusy ? "disabled" : ""}>Alle hoch</button><button class="rbk" data-act="n2rba" data-k="stopp">Stopp</button><button class="rbk" data-act="n2rba" data-k="zu" ${this._rbBusy ? "disabled" : ""}>Alle runter</button></div>` : adm && (L.length || !this._mkL(D).length) ? `<div class="rbse"><button class="pillbtn pri" data-act="${L.length ? "n2rbpr" : "n2rbwahl"}">${L.length ? "Fahrprobe starten" : "Rollläden auswählen"}</button></div>` : "";
@@ -161,19 +161,21 @@
   }
 
   /* ---- Haus mit Sonnenbahn in 3D. Das Element bleibt dasselbe, wenn die Seite neu gezeichnet wird. */
-  _rbS() { if (this._rbSe) return this._rbSe; const D = this._rbD, A = [...D.laeden, ...this._mkL(D)], so = A.find((x) => x.sonne && this._rbhWo(x)) || A.find((x) => this._rbhWo(x)); return so ? this._rbhWo(so) : "S"; }
+  _rbS() { if (this._rbSe) return this._rbSe; const D = this._rbD, A = [...D.laeden, ...this._mkL(D)], mo = this._rbhNacht() && this._rbhMond();
+    if (mo && mo.da) { const t = this._rbZeit(), b = mo.bogen.bahn.reduce((x, y) => (Math.abs(y[0] - t) < Math.abs(x[0] - t) ? y : x)), s = this._rbHaus().schraeg, w = ["N", "O", "S", "W"][Math.round((b[2] - (s ? 45 : 0) + 360) / 90) % 4]; if (A.some((x) => this._rbhWo(x) === w)) return w; }   /* nachts die Seite, auf der der Mond steht */
+    const so = A.find((x) => x.sonne && this._rbhWo(x)) || A.find((x) => this._rbhWo(x)); return so ? this._rbhWo(so) : "S"; }
   _rbT0() { const B = this._rbD.sonne.bogen; return B.length ? B[0][0] : 0; }
   _rbZeit() { return this._rbMin == null ? Date.now() / 1000 : this._rbT0() + this._rbMin * 60; }
   _rbLage3() {
     const D = this._rbD, s = this._rbS(), H = this._rbHaus(), h = { SO: "O", SW: "W", NW: "N", NO: "N" }[this._rbhRi(s, H.schraeg)] || s;
-    return { bogen: D.sonne.bogen, t: this._rbZeit(), seite: s, haus: this._rbhBau(H), teile: this._rbhTeile(H, this._rbWa), pv: this._rbhPv(), hell: this.hasAttribute("hell"), weg: D.cfg.weg[h] || 0 };
+    return { bogen: D.sonne.bogen, t: this._rbZeit(), seite: s, haus: this._rbhBau(H), teile: this._rbhTeile(H, this._rbWa), pv: this._rbhPv(), hell: this.hasAttribute("hell"), weg: D.cfg.weg[h] || 0, ...this._rbhNachtLage() };
   }
   _rbAttach() {
     const sr = this.shadowRoot, p = sr && sr.querySelector("[data-rbsz]"); if (!p || !this._rbD) return;
     const r = sr.querySelector("[data-rbz]");
     if (r && !r._rb) {
       r._rb = 1;
-      r.addEventListener("input", () => { this._rbZieh = true; this._rbMin = +r.value; const o = r.parentElement.querySelector("output"); if (o) o.textContent = this._rbUhr(this._rbZeit()); if (this._rb3 && this._rb3.setze) this._rb3.setze(this._rbLage3()); else if (this._rbFlach) this._rbZeichne(p); });
+      r.addEventListener("input", () => { this._rbZieh = true; this._rbMin = +r.value; const o = r.parentElement.querySelector("output"); if (o) o.textContent = this._rbUhr(this._rbZeit()); const lg = sr.querySelector("[data-rbhm]"), ls = sr.querySelector("[data-rbhms]"); if (lg) lg.innerHTML = this._rbhLeg(); if (ls) ls.textContent = this._rbhSatz(this._rbD); if (this._rb3 && this._rb3.setze) this._rb3.setze(this._rbLage3()); else if (this._rbFlach) this._rbZeichne(p); });
       r.addEventListener("change", () => { this._rbZieh = false; this._render(); });
     }
     if (this._rbFlach || this._glasDicht()) { this._rbZeichne(p); return; }
@@ -189,7 +191,8 @@
   _rbZeichne(p) {
     const D = this._rbD, B = D.sonne.bogen, s = this._rbS(), t0 = this._rbT0(), X = (t) => 20 + (t - t0) / 86400 * 560, Y = (h) => 210 - Math.max(0, h) / 65 * 170, t = this._rbZeit(), Z = this._rbhSonne(D, s);
     const l = (F) => F.map((b, i) => `${i ? "L" : "M"}${X(b[0]).toFixed(1)} ${Y(b[1]).toFixed(1)}`).join(""), j = B.reduce((a, b) => (Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a), B[0]);
-    p.innerHTML = `<svg viewBox="0 0 600 250" role="img" aria-label="Höhe der Sonne über den Tag"><path d="M20 210H580" stroke="currentColor" opacity=".4"/><path d="${l(B.filter((b) => b[1] > 0))}" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>${Z.map((z) => `<path d="${l(B.filter((b) => b[0] >= z[0] && b[0] <= z[1]))}" fill="none" stroke="#fbbf24" stroke-width="7" stroke-linecap="round"/>`).join("")}${j[1] > 0 ? `<circle cx="${X(j[0]).toFixed(1)}" cy="${Y(j[1]).toFixed(1)}" r="11" fill="#fde047" stroke="#f59e0b" stroke-width="3"/><text x="${X(j[0]).toFixed(1)}" y="${(Y(j[1]) - 20).toFixed(1)}" text-anchor="middle">${num(j[1], 0)}° hoch</text>` : `<text x="300" y="120" text-anchor="middle">Die Sonne ist unter dem Horizont</text>`}${[6, 12, 18].map((h) => `<text x="${20 + h / 24 * 560}" y="234" text-anchor="middle">${h}</text>`).join("")}</svg>`;
+    const m = this._rbhNacht(t) ? this._rbhMond(t) : null;
+    p.innerHTML = `<svg viewBox="0 0 600 250" role="img" aria-label="Höhe der Sonne über den Tag"><path d="M20 210H580" stroke="currentColor" opacity=".4"/><path d="${l(B.filter((b) => b[1] > 0))}" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>${Z.map((z) => `<path d="${l(B.filter((b) => b[0] >= z[0] && b[0] <= z[1]))}" fill="none" stroke="#fbbf24" stroke-width="7" stroke-linecap="round"/>`).join("")}${j[1] > 0 ? `<circle cx="${X(j[0]).toFixed(1)}" cy="${Y(j[1]).toFixed(1)}" r="11" fill="#fde047" stroke="#f59e0b" stroke-width="3"/><text x="${X(j[0]).toFixed(1)}" y="${(Y(j[1]) - 20).toFixed(1)}" text-anchor="middle">${num(j[1], 0)}° hoch</text>` : m && m.bogen ? `<path d="${l(m.bogen.bahn.filter((b) => b[0] >= t0 && b[0] <= t0 + 86400))}" fill="none" stroke="#b9cbe6" stroke-width="4" stroke-linecap="round"/><text x="300" y="30" text-anchor="middle">${m.name}, ${this._rbhMondZeit(m)}</text>` : `<text x="300" y="120" text-anchor="middle">Die Sonne ist unter dem Horizont</text>`}${[6, 12, 18].map((h) => `<text x="${20 + h / 24 * 560}" y="234" text-anchor="middle">${h}</text>`).join("")}</svg>`;
   }
 
   /* ---- Einstellungen-Blatt: Übersicht, Auswahl, ein Rollladen, Fahrprobe */
@@ -300,8 +303,8 @@
       <div class="k" style="--c:${c};--r:${Math.min(r, Math.ceil((p.to - p.from) / c))}">${karten}</div>${this._tm2Pager("rb", p, "Rollläden")}`;
   }
   _tm2RbHaus(D) {
-    const s = this._rbS(), t = this._rbZeit(), max = Math.round((D.sonne.bogen[D.sonne.bogen.length - 1][0] - this._rbT0()) / 60), Z = this._rbhSonne(D, s), L = D.laeden.filter((x) => this._rbhWo(x) === s), wa = this._rbHaus().teile.some((y) => y.id === this._rbWa && y.e && y.art !== "markise");
-    return `<div class="tm2bar"><div class="tm2seg" role="group" aria-label="Seite des Hauses">${["O", "S", "W", "N"].map((k) => `<button class="${k === s ? "sel" : ""}" aria-pressed="${k === s}" data-act="n2rbs" data-k="${k}">${this._rbhN(k).replace(/en$/, "")}</button>`).join("")}</div><small>${Z.length ? `Sonne auf dieser Seite: ${Z.map((z) => `${this._rbUhr(z[0])} bis ${this._rbUhr(z[1])}`).join(", ")} Uhr` : "Heute scheint keine Sonne auf diese Seite"}</small></div>
+    const s = this._rbS(), t = this._rbZeit(), max = Math.round((D.sonne.bogen[D.sonne.bogen.length - 1][0] - this._rbT0()) / 60), L = D.laeden.filter((x) => this._rbhWo(x) === s), wa = this._rbHaus().teile.some((y) => y.id === this._rbWa && y.e && y.art !== "markise");
+    return `<div class="tm2bar"><div class="tm2seg" role="group" aria-label="Seite des Hauses">${["O", "S", "W", "N"].map((k) => `<button class="${k === s ? "sel" : ""}" aria-pressed="${k === s}" data-act="n2rbs" data-k="${k}">${this._rbhN(k).replace(/en$/, "")}</button>`).join("")}</div><small data-rbhms>${esc(this._rbhSatz(D))}</small></div>
       <div class="sz gr"><div class="rbszp" data-rbsz><div class="lade">Das Haus wird geladen …</div></div></div>
       <div class="card fu"><div class="rbr"><input type="range" min="0" max="${max}" step="5" value="${Math.round((t - this._rbT0()) / 60)}" data-rbz aria-label="Uhrzeit"><output>${this._rbUhr(t)}</output>${this._rbMin != null ? `<button class="tm2mini" data-act="n2rbj">Jetzt</button>` : ""}</div>${wa ? this._rbhLeiste(D, false) : `<div class="rbcs">${L.slice(0, 5).map((x) => `<span class="rbc ${x.offen ? "warnung" : "sonne"}"><i aria-hidden="true"></i>${esc(x.name)} <span>${this._rbSt(x.zu)}</span></span>`).join("") || `<span class="rbc">Auf dieser Seite ist kein Rollladen</span>`}</div>`}</div>`;
   }

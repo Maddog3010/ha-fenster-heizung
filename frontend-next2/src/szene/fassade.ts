@@ -1,8 +1,8 @@
 /* Modul 6: Haus mit Sonnenbahn in 3D (three.js, MIT). Eigenes Nachladepaket, wird erst mit dem Reiter „Fassade“ geladen.
    Achsen: x = Osten, z = Süden, y = oben. Gezeichnet wird nur, wenn sich etwas ändert. */
 import {
-  AmbientLight, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute,
-  Group, HemisphereLight, IcosahedronGeometry, Material, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, RepeatWrapping, RingGeometry,
+  AmbientLight, AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute,
+  Group, HemisphereLight, IcosahedronGeometry, Material, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, Raycaster, RepeatWrapping, RingGeometry,
   Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TubeGeometry, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { define } from "../define";
@@ -11,7 +11,7 @@ type Seite = "O" | "S" | "W" | "N";
 /** Ein Fenster, eine Tür oder eine Markise. Maße in Metern, x = Mitte in Prozent der Wand, von außen gesehen. */
 export interface Teil { id: string; art: string; w: Seite; et: number; x: number; b: number; h: number; y: number; name: string; zu: number | null; lad: boolean; an: boolean; offen: boolean }
 export interface Bau { dach: string; first: string; etagen: number; breit: number; tief: number; schraeg: boolean; wand: string; ziegel: string }
-export interface Lage { bogen: number[][]; t: number; seite: Seite; haus: Bau; teile: Teil[]; pv: boolean; hell: boolean; weg: number; namen: Record<Seite, string>; nah?: boolean }
+export interface Lage { bogen: number[][]; t: number; seite: Seite; haus: Bau; teile: Teil[]; pv: boolean; hell: boolean; weg: number; namen: Record<Seite, string>; nah?: boolean; nacht?: boolean; mond?: { bahn: number[][]; breite: number } | null }
 
 const AZ: Record<Seite, number> = { N: 0, O: 90, S: 180, W: 270 }, RAD = Math.PI / 180, R = 6.2, EB = 2.75, UEB = 0.45;
 const WAND: Record<string, [number, number]> = { weiss: [0xf4f1ea, 0xf2efe8], creme: [0xf0dfbd, 0xeed9b0], grau: [0xc9cdd2, 0xb9bec6], klinker: [0xb4664c, 0xb0624a], holz: [0xc19266, 0xbd8f63] };
@@ -28,7 +28,7 @@ function streifen(farben: string[], n: number, quer = false): CanvasTexture {
 export class SwFassade extends HTMLElement {
   private r?: WebGLRenderer; private sz = new Scene(); private cam = new PerspectiveCamera(33, 1.7, 0.1, 80);
   private haus = new Group(); private bau = new Group(); private strahl = new Raycaster(); private bahn = new Group(); private licht = new DirectionalLight(0xfff2d8, 3); private amb = new AmbientLight(0xffffff, 0.5); private him = new HemisphereLight(0xbfd8ff, 0x3a4a3a, 0.9);
-  private sonne = new Sprite(); private lage?: Lage; private schild: { el: HTMLElement; p: Vector3; fern?: Vector3; an?: Object3D; lokal?: Vector3; s?: Seite }[] = []; private ziele: Mesh[] = []; private mass = 1; private yaw = AZ.S + 27; private ziel = AZ.S + 27; private anim = 0; private ro?: ResizeObserver;
+  private sonne = new Sprite(); private mond = new Sprite(); private sterne?: Points; private mondBild = ""; private lage?: Lage; private schild: { el: HTMLElement; p: Vector3; fern?: Vector3; an?: Object3D; lokal?: Vector3; s?: Seite }[] = []; private ziele: Mesh[] = []; private mass = 1; private yaw = AZ.S + 27; private ziel = AZ.S + 27; private anim = 0; private ro?: ResizeObserver;
   private box!: HTMLDivElement; private uhr!: HTMLElement; private schluessel = ""; private glas: MeshLambertMaterial[] = [];
 
   connectedCallback() {
@@ -47,7 +47,7 @@ export class SwFassade extends HTMLElement {
     this.box.style.cssText = "position:absolute;inset:0;pointer-events:none"; this.append(this.r.domElement, this.box); this.uhr = this.text("", "u");
     const l = this.licht; l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0006; l.shadow.normalBias = 0.03;
     Object.assign(l.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 });
-    this.sz.add(l, l.target, this.amb, this.him, this.haus, this.bahn, this.sonne);
+    this.sz.add(l, l.target, this.amb, this.him, this.haus, this.bahn, this.sonne, this.mond);
     let x0 = 0, y0 = 0, an = false;
     this.addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = this.ziel; an = true; });
     this.addEventListener("pointermove", (e) => { if (!an || Math.abs(e.clientX - x0) < 4) return; try { this.setPointerCapture(e.pointerId); } catch { /* schon weg */ } this.ziel = this.yaw = y0 + (e.clientX - x0) * 0.45; this.zeichne(); });
@@ -64,13 +64,12 @@ export class SwFassade extends HTMLElement {
     const alt = this.lage; this.lage = l; if (!this.box) return;
     const zu = AZ[l.seite] + (l.haus.schraeg ? 45 : 0) + 27; if (alt && (alt.seite !== l.seite || alt.haus.schraeg !== l.haus.schraeg)) { this.ziel = zu; while (this.ziel - this.yaw > 180) this.ziel -= 360; while (this.ziel - this.yaw < -180) this.ziel += 360; }
     else if (!alt) this.yaw = this.ziel = zu;
-    const k = JSON.stringify([l.teile, l.haus, l.pv, l.hell, l.seite, l.weg, l.bogen[0], l.bogen.length]);
+    const k = JSON.stringify([l.teile, l.haus, l.pv, l.hell, l.seite, l.weg, l.bogen[0], l.bogen.length, !!l.nacht, l.mond && l.mond.bahn[0]]);
     if (k !== this.schluessel) { this.schluessel = k; this.hausBauen(l); if (!l.nah) this.bahnBauen(l); }
     this.sonneStellen(l); this.lauf();
   }
 
   private hausBauen(l: Lage) {
-    this.box.className = l.hell ? "rb3hell" : "";
     this.leeren(this.haus); this.bau = new Group(); this.schild.forEach((s) => s.el.remove()); this.schild = []; this.glas = []; this.ziele = [];
     const G0 = this.haus, H = this.bau, hell = l.hell, c = hell ? 0 : 1, B = l.haus, LX = B.breit, LZ = B.tief, wh = B.etagen * EB, ns = B.first === "NS", L = ns ? LZ : LX, T = ns ? LX : LZ;
     const fh = B.dach === "flach" ? 0.35 : B.dach === "pult" ? T * 0.26 : (T / 2) * (B.dach === "walm" ? 0.62 : 0.78);
@@ -173,6 +172,7 @@ export class SwFassade extends HTMLElement {
   }
 
   private bahnBauen(l: Lage) {
+    if (l.nacht) { this.mondbahnBauen(l); return; }
     this.leeren(this.bahn); const oben = l.bogen.filter((b) => b[1] > -1), farbe = l.hell ? 0xf59e0b : 0xfacc15;
     const drauf = (b: number[]) => b[1] > Math.max(2, l.weg) && abstand(b[2], AZ[l.seite] + this.dreh()) < 80, punkt = new MeshBasicMaterial({ color: l.hell ? 0xb45309 : 0xfde68a });
     let teil: Vector3[] = []; const fertig = () => {
@@ -185,22 +185,65 @@ export class SwFassade extends HTMLElement {
     fertig();
   }
 
+  /** Nachts: der ganze Bogen des Mondes von Aufgang bis Untergang */
+  private mondbahnBauen(l: Lage) {
+    this.leeren(this.bahn); const B = l.mond ? l.mond.bahn : []; if (B.length < 2) return; const P = B.map((b) => richtung(Math.max(0, b[1]), b[2]).multiplyScalar(R));
+    this.bahn.add(new Mesh(new TubeGeometry(new CatmullRomCurve3(P), P.length * 3, 0.028, 8), new MeshBasicMaterial({ color: 0xb9cbe6, transparent: true, opacity: 0.75 })));
+    B.forEach((b, i) => { const d = new Date(b[0] * 1000); if (d.getMinutes() || d.getHours() % 3 || b[1] < 2) return; this.schild.push({ el: this.text(String(d.getHours()), "h"), p: P[i].clone().multiplyScalar(1.06), fern: P[i] }); const k = new Mesh(new SphereGeometry(0.07, 10, 10), new MeshBasicMaterial({ color: 0xe2ebf8 })); k.position.copy(P[i]); this.bahn.add(k); });
+  }
+  /** Mondscheibe, wie man sie vom Ort aus sieht. alter 0–360, hell = wohin die beleuchtete Seite zeigt, nord = wo oben auf dem Mond ist; beides im Uhrzeigersinn ab „oben“. */
+  private scheibe(alter: number, hell: number, nord: number) {
+    const k = `${Math.round(alter)}|${Math.round(hell / 4)}|${Math.round(nord / 4)}`; if (k === this.mondBild) return; this.mondBild = k;
+    const N = 192, c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d")!, I = x.createImageData(N, N), D = I.data, cd = Math.cos(alter * RAD), r = 0.66, sh = Math.sin(hell * RAD), ch = Math.cos(hell * RAD), sn = Math.sin(nord * RAD), cn = Math.cos(nord * RAD), voll = (1 - cd) / 2;
+    /* Dunkle Ebenen, Norden oben: Mitte x, y, Halbmesser x, y, Stärke */
+    const M = [[-0.32, 0.48, 0.34, 0.28, 0.3], [0.24, 0.42, 0.2, 0.18, 0.3], [0.38, 0.12, 0.26, 0.2, 0.32], [0.76, 0.28, 0.1, 0.14, 0.3], [-0.6, 0.1, 0.24, 0.42, 0.26], [-0.24, -0.34, 0.26, 0.18, 0.22], [-0.6, -0.4, 0.13, 0.13, 0.24], [0.62, -0.1, 0.15, 0.22, 0.24], [0.46, -0.28, 0.11, 0.11, 0.2], [0, 0.82, 0.42, 0.06, 0.16]];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const u = ((i + 0.5) / N * 2 - 1) / r, v = -((j + 0.5) / N * 2 - 1) / r, q = Math.hypot(u, v), o = (j * N + i) * 4; let R0 = 190, G0 = 208, B0 = 240, A = 0;
+      if (q > 1) A = Math.max(0, 1 - (q - 1) / (1 / r - 1)) ** 2.4 * 0.5 * (0.15 + 0.85 * voll);
+      if (q < 1.02) {
+        const lx = u * sh + v * ch, ly = u * ch - v * sh, w = Math.sqrt(Math.max(0, 1 - ly * ly)), h = Math.max(0, Math.min(1, (lx - cd * w) / 0.05 + 0.5)), mx = u * cn - v * sn, my = u * sn + v * cn; let a = 1;
+        for (const m of M) { const e = ((mx - m[0]) / m[2]) ** 2 + ((my - m[1]) / m[3]) ** 2; if (e < 1.6) a -= m[4] * Math.max(0, Math.min(1, (1.6 - e) / 0.9)); } a = Math.max(0.5, a); { const e = Math.hypot(mx + 0.12, my + 0.68); if (e < 0.16) a += (0.16 - e) * 1.4; }
+        const g = a * (1 - 0.22 * q ** 4), f = 0.13 + 0.87 * h, rand = Math.max(0, Math.min(1, (1.02 - q) / 0.03)); R0 = R0 * (1 - rand) + 252 * g * f * rand; G0 = G0 * (1 - rand) + 247 * g * f * rand; B0 = B0 * (1 - rand) + (232 * g * f + 22 * (1 - h)) * rand; A = A * (1 - rand) + rand;
+      }
+      D[o] = R0; D[o + 1] = G0; D[o + 2] = B0; D[o + 3] = A * 255;
+    }
+    x.putImageData(I, 0, 0); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; this.mond.material.map?.dispose(); this.mond.material.dispose(); this.mond.material = new SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false }); this.mond.renderOrder = 5; this.mond.scale.setScalar(1.5);
+  }
+  private himmel() {
+    if (this.sterne) return this.sterne; let s = 7; const z = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, P: number[] = [], F: number[] = [];
+    for (let i = 0; i < 520; i++) { const p = richtung(-14 + z() * 80, z() * 360).multiplyScalar(34), f = 0.25 + z() ** 3 * 0.75; P.push(p.x, p.y, p.z); F.push(f, f, f * 1.08); }
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(P, 3)); g.setAttribute("color", new Float32BufferAttribute(F, 3));
+    this.sterne = new Points(g, new PointsMaterial({ size: 2.1, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending })); this.sz.add(this.sterne); return this.sterne;
+  }
+  /** Wohin zeigt „ziel“, von „ort“ am Himmel aus gesehen? Grad im Uhrzeigersinn ab oben. */
+  private winkel(h: number, a: number, ziel: Vector3) { const m = richtung(h, a), t = ziel.clone().addScaledVector(m, -ziel.dot(m)), u = new Vector3(0, 1, 0).addScaledVector(m, -m.y).normalize(); return Math.atan2(t.dot(richtung(0, a + 90)), t.dot(u)) / RAD; }
+
   /** Höhe und Richtung zur Uhrzeit aus der Bahn, dazwischen gerade gerechnet */
-  stand(t: number): [number, number] {
-    const B = this.lage!.bogen, i = Math.max(1, B.findIndex((b) => b[0] >= t)), a = B[i - 1], b = B[i] || a, q = b[0] > a[0] ? Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))) : 0;
+  stand(t: number, B = this.lage!.bogen): [number, number] {
+    const i = Math.max(1, B.findIndex((b) => b[0] >= t)), a = B[i - 1], b = B[i] || a, q = b[0] > a[0] ? Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))) : 0;
     return [a[1] + (b[1] - a[1]) * q, a[2] + (((b[2] - a[2] + 540) % 360) - 180) * q];
   }
   private sonneStellen(l: Lage) {
-    const [h, a] = this.stand(l.t), p = richtung(h, a), tag = Math.max(0, Math.min(1, (h + 3) / 9)), nacht = h < 1;
+    const [h, a] = this.stand(l.t), p = richtung(h, a), tag = Math.max(0, Math.min(1, (h + 3) / 9)), nacht = h < 1, dunkel = !!l.nacht, hell = l.hell && !dunkel; this.box.className = hell ? "rb3hell" : "";
     if (!this.sonne.material.map) { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d")!, g = x.createRadialGradient(64, 64, 3, 64, 64, 64); g.addColorStop(0, "#fffbe6"); g.addColorStop(0.15, "#ffe37a"); g.addColorStop(0.24, "rgba(255,212,60,.5)"); g.addColorStop(1, "rgba(255,200,40,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; this.sonne.material = new SpriteMaterial({ map: t, depthWrite: false }); this.sonne.scale.setScalar(2.1); }
     this.sonne.position.copy(p).multiplyScalar(R); this.sonne.visible = h > -1;
     this.licht.position.copy(p).multiplyScalar(18); this.licht.intensity = 3.2 * tag; this.licht.color.set(h < 14 ? 0xffc98a : 0xfff2d8);
-    this.amb.intensity = (l.hell ? 0.75 : 0.5) + 0.25 * tag; this.him.intensity = (l.hell ? 1.2 : 0.5) + 0.5 * tag;
+    this.amb.intensity = (dunkel ? 0.46 : l.hell ? 0.75 : 0.5) + 0.25 * tag; this.him.intensity = (dunkel ? 0.42 : l.hell ? 1.2 : 0.5) + 0.5 * tag; this.amb.color.set(dunkel ? 0x9db4e6 : 0xffffff);
     this.glas.forEach((m) => m.emissive.set(nacht ? 0xc98a2b : 0x000000)); this.dataset.hoehe = h.toFixed(1); this.dataset.nacht = String(nacht);
     this.uhr.innerHTML = ""; const b = document.createElement("b"), d = new Date(l.t * 1000); b.textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; this.uhr.append(b, h > 0 ? `${Math.round(h)}° hoch` : "unter dem Horizont");
-    this.uhr.style.visibility = h > 0 && !l.nah ? "" : "hidden"; if (l.nah) this.sonne.visible = false; this.style.background = l.hell ? "radial-gradient(circle at 50% 38%,#e6f3fc,#bcd9ec)" : "radial-gradient(circle at 50% 38%,#26415c,#131c28)";
+    this.uhr.style.visibility = h > 0 && !l.nah ? "" : "hidden"; if (l.nah) this.sonne.visible = false; this.style.background = dunkel ? this.nachthimmel(h) : l.hell ? "radial-gradient(circle at 50% 38%,#e6f3fc,#bcd9ec)" : "radial-gradient(circle at 50% 38%,#26415c,#131c28)";
     this.setAttribute("aria-label", `Haus mit Sonnenbahn, ${b.textContent} Uhr, Sonne ${h > 0 ? `${Math.round(h)} Grad hoch` : "unter dem Horizont"}`);
+    this.mond.visible = false; delete this.dataset.mond; this.himmel().visible = dunkel; if (!dunkel) return; (this.himmel().material as PointsMaterial).opacity = Math.max(0, Math.min(1, (-h - 3) / 7));
+    const M = l.mond, da = M && M.bahn.length > 1 && l.t >= M.bahn[0][0] && l.t <= M.bahn[M.bahn.length - 1][0]; if (!M || !da) return;
+    const [mh, ma] = this.stand(l.t, M.bahn), al = M.bahn.reduce((x, y) => (Math.abs(y[0] - l.t) < Math.abs(x[0] - l.t) ? y : x))[3], mp = richtung(mh, ma), kraft = ((1 - Math.cos(al * RAD)) / 2) * Math.max(0, Math.min(1, mh / 8));
+    this.scheibe(al, this.winkel(mh, ma, p), this.winkel(mh, ma, richtung(M.breite, 0))); this.mond.position.copy(mp).multiplyScalar(R); this.mond.visible = mh > -1; this.dataset.mond = `${mh.toFixed(1)}|${ma.toFixed(1)}|${al}`;
+    this.licht.position.copy(mp).multiplyScalar(18); this.licht.color.set(0xa9c4ff); this.licht.intensity = 1.5 * kraft;
+    this.uhr.lastChild!.textContent = `Mond ${Math.round(Math.max(0, mh))}° hoch`; this.uhr.style.visibility = "";
+    this.setAttribute("aria-label", `Haus bei Nacht, ${b.textContent} Uhr, Mond ${Math.round(Math.max(0, mh))} Grad hoch`);
   }
+
+  /** Nach Sonnenuntergang erst Dämmerung, dann Nacht */
+  private nachthimmel(h: number) { const f = Math.max(0, Math.min(1, (-h - 1) / 9)), m = (a: number[], b: number[]) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(",")})`; return `radial-gradient(circle at 50% 38%,${m([70, 74, 112], [22, 36, 64])},${m([34, 38, 66], [5, 9, 19])})`; }
 
   /** Antippen: ein Fenster auswählen oder das Haus zu einer anderen Wand drehen */
   private tippen(e: PointerEvent) {
@@ -220,8 +263,10 @@ export class SwFassade extends HTMLElement {
     const eng = Math.max(1, 1.34 / (w / h)), dist = (this.lage.nah ? 14.5 : 19.6) * eng; this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
     this.cam.position.copy(richtung(19, this.yaw).multiplyScalar(dist)); this.cam.lookAt(0, this.lage.nah ? 1.9 : 2.35, 0); this.r.render(this.sz, this.cam);
     const setz = (e: HTMLElement, p: Vector3, dy = 0) => { const v = p.clone().project(this.cam); e.style.left = `${Math.max(16, Math.min(w - 16, ((v.x + 1) / 2) * w))}px`; e.style.top = `${Math.max(12, ((1 - v.y) / 2) * h + dy)}px`; };
-    const vorn = (s?: Seite) => abstand(this.yaw, AZ[s || this.lage!.seite] + this.dreh()) < 68, so = this.sonne.position;
+    const vorn = (s?: Seite) => abstand(this.yaw, AZ[s || this.lage!.seite] + this.dreh()) < 68, so = this.lage.nacht && this.mond.visible ? this.mond.position : this.sonne.position;
     const verdeckt = (p: Vector3) => { const d = p.clone().sub(this.cam.position), n = d.length(); this.strahl.set(this.cam.position, d.normalize()); this.strahl.far = n - 0.4; return this.strahl.intersectObject(this.bau, true).some((x) => !x.object.userData.s); }; this.haus.updateMatrixWorld(true);
+    /* Steht der Mond hinter dem Haus, schimmert er durch. Sonst wüsste niemand, wo er gerade ist. */
+    if (this.mond.visible) { const o = verdeckt(this.mond.position) ? 0.42 : 1, m = this.mond.material; if (m.opacity !== o) { m.opacity = o; this.r.render(this.sz, this.cam); } }
     const namen: { x: number; y: number; b: number }[] = [];
     this.schild.forEach((s) => {
       const f = s.el.classList.contains("f"), weg = f ? !vorn(s.s) || ((s.s !== this.lage!.seite || this.lage!.nah || w < 430) && !s.el.classList.contains("an")) : (s.fern && s.fern.distanceTo(so) < 1.3) || verdeckt(s.p);

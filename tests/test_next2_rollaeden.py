@@ -36,7 +36,7 @@ def stand(laeden=None, tag=(2026, 12, 19), uhr=9.683, tz=TZ, **w):
     cfg = L.sauber({"laeden": [{"e": x["e"], "tuer": x["tuer"], "probe": x["probe"]} for x in A]})
     auto = {"noch": [], "morgen": [], "hell": L.daemmerung(B)[0], "dunkel": L.daemmerung(B)[1], "feiertag": ""}
     hitze = {"hoch": w.pop("hoch", 7.0), "sonnig": True, "quelle": "laut Wetter aus Modul 9", "wert": "sonnig", "lernt": None, "aktiv": 0, "umzug": None, "umgezogen": False, "sicherheit": True, "rauch": False}
-    return {"cfg": cfg, "an": True, "auto": auto, "hitze": hitze, "laeden": A, "sonne": {"h": round(h, 1), "a": round(a, 1), "bogen": B, "seiten": {s: L.zeiten(B, s) for s in L.SEITEN}}, "wetter": {"da": True, "sturm": False, "frost": False, "t": 4.5, **w}}
+    return {"cfg": cfg, "an": True, "auto": auto, "hitze": hitze, "laeden": A, "sonne": {"h": round(h, 1), "a": round(a, 1), "bogen": B, "seiten": {s: L.zeiten(B, s) for s in L.SEITEN}}, "mond": {"bahn": L.mondbahn(datetime(*tag, tzinfo=tz), 51.16, 10.45), "breite": 51.2}, "wetter": {"da": True, "sturm": False, "frost": False, "t": 4.5, **w}}
 
 
 def mit_plan(stufe="steuern", tag=(2026, 12, 19), uhr=9.683, tz=TZ, **w):
@@ -733,3 +733,63 @@ def test_haus_kein_platz_faellt_weg(seite):
     pg.evaluate("() => { el._rbhAuf(); el._rbB.hw = 'form'; el._rbNeu(); }")
     _wahl(pg, '[data-rbhf="breit"]', "7")
     assert len(_haus(pg)["teile"]) == 2 and "weggefallen" in " ".join(_t(pg, ".n2rbb .n2peh.rot"))
+
+
+# ---------------------------------------------------------------- Mond und Nacht
+def abend(tag=(2026, 12, 25), uhr=18.87, **k):
+    S = mit_markise(mit_plan(tag=tag, uhr=uhr), sonne=False)
+    S["cfg"]["haus"] = json.loads(json.dumps(HAUS))
+    return S
+
+
+def _nacht(pg, S, stunde):
+    """Regler auf eine Uhrzeit stellen, unabhängig von der Uhr des Testrechners."""
+    pg.evaluate("(h) => { el._rbMin = Math.round(h * 60); el._render(); }", stunde)
+    pg.wait_for_function("() => !!el.shadowRoot.querySelector('[data-rbsz] sw-fassade canvas')", timeout=8000)
+    pg.wait_for_timeout(300)
+    return pg.evaluate("() => ({ ...el.shadowRoot.querySelector('[data-rbsz] sw-fassade').dataset })")
+
+
+def test_nachts_laeuft_der_mond(seite):
+    pg = seite(abend())
+    d = _nacht(pg, None, 18.87)
+    h, a, alter = (float(x) for x in d["mond"].split("|"))
+    assert 5 < h < 8 and 60 < a < 67 and 195 < alter < 210
+    t = _t(pg, "[data-rbhm]")[0]
+    assert "Abnehmender Mond" in t and "96 % beleuchtet" in t and "geht um 10:2" in t
+    assert "mond" not in _nacht(pg, None, 12) and "Sonnenbahn" in _t(pg, "[data-rbhm]")[0]                      # am Tag wieder die Sonne
+
+
+def test_regler_wechselt_beim_ziehen_zur_nacht(seite):
+    pg = seite(abend())
+    _nacht(pg, None, 12)
+    pg.evaluate("() => { const r = el.shadowRoot.querySelector('[data-rbz]'); r.value = 22 * 60; r.dispatchEvent(new Event('input')); }")
+    pg.wait_for_timeout(300)
+    assert "Mond" in _t(pg, "[data-rbhm]")[0] and pg.evaluate("() => !!el.shadowRoot.querySelector('[data-rbsz] sw-fassade').dataset.mond")
+
+
+@pytest.mark.parametrize("tag,uhr,name", [((2026, 12, 24), 20, "Vollmond"), ((2026, 12, 16), 20, "Zunehmender Halbmond"), ((2026, 12, 13), 18, "Zunehmende Sichel"), ((2026, 12, 20), 20, "Zunehmender Mond"),
+                                          ((2026, 12, 31), 4, "Abnehmender Halbmond"), ((2027, 1, 4), 6.5, "Abnehmende Sichel"), ((2027, 1, 7), 20, "Neumond")])
+def test_mondphasen(seite, tag, uhr, name):
+    pg = seite(abend(tag, uhr))
+    m = pg.evaluate("(h) => { el._rbMin = Math.round(h * 60); const m = el._rbhMond(); return [m.name, el._rbhMondBild(m), el._rbhMondZeit(m)]; }", uhr)
+    assert m[0] == name and "NaN" not in m[1] and (name in ("Vollmond", "Neumond") or ("matrix" in m[1]) == name.startswith("Abnehmend")) and (m[2] == "nicht zu sehen") == (name == "Neumond")
+
+
+def test_mond_noch_nicht_da_und_ohne_daten(seite):
+    S = abend()
+    pg = seite(S)
+    d = _nacht(pg, None, 17.0)                                                                                   # Sonne weg, Mond kommt erst um 17:5x
+    assert "geht um 17:5" in _t(pg, "[data-rbhm]")[0] and "mond" not in d
+    del S["mond"]                                                                                                # Backend noch vor dem Neustart
+    pg = seite(S)
+    _nacht(pg, None, 20)
+    assert "Sonnenbahn" in _t(pg, "[data-rbhm]")[0]
+
+
+def test_nachts_zeigt_das_haus_die_mondseite(seite):
+    pg = seite(abend())
+    pg.evaluate("() => { el._rbSe = ''; el._rbMin = 22 * 60; }")
+    az = pg.evaluate("() => { const t = el._rbZeit(); return el._rbD.mond.bahn.reduce((a, b) => (Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a))[2]; }")
+    s = pg.evaluate("() => el._rbS()")
+    assert s in "OSWN" and (s == "NOSW"[round(az / 90) % 4] or not pg.evaluate("(w) => el._rbD.laeden.some((x) => el._rbhWo(x) === w)", "NOSW"[round(az / 90) % 4]))

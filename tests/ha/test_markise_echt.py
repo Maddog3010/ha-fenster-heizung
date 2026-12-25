@@ -427,3 +427,11 @@ async def test_eigenes_haus_speichern_und_umziehen(A):
 
     from custom_components.fenster_heizung import beschattung_logic as L
     assert L.sauber(json.loads(json.dumps(A._daten()))["cfg"])["haus"] == A.cfg["haus"]
+
+
+async def test_mondbahn_fuer_den_ort(A):
+    m = A.snapshot()["mond"]
+    assert m["breite"] == 51.2 and len(m["bahn"]) == 181 and A.snapshot()["mond"]["bahn"] is m["bahn"]      # je Tag nur einmal gerechnet
+    await A.haus.h.config.async_update(latitude=-33.9, longitude=151.2)
+    n = A.snapshot()["mond"]
+    assert n["breite"] == -33.9 and n["bahn"] != m["bahn"]

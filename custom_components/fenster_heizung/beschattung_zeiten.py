@@ -49,6 +49,7 @@ class ZeitenTeil:
         self._war_aus = False
         self._plan_heute: Any = None
         self._urlaub_gesagt: Any = None
+        self._mondtag: tuple[str, list[list[float]]] = "", []
         self._tage: dict[str, list[list[float]]] = {}
 
     def _zeiten_daten(self) -> dict[str, Any]:
@@ -64,6 +65,14 @@ class ZeitenTeil:
                 self._tage.pop(next(iter(self._tage)))
             self._tage[k] = L.bogen(tag0, c.latitude, c.longitude)
         return tag0, self._tage[k]
+
+    def _mond(self) -> dict[str, Any]:
+        """Mondbahn um heute herum für das Haus in 3D. Je Tag und Ort einmal gerechnet."""
+        c, tag0 = self.hass.config, self._bogen_am(0)[0]
+        k = f"{tag0.isoformat()}|{c.latitude}|{c.longitude}"
+        if self._mondtag[0] != k:
+            self._mondtag = k, L.mondbahn(tag0, c.latitude, c.longitude)
+        return {"bahn": self._mondtag[1], "breite": round(c.latitude, 1)}
 
     def _frei(self, tag0: Any) -> bool:
         return tag0.weekday() >= 5 or bool(L.feiertag(tag0.date(), self.cfg["land"]))

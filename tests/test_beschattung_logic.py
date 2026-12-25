@@ -282,3 +282,22 @@ def test_platz_bestimmt_die_richtung_und_umgekehrt():
     for sch in (False, True):
         assert all(FA.wand(FA.richtung(w, sch), sch) == w for w in FA.WAENDE)
     assert all(FA.wand(r, False) == L.hauptseite(r) for r in L.RICHTUNGEN)
+
+
+# ---------------------------------------------------------------- Mond
+@pytest.mark.parametrize("wann,breite,laenge,h,a,hell", [      # Vergleichswerte aus PyEphem 4
+    ((2026, 12, 25, 18), 51.16, 10.45, 7.1, 63.8, 96), ((2027, 7, 14, 21), 51.16, 10.45, 10.9, 188.9, 87), ((2026, 12, 13, 17, 30), -33.9, 151.2, -38.9, 178.9, 18),
+    ((2028, 3, 1, 3), 64.1, -21.9, -7.1, 335.0, 19), ((2030, 6, 15, 12), 0.0, 0.0, -67.3, 170.3, 100)])
+def test_mond_an_verschiedenen_orten(wann, breite, laenge, h, a, hell):
+    import math
+    from datetime import datetime, timezone
+    H, A, alter = L.mond(datetime(*wann, tzinfo=timezone.utc).timestamp(), breite, laenge)
+    assert abs(H - h) < 0.5 and L.abstand(A, a) < 1 and abs((1 - math.cos(math.radians(alter))) * 50 - hell) < 1.5
+
+
+def test_mondphase_waechst_und_bahn_ist_ganz():
+    from datetime import datetime, timezone
+    t = lambda *d: L.mond(datetime(*d, tzinfo=timezone.utc).timestamp(), 51, 10)[2]  # noqa: E731
+    assert abs(t(2026, 12, 24, 1, 28) - 180) < 1 and min(t(2027, 1, 7, 20, 24), 360 - t(2027, 1, 7, 20, 24)) < 1 and 0 < t(2026, 12, 16) < 180 < t(2026, 12, 28)
+    B = L.mondbahn(datetime(2026, 12, 25, tzinfo=timezone.utc), 51.16, 10.45)
+    assert len(B) == 181 and B[-1][0] - B[0][0] == 60 * 3600 and all(-90 <= b[1] <= 90 and 0 <= b[2] <= 360 for b in B)

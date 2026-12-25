@@ -39,6 +39,31 @@
   _rbhBau(H) { return { dach: H.dach, first: H.first, etagen: H.etagen, breit: H.breit, tief: H.tief, schraeg: H.schraeg, wand: H.wand, ziegel: H.ziegel }; }
   _rbhTipp(d) { this._rbSe = d.s; this._rbWa = d.id || ""; this._rbE = null; this._render(); }
 
+  /* ---- Mond: Nach Sonnenuntergang zählt sein Bogen, der gerade läuft oder in dieser Nacht noch kommt. Gerechnet für den Ort in beschattung_logic.py. */
+  _rbhNacht(t = this._rbZeit()) { const B = this._rbD.sonne.bogen, i = Math.max(1, B.findIndex((b) => b[0] >= t)), a = B[i - 1], b = B[i] || a; return a[1] + (b[0] > a[0] ? (b[1] - a[1]) * Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))) : 0) < -0.8; }
+  _rbhMond(t = this._rbZeit()) {
+    const M = this._rbD.mond; if (!M || !M.bahn || !M.bahn.length) return null; const B = M.bahn, G = -0.8, Q = []; let z = null;
+    B.forEach((b, i) => { if (b[1] > G) { if (!z) { const v = B[i - 1]; z = { bahn: [], auf: v ? Math.round(v[0] + (G - v[1]) / (b[1] - v[1]) * (b[0] - v[0])) : 0, unter: 0 }; Q.push(z); } z.bahn.push(b); } else if (z) { const v = B[i - 1]; z.unter = Math.round(v[0] + (v[1] - G) / (v[1] - b[1]) * (b[0] - v[0])); z = null; } });
+    const S = this._rbD.sonne.bogen, h = (S.find((b) => b[1] > G) || S[0])[0], ende = t < h ? h : h + 86400, x = Q.find((q) => (q.unter || Infinity) >= t && (q.auf || 0) < ende), n = B.reduce((a, b) => (Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a)), al = n[3], p = Math.round((1 - Math.cos(al * Math.PI / 180)) * 50);
+    const nah = (g, w = 6.5) => Math.abs((al - g + 540) % 360 - 180) < w, name = nah(0, 12) ? "Neumond" : nah(180, 12) ? "Vollmond" : nah(90) ? "Zunehmender Halbmond" : nah(270) ? "Abnehmender Halbmond" : al < 90 ? "Zunehmende Sichel" : al < 180 ? "Zunehmender Mond" : al < 270 ? "Abnehmender Mond" : "Abnehmende Sichel";
+    return { bogen: x || null, da: !!x && (x.auf || 0) <= t, alter: al, prozent: p, name, breite: M.breite };
+  }
+  /* Kleine Mondscheibe: zunehmend ist rechts hell, südlich des Äquators links */
+  _rbhMondBild(m, g = 22) {
+    const c = Math.cos(m.alter * Math.PI / 180), re = (m.alter < 180) === (m.breite >= 0), w = Math.abs(c * 10).toFixed(2), d = `M12 2A10 10 0 0 1 12 22A${w} 10 0 0 ${c > 0 ? 0 : 1} 12 2Z`;
+    return `<svg class="rbmo" width="${g}" height="${g}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#33415a"/><path d="${d}" fill="#f5efdc"${re ? "" : ` transform="matrix(-1 0 0 1 24 0)"`}/><circle cx="12" cy="12" r="10" fill="none" stroke="#94a3b8"/></svg>`;
+  }
+  _rbhMondZeit(m) {
+    if (m.name === "Neumond") return "nicht zu sehen"; const b = m.bogen; if (!b) return "heute Nacht nicht zu sehen";
+    return m.da ? (b.unter ? `geht um ${this._rbUhr(b.unter)} Uhr unter` : "geht heute nicht unter") : `geht um ${this._rbUhr(b.auf)} Uhr auf`;
+  }
+  _rbhNachtLage() { const n = this._rbhNacht(), m = n ? this._rbhMond() : null; return { nacht: n, mond: m && m.bogen ? { bahn: m.bogen.bahn, breite: m.breite } : null }; }
+  _rbhLeg() {
+    const m = this._rbhNacht() && this._rbhMond(); if (!m) return `<span><i aria-hidden="true"></i>Sonne scheint auf diese Seite</span><span><i class="p" aria-hidden="true"></i>Sonnenbahn heute</span>`;
+    return `<span>${this._rbhMondBild(m)}<b>${m.name}</b></span><span>${m.prozent} % beleuchtet</span><span>${this._rbhMondZeit(m)}</span>`;
+  }
+  _rbhSatz(D) { const m = this._rbhNacht() && this._rbhMond(), Z = this._rbhSonne(D, this._rbS()); return m ? `${m.name}, ${m.prozent} % beleuchtet, ${this._rbhMondZeit(m)}` : Z.length ? `Sonne auf dieser Seite: ${Z.map((z) => `${this._rbUhr(z[0])} bis ${this._rbUhr(z[1])}`).join(", ")} Uhr` : "Heute scheint keine Sonne auf diese Seite"; }
+
   /* ---- Reiter „Haus“ */
   _rbhSeg(act, an, H) { return `<div class="rasg" role="group" aria-label="Seite des Hauses">${["O", "S", "W", "N"].map((k) => `<button class="${k === an ? "on" : ""}" aria-pressed="${k === an}" data-act="${act}" data-k="${k}">${this._rbhN(k, H).replace(/en$/, "")}</button>`).join("")}</div>`; }
   _rbhLeiste(D, adm) {
@@ -57,7 +82,7 @@
     return `<section class="card rbhh"><div class="rbhk">${hat ? this._rbhSeg("n2rbs", s) : `<div><h2>${esc(kopf)}</h2><p>${esc(satz)}</p></div>`}${alle}</div>${nicht}${hat ? `
       <div class="rbhr"><div class="rbszp" data-rbsz><div class="lade">Das Haus wird geladen …</div></div>${adm ? `<button class="pillbtn" data-act="n2rbxo">${ic("home", 17)}Haus einrichten</button>` : ""}</div>${this._rbhLeiste(D, adm)}
       ${!D.cfg.haus && adm ? this._rbHin("Das ist noch ein Musterhaus. Stell dein Dach und deine Fenster ein, dann sitzt jeder Rollladen dort, wo er wirklich ist.", "", `<button class="n2pek" data-act="n2rbxo">Haus einrichten</button>`) : ""}
-      ${this._rbhRegler(D)}<div class="rbl"><span><i aria-hidden="true"></i>Sonne scheint auf diese Seite</span><span><i class="p" aria-hidden="true"></i>Sonnenbahn heute</span></div>` : ""}</section>
+      ${this._rbhRegler(D)}<div class="rbl" data-rbhm>${this._rbhLeg()}</div>` : ""}</section>
       ${hat ? `<section class="card">${da.map((g) => g.h).join("")}${ohne.n ? ohne.h : ""}${this._rbAlS || L.length + M.length > da[0].n + ohne.n ? `<button class="lnk rbal" data-act="n2rbal">${this._rbAlS ? `Nur ${this._rbhN(s)} zeigen` : `Alle ${L.length + M.length} zeigen`} ›</button>` : ""}</section>` : ""}`;
   }
 

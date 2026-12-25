@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n19] - 2026-12-25
+
+Neunzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Am Haus in Modul 6 wird es nachts dunkel, und der Mond zieht seine Bahn (v0.9).
+
+### Neu
+- **Modul 6 · Mond:** Nach Sonnenuntergang zeigt das 3D-Haus den Mond in seiner aktuellen Phase, von der schmalen Sichel bis zum Vollmond. Bahn, Aufgang und Untergang sind für deinen Ort gerechnet
+- **Modul 6 · Nacht:** Erst Dämmerung, dann Sterne. Der Mond beleuchtet das Haus je nach Phase, und offene Fenster leuchten
+- **Modul 6 · Regler:** Zieh die Uhrzeit in den Abend, um die Nacht im Voraus zu sehen
+- **Modul 6 · Kacheln:** Nachts steht dort statt der Sonne, wie viel vom Mond beleuchtet ist
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n18 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n18] - 2026-12-25
 
 Achtzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 6 fährt jetzt auch Markisen und zeigt dein eigenes Haus (v0.8).

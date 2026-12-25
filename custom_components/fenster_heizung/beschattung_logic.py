@@ -170,6 +170,37 @@ def sonne(ts: float, breite: float, laenge: float) -> tuple[float, float]:
     return math.degrees(h), math.degrees(a) % 360
 
 
+def mond(ts: float, breite: float, laenge: float) -> tuple[float, float, float]:
+    """(Höhe, Azimut, Alter) in Grad. Alter = Abstand zur Sonne auf der Ekliptik: 0 Neumond, 90 zunehmender Halbmond, 180 Vollmond, 270 abnehmender Halbmond.
+
+    Kurze Reihe aus dem Astronomical Almanac, genau auf etwa 0,3 Grad. Der Mond ist nah, deshalb zählt auch, wo auf der Erde man steht (Parallaxe)."""
+    n = ts / 86400 + 2440587.5 - 2451545.0
+    T, r = n / 36525, math.radians
+    s, c = lambda a, b: math.sin(r((a + b * T) % 360)), lambda a, b: math.cos(r((a + b * T) % 360))  # noqa: E731
+    lam = 218.32 + 481267.881 * T + 6.29 * s(135.0, 477198.87) - 1.27 * s(259.3, -413335.36) + 0.66 * s(235.7, 890534.22) + 0.21 * s(269.9, 954397.74) - 0.19 * s(357.5, 35999.05) - 0.11 * s(186.5, 966404.03)
+    bet = 5.13 * s(93.3, 483202.02) + 0.28 * s(228.2, 960400.89) - 0.28 * s(318.3, 6003.15) - 0.17 * s(217.6, -407332.21)
+    par = 0.9508 + 0.0518 * c(135.0, 477198.87) + 0.0095 * c(259.3, -413335.36) + 0.0078 * c(235.7, 890534.22) + 0.0028 * c(269.9, 954397.74)
+    g = r((357.528 + 0.9856003 * n) % 360)
+    so = 280.460 + 0.9856474 * n + 1.915 * math.sin(g) + 0.020 * math.sin(2 * g)
+    eps, L, B = r(23.439 - 0.0000004 * n), r(lam % 360), r(bet)
+    x, y, z = math.cos(B) * math.cos(L), math.cos(eps) * math.cos(B) * math.sin(L) - math.sin(eps) * math.sin(B), math.sin(eps) * math.cos(B) * math.sin(L) + math.cos(eps) * math.sin(B)
+    ort, b, e = r((280.46062 + 360.98564737 * n + laenge) % 360), r(breite), math.sin(r(par))      # vom Erdmittelpunkt zum Standort
+    x, y, z = x - e * math.cos(b) * math.cos(ort), y - e * math.cos(b) * math.sin(ort), z - e * math.sin(b)
+    w, dek = ort - math.atan2(y, x), math.atan2(z, math.hypot(x, y))
+    h = math.asin(max(-1.0, min(1.0, math.sin(b) * math.sin(dek) + math.cos(b) * math.cos(dek) * math.cos(w))))
+    a = math.atan2(-math.sin(w), math.tan(dek) * math.cos(b) - math.sin(b) * math.cos(w))
+    return math.degrees(h), math.degrees(a) % 360, (lam - so) % 360
+
+
+def mondbahn(tag0: datetime, breite: float, laenge: float, minuten: int = 20) -> list[list[float]]:
+    """[[Zeitstempel, Höhe, Azimut, Alter], …] von gestern Morgen bis übermorgen Mittag, damit jeder Bogen von Aufgang bis Untergang ganz drin ist."""
+    a, out = tag0.timestamp() - 18 * 3600, []
+    for i in range(60 * 60 // minuten + 1):
+        t = a + i * minuten * 60
+        out.append([int(t), *(round(v, 1) for v in mond(t, breite, laenge))])
+    return out
+
+
 def abstand(a: float, b: float) -> float:
     return abs((a - b + 180) % 360 - 180)
 

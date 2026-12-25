@@ -593,7 +593,7 @@ class BeschattungManager(MarkiseTeil, SonnenTeil, ZeitenTeil):
         return {"cfg": self.cfg, "an": self.aktiv(), "laeden": [self.einer(x, jetzt, *P) for x in self.cfg["laeden"]],
                 "sonne": {"h": round(jetzt[0], 1), "a": round(jetzt[1], 1), "bogen": B, "seiten": {s: L.zeiten(B, s, self.cfg["weg"][s]) for s in L.SEITEN},
                           "richt": {r: L.zeiten(B, r, self.cfg["weg"][L.hauptseite(r)]) for r in L.RICHTUNGEN}},
-                "wetter": {"da": bool(w is not None and w.active()), "sturm": sturm, "frost": frost, "t": t}, "auto": self._zeiten_stand(), "hitze": self._sonne_stand(), "markisen": self._mstand_alle(), "mwetter": self._mwetter()}
+                "mond": self._mond(), "wetter": {"da": bool(w is not None and w.active()), "sturm": sturm, "frost": frost, "t": t}, "auto": self._zeiten_stand(), "hitze": self._sonne_stand(), "markisen": self._mstand_alle(), "mwetter": self._mwetter()}
 
     # ---- Kern (nur lesend)
     def kern_status(self) -> list[dict[str, Any]] | None:
