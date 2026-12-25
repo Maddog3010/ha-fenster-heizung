@@ -16,7 +16,7 @@ from typing import Any
 
 TAGE = 30
 MAX = 2000
-MODULE = ("fh", "ww", "ev", "hp", "pn", "gs", "bt")   # hp = Haus-Profile (N8), pn = Hausplan (N10), gs = Starte bei Sonne (N11b)
+MODULE = ("fh", "ww", "ev", "hp", "pn", "gs", "bt", "rb")   # hp = Haus-Profile (N8), pn = Hausplan (N10), gs = Starte bei Sonne (N11b)
 MAX_GRUENDE = 6
 TEXT = 200
 

@@ -392,6 +392,51 @@ def ab(_c: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
+# --------------------------------------------------------------------------- Modul 6 Rollläden: morgens und abends
+def rb(c: dict[str, Any]) -> list[dict[str, Any]]:
+    Z = c["zeiten"]
+    A, U = Z["auf"], Z["ab"]
+    auf = [f("zeiten.auf.art", "wahl", opt=[["hell", "wenn es hell wird"], ["zeit", "nach Uhrzeit"], ["nie", "nicht von selbst"]])]
+    if A["art"] != "nie":
+        n = "nicht vor " if A["art"] == "hell" else "um "
+        auf += [f", Montag bis Freitag {n}", f("zeiten.auf.wk", "zeit"), f" Uhr, am Wochenende und an Feiertagen {n}", f("zeiten.auf.we", "zeit"), " Uhr"]
+    ab = [f("zeiten.ab.art", "wahl", opt=[["dunkel", "wenn es dunkel wird"], ["zeit", "nach Uhrzeit"], ["nie", "nicht von selbst"]])]
+    if U["art"] != "nie":
+        ab += [", spätestens um " if U["art"] == "dunkel" else " um ", f("zeiten.ab.spaet", "zeit"), " Uhr"]
+    out = [satz("Diese Zeiten ", f("zeiten.stufe", "wahl", opt=[["aus", "sind ausgeschaltet"], ["zeigen", "werden nur angezeigt"], ["steuern", "fahren deine Rollläden"]]), "."),
+           satz("Öffnen: ", *auf, ".", kopf="Morgens"), satz("Schließen: ", *ab, ".", kopf="Abends")]
+    aus, da = Z["aus"], {x["e"] for x in Z["aus"]}
+    frei = [x for x in c["laeden"] if x["e"] not in da]
+    for i, x in enumerate(aus):
+        p = f"zeiten.aus.{i}."
+        teile: list[Any] = [f(p + "e", "wahl", opt=[[y["e"], y["name"]] for y in c["laeden"] if y["e"] == x["e"] or y["e"] not in da]), " öffnet ",
+                            f(p + "auf", "wahl", opt=[["haus", "wie das Haus"], ["hell", "wenn es hell wird"], ["zeit", "um"], ["nie", "nicht von selbst"]])]
+        teile += [" ", f(p + "aufz", "zeit"), " Uhr"] if x["auf"] == "zeit" else []
+        teile += [" und schließt ", f(p + "ab", "wahl", opt=[["haus", "wie das Haus"], ["dunkel", "wenn es dunkel wird"], ["zeit", "um"], ["nie", "nicht von selbst"]])]
+        teile += [" ", f(p + "abz", "zeit"), " Uhr"] if x["ab"] == "zeit" else []
+        out.append(satz(*teile, ". ", tat("Ausnahme entfernen", {"zeiten.aus": aus[:i] + aus[i + 1:]}), kopf="" if i else "Ausnahmen"))
+    if frei:
+        neu = {"zeiten.aus": [*aus, {"e": frei[0]["e"], "auf": "zeit", "aufz": "07:30", "ab": "zeit", "abz": "19:30"}]}
+        out.append(satz("Noch eine Ausnahme " if aus else "Alle Rollläden folgen dem Haus. ", tat("Ausnahme dazu", neu), kopf="" if aus else "Ausnahmen"))
+    return out
+
+
+def rbh(c: dict[str, Any]) -> list[dict[str, Any]]:
+    stufen = [["aus", "ist ausgeschaltet"], ["zeigen", "wird nur angezeigt"], ["steuern", "fährt deine Rollläden"]]
+    return [satz("Der Hitzeschutz ", f("hitze.stufe", "wahl", opt=stufen), ".", kopf="Hitze"),
+            satz("Wird es heute mindestens ", grad("hitze.ab", 18, 38), " warm, auf der Sonnenseite zu ", f("hitze.zu", "zahl", einheit="%", min=30, max=100, step=5), " schließen."),
+            satz("Nur, wenn der Raum mindestens ", grad("hitze.raum", 15, 30, 0.5), " hat."),
+            satz("Bei Wolken wieder öffnen, wenn die Sonne ", f("hitze.weg", "zahl", einheit="Minuten", min=10, max=120, step=5), " weg ist."),
+            satz("Die Sonnenwärme ", f("waerme.stufe", "wahl", opt=[["aus", "wird nicht genutzt"], ["zeigen", "wird nur angezeigt"], ["steuern", "wird genutzt"]]), ".", kopf="Sonnenwärme"),
+            satz("Bleibt es heute unter ", grad("waerme.unter", 0, 20), ", schließt die Sonnenseite erst, wenn die Sonne weg ist.")]
+
+
+def rbh_vorlagen(_c: dict[str, Any]) -> list[dict[str, Any]]:
+    v = lambda ab, zu: {"hitze.ab": ab, "hitze.zu": zu}  # noqa: E731
+    return [{"k": "sanft", "name": "Sanft", "unter": "erst ab 28 °C", "symbol": "shutter", "werte": v(28, 70)}, {"k": "ausgewogen", "name": "Ausgewogen", "unter": "ab 25 °C, 70 %", "symbol": "sun", "werte": v(25, 70)},
+            {"k": "kuehl", "name": "Kühl", "unter": "ab 22 °C, 85 %", "symbol": "flame", "werte": v(22, 85)}]
+
+
 # --------------------------------------------------------------------------- Modul 1 Heizung
 def fh_punkte(entries: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]] | None:
     """Heizplan eines Raums als Werktag und Wochenende; None, wenn sich einzelne Tage darin unterscheiden."""
@@ -530,6 +575,13 @@ def pruefe(modul: str, cfg: dict[str, Any]) -> list[str]:
                 out.append(f"{n}: Zwei Schaltpunkte haben dieselbe Uhrzeit.")
         if bool(cfg["plan"]["wk"]) != bool(cfg["plan"]["we"]):
             out.append("Der Heizplan braucht Zeiten für alle Tage.")
+    if modul == "rb":
+        n = {x["e"]: x["name"] for x in cfg["laeden"]}
+        if len({x["e"] for x in cfg["zeiten"]["aus"]}) != len(cfg["zeiten"]["aus"]):
+            out.append("Ein Rollladen kann nur eine Ausnahme haben.")
+        out += [f"{n.get(x['e'], 'Ausnahme')}: Öffnen muss vor dem Schließen liegen." for x in cfg["zeiten"]["aus"] if x["auf"] == x["ab"] == "zeit" and _min(x["aufz"]) >= _min(x["abz"])]
+        if cfg["zeiten"]["auf"]["art"] != "nie" and cfg["zeiten"]["ab"]["art"] != "nie" and max(_min(cfg["zeiten"]["auf"][k]) for k in ("wk", "we")) >= _min(cfg["zeiten"]["ab"]["spaet"]):
+            out.append("Öffnen muss vor dem Schließen liegen.")
     return out
 
 
@@ -594,11 +646,11 @@ def folgen(modul: str, alt: dict[str, Any], neu: dict[str, Any]) -> dict[str, An
     return {}
 
 
-SAETZE = {"fh": fh, "ww": ww, "ev": ev, "wx": wx, "en": en, "gs": gs, "sf": sf, "dt": dt, "sp": sp, "mu": mu, "ef": ef, "abrechnung": ab}
+SAETZE = {"fh": fh, "ww": ww, "ev": ev, "wx": wx, "en": en, "gs": gs, "sf": sf, "dt": dt, "sp": sp, "mu": mu, "ef": ef, "abrechnung": ab, "rb": rb, "rbh": rbh}
 HINWEISE = {"ev": ev_hinweise}
-VORLAGEN = {"fh": fh_vorlagen, "ww": ww_vorlagen, "ev": ev_vorlagen, "wx": wx_vorlagen}
+VORLAGEN = {"fh": fh_vorlagen, "ww": ww_vorlagen, "ev": ev_vorlagen, "wx": wx_vorlagen, "rbh": rbh_vorlagen}
 TITEL = {"fh": "Heizung", "ww": "Warmwasser", "ev": "E-Auto", "wx": "Wetter-Warnungen", "en": "Energie", "gs": "Gerätestrom", "sf": "Sicherheit", "dt": "Stromtarif", "sp": "Solar-Prognose",
-         "mu": "Müllabfuhr", "ef": "Hausfluss", "abrechnung": "Abrechnungen"}
+         "mu": "Müllabfuhr", "ef": "Hausfluss", "abrechnung": "Abrechnungen", "rb": "Morgens und abends", "rbh": "Hitze und Sonne"}
 
 
 def passt(cfg: dict[str, Any], v: dict[str, Any]) -> bool:
@@ -631,7 +683,7 @@ def sicht(modul: str, alt: dict[str, Any], werte: dict[str, Any]) -> dict[str, A
     """Alles, was das Blatt zeigt."""
     neu, fehler = bauen(modul, alt, werte)
     A, B = fuelle(alt, SAETZE[modul](alt)), fuelle(neu, SAETZE[modul](neu), alt)
-    out: dict[str, Any] = {"modul": modul, "titel": f"{TITEL[modul]} einstellen", "saetze": B, "fehler": fehler, "geaendert": {**neu, "fzg": 0} != {**alt, "fzg": 0}, "neu": unterschied(A, B),
+    out: dict[str, Any] = {"modul": modul, "titel": TITEL[modul] if modul in ("rb", "rbh") else f"{TITEL[modul]} einstellen", "saetze": B, "fehler": fehler, "geaendert": {**neu, "fzg": 0} != {**alt, "fzg": 0}, "neu": unterschied(A, B),
                            "vorlagen": [{**v, "an": passt(neu, v)} for v in VORLAGEN[modul](neu)] if modul in VORLAGEN else [], "folgen": folgen(modul, alt, neu),
                            "hinweise": HINWEISE[modul](neu) if modul in HINWEISE else []}
     if modul == "fh":

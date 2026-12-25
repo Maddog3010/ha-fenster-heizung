@@ -6,7 +6,7 @@
     ev: [["load", "Laden"], ["plan", "Planung"], ["stat", "Statistik"]], dt: [["price", "Preise"], ["dev", "Geräte"], ["check", "Tarif-Check"]], sp: [["now", "Prognose"], ["acc", "Treffsicherheit"], ["sites", "Anlagen"]],
     wx: [["now", "Jetzt"], ["h48", "48 Stunden"], ["map", "Karte"]], sf: [["ov", "Übersicht"], ["me", "Melder"], ["pl", "Räume"]], mu: [["now", "Abholung"], ["cal", "Kalender"], ["home", "Haushalt"]],
     li: [["rooms", "Räume"], ["scn", "Szenen"]], wa: [["dates", "Termine"], ["year", "Jahr"], ["done", "Erledigt"]], abrechnung: [["sp", "Sparten"], ["rd", "Zähler"], ["pay", "Abschläge"]],
-    lu: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], rb: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], wp: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], pl: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], bt: [["now", "Jetzt"], ["plan", "Zeitleiste"], ["hist", "Verlauf"]], ga: [["pre", "Vorschau"], ["plan", "Fahrplan"]], gr: [["map", "Wärmekarte"]], mx: [["now", "Jetzt"], ["heat", "Heizung & Klima"], ["calc", "Rechner & Beta"]] };
+    lu: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], rb: [["now", "Jetzt"], ["haus", "Fassade"], ["plan", "Tagesplan"]], wp: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], pl: [["now", "Jetzt"], ["pre", "Vorschau"], ["plan", "Fahrplan"]], bt: [["now", "Jetzt"], ["plan", "Zeitleiste"], ["hist", "Verlauf"]], ga: [["pre", "Vorschau"], ["plan", "Fahrplan"]], gr: [["map", "Wärmekarte"]], mx: [["now", "Jetzt"], ["heat", "Heizung & Klima"], ["calc", "Rechner & Beta"]] };
   _tm2Fit(v) { if (v === "ev" && this._evWallFull) return false; if (v === "abrechnung" && this._tm2AbFull) return false; if (v === "mx") return this._mxOk();
     return v === "st" || (!!this.constructor.TM2_TABS[v] && this._mdList().some((m) => m.id === v)); }
   /* Stufe 5: „Räume“ nur, wenn es welche gibt, „Karte“ nur, wenn die Wetterkarte an ist */
@@ -38,7 +38,7 @@
     if (v === "li") return this._tm2LiReady();
     if (v === "wa") return this._tm2WaReady();
     if (v === "abrechnung") return this._tm2AbReady();
-    if (v === "mx" || v === "ra" || v === "pn" || v === "be" || v === "bt" || this._tm2CsOn(v)) return true;
+    if (v === "mx" || v === "ra" || v === "pn" || v === "be" || v === "bt" || v === "rb" || this._tm2CsOn(v)) return true;
     return !!this._efxD && this._efxSp() && !!this._tm2EfNodes().length;
   }
   _tm2Mx() {
@@ -48,7 +48,7 @@
     if (t === "calc") return `<div class="tm2mx tm2mx2">${this._mxSimCard()}${this._mxBeta()}</div>`;
     return `<div class="tm2mx tm2mxn">${this._mxWeek()}<div class="tm2mxr">${this._mxAp()}${this._mxWa()}</div></div>`;
   }
-  _tm2ModBody(v) { return v === "mx" ? this._tm2Mx() : v === "fh" ? this._tm2Fh() : v === "ww" ? this._tm2Ww() : v === "en" ? this._tm2En() : v === "gs" ? this._tm2Gs() : v === "ev" ? this._tm2Ev() : v === "dt" ? this._tm2Dt() : v === "sp" ? this._tm2Sp() : v === "wx" ? this._tm2Wx() : v === "sf" ? this._tm2Sf() : v === "mu" ? this._tm2Mu() : v === "li" ? this._tm2Li() : v === "wa" ? this._tm2Wa() : v === "abrechnung" ? this._tm2Ab() : v === "ra" ? this._tm2Ra() : v === "pn" ? this._tm2Pn() : v === "be" ? this._tm2Be() : v === "bt" ? this._tm2Bt() : this._tm2CsOn(v) ? this._tm2Cs(v) : this._tm2Ef(); }
+  _tm2ModBody(v) { return v === "mx" ? this._tm2Mx() : v === "fh" ? this._tm2Fh() : v === "ww" ? this._tm2Ww() : v === "en" ? this._tm2En() : v === "gs" ? this._tm2Gs() : v === "ev" ? this._tm2Ev() : v === "dt" ? this._tm2Dt() : v === "sp" ? this._tm2Sp() : v === "wx" ? this._tm2Wx() : v === "sf" ? this._tm2Sf() : v === "mu" ? this._tm2Mu() : v === "li" ? this._tm2Li() : v === "wa" ? this._tm2Wa() : v === "abrechnung" ? this._tm2Ab() : v === "ra" ? this._tm2Ra() : v === "pn" ? this._tm2Pn() : v === "be" ? this._tm2Be() : v === "bt" ? this._tm2Bt() : v === "rb" ? this._tm2Rb() : this._tm2CsOn(v) ? this._tm2Cs(v) : this._tm2Ef(); }
   _tm2ModStatus(v) {
     if (v === "mx") return "Sponsor Max";
     if (v === "ww") return this._wwConfigured() ? this._wwStatus()[1] : "Noch nicht eingerichtet";
@@ -84,6 +84,7 @@
     if (v === "pn") { const D = this._pnStand(); return !D || !D.bereit ? "Wird gerechnet" : D.stopp ? "Not-Aus ist an" : `Neu berechnet um ${this._pnUhr(D.t)} Uhr`; }
     if (v === "ra") { const D = this._raStand(), n = D ? D.raeume.length : 0; return n ? `${n} ${n === 1 ? "Raum" : "Räume"}${D.note != null ? `, Haus-Note ${num(D.note, 1)}` : ""}` : "Noch keine Räume"; }
     if (v === "bt") return this._tm2BtStatus();
+    if (v === "rb") return this._tm2RbStatus();
     if (this._tm2CsOn(v)) return this._tm2CsStatus(v);
     if (v === "ef") {
       if (!this._tm2Ready("ef")) return "Für Sponsoren";

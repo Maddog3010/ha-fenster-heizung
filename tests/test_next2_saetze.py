@@ -93,7 +93,7 @@ def test_sicherheit_ist_nie_in_sätzen_oder_vorlagen():
         c = lesen(m)
         pf = {t["p"] for s in L.SAETZE[m](c) for t in s["teile"] if isinstance(t, dict) and "p" in t} | {p for v in L.VORLAGEN.get(m, lambda _c: [])(c) for p in v["werte"]}
         assert not [p for p in pf if p.split(".")[0] in verboten], (m, pf)
-    assert set(L.VORLAGEN) == {"fh", "ww", "ev", "wx"}
+    assert set(L.VORLAGEN) == {"fh", "ww", "ev", "wx", "rbh"}
     with pytest.raises(ValueError):
         L.anwenden(lesen("ww"), {"leg.neu": 1})
 

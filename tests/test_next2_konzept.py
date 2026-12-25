@@ -1,4 +1,4 @@
-"""next2 N4.13: Lüftung, Rollläden, Wärmepumpe und Pool & Sauna in der Schablone."""
+"""next2 N4.13: Lüftung, Wärmepumpe und Pool & Sauna in der Schablone."""
 from __future__ import annotations
 
 import pathlib
@@ -22,8 +22,7 @@ MOCK = """() => {
   try { const m = el._mdState(); ['lu', 'rb', 'wp', 'pl', 'fh', 'sp', 'dt'].forEach((k) => { m.on[k] = true; }); } catch (_) {}
 }"""
 
-MODULE = [("lu", "n2lu", ["Räume", "Mit Sensor", "Feuchteste", "Schimmelrisiko"]), ("rb", "n2rb", ["Sonnenhöhe", "Richtung", "Draußen", "Luftfeuchte"]),
-          ("wp", "n2wp", ["Außentemperatur", "Luftfeuchte", "Abtauen", "Laufzeit"]), ("pl", "n2pl", ["PV-Überschuss", "Strompreis", "Außentemperatur", "Pumpe"])]
+MODULE = [("lu", "n2lu", ["Räume", "Mit Sensor", "Feuchteste", "Schimmelrisiko"]), ("wp", "n2wp", ["Außentemperatur", "Luftfeuchte", "Abtauen", "Laufzeit"]), ("pl", "n2pl", ["PV-Überschuss", "Strompreis", "Außentemperatur", "Pumpe"])]
 
 
 @pytest.fixture(scope="module")
@@ -67,9 +66,6 @@ def test_saetze_und_reiter(browser):
     ctx.close()
     ctx, pg, fehler = _seite(browser, "wp")
     assert "Abtauen wird wahrscheinlicher" in pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2wp').getAttribute('satz')")
-    ctx.close()
-    ctx, pg, fehler = _seite(browser, "rb")
-    assert "201" not in pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2rb').getAttribute('satz')") and "im Süd" in pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2rb').getAttribute('satz')")
     ctx.close()
 
 

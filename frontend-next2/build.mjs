@@ -22,6 +22,10 @@ const r = await build({
   write: false,
   logLevel: "warning",
 });
+// Modul 6: Haus in 3D als eigenes Paket (build.py macht daraus das Nachladepaket „szene“)
+const out3 = resolve(here, "../frontend-src/parts/02j-szene-fassade.js");
+const r3 = await build({ entryPoints: [resolve(here, "src/szene/fassade.ts")], bundle: true, format: "iife", target: "es2021", minify: true, legalComments: "eof", charset: "utf8", write: false, logLevel: "warning" });
+const code3 = `/* Modul 6: Haus mit Sonnenbahn in 3D (three.js, MIT-Lizenz). Automatisch aus frontend-next2/src/szene erzeugt (esbuild). Nicht von Hand ändern. */\n${r3.outputFiles[0].text.trimEnd()}\n`;
 const code = `${banner}\n${r.outputFiles[0].text.trimEnd()}\n`;
 
 if (process.argv.includes("--check")) {
@@ -29,8 +33,13 @@ if (process.argv.includes("--check")) {
     console.error("zz-next2.js passt nicht zu frontend-next2/src. Bitte build.py ausführen.");
     process.exit(1);
   }
+  if (!existsSync(out3) || readFileSync(out3, "utf8") !== code3) {
+    console.error("02j-szene-fassade.js passt nicht zu frontend-next2/src/szene. Bitte build.py ausführen.");
+    process.exit(1);
+  }
   console.log("zz-next2.js ist aktuell");
 } else {
   writeFileSync(out, code);
+  writeFileSync(out3, code3);
   console.log(`zz-next2.js gebaut (${code.length.toLocaleString("de-DE")} Zeichen)`);
 }

@@ -75,7 +75,7 @@ darf nur kürzer werden. Ein neues Modul bekommt keine Ausnahme.
 | Modul | Grund |
 |---|---|
 | st Start | Startseite: eigene Bauart („Heute“), keine Modulseite |
-| lu, rb, wp, pl | Entwurfsseite (N4.13): vier Module teilen eine Seite, bis sie ausgebaut sind |
+| lu, wp, pl | Entwurfsseite (N4.13): drei Module teilen eine Seite, bis sie ausgebaut sind |
 
 ## Neues Modul in fünf Minuten
 

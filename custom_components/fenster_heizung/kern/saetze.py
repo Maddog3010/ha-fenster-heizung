@@ -76,11 +76,17 @@ class SatzDienst:
             if x is None:
                 raise fehlt()
             return _kopie(x[1].data["opts"])
-        m = self._mgr({"ww": "wasser", "en": "haus", "gs": "wasser", "ev": "wallbox", "wx": "wetter", "sf": "sicherheit", "dt": "tarif", "sp": "solar", "mu": "muell", "ef": "fluss"}[modul])
+        m = self._mgr({"ww": "wasser", "en": "haus", "gs": "wasser", "ev": "wallbox", "wx": "wetter", "sf": "sicherheit", "dt": "tarif", "sp": "solar", "mu": "muell", "ef": "fluss", "rb": "beschattung", "rbh": "beschattung"}[modul])
         if m is None or (modul == "ef" and not m.sponsor()):
             raise fehlt()
         if modul == "en":
             return _kopie({"energy": m.data["energy"], "soc": m.data.get("soc") or ""})
+        if modul in ("rb", "rbh") and not m.cfg["laeden"]:
+            raise fehlt()
+        if modul == "rbh":
+            return _kopie({k: m.cfg[k] for k in ("hitze", "waerme")})
+        if modul == "rb":
+            return _kopie({"zeiten": m.cfg["zeiten"], "laeden": [{"e": x["e"], "name": m._name(x, m._raum(x["e"]))} for x in m.cfg["laeden"]]})  # noqa: SLF001
         return _kopie(m.modules["gs"] if modul == "gs" else m.cfg)
 
     @staticmethod
@@ -115,6 +121,10 @@ class SatzDienst:
             await self._mgr("haus").async_set(teil)
         elif modul == "ef":
             await self._mgr("fluss").async_set(neu)
+        elif modul == "rbh":
+            await self._mgr("beschattung").tun("einstellen", teil)
+        elif modul == "rb":
+            await self._mgr("beschattung").tun("einstellen", {"zeiten": neu["zeiten"]})
         elif modul == "abrechnung":
             await self._mgr("module_fest").async_call("abrechnung", "opts", {"opts": teil}, True)
         else:
@@ -132,6 +142,10 @@ class SatzDienst:
             out = L.sicht(modul, alt, werte or {})
         except (ValueError, KeyError, TypeError, IndexError) as err:
             raise SatzFehler("Die Einstellungen haben sich inzwischen geändert. Bitte neu öffnen.", "konflikt") from err
+        if modul == "rb":
+            out["folgen"] = self._mgr("beschattung").vorschau(L.bauen(modul, alt, werte or {})[0]["zeiten"])
+        if modul == "rbh":
+            out["folgen"] = {"rueck": self._mgr("beschattung").rueckblick(L.bauen(modul, alt, werte or {})[0]["hitze"])}
         out["zuletzt"] = next(({k: e[k] for k in ("id", "t", "wer", "text")} for e in reversed(self.log) if e["modul"] == modul and not e.get("weg")), None)
         return out
 

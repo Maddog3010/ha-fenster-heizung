@@ -1015,6 +1015,52 @@ async def ws_batterie_act(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], b.snapshot())
 
 
+# ---- Modul 6: Rollläden & Beschattung
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/beschattung_get", vol.Optional("gefunden", default=False): bool})
+@websocket_api.async_response
+async def ws_beschattung_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    b = hass.data.get(DOMAIN, {}).get("beschattung")
+    if b is None:
+        connection.send_error(msg["id"], "not_ready", "Modul 6 ist noch nicht bereit")
+        return
+    connection.send_result(msg["id"], {"gefunden": b.gefunden()} if msg["gefunden"] else b.snapshot())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "fenster_heizung/beschattung_act", vol.Required("act"): vol.In(["einstellen", "probe", "probe_antwort", "fahren", "stopp", "alle", "frei", "umzug"]),
+    vol.Optional("daten", default={}): dict,
+})
+@websocket_api.async_response
+async def ws_beschattung_act(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Fahren und Anhalten dürfen alle, die den Rollladen in Home Assistant bedienen dürfen. Einstellen und Fahrprobe nur Administratoren."""
+    from homeassistant.auth.permissions.const import POLICY_CONTROL
+
+    b = hass.data.get(DOMAIN, {}).get("beschattung")
+    if b is None:
+        connection.send_error(msg["id"], "not_ready", "Modul 6 ist noch nicht bereit")
+        return
+    u, act = connection.user, msg["act"]
+    if act in ("einstellen", "probe", "probe_antwort", "umzug"):
+        darf = u.is_admin
+    else:
+        E = [x["e"] for x in b.cfg["laeden"]] if act == "alle" else [str(msg["daten"].get("e") or "")]
+        darf = all(u.permissions.check_entity(e, POLICY_CONTROL) for e in E)
+    if not darf:
+        connection.send_error(msg["id"], "unauthorized", "Das darf dein Benutzer nicht")
+        return
+    from .beschattung import Einwand
+
+    try:
+        r = await b.tun(act, msg["daten"])
+    except Einwand as err:
+        connection.send_error(msg["id"], "einwand", str(err))
+        return
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid", str(err))
+        return
+    connection.send_result(msg["id"], {"stand": b.snapshot(), "ergebnis": r})
+
+
 def _haus_snapshot(hass: HomeAssistant) -> dict[str, Any] | None:
     mgr = hass.data.get(DOMAIN, {}).get("haus")
     return mgr.snapshot() if mgr is not None and mgr.ready else None
@@ -3665,7 +3711,7 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_mess_rescue_get, ws_mess_rescue, ws_mess_rescue_ignore, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_fehlercheck, ws_stats, ws_surveys, ws_ef_link, ws_ebuch,
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
         ws_garten_get, ws_garten_save, ws_garten_reset, ws_n2_user_get, ws_n2_user_set,
-        ws_protokoll_get, ws_protokoll_zurueck, ws_protokoll_immer, ws_saetze_get, ws_saetze_set, ws_saetze_zurueck, ws_regeln_get, ws_profil_get, ws_profil_set, ws_hausplan_get, ws_hausplan_act, ws_batterie_get, ws_batterie_act,
+        ws_protokoll_get, ws_protokoll_zurueck, ws_protokoll_immer, ws_saetze_get, ws_saetze_set, ws_saetze_zurueck, ws_regeln_get, ws_profil_get, ws_profil_set, ws_hausplan_get, ws_hausplan_act, ws_batterie_get, ws_batterie_act, ws_beschattung_get, ws_beschattung_act,
         ws_meldungen_get, ws_meldungen_act, ws_ergebnisse_get, ws_ergebnisse_act, ws_koennen_get, ws_koennen_act, ws_waerme_get,
     ):
         websocket_api.async_register_command(hass, command)

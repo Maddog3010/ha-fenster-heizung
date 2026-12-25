@@ -36,7 +36,7 @@ def wurzel(w: pathlib.Path) -> None:
 
 # Ausnahmen sind nur für Module erlaubt, die es beim Einführen des Schemas schon gab (21.12.2026). Die Liste darf nur kürzer werden.
 BESTAND_IDS = {"abrechnung", "saugroboter"}   # lange IDs aus der Zeit als Addon, stehen in Reitern und Favoriten der Nutzer
-BESTAND_AUSNAHMEN = {"st", "lu", "rb", "wp", "pl"}
+BESTAND_AUSNAHMEN = {"st", "lu", "wp", "pl"}
 HOECHSTENS_AUSNAHMEN = 5
 PROTOKOLL = {"fh", "ww", "ev"}   # R13: diese Module schalten und müssen ihre Entscheidungen begründen (wächst mit N10)
 

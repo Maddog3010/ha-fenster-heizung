@@ -2,7 +2,7 @@
      Jedes Modul der Schablone hat ein Einstellungen-Blatt: Hat es eigene Einstellungen, ist das ihr Blatt; sonst zeigt das
      gemeinsame Modul-Blatt (msset) Status, Ein/Aus und die Haus-Werte, die das Modul nutzt. Das zentrale Menü
      (Einstellungen › Module) öffnet genau dasselbe Blatt – es gibt eine Fassung jeder Einstellung. */
-  static N2_MS_HAUS = { lu: ["aussen"], rb: ["wind", "aussen"], wp: ["aussen", "preis"], ga: ["wetter", "aussen"], pl: ["pv", "preis"], bt: ["preis", "batterie"], wa: [], mk: [] };
+  static N2_MS_HAUS = { lu: ["aussen"], wp: ["aussen", "preis"], ga: ["wetter", "aussen"], pl: ["pv", "preis"], bt: ["preis", "batterie"], wa: [], mk: [] };
   /* Module ohne eigenes Blatt: der Knopf „Einstellungen“ im Seitenkopf öffnet das gemeinsame Blatt */
   _n2MsAttach() {
     const sr = this.shadowRoot, adm = this._admin();

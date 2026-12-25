@@ -2,6 +2,41 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n16] - 2026-12-25
+
+Sechzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 6 fährt deine Rollläden (v0.7).
+
+### Neu
+- **Modul 6 · Rollläden fahren (Beta):** Auf, Zu, Schatten und Stopp je Fenster und für alle. Gefahren wird nur, was du auswählst
+- **Modul 6 · Fahrprobe:** Du siehst einmal zu, danach kennt das Modul die richtige Richtung. Ohne Probe fährt nichts
+- **Modul 6 · Hitze draußen halten:** An heißen Tagen schließt jeder Rollladen zum Teil, solange die Sonne auf sein Fenster scheint. Kleine Wolken zählen nicht. Drei Stufen: aus, zeigen und steuern, ab Werk aus
+- **Modul 6 · Rückblick:** Beim Einstellen siehst du, was der Hitzeschutz gestern getan hätte und wie ein heißer Julitag liefe
+- **Modul 6 · Sonnenwärme nutzen:** An kalten Tagen schließt die Sonnenseite erst, wenn die Sonne weg ist
+- **Modul 6 · Fluchtweg:** Meldet Modul 11 Rauch, Hitze oder CO, gehen auf Wunsch alle Rollläden hoch. Ab Werk aus
+- **Modul 6 · Umzug aus Modul 9:** Modul 6 übernimmt den Hitzeschutz auf Wunsch, mit Rückweg. Bis dahin bleibt alles, wie es ist
+- **Modul 6 · Morgens und abends:** Öffnet, wenn es hell wird, und schließt, wenn es dunkel wird, mit deinen Uhrzeiten als Grenze. Oder nach fester Uhrzeit. Feiertage zählen wie das Wochenende. Drei Stufen: aus, zeigen und steuern, ab Werk aus
+- **Modul 6 · Ausnahmen:** Jeder Rollladen kann eigene Zeiten haben, eingestellt in Sätzen mit Vorschau auf morgen
+- **Modul 6 · Tagesplan:** Zeigt je Rollladen, was heute war und was noch kommt
+- **Modul 6 · Warum?:** Jede Fahrt von selbst steht mit Grund unter „Heute entschieden“ und lässt sich zurücknehmen. Auch was nicht gefahren ist, steht da
+- **Modul 6 · Deine Hand geht vor:** Fährst du selbst, auch am Schalter an der Wand, ruht die Automatik für diesen Rollladen bis zum nächsten Morgen. Einstellbar
+- **Modul 6 · Fassade mit Sonnenbahn:** Dein Haus in 3D mit Rollläden, Schatten und Sonne für jede Uhrzeit des Tages
+- **Modul 6 · Schutz:** Eine offene Tür schließt nie von selbst. Bei Frost nach Nässe fährt nichts von selbst. Bei Sturm fährt es auf Wunsch ganz auf oder ganz zu
+- **Modul 6 · Störung:** Kommt ein Rollladen nicht an, folgt ein zweiter Versuch und danach eine Meldung aufs Handy
+- **Modul 6 · Tablet-Modus:** Reiter Jetzt, Fassade und Tagesplan. Fahren geht ohne PIN, Einstellen mit PIN, wenn gesetzt
+- **Räume und Heute:** Jeder Raum zeigt seine Rollläden mit Stellung und nächster Fahrt, der Tagesplan auf „Heute“ hat die Zeile „Rollläden“
+
+### Geändert
+- **Modul 9:** Fährt Modul 6 einen Rollladen, laufen auch die Aktionen bei Warnung über Modul 6. Eine offene Tür hält ihn dann auf, und die Fahrt steht mit Grund unter „Heute entschieden“
+
+### Für Entwickler
+- Neues Nachladepaket `szene` (three.js), geladen erst mit dem 3D-Bild. Neue Fähigkeiten `beschattung.status`, `beschattung.plan` und `beschattung.sonne`
+
+### Hinweise
+- Tore, Türen und Markisen lassen sich nicht auswählen. Urlaub und Markise folgen in der nächsten Stufe
+- Hitzeschutz und Sonnenwärme brauchen das Wetter aus Modul 9. Ob die Sonne wirklich scheint, lernt Modul 6 an fünf Tagen aus deiner Solaranlage
+- Eine Tür ohne eigenen Kontakt schließt nie von selbst. Den Kontakt wählst du in den Einstellungen des Rollladens
+- Nur mit Sponsor Max. Update von 2027.1.1n15 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n15] - 2026-12-25
 
 Fünfzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Spar-Automatik für den Batteriespeicher (Modul 13 v0.8).

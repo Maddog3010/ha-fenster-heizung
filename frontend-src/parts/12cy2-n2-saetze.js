@@ -2,7 +2,7 @@
      Der Knopf „Einstellungen“ einer Modulseite öffnet ein Blatt mit Sätzen statt Feldern: Vorlage, Sätze, Räume, Folgen,
      Verlauf. Alles rechnet das Backend (kern/saetze.py): Hier liegt nur der Entwurf {Pfad: Wert}; jede Änderung holt das Blatt neu,
      gespeichert wird erst mit „Speichern“. „Alle Felder“ öffnet die bisherigen Einstellungen; fehlt der Dienst, öffnen sie sich direkt. */
-  static N2SA = ["ww", "ev", "wx", "en", "gs", "sf", "dt", "sp", "mu", "ef", "abrechnung"];
+  static N2SA = ["ww", "ev", "wx", "en", "gs", "sf", "dt", "sp", "mu", "ef", "abrechnung", "rb", "rbh"];
   static N2SA_F = {   /* Fühler je Aufgabe: Einheit und Name; Leistung, Netz, Akku stehen schon in N2_SV */
     speicher: { t: "Oben im Speicher", unit: /°C/, name: /speicher|warmwasser|boiler|\bww\b|ww_|puffer|oben|tank/i, not: /vorlauf|rücklauf|ruecklauf|außen|aussen|raum|zimmer/i, v: 1 },
     preis: { t: "Strompreis", unit: /ct|€|EUR/i, name: /preis|price|tarif|strom|energy_cost|nordpool|epex|tibber/i, not: /gas|wasser|einspeis/i },
@@ -10,6 +10,7 @@
   };
   _n2SaAuf(modul, el) {
     if (!modul || !this.constructor.N2SA.includes(modul) || !this._admin() || !customElements.get("sw-blatt")) return false;
+    if (modul.startsWith("rb") && !(this._rbD && this._rbD.laeden.length)) return false;   /* erst auswählen */
     this._n2Sa = { modul, act: el.dataset.n2act, el: { ...el.dataset }, w: {}, b: null, start: {}, nr: 0 };
     this._n2SaHole(); return true;
   }
@@ -56,7 +57,20 @@
       return `<div class="n2sae z"><button data-act="n2saw" data-k="${esc(JSON.stringify([t.p, r(v - st)]))}" aria-label="weniger" ${v <= t.min ? "disabled" : ""}>−</button><label><input type="number" inputmode="decimal" min="${t.min}" max="${t.max}" step="${st}" value="${v}" data-sap="${p}" aria-label="Wert"><span>${esc(t.einheit || "")}</span></label><button data-act="n2saw" data-k="${esc(JSON.stringify([t.p, r(v + st)]))}" aria-label="mehr" ${v >= t.max ? "disabled" : ""}>+</button></div>`; }
     return "";
   }
+  /* Modul 6: die Fahrten von morgen */
+  _n2SaMorgen(F) {
+    const G = F.morgen, u = (t) => this._rbUhr(t), licht = (g) => (g.ziel ? (F.dunkel ? `, dunkel ab ${u(F.dunkel)}` : "") : F.hell ? `, hell ab ${u(F.hell)}` : "");
+    return `<h4>So sieht morgen aus${F.feiertag ? ` (${esc(F.feiertag)})` : ""}</h4><div class="n2peg">${G.map((g) => `<div class="raz"><i aria-hidden="true">${this._gx(g.ziel ? "moon" : "sun", 26) || ic(g.ziel ? "moon" : "sun", 24)}</i><span><b>${u(g.t)} Uhr</b><small>${esc(this._rbGr(g))}${["frueh", "spaet"].includes(g.grund) ? licht(g) : ""}</small></span></div>`).join("") || `<div class="n2leer">Es fährt nichts von selbst.</div>`}</div>${F.ohne.length ? `<div class="n2peh"><b aria-hidden="true">i</b><span>${esc(F.ohne.join(", "))}: Ohne eigenen Kontakt schließt eine Tür nicht von selbst.</span></div>` : ""}`;
+  }
+  /* Modul 6: Rückblick auf gestern. War es nicht heiß genug, zum Vergleich ein klarer Sommertag */
+  _n2SaRueck(R) {
+    const u = (t) => this._rbUhr(t), S = this.constructor.RB_SEITE, li = (G, t) => G.map((g) => `<div class="raz"><i aria-hidden="true">${this._gx("sun", 26) || ""}</i><span><b>${S[g.seite] ? S[g.seite][0] : "Rollladen"} ${u(g.von)} bis ${u(g.bis)}</b><small>${t}${esc(g.namen.length > 3 ? `${g.namen.length} Rollläden` : g.namen.join(", "))} zu ${R.zu}\u00a0%</small></span></div>`).join("");
+    const g = R.gestern.length ? li(R.gestern, R.hoch != null ? `${num(R.hoch, 0)} °C, ` : "") : `<div class="raz"><i aria-hidden="true">${this._gx("weather", 26) || ""}</i><span><b>${R.da ? "Keine Fahrt" : "Noch keine Werte"}</b><small>${R.da ? (R.hoch != null ? `Gestern waren es höchstens ${num(R.hoch, 0)} °C` : "Für gestern fehlt die Temperatur") : "Gemerkt wird ab heute"}</small></span></div>`;
+    return `<h4>So wäre gestern gelaufen</h4><div class="n2peg">${g}</div>${!R.gestern.length && R.sommer.length ? `<h4>So liefe ein heißer Tag im Juli ohne Wolken</h4><div class="n2peg">${li(R.sommer, "")}</div>` : ""}`;
+  }
   _n2SaKurve(F) {
+    if (F && F.rueck) return this._n2SaRueck(F.rueck);
+    if (F && F.morgen) return this._n2SaMorgen(F);
     if (!F || !F.neu || !F.neu.length) return F && F.text ? `<div class="n2peh"><b aria-hidden="true">i</b><span>${this._n2PeTxt(F.text)}</span></div>` : "";
     const alle = [...F.alt, ...F.neu].map((x) => x[1]), lo = Math.min(...alle) - 1, hi = Math.max(...alle) + 1, Y = (t) => 74 - (t - lo) / Math.max(1, hi - lo) * 62, X = (m) => m / 1440 * 480;
     const pfad = (S) => { let d = ""; S.forEach(([m, t], i) => { d += `${i ? "H" + X(m).toFixed(1) + "V" : "M0 "}${Y(t).toFixed(1)}`; }); return d + "H480"; }, anders = JSON.stringify(F.alt) !== JSON.stringify(F.neu);

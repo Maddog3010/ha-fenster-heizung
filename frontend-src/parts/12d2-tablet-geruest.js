@@ -71,7 +71,7 @@
     if (v === "ef") { try { if (sr.getElementById("efneu")) this._tm2EfNeuFit(); else this._efxLines(); } catch (_) { /* Linien kommen gleich per Zeitgeber */ } }   /* neues Brett: Größe und Linien gleich jetzt, nicht erst nach dem ersten Bild (sonst fehlen die Linien bei jedem Neuzeichnen kurz) */
     const nb = sr.querySelector(".tmbody"); if (nb && keep && !fit) nb.scrollTop = keep;
     this._tm2Bind();
-    if (mod) { this._tm2Charts(); if (this._modal && (this._modal.type === "tm2room" || this._modal.type === "tm2x" || String(this._modal.type).startsWith("tm2s6"))) this._renderModal(); }
+    if (mod) { this._tm2Charts(); if (this._rbAttach && this._tm2Shows("rb")) this._rbAttach(); if (this._modal && (this._modal.type === "tm2room" || this._modal.type === "tm2x" || String(this._modal.type).startsWith("tm2s6"))) this._renderModal(); }
   }
   /* Wie viel auf eine Seite passt: Kacheln (Spalten × Zeilen) und Hinweise */
   _tm2Cap() {

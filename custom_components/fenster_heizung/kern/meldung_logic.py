@@ -17,6 +17,7 @@ ARTEN: dict[str, tuple[str, str, bool]] = {
     "alarm": ("Alarm: Rauch, CO, Gas, Wasser, Einbruch", "shield", True),
     "wetter": ("Wetter und Warnungen", "weather", False),
     "fenster": ("Fenster offen", "windowOpen", False),
+    "rollladen": ("Rollläden", "shutter", False),
     "klima": ("Elektroheizer und Entfeuchter", "radiator", False),
     "plan": ("Vorschläge des Hausplans", "schedule", False),
     "auto": ("E-Auto und Wallbox", "car", False),

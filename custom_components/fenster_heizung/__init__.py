@@ -1689,6 +1689,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         from .batterie import BatterieManager
         store["batterie"] = BatterieManager(hass)
         await store["batterie"].async_start()
+    if "beschattung" not in store:  # Modul 6: Rollläden (braucht Räume und Wetter)
+        from .beschattung import BeschattungManager
+        store["beschattung"] = BeschattungManager(hass)
+        await store["beschattung"].async_start()
     if "labs" not in store:
         store["labs"] = LabsManager(hass)
         await store["labs"].async_start()
@@ -1846,6 +1850,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             btm = hass.data.get(DOMAIN, {}).pop("batterie", None)   # vor dem Kern: stellt den Speicher zurück auf Automatik
             if btm is not None:
                 await btm.async_stop()
+            rbm = hass.data.get(DOMAIN, {}).pop("beschattung", None)   # vor dem Kern: hält eine Fahrt nach Zeit an
+            if rbm is not None:
+                await rbm.async_stop()
             kern = hass.data.get(DOMAIN, {}).pop("kern", None)
             if kern is not None:
                 kern.async_stop()

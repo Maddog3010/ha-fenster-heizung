@@ -1,9 +1,8 @@
   /* ================= Tablet-Modus · Stufe 7 (2026.11.5b15) =================
-     Module in Entwicklung (5 Lüftung, 6 Rollläden, 7 Wärmepumpe, 10 Garten, 12 Pool) mit den Reitern „Jetzt“, „Vorschau“
+     Module in Entwicklung (5 Lüftung, 7 Wärmepumpe, 10 Garten, 12 Pool) mit den Reitern „Jetzt“, „Vorschau“
      (Bild mit Zahlen zum Antippen) und „Fahrplan“, dazu Modul 0 · Haus & Grundriss als Wärmekarte. Alles ohne Scrollen. */
   static TM2_CS = {
     lu: { P: () => LU_PINS, S: () => LU_STEPS, I: () => LU_IDEAS, O: () => LU_OPEN, N: "Lüftung & Raumluft" },
-    rb: { P: () => RB_PINS, S: () => RB_STEPS, I: () => RB_IDEAS, O: () => RB_OPEN, N: "Rollläden & Beschattung" },
     wp: { P: () => WP_PINS, S: () => WP_STEPS, I: () => WP_IDEAS, O: () => WP_OPEN, N: "Wärmepumpe" },
     pl: { P: () => PL_PINS, S: () => PL_STEPS, I: () => PL_IDEAS, O: () => PL_OPEN, N: "Pool & Sauna" },
     mk: { P: () => MK_PINS, S: () => MK_STEPS, I: () => MK_IDEAS, O: () => MK_OPEN, N: "Musik" }
@@ -34,13 +33,6 @@
       return { tiles: [tl("PV-Überschuss", pv != null ? wfmt(pv) : "–", "", pv != null ? (pv >= 1000 ? "Gut für Pumpe und Heizung" : "Eher wenig") : "Noch kein Sensor gewählt", "#fbbf24"),
         tl("Strompreis", pr ? num(pr, 1) : "–", pr ? "ct/kWh" : "", pr ? "Aus Modul 1" : "Noch kein Preis gewählt", "#a78bfa"),
         tl("Außentemperatur", o.t != null ? num(o.t, 1) : "–", o.t != null ? "°C" : "", o.t != null && o.t < 10 ? "Pool-Heizung lohnt kaum" : "Draußen", "#60a5fa")] };
-    }
-    if (v === "rb") {
-      const sun = this._hass.states["sun.sun"], o = this._out(), el = sun ? Number(sun.attributes.elevation) : NaN, az = sun ? Number(sun.attributes.azimuth) : NaN;
-      const dir = isFinite(az) ? ["Nord", "Nordost", "Ost", "Südost", "Süd", "Südwest", "West", "Nordwest"][Math.round(az / 45) % 8] : "";
-      return { tiles: [tl("Sonnenhöhe", isFinite(el) ? num(el, 0) : "–", isFinite(el) ? "°" : "", isFinite(el) ? (el > 0 ? "Sonne über dem Horizont" : "Sonne unter dem Horizont") : "Keine Sonnen-Entität", "#fbbf24"),
-        tl("Richtung", dir || "–", "", isFinite(az) ? `${num(az, 0)} °` : "", "#fb923c"),
-        tl("Draußen", o.t != null ? num(o.t, 1) : "–", o.t != null ? "°C" : "", o.rh != null ? `${num(o.rh)} % Luftfeuchte` : "", "#60a5fa")] };
     }
     const o = this._out();   /* wp */
     return { tiles: [tl("Außentemperatur", o.t != null ? num(o.t, 1) : "–", o.t != null ? "°C" : "", o.t != null && o.t < 7 ? "Abtauen wird wahrscheinlicher" : "Kaum Abtau-Bedarf", "#60a5fa"), tl("Luftfeuchte", o.rh != null ? num(o.rh) : "–", o.rh != null ? "%" : "", "Draußen", "#2dd4bf")] };

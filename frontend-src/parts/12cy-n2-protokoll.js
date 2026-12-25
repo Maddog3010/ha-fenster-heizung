@@ -2,13 +2,13 @@
      Das Haus erklärt, was es von selbst geschaltet hat. Quelle ist das Kern-Protokoll (kern/protokoll.py) über das Abo
      „protokoll“ (heute) und protokoll_get (Verlauf, 30 Tage). Lesen dürfen alle, zurücknehmen nur Administratoren –
      geprüft wird das im Backend, die Oberfläche blendet den Knopf nur aus. */
-  static N2PE = { fh: ["radiator", "Heizung"], ww: ["boiler", "Warmwasser"], ev: ["car", "E-Auto"], gs: ["plug", "Geräte"], bt: ["battery", "Akku"], hp: ["house", "Haus-Profil"] };
+  static N2PE = { fh: ["radiator", "Heizung"], ww: ["boiler", "Warmwasser"], ev: ["car", "E-Auto"], gs: ["plug", "Geräte"], bt: ["battery", "Akku"], rb: ["shutter", "Rollläden"], hp: ["house", "Haus-Profil"] };
   _n2PeAbo() {
     const D = globalThis.swNext2 && globalThis.swNext2.daten; if (!D || this._n2PeAb) return;
     this._n2PeAb = D.abo("protokoll", () => {
       this._n2PeD = D.stand("protokoll").wert || null;
       if (this._n2PeB) this._n2PeNeu();
-      if (["st", "fh", "ww", "ev", "bt"].includes(this._mdActive()) && !this._modal) this._render();
+      if (["st", "fh", "ww", "ev", "bt", "rb"].includes(this._mdActive()) && !this._modal) this._render();
     });
     this._n2PeD = D.stand("protokoll").wert || null;
   }

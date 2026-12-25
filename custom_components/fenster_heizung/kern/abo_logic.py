@@ -18,6 +18,7 @@ QUELLEN: dict[str, tuple[str, str, str | None]] = {
     "raeume": ("kern", "raeume_stand", None),   # next2 N9: die eine Raumliste mit Werten
     "meldungen": ("kern", "meldungen_stand", None),   # next2 N11: Verlauf der Mitteilungen, Ruhezeit
     "batterie": ("batterie", "snapshot", None),   # Modul 13: Speicher steuern
+    "beschattung": ("beschattung", "snapshot", None),   # Modul 6: Rollläden
     "hausplan": ("kern", "hausplan_stand", None),   # next2 N10: der Plan für 24 Stunden
 }
 SIGNAL = "fenster_heizung_abo_{}"

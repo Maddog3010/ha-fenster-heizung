@@ -1,5 +1,5 @@
-  /* ================= next2 N4.13: Lüftung (5), Rollläden (6), Wärmepumpe (7), Pool & Sauna (12) in der Schablone =================
-     Diese vier Module sind noch „In Entwicklung“: Der Reiter „Jetzt“ zeigt echte Werte, die übrigen Reiter sind Entwürfe mit Beispielwerten.
+  /* ================= next2 N4.13: Lüftung (5), Wärmepumpe (7), Pool & Sauna (12) in der Schablone =================
+     Diese drei Module sind noch „In Entwicklung“: Der Reiter „Jetzt“ zeigt echte Werte, die übrigen Reiter sind Entwürfe mit Beispielwerten.
      In der Schablone: Kopf mit Lage-Satz, Bilanz aus den echten Werten, „Jetzt“ als Hauptbild, die Entwürfe als Reiter in den Details,
      „Verbunden mit“ und ein Hinweis in der Seitenspalte. Es wird nichts geschaltet. Tablet-Modus und „Optik: wie bisher“ bleiben bisherig. */
   _n2KzAn() { return !!(globalThis.swNext2 && customElements.get("sw-modulseite")) && !this._edit && !(this._tmOn && this._tmOn()); }
@@ -12,14 +12,6 @@
         satz: !rooms.length ? "Noch keine Räume eingerichtet – die Luftfeuchte kommt aus den Raum-Sensoren in Modul 1." : !L.length ? "Noch kein Raum hat einen Luftfeuchte-Sensor." : feucht.length ? `${feucht.length} ${feucht.length === 1 ? "Raum ist" : "Räume sind"} eher feucht – am feuchtesten: ${mx.r.name} mit ${num(mx.a.rh)} %.` : `Raumluft in Ordnung – am feuchtesten ist ${mx.r.name} mit ${num(mx.a.rh)} %.`,
         bil: [T("Räume", String(rooms.length), "in Modul 1"), T("Mit Sensor", String(L.length), L.length ? "Luftfeuchte bekannt" : "Sensor fehlt"), T("Feuchteste", mx ? num(mx.a.rh) + " %" : "–", mx ? mx.r.name : "kein Wert", mx && mx.a.rh >= 70 ? "warnung" : mx ? "gut" : "info"), T("Schimmelrisiko", schimmel.length ? String(schimmel.length) : "keins", schimmel.length ? "Räume erhöht" : "in allen Räumen niedrig", schimmel.length ? "warnung" : "gut")],
         verb: [["fh", "radiator", "kennt Raum und Sensoren"], ["wx", "weather", "liefert Außenluft"], ["en", "energyMix", "zeigt den Stromverbrauch"]], hinweis: "Der Reiter „Jetzt“ zeigt deine echten Räume. Die Entwürfe nutzen Beispielwerte, es wird nichts geschaltet." };
-    }
-    if (id === "rb") {
-      const h = this._hass, sun = h.states["sun.sun"], o = this._out(), el = sun ? Number(sun.attributes.elevation) : NaN, az = sun ? Number(sun.attributes.azimuth) : NaN;
-      const dir = isFinite(az) ? ["Nord", "Nordost", "Ost", "Südost", "Süd", "Südwest", "West", "Nordwest"][Math.round(az / 45) % 8] : "";
-      return { titel: "Rollläden & Beschattung", symbol: "shutter", tabs: RB_TABS, steps: RB_STEPS, ideas: RB_IDEAS, open: RB_OPEN, tab: this._rbTab(), shot: (k) => this._rbShot(k), act: "rbxtab", live: this._rbLive(), cls: "n2rb",
-        satz: !isFinite(el) ? "Keine Sonnen-Entität gefunden – ohne sie kann die Beschattung nicht planen." : el > 0 ? `Die Sonne steht ${num(el, 0)} ° hoch im ${dir}${o.t != null ? `, draußen sind es ${num(o.t, 1)} °C` : ""}. Geschaltet wird noch nichts.` : "Die Sonne ist unter dem Horizont – die Rollläden brauchen keine Beschattung. Geschaltet wird noch nichts.",
-        bil: [T("Sonnenhöhe", isFinite(el) ? num(el, 0) + " °" : "–", isFinite(el) ? (el > 0 ? "über dem Horizont" : "unter dem Horizont") : "keine Sonnen-Entität"), T("Richtung", dir || "–", isFinite(az) ? num(az, 0) + " °" : ""), T("Draußen", o.t != null ? num(o.t, 1) + " °C" : "–", "Außentemperatur"), T("Luftfeuchte", o.rh != null ? num(o.rh) + " %" : "–", "draußen")],
-        verb: [["fh", "radiator", "meldet Heizbedarf"], ["wx", "weather", "liefert Sonne und Wind"], ["sp", "sun", "liefert die Prognose"]], hinweis: "Der Reiter „Jetzt“ zeigt den echten Sonnenstand. Die Entwürfe nutzen Beispielwerte, es wird nichts gefahren." };
     }
     if (id === "wp") {
       const o = this._out();

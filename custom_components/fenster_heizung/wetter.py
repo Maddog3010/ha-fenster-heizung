@@ -541,7 +541,7 @@ def plan_vorsorge(cfg: dict[str, Any], x: dict[str, Any]) -> list[dict[str, Any]
                         "btn": "Jetzt laden" if plug else "", "auto": v["car_auto"] and bool(plug)})
     if x.get("hail"):
         out.append({"id": "garage", "icon": "car", "title": "Auto unterstellen", "text": f"Hagel {when(x.get('hail_at'))}. Auto in die Garage oder unter den Carport, Gartenmöbel und Kissen rein.", "btn": "", "auto": False})
-    if v["heat"] and (x.get("heat_now") or x.get("heat_soon")) and x.get("day"):
+    if v["heat"] and (x.get("heat_now") or x.get("heat_soon")) and x.get("day") and not (x.get("rb") and not v["heat_covers"]):   # fährt Modul 6, braucht es den Vorschlag nicht
         out.append({"id": "heat_close", "icon": "sun", "title": "Hitze aussperren", "text": "Rollläden auf der Sonnenseite tagsüber schließen, Fenster zu lassen.",
                     "btn": "Rollläden schließen" if v["heat_covers"] else "", "auto": v["heat_auto"] and bool(v["heat_covers"])})
     if v["heat"] and x.get("heat_today") and x.get("evening") and x.get("out_t") is not None and x["out_t"] < 24:
@@ -956,9 +956,16 @@ class WetterManager:
     async def async_test(self) -> dict[str, Any]:
         return {"sent": await self._notify("", "Wetter und Warnungen", "Testmeldung von Modul 9. Die Benachrichtigung funktioniert.")}
 
-    async def _call(self, ent: str, do: str) -> bool:
+    def _rb(self, ent: str) -> Any:
+        """Modul 6, wenn es diesen Rollladen fährt: Dann läuft auch die Fahrt von hier darüber."""
+        b = self.hass.data.get(DOMAIN, {}).get("beschattung") if ent.startswith("cover.") else None
+        return b if b is not None and b.kennt(ent) else None
+
+    async def _call(self, ent: str, do: str, why: str = "Vorsorge") -> bool:
         if self.hass.states.get(ent) is None:
             return False
+        if (b := self._rb(ent)) is not None and do in ("open", "close"):
+            return await b.auftrag(ent, do == "close", why)
         dom, svc = action_service(ent, do)
         try:
             await self.hass.services.async_call(dom, svc, {"entity_id": ent}, blocking=False)
@@ -982,14 +989,19 @@ class WetterManager:
 
     def _guard_open(self, x: dict[str, Any]) -> bool:
         g = self.hass.states.get(x["guard"]) if x.get("guard") else None
-        return g is not None and g.state == "on"
+        return (g is not None and g.state == "on") or bool(self._rb_offen(x))
+
+    def _rb_offen(self, x: dict[str, Any]) -> str:
+        """Offene Tür oder offenes Fenster laut Modul 6, auch wenn hier kein Kontakt gewählt ist."""
+        b = self._rb(x["ent"]) if x["do"] == "close" else None
+        return b.tuer_offen(x["ent"]) if b is not None else ""
 
     def _fname(self, ent: str) -> str:
         st = self.hass.states.get(ent)
         return (st.attributes.get("friendly_name") if st else None) or ent
 
     async def _do(self, x: dict[str, Any], why: str) -> bool:
-        ok = await self._call(x["ent"], x["do"])
+        ok = await self._call(x["ent"], x["do"], why)
         if ok:
             self.acts[x["id"]] = {"at": dt_util.now().isoformat(), "undo_at": 0.0, "undo": undo_of(x["do"]) if x["undo"] else "", "ent": x["ent"]}
             self.ares.pop(x["id"], None)
@@ -1021,7 +1033,7 @@ class WetterManager:
                 continue
             prev = self.ares.get(aid, {}).get("state")
             if st == "blocked" and prev != "blocked":
-                gn = self._fname(x["guard"])
+                gn = self._rb_offen(x) or self._fname(x["guard"])
                 self._add(f"{self._fname(x['ent'])} nicht gefahren: {gn} ist offen (Aussperrschutz).", "act")
                 await self._notify("", f"{self._fname(x['ent'])} nicht geschlossen", f"{NAMES[k]}: {gn} ist offen. Der Rollladen fährt, sobald zu ist.", f"guard:{aid}", 0, False)
             if st == "pause" and prev != "pause":
@@ -1087,7 +1099,7 @@ class WetterManager:
                 continue
             if a.get("undo_at") and now_ts >= a["undo_at"]:
                 if a["ent"] not in busy and a.get("undo"):
-                    await self._call(a["ent"], a["undo"])
+                    await self._call(a["ent"], a["undo"], "Warnung ist vorbei")
                     st = self.hass.states.get(a["ent"])
                     self._add(f"{(st.attributes.get('friendly_name') if st else None) or a['ent']}: wieder zurückgesetzt.", "act")
                 del self.acts[aid]
@@ -1402,7 +1414,8 @@ class WetterManager:
         day = self._day()
         return {"sev": sev, "sev_at": sev_at, "hail": hail, "hail_at": hail_at, "heat_now": heat_now, "heat_soon": heat_soon, "heat_today": heat_today,
                 "frost_soon": frost_soon, "frost_at": frost_at, "day": day, "evening": not day and dt_util.now().hour >= 17, "out_t": (self._now or {}).get("temp"),
-                "soc": soc, "car_soc": car_soc, "car_plugged": plugged, "wallbox": wb is not None and bool(getattr(wb, "cfg", {}).get("enabled", True))}
+                "soc": soc, "car_soc": car_soc, "car_plugged": plugged, "rb": bool((b := self.hass.data.get(DOMAIN, {}).get("beschattung")) is not None and b.aktiv() and b.cfg["hitze"]["stufe"] == "steuern"),
+                "wallbox": wb is not None and bool(getattr(wb, "cfg", {}).get("enabled", True))}
 
     async def _vorsorge(self) -> None:
         try:

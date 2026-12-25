@@ -302,7 +302,7 @@ class KernDienst:
 
         tz = now.tzinfo
         tag = 1 if tag == 1 else 0
-        teile = [PL.aus_solar(q("solar.stunden", tag), now, tag), PL.aus_wetter(q("wetter.vorhersage", 48), q("wetter.warnungen"), now), PL.aus_wallbox(q("wallbox.plan"))]
+        teile = [PL.aus_solar(q("solar.stunden", tag), now, tag), PL.aus_wetter(q("wetter.vorhersage", 48), q("wetter.warnungen"), now), PL.aus_wallbox(q("wallbox.plan")), PL.aus_rollladen(q("beschattung.plan", tag), tz)]
         if tag == 0:
             teile += [PL.aus_tarif(q("tarif.tagestief"), q("tarif.fenster"), tz), PL.aus_geraete(q("geraete.uebersicht"), now, tz)]
             try:

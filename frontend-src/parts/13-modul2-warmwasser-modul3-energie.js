@@ -36,6 +36,7 @@
     const wr = sr.getElementById("main").querySelector(".wrap"), hb = wr && wr.querySelector(":scope > .hero.mh, :scope > .s2kopf");
     if (hb && wr.firstElementChild !== hb) wr.insertBefore(hb, wr.firstChild);
     if (this._n2MsAttach) this._n2MsAttach();
+    if (this._mdActive() === "rb" && this._rbAttach) this._rbAttach();   /* Modul 6: Haus in 3D einhängen */
   }
   _mdAct(a, b) {
     if (a.startsWith("mdr") && this._mrAct(a, b)) return;   /* Modul-Rad */

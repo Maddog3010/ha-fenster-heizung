@@ -180,6 +180,18 @@ def aus_akku(soc: float | None, laden_w: float, cap_kwh: float | None, now: date
     return [ereignis("akku", voll, f"Akku voll ~{voll.strftime('%H:%M')}", None, f"jetzt {round(float(soc))} %, lädt mit {_num(laden_w / 1000)} kW", eid="akku:voll")], fakten
 
 
+def aus_rollladen(gruppen: list[dict[str, Any]] | None, tz: tzinfo | None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Modul 6: gemeinsame Fahrten („5 Rollläden schließen“)."""
+    warum = {"hell": "es wird hell", "frueh": "es ist hell", "dunkel": "es wird dunkel", "spaet": "späteste Uhrzeit", "zeit": "nach Uhrzeit", "hitze": "Hitzeschutz", "sonneweg": "Sonne ist weg"}
+    ev = []
+    for g in gruppen or []:
+        N, zu = g["namen"], bool(g["ziel"])
+        p = f" zu {g['ziel']} %" if 0 < g["ziel"] < 97 else ""
+        ev.append(ereignis("rollladen", datetime.fromtimestamp(g["t"], tz), f"{N[0]} {'schließt' if zu else 'öffnet'}{p}" if len(N) == 1 else f"{len(N)} Rollläden {'schließen' if zu else 'öffnen'}{p}", None,
+                           warum.get(g["grund"], ""), eid=f"rollladen:{g['t']}:{g['ziel']}:{g['grund']}"))
+    return ev, {}
+
+
 # ---------------------------------------------------------------- Zusammenführen
 def sammeln(teile: list[tuple[list[dict[str, Any]], dict[str, Any]]], now: datetime, tag: int = 0) -> dict[str, Any]:
     """Alle Teile zu einem Tag: Ereignisse im Zeitfenster, nach Zeit sortiert (Wichtiges bei gleicher Zeit zuerst), ohne doppelte Kennungen."""

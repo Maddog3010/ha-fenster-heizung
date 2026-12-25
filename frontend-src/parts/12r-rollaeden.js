@@ -22,6 +22,7 @@
       <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Coming soon …</b><br><span class="mut">Dieses Modul ist in Entwicklung. Der Reiter „Jetzt“ zeigt den echten Sonnenstand. Alles andere sind Entwürfe mit Beispielwerten, Rollläden werden noch nicht gesteuert.</span></div></div>`;
   }
   _rbAct(a, b) {
+    if (a === "rbxopen") { this._rbOeffne(); return; }   /* Einstellungen-Blatt (12cn1) */
     if (a === "rbxtab") { this._rbT = b.dataset.k; try { swLS.setItem("fh_rb_tab", this._rbT); } catch (_) { /* privater Modus */ } this._render(); }
     else if (a === "rbxpin") { this._rbP = { ...(this._rbP || {}), [b.dataset.k]: +b.dataset.i }; this._render(); }
   }

@@ -752,5 +752,62 @@
    ]
   },
   "wind": ""
+ },
+ "rb": {
+  "zeiten": {
+   "stufe": "aus",
+   "auf": {
+    "art": "hell",
+    "wk": "06:45",
+    "we": "08:30"
+   },
+   "ab": {
+    "art": "dunkel",
+    "spaet": "22:00"
+   },
+   "aus": [
+    {
+     "e": "cover.kind",
+     "auf": "zeit",
+     "aufz": "07:30",
+     "ab": "zeit",
+     "abz": "19:30"
+    },
+    {
+     "e": "cover.schlafen",
+     "auf": "nie",
+     "aufz": "07:30",
+     "ab": "haus",
+     "abz": "19:30"
+    }
+   ]
+  },
+  "laeden": [
+   {
+    "e": "cover.wohnen",
+    "name": "Wohnzimmer"
+   },
+   {
+    "e": "cover.kind",
+    "name": "Kinderzimmer"
+   },
+   {
+    "e": "cover.schlafen",
+    "name": "Schlafzimmer"
+   }
+  ]
+ },
+ "rbh": {
+  "hitze": {
+   "stufe": "aus",
+   "ab": 25,
+   "zu": 70,
+   "raum": 22,
+   "weg": 30
+  },
+  "waerme": {
+   "stufe": "aus",
+   "unter": 12
+  }
  }
 }
