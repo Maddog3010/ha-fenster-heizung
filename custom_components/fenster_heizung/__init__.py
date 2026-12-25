@@ -1685,6 +1685,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if "solar" not in store:
         store["solar"] = SolarManager(hass)
         await store["solar"].async_start()
+    if "batterie" not in store:  # Modul 13: Speicher über den Zendure Manager steuern (braucht Haus-Werte und Wallbox)
+        from .batterie import BatterieManager
+        store["batterie"] = BatterieManager(hass)
+        await store["batterie"].async_start()
     if "labs" not in store:
         store["labs"] = LabsManager(hass)
         await store["labs"].async_start()
@@ -1839,6 +1843,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             mgr = hass.data.get(DOMAIN, {}).pop("presence", None)
             if mgr is not None:
                 mgr.async_stop()
+            btm = hass.data.get(DOMAIN, {}).pop("batterie", None)   # vor dem Kern: stellt den Speicher zurück auf Automatik
+            if btm is not None:
+                await btm.async_stop()
             kern = hass.data.get(DOMAIN, {}).pop("kern", None)
             if kern is not None:
                 kern.async_stop()

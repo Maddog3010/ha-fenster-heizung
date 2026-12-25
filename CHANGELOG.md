@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n13] - 2026-12-25
+
+Dreizehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 13 steuert jetzt Speicher von Zendure.
+
+### Neu
+- **Modul 13 · Speicher steuern (Beta, v0.5):** Fünf Betriebsarten über den Zendure Manager: Automatik (lädt bei Überschuss, entlädt nach Verbrauch), PV laden, Haus aus Batterie, Halten und Netzladen bis zu einem Ziel. Die Steuerung ist ab Werk aus
+- **Modul 13 · Einrichtung:** Das Modul findet Manager und Speicher selbst und prüft Zähler, Vorzeichen, Sicherungsgruppe, HEMS und Verbindung. Fehlt etwas, steht dort, was zu tun ist
+- **Modul 13 · Akku nicht ins Auto entladen:** Solange die Wallbox aus Modul 8 lädt, hält der Speicher seinen Ladestand. Abschaltbar und für eine Ladung zurücknehmbar
+
+### Hinweise
+- Voraussetzung ist die Zendure-Integration aus HACS. Zeitplan, Netzladen nach Preis und Verlauf sind noch Entwürfe
+- Wird der Zendure Manager von Hand umgestellt, pausiert Modul 13, bis man es wieder übernehmen lässt
+- Nur mit Sponsor Max. Update von 2027.1.1n12 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n12] - 2026-12-25
 
 Zwölfte Vorabversion der neuen Oberfläche für Sponsor Max: Korrektur für die Seitenleiste am iPad.

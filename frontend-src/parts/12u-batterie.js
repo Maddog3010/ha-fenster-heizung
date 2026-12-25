@@ -22,6 +22,7 @@
       <div class="gasoon" style="margin-top:12px">${ic("clock", 22)}<div><b>Coming soon …</b><br><span class="mut">Dieses Modul ist in Entwicklung. Der Reiter „Jetzt“ zeigt den echten Speicher. Alles andere sind Entwürfe mit Beispielwerten, an der Batterie wird nichts geschaltet.</span></div></div>`;
   }
   _btAct(a, b) {
+    if (a === "btxopen") { if (this._admin() && this._btD) { this._stOpen = false; this._btB = { f: { ...this._btD.cfg } }; this._btNeu(); } else { this._btAbo(); this._toast("Modul 13 wird noch geladen, bitte gleich nochmal versuchen"); } return; }
     if (a === "btxtab") { this._btT = b.dataset.k; try { swLS.setItem("fh_bt_tab", this._btT); } catch (_) { /* privater Modus */ } this._render(); }
     else if (a === "btxpin") { this._btP = { ...(this._btP || {}), [b.dataset.k]: +b.dataset.i }; this._render(); }
   }

@@ -424,6 +424,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a.startsWith("n2ko")) return this._n2KoAct(a, k);   /* N11b: neue Fähigkeiten */
     if (a.startsWith("n2be") && a !== "n2befehl") return this._n2BeAct(a, k);   /* N11: Bericht */
     if (a.startsWith("n2me")) return this._n2BeAct(a, k);
+    if (a.startsWith("n2bt")) return this._n2BtAct(a, k);   /* Modul 13: Speicher steuern */
     if (a.startsWith("n2pn")) return this._n2PnAct(a, k);   /* N10: Hausplan */
     if (a.startsWith("n2rs")) return this._rsAct(a, k);   /* N9d: Grundriss */
     if (a.startsWith("n2ra")) return this._n2RaAct(a, k);   /* N9: Räume */

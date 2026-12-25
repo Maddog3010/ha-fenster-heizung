@@ -41,7 +41,7 @@ def kopie(tmp_path):
     shutil.copy(ROOT / "custom_components" / "fenster_heizung" / "manifest.json", w / "custom_components" / "fenster_heizung" / "manifest.json")
     for a in ROOT.glob("custom_components/fenster_heizung/*_protokoll.py"):   # R13
         shutil.copy(a, w / a.relative_to(ROOT))
-    for a in ("kern/raum_karten.py", "kern/hausplan.py", "geraete.py", "sicherheit.py", "wartung.py"):   # R13, R14
+    for a in ("kern/raum_karten.py", "kern/hausplan.py", "geraete.py", "sicherheit.py", "wartung.py", "batterie.py"):   # R13, R14
         z = w / "custom_components" / "fenster_heizung" / a
         z.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / "custom_components" / "fenster_heizung" / a, z)

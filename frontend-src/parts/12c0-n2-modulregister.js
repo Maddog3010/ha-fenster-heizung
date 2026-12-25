@@ -27,7 +27,7 @@
     ga: { titel: "Garten", symbol: "garden", datei: "12co-n2-garten.js", blatt: "gemeinsam", test: "test_next2_garten.py", raum: "nein" },
     sf: { titel: "Sicherheit im Haus", symbol: "shield", datei: "12cl-n2-sicherheit.js", blatt: "eigen", test: "test_next2_sicherheit.py", raum: "sicherheit.py" },
     pl: { titel: "Pool & Sauna", symbol: "pool", datei: "12cn-n2-konzept.js", blatt: "gemeinsam", test: "test_next2_konzept.py", an: "_n2KzAn", ausnahme: "Entwurfsseite (N4.13): vier Module teilen eine Seite, bis sie ausgebaut sind" },
-    bt: { titel: "Batteriespeicher", symbol: "battery", datei: "12cj-n2-batterie.js", blatt: "gemeinsam", test: "test_next2_batterie.py", raum: "nein" },
+    bt: { titel: "Batteriespeicher", symbol: "battery", datei: "12cj-n2-batterie.js", blatt: "eigen", test: "test_next2_batterie.py", raum: "nein", protokoll: "batterie.py" },
     dt: { titel: "Stromtarif", symbol: "price", datei: "12cg-n2-tarif.js", blatt: "eigen", test: "test_next2_tarif.py", immer: true, raum: "nein" },
     wa: { titel: "Wartung", symbol: "wrench", datei: "12cm-n2-wartung.js", blatt: "gemeinsam", test: "test_next2_wartung.py", raum: "wartung.py" },
     sp: { titel: "Solar-Prognose", symbol: "sun", datei: "12ch-n2-solar.js", blatt: "eigen", test: "test_next2_solar.py", immer: true, raum: "nein" },

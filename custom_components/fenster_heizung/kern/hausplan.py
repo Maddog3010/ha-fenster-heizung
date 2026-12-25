@@ -149,7 +149,7 @@ class HausplanDienst:
 
     def stufe(self, zeile: str) -> str:
         if zeile == "akku":
-            return "zeigen"   # reine Anzeige, bis Modul 13 fertig ist
+            return "zeigen"   # reine Anzeige, gesteuert wird der Akku in Modul 13
         s = self.cfg["stufen"].get(zeile) or self.cfg["grund"]
         return "vorschlagen" if s == "steuern" and not self.sponsor() else s
 

@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ui"))
 import umgebung as U  # noqa: E402
 
-OHNE_BLATT = ["lu", "rb", "wp", "pl", "bt", "wa"]
+OHNE_BLATT = ["lu", "rb", "wp", "pl", "wa"]
 
 
 @pytest.fixture(scope="module")
