@@ -2,7 +2,7 @@
      Oben im Blatt „Haus › Energiequellen“: ein Fluss-Bild, das mit jeder gewählten Quelle wächst, die Vorzeichen-Prüfung
      mit Live-Werten und die Module, die diese Quellen brauchen („N Module warten“). Alles aktualisiert sich alle drei
      Sekunden, ohne die Felder darunter neu zu zeichnen. */
-  static N2_ES_MODULE = [["en", "Energie-Übersicht", 3, ["pv", "grid"]], ["gs", "Gerätestrom", 4, ["pv", "grid"]], ["ev", "Elektroauto & Wallbox", 8, ["pv", "grid"]], ["bt", "Batteriespeicher-Planung", 13, ["bat"]], ["sp", "Solar-Prognose", 16, ["pv"]], ["ef", "Hausfluss", 19, ["any"]]];
+  static N2_ES_MODULE = [["en", "Energie-Übersicht", 3, ["pv", "grid"]], ["gs", "Gerätestrom", 4, ["pv", "grid"]], ["ev", "Elektroauto & Wallbox", 8, ["pv", "grid"]], ["bt", "Batteriespeicher", 13, ["bat"]], ["sp", "Solar-Prognose", 16, ["pv"]], ["ef", "Hausfluss", 19, ["any"]]];
   static N2_ES_FEHLT = { pv: "Solar", grid: "Netz", bat: "Batterie", any: "eine Quelle" };
   _n2EsHat(d) {
     const E = this._enState(), g = this._enGrid(), bats = this._enBats();

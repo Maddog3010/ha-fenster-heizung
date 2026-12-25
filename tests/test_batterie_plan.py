@@ -92,3 +92,25 @@ def test_ausgelassene_stunden_bleiben_frei():
     weg = [T0 + 3600, T0 + 7200]
     p = P.planen({**E, "weg": weg})
     assert not [b for b in p["bloecke"] if b["s"] in weg] and all(not k["art"] for k in p["kurve"] if k["s"] in weg)
+
+
+def test_auto_laedt_akku_wartet():
+    E = ein([12, 12, 30, 30, 45, 45], soc=20, autohalt=True, auto=[{"s": T0, "e": T0 + 7200, "kwh": 22}])
+    p = P.planen(E)
+    assert [k["tut"] for k in p["kurve"][:2]] == ["auto", "auto"] and p["kurve"][0]["auto"] == 11
+    assert P.planen({**E, "autonetz": True})["phasen"][0]["art"] == "netz"                       # beides zugleich erlaubt
+    q = P.planen(ein([30] * 6, soc=60, auto=[{"s": T0, "e": T0 + 3600, "kwh": 5}]))              # ohne Sperre versorgt der Akku auch das Auto
+    assert q["kurve"][0]["tut"] == "entladen" and q["kurve"][0]["last"] > 5
+
+
+def test_auto_nimmt_die_sonne_zuerst():
+    k = dict(soc=30, pv=[3, 3, 3, 0, 0, 0], ladepv=1.2, autohalt=True)
+    a, b = P.planen(ein([30] * 6, **k)), P.planen(ein([30] * 6, auto=[{"s": T0, "e": T0 + 7200, "kwh": 4}], **k))
+    assert b["summe"]["sonne"] < a["summe"]["sonne"] and [x["tut"] for x in b["kurve"][:3]] == ["auto", "auto", "sonne"]
+
+
+def test_verbrauch_ohne_auto_und_nach_wochentag():
+    S = {f"2026-12-{d:02d}": {"18": [0, 0, 9.0 if d % 2 else 0.5]} for d in range(1, 21)}
+    assert P.verbrauch(S, "2026-12-21", ohne={(f"2026-12-{d:02d}", 18) for d in range(1, 21, 2)}) == {18: 0.5}
+    W = {f"2026-12-{d:02d}": {"9": [0, 0, 2.0 if d in (5, 6, 12, 13, 19, 20) else 1.0]} for d in range(1, 21)}
+    assert P.verbrauch(W, "2026-12-21", frei=True) == {9: 2.0} and P.verbrauch(W, "2026-12-21", frei=False) == {9: 1.0}

@@ -21,6 +21,7 @@ ARTEN: dict[str, tuple[str, str, bool]] = {
     "klima": ("Elektroheizer und Entfeuchter", "radiator", False),
     "plan": ("Vorschläge des Hausplans", "schedule", False),
     "auto": ("E-Auto und Wallbox", "car", False),
+    "akku": ("Batteriespeicher", "battery", False),
     "tarif": ("Strompreise", "price", False),
     "geraet": ("Gerät ist fertig", "washer", False),
     "muell": ("Müllabfuhr", "bin", False),

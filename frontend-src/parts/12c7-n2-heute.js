@@ -78,12 +78,12 @@
     if (!N) return `<div class="n2kz"><sw-kennzahl titel="Energie" symbol="energyMix" zustand="leer" hinweis="Noch keine aktuellen Werte von Solar, Netz und Akku." aktion="Ansehen" data-act="hzgo" data-k="en"></sw-kennzahl></div>`;
     const sp = (e) => { const v = this._hzHist(e); return v && v.length > 1 ? `<span slot="verlauf">${this._hzSpark(v, 120, 30)}</span>` : ""; };
     let soc = null; try { const s = E.soc || (this._pv && this._pv().soc_sensor); const st = s && this._hass.states[s]; soc = st && isFinite(parseFloat(st.state)) ? parseFloat(st.state) : null; } catch (_) { soc = null; }
-    const akku = N.bc > 50 ? `lädt ${kw(N.bc)} kW` : N.dis > 50 ? `gibt ${kw(N.dis)} kW ab` : "ruht";
+    const bt = this._btKurz ? this._btKurz() : "", akku = bt || (N.bc > 50 ? `lädt ${kw(N.bc)} kW` : N.dis > 50 ? `gibt ${kw(N.dis)} kW ab` : "ruht");
     const netz = N.exp > 0 ? ["−" + kw(N.exp), "Einspeisung", "gut"] : [kw(N.imp), N.imp > 0 ? "Bezug" : "ausgeglichen", N.imp > 0 ? "warnung" : "neutral"];
     return `<div class="n2kz">
       <sw-kennzahl titel="Solar jetzt" symbol="pvRoof" art="sonne" wert="${kw(N.pv)}" einheit="kW" tabindex="0" role="button" data-act="hzgo" data-k="en">${sp(E.ent && E.ent.pv)}</sw-kennzahl>
       <sw-kennzahl titel="Haus" symbol="house" art="info" wert="${kw(N.house)}" einheit="kW" unter="${N.house > 0 ? Math.round(Math.min(100, (N.pv2h + N.b2h) / N.house * 100)) : 100} % aus Solar und Akku" tabindex="0" role="button" data-act="hzgo" data-k="ef"></sw-kennzahl>
-      ${soc != null || (E.ent && E.ent.bat) ? `<sw-kennzahl titel="Akku" symbol="battery" art="gut" wert="${soc != null ? num(soc, 0) : "–"}" einheit="${soc != null ? "%" : ""}" unter="${akku}" tabindex="0" role="button" data-act="hzgo" data-k="${this._mdList().some((m) => m.id === "bt") ? "bt" : "en"}"></sw-kennzahl>` : ""}
+      ${soc != null || (E.ent && E.ent.bat) ? `<sw-kennzahl titel="Akku" symbol="battery" art="gut" wert="${soc != null ? num(soc, 0) : "–"}" einheit="${soc != null ? "%" : ""}" unter="${esc(akku)}" tabindex="0" role="button" data-act="hzgo" data-k="${this._mdList().some((m) => m.id === "bt") ? "bt" : "en"}"></sw-kennzahl>` : ""}
       <sw-kennzahl titel="Netz" symbol="grid" art="${netz[2]}" wert="${netz[0]}" einheit="kW" unter="${netz[1]}" tabindex="0" role="button" data-act="hzgo" data-k="en"></sw-kennzahl></div>`;
   }
   _n2HPlan(P, tag, list) {

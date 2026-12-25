@@ -23,7 +23,7 @@ KATALOG: dict[str, tuple[int, str, str]] = {
     "ga": (10, "Garten & Bewässerung", FREI),
     "sf": (11, "Rauch- & Sicherheitsmelder", FREI),
     "pl": (12, "Pool & Sauna", FREI),
-    "bt": (13, "Batteriespeicher-Planung", FREI),
+    "bt": (13, "Batteriespeicher", FREI),
     "dt": (14, "Dynamischer Stromtarif", FREI),
     "wa": (15, "Wartung & Erinnerungen", FREI),
     "sp": (16, "Solar-Prognose", FREI),

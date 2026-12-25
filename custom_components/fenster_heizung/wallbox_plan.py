@@ -172,6 +172,35 @@ def nach_hausplan(slots: list[dict[str, Any]], R: dict[str, Any], zeiten: list[t
     return {**R, "sel": sel, "left": max(0.0, left), "plan": _cost(slots, sel)}
 
 
+def lade_vorschau(slots: list[dict[str, Any]], now: datetime, o: dict[str, Any], art: str, rest: float, bis: datetime | None = None) -> dict[int, float]:
+    """Wann lädt das angesteckte Auto ohne Ladeplan? {Slot: kWh}. art: pv (nur Überschuss), minpv (Überschuss, Rest aus dem Netz), now (voll)."""
+    sel: dict[int, float] = {}
+    for i, s in enumerate(slots):
+        ende = s["t"] + timedelta(hours=s["h"])
+        if ende <= now or (bis is not None and s["t"] >= bis) or rest <= 0.05:
+            continue
+        h = (min(ende, bis or ende) - max(s["t"], now)).total_seconds() / 3600
+        teuer = art != "now" and o.get("lock") is not None and s["price"] is not None and s["price"] > o["lock"]
+        kw = float(o["pmax"]) if art == "now" else min(float(o["pmax"]), s["pv"]) if s["pv"] >= o["minkw"] else o["minkw"] if art == "minpv" and not teuer else 0.0
+        e = min(kw * h, rest)
+        if e > 0.02:
+            sel[i] = e
+            rest -= e
+    return sel
+
+
+def fenster_aus(slots: list[dict[str, Any]], sel: dict[int, float], now: datetime) -> list[dict[str, float]]:
+    """{Slot: kWh} → zusammenhängende Ladezeiten [{"s", "e", "kwh"}] in Zeitstempeln."""
+    out: list[dict[str, float]] = []
+    for i in sorted(sel):
+        a, e = slots[i]["t"].timestamp(), slots[i]["t"].timestamp() + slots[i]["h"] * 3600
+        if out and out[-1]["e"] == a:
+            out[-1]["e"], out[-1]["kwh"] = e, out[-1]["kwh"] + sel[i]
+        else:
+            out.append({"s": max(a, now.timestamp()), "e": e, "kwh": sel[i]})
+    return [{**x, "kwh": round(x["kwh"], 2)} for x in out]
+
+
 def plan_mode(slots: list[dict[str, Any]], R: dict[str, Any], now: datetime, o: dict[str, Any]) -> dict[str, Any]:
     """Was soll die Wallbox jetzt tun? Rückgabe: mode (now/pv/None = pausieren), state, reason."""
     if R["need"] <= 0.05:

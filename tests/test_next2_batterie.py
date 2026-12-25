@@ -23,7 +23,7 @@ GER = {"name": "Hyper 2000", "sicherung": "group800", "status": 10, "soc": 64, "
 def stand(an=True, pruef=None, **k):
     P = L.pruefen(lage(**(pruef or {})))
     return {"cfg": L.sauber({"steuern": an}), "an": an, "bereit": L.bereit(P), "pruefung": P, "moeglich": L.mit_plan(L.moeglich(ALLE)), "weg": 0, "netz": None, "pause": None, "fehler": "", "ist": "auto", "aus": False, "treiber": {"id": "zendure", "name": "Zendure", "steller": "Der Zendure Manager", "zendure": True},
-            "soll": "auto", "grund": "wahl", "soc": 64, "plan": None, "plan_fehlt": [], "plan_aus": None, "geraete": [GER], "p1": {"ent": "sensor.netzleistung_zendure", "w": 35}, "wallbox": True, **k}
+            "soll": "auto", "grund": "wahl", "soc": 64, "plan": None, "plan_fehlt": [], "plan_aus": None, "geraete": [GER], "p1": {"ent": "sensor.netzleistung_zendure", "w": 35}, "wallbox": True, "auto": None, "an_wen": ["notify.mobile_app_iphone"], **k}
 
 
 MOCK = """(A) => { const [S, FEHLER] = A || [VORGABE, ""]; window.__bt = []; const mk = window.__mkHass; window.__mkHass = (s) => { const h = mk(s), alt = h.callWS;
@@ -118,7 +118,7 @@ def test_einstellungen_blatt(seite):
     _klick(pg, 'sw-blatt.n2btb [data-act="n2btsp"]')
     pg.evaluate("() => { const s = el.shadowRoot.querySelector('sw-blatt.n2btb [data-btf=netz_ziel]'); s.value = '90'; s.dispatchEvent(new Event('change', { bubbles: true })); }")
     _klick(pg, 'sw-blatt.n2btb [data-act="n2btsave"]')
-    assert _acts(pg) == [["einstellen", {"auto_sperre": False, "netz_w": 800, "netz_ziel": 90, "treiber": "zendure", "eigen": {"name": "", "arten": {}}, "preis": {"vorteil": 5, "wirk": 80, "raus_w": 3000}}]]
+    assert _acts(pg) == [["einstellen", {"auto_sperre": False, "auto_netz": False, "melden": {"an": True, "fertig": False, "to": []}, "netz_w": 800, "netz_ziel": 90, "treiber": "zendure", "eigen": {"name": "", "arten": {}}, "preis": {"vorteil": 5, "wirk": 80, "raus_w": 3000}}]]
     assert not pg.evaluate("() => el.shadowRoot.querySelector('sw-blatt.n2btb').offen")
 
 
@@ -196,8 +196,12 @@ def test_zeitleiste_als_vorschau(seite, g):
     S = plan()
     assert {"sonne", "netz", "halten", "entladen"} <= {x["art"] for x in S["plan"]["phasen"]}
     pg = seite(S, g)
-    n, k = len(S["plan"]["phasen"]), len(S["plan"]["kurve"])
-    assert len(_t(pg, "#main .btzr.band > span")) == n and len(_t(pg, "#main .btzr.ct > span")) == k and len(_t(pg, "#main .btjn")) == 2
+    Z = [x["art"] if x["art"] in ("sonne", "netz", "entladen") else "wartet" for x in S["plan"]["phasen"]]
+    n, k = sum(a != b for a, b in zip([None, *Z], Z)), len(S["plan"]["kurve"])                      # gleiche Zustände hintereinander sind ein Abschnitt
+    assert len(_t(pg, "#main .btzr.band > span")) == n and len(_t(pg, "#main .btzr.ct > button")) == k and len(_t(pg, "#main .btjn")) == 2
+    assert [x.lstrip("€") for x in _t(pg, "#main .btzk b")] == ["Was tut der Akku?", "Was kostet Strom?", "Wie voll ist der Akku?"] and "versorgt er das Haus morgen ab" in _t(pg, "#main .btkern")[0]
+    _klick(pg, "#main .btzr.ct > button:nth-of-type(10)")
+    assert "18 bis 19 Uhr" in _t(pg, "#main .btzi")[0] and "44,0 ct" in _t(pg, "#main .btzi")[0]
     assert "Vorschau" in _t(pg, "#main .btpl .pnh")[0] and "Vorteil gegen Automatik" in _t(pg, "#main .btpl")[0] and not _t(pg, '#main [data-act="n2btweg"]')
     assert pg.evaluate("() => { const n = el.shadowRoot.querySelector('.btpl'); return n.scrollWidth <= n.clientWidth + 2; }")
     _klick(pg, "#main .btein")
@@ -266,7 +270,7 @@ def test_verlauf_wird_geholt_und_leer(seite):
 
 
 @pytest.mark.parametrize("g", ["fire", "ipad"])
-@pytest.mark.parametrize(("t", "sel"), [("now", ".tm2bt .btm"), ("plan", ".tm2bt [data-tm2ch=btpl] svg"), ("hist", ".tm2bt [data-tm2ch=bthi] svg")])
+@pytest.mark.parametrize(("t", "sel"), [("now", ".tm2bt .btm"), ("plan", ".tm2bt .btzr.soc svg"), ("hist", ".tm2bt [data-tm2ch=bthi] svg")])
 def test_tablet_modus(seite, g, t, sel):
     pg = seite(plan(), g)
     pg.evaluate(SETZE_V, verlauf())
@@ -326,3 +330,69 @@ def test_blatt_nennt_den_speicher_aus_dem_haus(seite, E, w, soll):
     pg.wait_for_timeout(300)
     z = [x for x in _t(pg, "sw-blatt.n2btb .n2hw") if x.startswith("Batterie")]
     assert len(z) == 1 and soll in z[0], z
+
+
+def auto_plan(modus="plan", **k):
+    t0 = 1797667200 // 3600 * 3600
+    F = [{"s": t0 + 17 * 3600, "e": t0 + 20 * 3600, "kwh": 27.0}]
+    return plan(modus, ein={"auto": F, "autohalt": True}, auto={"steckt": True, "laedt": False, "name": "ID.4", "art": "plan", "fenster": F, "abfahrt": t0 + 22 * 3600, "ziel": 80, "geschaetzt": False}, **k)
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_auto_in_der_zeitleiste(seite, g):
+    S = auto_plan()
+    assert any(x["art"] == "auto" for x in S["plan"]["phasen"])
+    pg = seite(S, g)
+    x = _t(pg, "#main .btau")[0]
+    assert "ID.4 ist angesteckt" in x and "27 kWh nach Ladeplan" in x and "Abfahrt" in x and "plant darum herum" in x
+    assert len(_t(pg, "#main .btzr.auto > span")) == 1 and "Auto lädt" in _t(pg, "#main .btzr.auto")[0]
+    assert pg.evaluate("() => { const n = el.shadowRoot.querySelector('.btpl'); return n.scrollWidth <= n.clientWidth + 2; }")
+
+
+def test_auto_ohne_ladung(seite):
+    A = {"steckt": True, "laedt": False, "name": "ID.4", "art": "off", "fenster": [], "abfahrt": None, "ziel": None, "geschaetzt": False}
+    for art, t in (("off", "steht auf Aus"), ("fertig", "fertig geladen"), ("pv", "nicht genug Sonne")):
+        pg = seite(plan("plan", auto={**A, "art": art}))
+        assert t in _t(pg, "#main .btau")[0] and not _t(pg, "#main .btzr.auto")
+
+
+def test_meldungen_einstellen(seite):
+    pg = seite(stand())
+    pg.evaluate("() => { el._hass.services = { ...(el._hass.services || {}), notify: { mobile_app_iphone: {}, mobile_app_ipad: {} } }; el._act('btxopen', document.createElement('button')); }")
+    pg.wait_for_timeout(300)
+    assert any("wie im Hausplan" in x for x in _t(pg, "sw-blatt.n2btb .kz small"))
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btml"][data-k="fertig"]')
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btmt"][data-k="notify.mobile_app_ipad"]')
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btan"]')
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btsave"]')
+    d = _acts(pg)[0][1]
+    assert d["melden"] == {"an": True, "fertig": True, "to": ["notify.mobile_app_ipad"]} and d["auto_netz"] is True
+
+
+def test_startseite_nennt_den_naechsten_schritt(seite):
+    pg = seite(plan("plan"))
+    k = pg.evaluate("() => el._btKurz()")
+    assert k.startswith("Wartet bis") and "dann Sonne laden" in k
+    pg = seite(stand())
+    assert pg.evaluate("() => el._btKurz()") == ""
+
+
+def test_zeitleiste_ohne_etwas_zu_tun(seite):
+    """Gleiche Preise, leerer Akku, keine Sonne: ein Satz erklärt es, statt graue Flächen zu zeigen."""
+    t0 = 1797667200 // 3600 * 3600
+    q = P.planen({"jetzt": t0 + 600, "preise": [(t0 + i * 3600, 34 + i % 3 * .5) for i in range(15)], "pv": {}, "last": {}, "uhr": lambda t: 0, "soc": 15, "cap": 5.76, "min": 15, "ziel": 80, "lade": 1.2, "raus": .8, "wirk": .8, "vorteil": 5})
+    pg = seite(stand(soc=15, plan={"t": t0, "fest": False, "sonne": True, "gelernt": True, **q}))
+    x = _t(pg, "#main .btkern")[0]
+    assert "nichts zu tun" in x and "Akku ist leer" in x and "34 bis 35 ct" in x and "Preise für morgen" in x
+    assert [x.lstrip("€") for x in _t(pg, "#main .btzk b")] == ["Was kostet Strom?"]
+
+
+@pytest.mark.parametrize(("w", "h"), [(800, 1280), (1024, 600), (1024, 768), (1920, 1080)])
+def test_tablet_zeitleiste_passt_ohne_abschneiden(seite, w, h):
+    pg = seite(auto_plan(), "fire")
+    pg.set_viewport_size({"width": w, "height": h})
+    pg.evaluate("() => { el._tmOn = () => true; el._tmView = 'bt'; el._tm2Tab = () => 'plan'; el._render(); }")
+    pg.wait_for_timeout(400)
+    r = pg.evaluate("() => ['.tm2bt', '.tm2bt .btpl', '.tm2bt .btzt'].map((q) => { const n = el.shadowRoot.querySelector(q); return n.scrollHeight - n.clientHeight; })")
+    assert max(r) <= 2, r
+    assert pg.evaluate("() => el.shadowRoot.querySelector('.tm2bt .btzr.soc').clientHeight") >= 24

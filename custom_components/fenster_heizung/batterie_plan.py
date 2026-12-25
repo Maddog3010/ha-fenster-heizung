@@ -7,6 +7,7 @@ Verluste und ein Mindestvorteil je kWh sind eingerechnet. Was am Ende übrig ble
 """
 from __future__ import annotations
 
+from datetime import date
 from statistics import median
 from typing import Any
 
@@ -36,12 +37,17 @@ def stundenpreise(reihe: list[dict[str, Any]], jetzt: float) -> list[tuple[int, 
     return out
 
 
-def verbrauch(stunden: dict[str, Any], heute: str, tage: int = 21) -> dict[int, float]:
-    """Üblicher Verbrauch je Uhrzeit in kWh (Median der letzten Wochen) aus dem Energiebuch: {Tag: {Stunde: [pv, bat, net, …]}}."""
+def verbrauch(stunden: dict[str, Any], heute: str, tage: int = 21, ohne: set[tuple[str, int]] | None = None, frei: bool | None = None) -> dict[int, float]:
+    """Üblicher Verbrauch je Uhrzeit in kWh (Median der letzten Wochen) aus dem Energiebuch: {Tag: {Stunde: [pv, bat, net, …]}}.
+    ohne = Stunden, in denen das Auto geladen hat. frei: nur Wochenenden (True) oder nur Werktage (False)."""
     je: dict[int, list[float]] = {}
     for tag in sorted((d for d in stunden if d < heute), reverse=True)[:tage]:
+        if frei is not None and (date.fromisoformat(tag).weekday() > 4) != frei:
+            continue
         for h, v in stunden[tag].items():
             try:
+                if ohne and (tag, int(h)) in ohne:
+                    continue
                 w = sum(float(x) for x in v[:3])
                 if w > 0.01:
                     je.setdefault(int(h), []).append(w)
@@ -56,11 +62,12 @@ def _lauf(H: list[dict[str, float]], o: dict[str, float], art: list[str]) -> dic
     stand, geladen, frei, sonne, raus = [], [], [], [], []
     for h, a in zip(H, art, strict=True):
         bed, lad, so = h["last"] - h["pv"], 0.0, 0.0
-        aus = max(0.0, min(bed, o["raus"] * h["teil"], E - o["emin"]))    # was der Akku liefern könnte
+        zeit = h["teil"] * (1 - h["av"])    # solange das Auto lädt, hält der Akku
+        aus = max(0.0, min(bed * (1 - h["av"]), o["raus"] * zeit, E - o["emin"]))    # was der Akku liefern könnte
         if a == "netz":
-            lad = max(0.0, min(o["lade"] * h["teil"], (o["eziel"] - E) / o["wirk"]))
+            lad = max(0.0, min(o["lade"] * (h["teil"] if o["autonetz"] else zeit), (o["eziel"] - E) / o["wirk"]))
         if bed < 0 and lad == 0 and (a != "halten" or o["pvhalt"]):
-            so = max(0.0, min(-bed, o["ladepv"] * h["teil"], (o["cap"] - E) / o["wirk"]))
+            so = max(0.0, min(-bed - h["auto"], -bed * (1 - h["av"]), o["ladepv"] * zeit, (o["cap"] - E) / o["wirk"]))
             E += so * o["wirk"]
         if a == "":
             E -= aus
@@ -77,11 +84,11 @@ def _lauf(H: list[dict[str, float]], o: dict[str, float], art: list[str]) -> dic
 
 
 def _taten(H: list[dict[str, float]], r: dict[str, Any], art: list[str]) -> list[str]:
-    """Was der Speicher in jeder Stunde tut: netz | sonne | halten | entladen | ruht."""
+    """Was der Speicher in jeder Stunde tut: netz | auto (das Auto lädt, der Akku hält) | sonne | halten | entladen | ruht."""
     out = []
     for i, h in enumerate(H):
         g = 0.03 * h["teil"]
-        out.append("netz" if r["geladen"][i] > g else "sonne" if r["sonne"][i] > g else "halten" if art[i] == "halten" and r["frei"][i] > g else "entladen" if r["raus"][i] > g else "ruht")
+        out.append("netz" if r["geladen"][i] > g else "auto" if h["av"] >= 0.5 else "sonne" if r["sonne"][i] > g else "halten" if art[i] == "halten" and r["frei"][i] > g else "entladen" if r["raus"][i] > g else "ruht")
     return out
 
 
@@ -107,15 +114,24 @@ def _phasen(H: list[dict[str, float]], T: list[str], r: dict[str, Any], cap: flo
 
 def planen(ein: dict[str, Any]) -> dict[str, Any]:
     """ein: jetzt, preise [(Stunde, ct)], pv {Stunde: kWh}, last {Uhrzeit: kWh}, uhr (Zeitstempel → Uhrzeit), soc, cap, min, ziel (%), lade, raus (kW), wirk (0–1), vorteil (ct).
-    Freiwillig: ladepv (kW), pvhalt (Überschuss lädt beim Halten weiter), weg (Stunden, in denen der Plan nicht eingreifen soll)."""
+    Freiwillig: ladepv (kW), pvhalt (Überschuss lädt beim Halten weiter), weg (Stunden, in denen der Plan nicht eingreifen soll),
+    auto [{"s", "e", "kwh"}] = Ladezeiten des Autos, autohalt (der Akku hält so lange), autonetz (Netzladen läuft trotzdem)."""
     P = ein["preise"]
     H = []
     for i, (s, ct) in enumerate(P):
         teil = max(0.02, (s + 3600 - ein["jetzt"]) / 3600) if i == 0 else 1.0
         H.append({"s": s, "ct": ct, "teil": teil, "pv": (ein.get("pv") or {}).get(s, 0.0) * PV_SICHER * teil, "last": (ein.get("last") or {}).get(ein["uhr"](s), LAST_KW) * teil})
+    for h in H:
+        x = [(min(f["e"], h["s"] + 3600) - max(f["s"], h["s"], ein["jetzt"]), f) for f in ein.get("auto") or []]
+        kwh = sum(d / max(1, f["e"] - max(f["s"], ein["jetzt"])) * f["kwh"] for d, f in x if d > 0)
+        halt = bool(ein.get("autohalt"))
+        h["auto"], h["wb"] = (kwh if halt else 0.0), kwh
+        h["av"] = min(1.0, sum(d for d, _ in x if d > 0) / 3600 / h["teil"]) if halt else 0.0
+        if not halt:
+            h["last"] += kwh    # ohne Sperre versorgt der Akku auch das Auto
     cap = float(ein["cap"])
     o = {"cap": cap, "e0": cap * ein["soc"] / 100, "emin": min(cap * ein["soc"] / 100, cap * ein["min"] / 100), "eziel": cap * ein["ziel"] / 100, "lade": ein["lade"], "raus": ein["raus"],
-         "wirk": ein["wirk"], "ladepv": ein.get("ladepv") or ein["lade"], "pvhalt": bool(ein.get("pvhalt")), "rest": min(ct for _, ct in P)}
+         "wirk": ein["wirk"], "ladepv": ein.get("ladepv") or ein["lade"], "pvhalt": bool(ein.get("pvhalt")), "autonetz": bool(ein.get("autonetz")), "rest": min(ct for _, ct in P)}
     weg, art = set(ein.get("weg") or ()), [""] * len(H)
     ohne = jetzt = _lauf(H, o, art)
     for _ in range(2 * len(H)):
@@ -152,6 +168,6 @@ def planen(ein: dict[str, Any]) -> dict[str, Any]:
         t = max(sp, key=lambda h: h["ct"]) if sp else teuer
         b.update(kwh=round(b["kwh"], 2), ct=round(b["ct"], 1), soc=round(b["soc"]), spaeter={"s": t["s"], "ct": round(t["ct"], 1)})
     return {"bloecke": B, "spart": round(max(0.0, ohne["kosten"] - jetzt["kosten"]) / 100, 2),
-            "kurve": [{"s": h["s"], "ct": round(h["ct"], 1), "soc": round(e / cap * 100), "ohne": round(x / cap * 100), "art": a, "tut": t, "pv": round(h["pv"] / h["teil"], 2), "last": round(h["last"] / h["teil"], 2)}
+            "kurve": [{"s": h["s"], "ct": round(h["ct"], 1), "soc": round(e / cap * 100), "ohne": round(x / cap * 100), "art": a, "tut": t, "pv": round(h["pv"] / h["teil"], 2), "last": round(h["last"] / h["teil"], 2), "auto": round(h["wb"], 2)}
                       for h, e, x, a, t in zip(H, jetzt["stand"], ohne["stand"], art, T, strict=True)],
             "phasen": _phasen(H, T, jetzt, cap), "summe": {k: round(sum(jetzt[q]), 1) for k, q in (("sonne", "sonne"), ("netz", "geladen"), ("raus", "raus"))}}

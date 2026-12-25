@@ -27,6 +27,7 @@ from .batterie_verlauf import Verlauf, aufteilen
 from .const import DOMAIN
 from .kern.abo_logic import signal
 from .kern.protokoll import protokoll, rueckweg
+from .melden import empfaenger, senden
 from .wallbox_calc import CAR_CHARGING
 
 _LOGGER = logging.getLogger(__name__)
@@ -35,6 +36,8 @@ PRUEF_S = 75           # so lange hat der Speicher Zeit, einen Befehl zu zeigen
 AUTO_NACH_S = 180      # das Auto macht oft kurze Pausen
 FREMD_MAX, FREMD_S = 3, 1800
 PLAN_S = 900
+LADE_S = 300           # so lange darf beim Netzladen nichts ankommen
+STILL_S = 600          # so lange darf der Speicher fehlen, bevor es eine Meldung gibt
 
 
 def wege(b: BatterieManager) -> tuple[Any, Any]:
@@ -80,6 +83,12 @@ class BatterieManager:
         self.weg: list[int] = []                     # Stunden, in denen der Plan nicht eingreifen soll
         self.plan_aus = 0.0                          # bis dahin greift der Plan nicht ein (zurückgenommen oder etwas ging schief)
         self._haelt_bis = 0.0
+        self.auto: dict[str, Any] | None = None      # was das Auto vorhat (Modul 8)
+        self._auto_key: Any = None
+        self._lade_seit = 0.0                        # seit wann beim Netzladen nichts ankommt
+        self._lade_neu = False                       # schon ein zweiter Versuch?
+        self._still_seit = 0.0
+        self._gemeldet: set[str] = set()
         self._haelt_art = ""                         # „pv“ (Überschuss lädt weiter) oder „halten“
 
     # ---- Start, Stopp, Speichern
@@ -186,6 +195,55 @@ class BatterieManager:
         except Exception:  # noqa: BLE001
             return None
 
+    # ---- Meldungen aufs Handy
+    def _an_wen(self) -> list[str]:
+        if to := self.cfg["melden"]["to"]:
+            return to
+        for f in (lambda: self._mgr("kern").hausplan.cfg["push"]["to"], lambda: self._mgr("wallbox").cfg["notify"]["to"]):
+            try:
+                if to := f():
+                    return list(to)
+            except Exception:  # noqa: BLE001 - dieses Modul ist nicht eingerichtet
+                continue
+        return []
+
+    async def _push(self, k: str, titel: str, text: str, stoerung: bool = True) -> None:
+        """Eine Störung meldet sich einmal, bis sie vorbei ist (`_wieder_gut`)."""
+        if k in self._gemeldet or not self.cfg["melden"]["an" if stoerung else "fertig"]:
+            return
+        if stoerung:
+            self._gemeldet.add(k)
+        for svc in empfaenger(self.hass, "akku", self._an_wen()):
+            if not self.hass.services.has_service(*svc.split(".", 1)):
+                continue
+            try:
+                await senden(self.hass, svc, {"title": titel, "message": text}, "akku")
+            except Exception as err:  # noqa: BLE001 - nie die Steuerung stören
+                _LOGGER.debug("Meldung über %s: %s", svc, err)
+
+    def _wieder_gut(self, *k: str) -> None:
+        self._gemeldet -= set(k)
+
+    # ---- Auto (Modul 8)
+    async def _auto_holen(self) -> None:
+        """Angesteckt, abgesteckt oder anders geplant: Die Zeitleiste wird sofort neu gerechnet."""
+        w, a = self._mgr("wallbox"), None
+        try:
+            a = await w.vorschau() if w is not None else None
+        except Exception:  # noqa: BLE001 - ohne Modul 8 plant die Zeitleiste ohne Auto
+            _LOGGER.debug("Batterie: Ladeplan des Autos nicht lesbar", exc_info=True)
+        steckt = bool(a and a["steckt"])
+        key = (a["name"], a["art"], a["abfahrt"], a["ziel"], tuple((round(f["e"] / 900), round(f["kwh"])) for f in a["fenster"])) if steckt else None
+        vorher, self.auto = bool(self.auto and self.auto["steckt"]), a
+        if key != self._auto_key:
+            self._auto_key, self._plan_ts = key, 0.0
+            if steckt != vorher and self._an() and self.cfg["modus"] == "plan":
+                F = [f for f in a["fenster"] if f["e"] > time.time()] if steckt else []
+                uhr = lambda t: dt_util.as_local(dt_util.utc_from_timestamp(t)).strftime("%-H:%M")  # noqa: E731
+                protokoll(self.hass, "bt", "auto_plan", "Zeitleiste neu gerechnet", f"{a['name']} angesteckt" if steckt else "das Auto ist abgesteckt", g="auto",
+                          satz=(f"{a['name']} ist angesteckt und lädt voraussichtlich ab {uhr(F[0]['s'])} Uhr {sum(f['kwh'] for f in F):.0f} kWh. Der Akku plant darum herum." if F
+                                else f"{a['name']} ist angesteckt, Modul 8 hat aber keine Ladung vor." if steckt else "Das Auto ist abgesteckt. Der Akku plant wieder ohne es."))
+
     # ---- Spar-Automatik: Zeitleiste rechnen und umsetzen
     @staticmethod
     def _tagesende() -> float:
@@ -221,14 +279,25 @@ class BatterieManager:
             for r in q("solar.stunden", tag) or []:
                 pv[int((d0 + timedelta(days=tag)).replace(hour=int(r["h"])).timestamp())] = float(r["kwh"])
         eb = self._mgr("ebuch")
-        last = P.verbrauch(getattr(eb, "hours", None) or {}, d0.date().isoformat())
+        std, heute, w = getattr(eb, "hours", None) or {}, d0.date().isoformat(), self._mgr("wallbox")
+        try:
+            wb = w.lade_stunden() if w is not None else set()
+        except Exception:  # noqa: BLE001
+            wb = set()
+        alle, werk, frei = (P.verbrauch(std, heute, ohne=wb, frei=f) for f in (None, False, True))   # ohne die Stunden, in denen das Auto lud
+        last = {}
+        for s, _ in preise:
+            t = dt_util.as_local(dt_util.utc_from_timestamp(s))
+            if (v := (frei if t.weekday() > 4 else werk).get(t.hour, alle.get(t.hour))) is not None:
+                last[s] = v
         self.weg = [s for s in self.weg if s + 3600 > jetzt]
         kann = self.tr.moeglich()
-        self.plan = {"t": jetzt, "fest": fest, "sonne": bool(pv), "gelernt": len(last) >= 20, **P.planen({
-            "jetzt": jetzt, "preise": preise, "pv": pv, "last": last, "uhr": lambda t: dt_util.as_local(dt_util.utc_from_timestamp(t)).hour,
+        self.plan = {"t": jetzt, "fest": fest, "sonne": bool(pv), "gelernt": len(alle) >= 20, **P.planen({
+            "jetzt": jetzt, "preise": preise, "pv": pv, "last": last, "uhr": lambda t: t,
             "soc": max(0.0, min(100.0, soc)), "cap": d["cap"], "min": d["min"] if d["min"] is not None else 10, "ziel": self.cfg["netz_ziel"],
             "lade": self.cfg["netz_w"] / 1000, "raus": d["raus"] or 0.8, "wirk": c["wirk"] / 100, "vorteil": c["vorteil"],
-            "ladepv": max(1.2, self.cfg["netz_w"] / 1000), "pvhalt": "pv" in kann, "weg": self.weg})}
+            "ladepv": max(1.2, self.cfg["netz_w"] / 1000), "pvhalt": "pv" in kann, "weg": self.weg,
+            "auto": (self.auto or {}).get("fenster") or [], "autohalt": self.cfg["auto_sperre"] and "halten" in kann, "autonetz": self.cfg["auto_netz"]})}
         self._plan_ts = jetzt
 
     def plan_steuert(self) -> bool:
@@ -350,12 +419,15 @@ class BatterieManager:
         self.netz = None
         if fehler:
             self.fehler, self._fart = fehler, "netz"
+            await self._push("netz", "Netzladen abgebrochen", fehler)
+            self._wieder_gut("netz")   # beim nächsten Versuch wieder melden
             self.plan_aus = self._tagesende()   # nicht gleich wieder versuchen
         await self._rueckfall()
         self._speichern()
 
     async def _schritt(self) -> None:
         self._finden()
+        await self._auto_holen()
         if self._modul_an() and (not (self.netz and self.netz.get("plan")) or not self._plan_ts):   # während der Plan lädt, bleibt er stehen
             try:
                 self._planen(self.tr.lage()["soc"])
@@ -383,14 +455,20 @@ class BatterieManager:
         if warum := L.netz_ende(self.netz, jetzt, lage["soc"], lage["p1"].get("alt")):
             await self._netz_aus()
             protokoll(self.hass, "bt", "netz_ende", "Netzladen beendet", warum, g="netz", satz=f"{warum}. Es gilt wieder: {L.NAMEN[self.cfg['modus']]}.")
+            await self._push("fertig", "Netzladen beendet", f"{warum}. Der Akku steht bei {round(lage['soc'])} %." if lage["soc"] is not None else f"{warum}.", stoerung=False)
         pr = self.tr.pruefen(lage)
         if not L.bereit(pr):
             self._schlecht += 1
             if self._schlecht >= 4 and self.netz:   # nie blind weiter aus dem Netz laden
                 f = next(x for x in pr if x["art"] == "fehler")
                 await self._netz_aus(f"Netzladen wurde gestoppt. {f['t']}: {f['u']}")
+            self._still_seit = self._still_seit or jetzt
+            if jetzt - self._still_seit >= STILL_S:
+                f = next(x for x in pr if x["art"] == "fehler")
+                await self._push("still", "Batteriespeicher wird nicht gesteuert", f"{f['t']}: {f['u']}")
             return
-        self._schlecht = 0
+        self._schlecht, self._still_seit = 0, 0.0
+        self._wieder_gut("still")
         haelt = self._nach_plan(lage["soc"])
         modus, grund = L.entscheiden(self.cfg, self.netz, jetzt, lage["soc"], laedt, self._sperre_aus, haelt)
         soll = self.tr.soll(modus, (self.netz or {}).get("w", 0))
@@ -403,6 +481,34 @@ class BatterieManager:
         await self._stellen(modus, soll, jetzt)
         if modus == "netz" and self.tr.entlaedt() and jetzt - self._geschickt > 2 * PRUEF_S and self._soll == soll:   # falsches Vorzeichen
             await self._netz_aus("Beim Netzladen hat der Speicher entladen. Netzladen wurde gestoppt.")
+        elif modus == "netz":
+            await self._laedt_wirklich(lage, jetzt)
+        else:
+            self._lade_seit = 0.0
+        if self._fart == "befehl" and self._versuche >= 2:
+            await self._push("befehl", "Batteriespeicher folgt nicht", self.fehler)
+        elif not self._fart:
+            self._wieder_gut("befehl")
+
+    async def _laedt_wirklich(self, lage: dict[str, Any], jetzt: float) -> None:
+        """Netzladen ist befohlen: Kommt auch Strom an? Einmal neu versuchen, dann stoppen und melden."""
+        w = [g["laden"] for g in lage["geraete"] if g.get("laden") is not None]
+        if not self.netz or not self._soll or not self.steht(self._soll) or not L.laedt_zu_wenig(sum(w) if w else None, self.netz["w"], lage["soc"], self.netz["ziel"]):
+            self._lade_seit = 0.0
+            if w and self._soll and self.steht(self._soll):
+                self._lade_neu = False
+            return
+        self._lade_seit = self._lade_seit or jetzt
+        if jetzt - self._lade_seit < LADE_S:
+            return
+        self._lade_seit = 0.0
+        if not self._lade_neu:
+            self._lade_neu = True
+            await self._rueckfall()
+            self._nochmal = True
+            return
+        self._lade_neu = False
+        await self._netz_aus(f"Beim Netzladen kam fast nichts im Akku an ({round(sum(w))} statt {self.netz['w']} W). Netzladen wurde gestoppt.")
 
     def _erklaeren(self, grund: str) -> None:
         if grund == self._grund:
@@ -485,6 +591,7 @@ class BatterieManager:
     def _pausieren(self, text: str) -> None:
         self.pause, self.netz, self._soll, self._skripte, self._grund = {"t": time.time(), "text": text}, None, None, None, ""
         self._speichern()
+        self.hass.async_create_task(self._push("pause", "Speicher-Steuerung pausiert", f"{text} Modul 13 schaltet nichts, bis du es wieder übernehmen lässt."))
         protokoll(self.hass, "bt", "pause", "Steuerung pausiert", "von außen umgestellt", g="pause", satz=f"{text} Modul 13 schaltet nichts, bis du es wieder übernehmen lässt.")
 
     async def _zurueck(self, e: dict[str, Any]) -> tuple[str, float | None]:
@@ -511,7 +618,7 @@ class BatterieManager:
 
     # ---- Bedienen
     async def _einstellen(self, d: dict[str, Any]) -> None:
-        neu = L.sauber({**self.cfg, **{k: v for k, v in d.items() if k in ("auto_sperre", "netz_w", "netz_ziel", "treiber", "eigen", "preis")}})
+        neu = L.sauber({**self.cfg, **{k: v for k, v in d.items() if k in ("auto_sperre", "auto_netz", "melden", "netz_w", "netz_ziel", "treiber", "eigen", "preis")}})
         if neu["treiber"] != self.cfg["treiber"] or (neu["treiber"] == "eigen" and neu["eigen"] != self.cfg["eigen"]):
             # Anderer Speicher oder andere Befehle: erst den alten sauber zurückstellen, dann muss man neu einschalten
             if self._an() and not self.pause:
@@ -536,8 +643,10 @@ class BatterieManager:
             self.cfg["steuern"], self.fehler, self._soll = d.get("an") is True, "", None
             if d.get("an") is True:
                 self.pause, self._fremd = None, []
+                self._wieder_gut("pause", "still")
         elif act == "weiter":
             self.pause, self._fremd, self.fehler, self._soll = None, [], "", None
+            self._wieder_gut("pause")
         elif not self._an():
             raise ValueError("Schalte zuerst die Steuerung ein")
         elif self.pause:
@@ -587,4 +696,4 @@ class BatterieManager:
                 "geraete": lage["geraete"], "p1": {"ent": p1["ent"], "w": round(p1["w"]) if p1.get("w") is not None else None},
                 "plan": self.plan, "plan_fehlt": self.plan_fehlt, "plan_aus": self.plan_aus if self.plan_aus > time.time() else None, "weg": len([s for s in self.weg if s + 3600 > time.time()]),
                 "treiber": {"id": self.tr.id, "name": self.tr.name, "steller": self.tr.steller, "zendure": bool(self._zendure.ziele())},
-                "wallbox": bool(w is not None and w.cfg.get("enabled"))}
+                "wallbox": bool(w is not None and w.cfg.get("enabled")), "auto": self.auto if self.auto and self.auto["steckt"] else None, "an_wen": self._an_wen()}

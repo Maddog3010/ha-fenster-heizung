@@ -32,7 +32,7 @@ from .wallbox_calc import (
 STALE_S = 180  # B6: so alt darf der Netz-Sensor sein, sonst wird nicht mehr erhöht
 from .wallbox_plan import (
     add_energy, add_km, add_temp, build_slots, odo_history, odo_manual, clean_stats, close_session, day_ok, deadline, einmal_gueltig, est_add, est_set, nach_hausplan, plan_calc, plan_mode, prices_from_attr, prune, pv_from_wh, session_edit, session_tick, assign_unknown,
-    stats_view, import_plan, import_apply, UNKNOWN, sessions_bulk, sessions_clear, reconcile_days,
+    stats_view, import_plan, import_apply, UNKNOWN, sessions_bulk, sessions_clear, reconcile_days, fenster_aus, lade_vorschau,
 )
 
 EVENT_DONE = "fenster_heizung_ladung_beendet"
@@ -1352,6 +1352,57 @@ class WallboxManager:
         if zeiten:
             R = nach_hausplan(slots, R, zeiten, o)   # next2 N10: der Hausplan gibt die Zeit vor, das Ziel zur Abfahrt geht vor
         return plan_mode(slots, R, now, o)
+
+    async def vorschau(self) -> dict[str, Any] | None:
+        """Was das angesteckte Auto als Nächstes lädt, für die Zeitleiste von Modul 13. None ohne geregelte Wallbox.
+        {"steckt", "laedt", "name", "art": plan | h1 | goal | sun | off | pv | minpv | now | fertig, "fenster": [{"s", "e", "kwh"}], "abfahrt", "ziel", "geschaetzt"}"""
+        if not self.configured() or not self.cfg["enabled"] or not self.ok:
+            return None
+        car, now = (self.info or {}).get("car"), dt_util.now()
+        if car in (None, CAR_IDLE):
+            return {"steckt": False}
+        cfg, v, q, soc = self._eff_cfg(self.who), self.cur_vehicle(), self._quick, self._soc()
+        out: dict[str, Any] = {"steckt": True, "laedt": car == CAR_CHARGING, "name": v["name"] if v else "Auto", "art": "off", "fenster": [], "abfahrt": None, "ziel": None, "geschaetzt": False}
+        if (self.want or {}).get("state") in ("limit", "fertig", "gesperrt"):
+            return {**out, "art": "fertig"}
+        await self.forecast()
+        if not self._slots:
+            return out
+        o = self._plan_opts(cfg, soc if soc is not None else 0.0, self._slot_res)
+        if cfg["planOn"] and not q and soc is not None and cfg["mode"] != "off" and day_ok(cfg["planDays"], deadline(now, cfg.get("planAt") or cfg["planTime"])):
+            R = plan_calc(self._slots, now, o)
+            try:
+                zeiten = self.hass.data[DOMAIN]["kern"].hausplan.auto()
+            except Exception:  # noqa: BLE001 - ohne Hausplan der eigene Ladeplan
+                zeiten = None
+            if zeiten:
+                R = nach_hausplan(self._slots, R, zeiten, o)
+            F = fenster_aus(self._slots, R["sel"], now)
+            if R["left"] > 0.05 and o["pmax"] > 0:   # die Notladung vor der Abfahrt
+                F.append({"s": max(now.timestamp(), R["deadline"].timestamp() - R["left"] / o["pmax"] * 3960 - 300), "e": R["deadline"].timestamp(), "kwh": round(R["left"], 2)})
+            return {**out, "art": "plan" if R["need"] > 0.05 else "fertig", "fenster": F, "abfahrt": R["deadline"].timestamp(), "ziel": round(cfg["planSoc"])}
+        k = q["k"] if q else ""
+        art = {"h1": "now", "goal": "now", "sun": "pv"}.get(k) or cfg["mode"]
+        if art not in ("pv", "minpv", "now"):
+            return out
+        rest = max(0.0, (cfg["limit"] - soc) / 100 * cfg["cap"]) if soc is not None else 10.0   # ohne Ladestand eine übliche Menge annehmen
+        bis = dt_util.as_local(dt_util.utc_from_timestamp(q["until"])) if q and q.get("until") else None
+        return {**out, "art": k or art, "ziel": round(cfg["limit"]), "geschaetzt": soc is None, "fenster": fenster_aus(self._slots, lade_vorschau(self._slots, now, o, art, rest, bis), now)}
+
+    def lade_stunden(self) -> set[tuple[str, int]]:
+        """(Tag, Stunde), in denen eine Ladung lief – für Module, die den üblichen Verbrauch ohne Auto lernen."""
+        out: set[tuple[str, int]] = set()
+        o = self._st.get("open")
+        for s in [*(self._st.get("sessions") or []), *([{"start": o["start"], "min": (time.time() - datetime.fromisoformat(o["start"]).timestamp()) / 60}] if o else [])]:
+            try:
+                t, n = datetime.fromisoformat(s["start"]).replace(minute=0, second=0), float(s.get("min") or 0)
+                ende = datetime.fromisoformat(s["start"]) + timedelta(minutes=min(n, 4320))
+            except (KeyError, TypeError, ValueError):
+                continue
+            while t <= ende:
+                out.add((t.date().isoformat(), t.hour))
+                t += timedelta(hours=1)
+        return out
 
     def _lock_reach(self, cfg: dict[str, Any], now: Any) -> str:
         """Preissperre und Ladeplan: Warnung, wenn das Ziel ohne teuren Netzstrom nicht erreicht wird."""

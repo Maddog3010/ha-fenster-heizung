@@ -35,6 +35,13 @@ def preis_sauber(raw: Any) -> dict[str, Any]:
             "raus_w": _i(r.get("raus_w"), 200, 20000, 3000)}
 
 
+def melden_sauber(raw: Any) -> dict[str, Any]:
+    """Meldungen aufs Handy: Störungen ab Werk an, „Netzladen fertig“ aus. Ohne Empfänger gelten die aus dem Hausplan oder Modul 8."""
+    r = raw if isinstance(raw, dict) else {}
+    to = r.get("to") if isinstance(r.get("to"), list) else []
+    return {"an": r.get("an") is not False, "fertig": r.get("fertig") is True, "to": list(dict.fromkeys(x for x in to if isinstance(x, str) and re.match(r"^notify\.[a-z0-9_]{1,200}$", x)))[:6]}
+
+
 def sauber(raw: Any) -> dict[str, Any]:
     """Einstellungen prüfen. Ohne ausdrückliches Einschalten steuert das Modul nichts."""
     r = raw if isinstance(raw, dict) else {}
@@ -44,6 +51,8 @@ def sauber(raw: Any) -> dict[str, Any]:
         "steuern": r.get("steuern") is True,
         "modus": r.get("modus") if r.get("modus") in GRUND else "auto",
         "auto_sperre": r.get("auto_sperre") is not False,
+        "auto_netz": r.get("auto_netz") is True,
+        "melden": melden_sauber(r.get("melden")),
         "netz_w": _i(r.get("netz_w"), 100, 10000 if r.get("treiber") == "eigen" else 1200, 800),
         "netz_ziel": _i(r.get("netz_ziel"), 20, 100, 80),
         "preis": preis_sauber(r.get("preis")),
@@ -163,12 +172,13 @@ def erkennen(option: str | None, watt: float | None) -> str:
 
 
 def entscheiden(cfg: dict[str, Any], netz: dict[str, Any] | None, jetzt: float, soc: float | None, auto_laedt: bool, sperre_aus: bool = False, plan_haelt: str = "") -> tuple[str, str]:
-    """(Betriebsart, Grund). Grund: wahl | auto_laedt | netz | preis (die Spar-Automatik hält oder lädt). plan_haelt: Betriebsart zum Halten. Ein laufendes Netzladen pausiert, solange das Auto lädt."""
+    """(Betriebsart, Grund). Grund: wahl | auto_laedt | netz | preis (die Spar-Automatik hält oder lädt). plan_haelt: Betriebsart zum Halten. Ein laufendes Netzladen pausiert, solange das Auto lädt,
+    außer „auto_netz“ erlaubt beides zugleich (ins Auto entlädt er dabei nie)."""
     ziel = "netz" if netz else cfg["modus"]
     plan = ziel == "plan"
     if plan:
         ziel = "auto"
-    if auto_laedt and cfg["auto_sperre"] and not sperre_aus and ziel in ("auto", "haus", "netz"):
+    if auto_laedt and cfg["auto_sperre"] and not sperre_aus and ziel in (("auto", "haus") if cfg.get("auto_netz") else ("auto", "haus", "netz")):
         return "halten", "auto_laedt"
     if plan and plan_haelt:
         return plan_haelt, "preis"
@@ -188,6 +198,11 @@ def netz_ende(netz: dict[str, Any] | None, jetzt: float, soc: float | None, p1_a
     if (p1_alt or 0) > P1_ALT_S:   # der Manager schaltet nur, wenn der Zähler sich meldet
         return "Der Zähler meldet sich nicht mehr"
     return ""
+
+
+def laedt_zu_wenig(ist: float | None, soll_w: float, soc: float | None, ziel: float) -> bool:
+    """Kommt beim Netzladen nichts an? Kurz vor voll drosselt jeder Akku, das zählt nicht."""
+    return ist is not None and soc is not None and soc < min(ziel - 2, 90) and ist < max(40.0, soll_w * 0.25)
 
 
 def vorzeichen_falsch(p1_w: float | None, bezug_w: float | None) -> bool:

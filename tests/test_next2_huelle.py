@@ -413,7 +413,7 @@ def test_ruhe_sponsor_karte_nur_lebendig(browser):
 
 # ---------------------------------------------------------------- N2.6 Suche
 SUCHE = "el.shadowRoot.querySelector('sw-suche')"
-MESSWERK = """() => { el._mwD = { ready: true, mods: { 3: 'Energie-Übersicht', 13: 'Batteriespeicher-Planung' }, stats: { sensors: 1 },
+MESSWERK = """() => { el._mwD = { ready: true, mods: { 3: 'Energie-Übersicht', 13: 'Batteriespeicher' }, stats: { sensors: 1 },
   tasks: [{ id: 'haus.energy.ent.bat', n: 'Batterie-Leistung', g: 'energie', ents: ['sensor.zendure_leistung'], uses: [{ m: 3 }, { m: 13 }], st: 'ok', chk: [] }] }; el._mwTs = Date.now(); }"""
 
 
@@ -465,7 +465,7 @@ def test_suche_sensor_genutzt_in(browser):
     pg.evaluate(MESSWERK)
     pg.keyboard.press("Control+k"); pg.wait_for_timeout(150); pg.keyboard.type("zendure"); pg.wait_for_timeout(150)
     t = _treffer(pg)
-    assert "# Sensoren" in t and any(x.startswith("Batterie-Leistung") and "genutzt in Energie-Übersicht, Batteriespeicher-Planung" in x for x in t), t
+    assert "# Sensoren" in t and any(x.startswith("Batterie-Leistung") and "genutzt in Energie-Übersicht, Batteriespeicher" in x for x in t), t
     ctx.close()
 
 

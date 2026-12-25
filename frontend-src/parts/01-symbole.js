@@ -99,6 +99,7 @@ const ICONS = {
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   tablet: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M11 18.5h2"/>',
   suitcase: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18M12 13v2"/>',
+  mast: '<path d="M12 2.5L7 21.5M12 2.5l5 19M9.3 12.5h5.4M8 17.5h8M5 7h14M5 7v2.2M19 7v2.2M9.3 12.5l6.7 5M14.7 12.5L8 17.5"/>',
   battery: '<rect x="6.5" y="5" width="11" height="16.5" rx="2"/><path d="M10 5V2.5h4V5M12.8 9l-2.8 4.4h4L11.2 18"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',

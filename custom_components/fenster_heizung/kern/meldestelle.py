@@ -142,6 +142,7 @@ class MeldestelleDienst:
             "klima": lambda: raeume(False) + aus("entfeuchter", lambda m: [s for d in m.cfg["devs"] for s in d["ask"]["push"]]),
             "plan": lambda: aus("kern", lambda m: m.hausplan._empfaenger() if m.hausplan.cfg["push"]["an"] else []),  # noqa: SLF001
             "auto": lambda: aus("wallbox", lambda m: m.cfg["notify"]["to"]),
+            "akku": lambda: aus("batterie", lambda m: m._an_wen() if m.cfg["melden"]["an"] else []),  # noqa: SLF001
             "tarif": lambda: aus("tarif", lambda m: m._targets()),  # noqa: SLF001
             "geraet": lambda: aus("geraete", lambda m: m._cfg().get("notify")),  # noqa: SLF001
             "muell": lambda: aus("muell", lambda m: m.cfg["push"]["to"]),

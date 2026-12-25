@@ -4,13 +4,17 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n16] - 2026-12-25
 
-Sechzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 6 fährt deine Rollläden (v0.7).
+Sechzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 6 fährt deine Rollläden (v0.7), Modul 13 plant den Batteriespeicher mit dem Auto (v0.9).
 
 ### Neu
 - **Modul 6 · Rollläden fahren (Beta):** Auf, Zu, Schatten und Stopp je Fenster und für alle. Gefahren wird nur, was du auswählst
 - **Modul 6 · Fahrprobe:** Du siehst einmal zu, danach kennt das Modul die richtige Richtung. Ohne Probe fährt nichts
 - **Modul 6 · Hitze draußen halten:** An heißen Tagen schließt jeder Rollladen zum Teil, solange die Sonne auf sein Fenster scheint. Kleine Wolken zählen nicht. Drei Stufen: aus, zeigen und steuern, ab Werk aus
 - **Modul 6 · Rückblick:** Beim Einstellen siehst du, was der Hitzeschutz gestern getan hätte und wie ein heißer Julitag liefe
+- **Modul 13 · Auto in der Zeitleiste:** Sobald das Auto angesteckt oder abgesteckt wird, rechnet die Spar-Automatik neu. Ladeplan, Modus und Schnellstart kommen aus Modul 8
+- **Modul 13 · Netzladen neben dem Auto:** Weicht den Ladezeiten des Autos aus oder läuft auf Wunsch zugleich. Ins Auto entlädt der Akku dabei nie
+- **Modul 13 · Meldungen aufs Handy:** Steuerung pausiert, Speicher folgt nicht, Netzladen abgebrochen. Auf Wunsch auch, wenn das Netzladen beendet ist
+- **Heute · Akku:** Die Kachel nennt mit Spar-Automatik, was der Speicher gerade tut und was danach kommt
 - **Modul 6 · Sonnenwärme nutzen:** An kalten Tagen schließt die Sonnenseite erst, wenn die Sonne weg ist
 - **Modul 6 · Fluchtweg:** Meldet Modul 11 Rauch, Hitze oder CO, gehen auf Wunsch alle Rollläden hoch. Ab Werk aus
 - **Modul 6 · Umzug aus Modul 9:** Modul 6 übernimmt den Hitzeschutz auf Wunsch, mit Rückweg. Bis dahin bleibt alles, wie es ist
@@ -27,6 +31,10 @@ Sechzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 6 fährt d
 
 ### Geändert
 - **Modul 9:** Fährt Modul 6 einen Rollladen, laufen auch die Aktionen bei Warnung über Modul 6. Eine offene Tür hält ihn dann auf, und die Fahrt steht mit Grund unter „Heute entschieden“
+- **Modul 13 · Netzladen:** Kommt nach fünf Minuten fast nichts im Akku an, wird es einmal neu versucht, dann gestoppt und gemeldet
+- **Modul 13 · Üblicher Verbrauch:** Stunden, in denen das Auto lud, zählen nicht mehr mit. Werktage und Wochenende werden getrennt gelernt
+- **Modul 13 · Zeitleiste:** Klarer aufgebaut: ein Satz mit der Kernaussage, drei beschriftete Diagramme mit Symbolen, Uhrzeiten und Werten und nur vier Farben. Tippen auf einen Balken erklärt die Stunde
+- **Modul 13:** Heißt jetzt kurz „Batteriespeicher“. Netzstrom ist überall blau
 
 ### Für Entwickler
 - Neues Nachladepaket `szene` (three.js), geladen erst mit dem 3D-Bild. Neue Fähigkeiten `beschattung.status`, `beschattung.plan` und `beschattung.sonne`
@@ -35,6 +43,7 @@ Sechzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 6 fährt d
 - Tore, Türen und Markisen lassen sich nicht auswählen. Urlaub und Markise folgen in der nächsten Stufe
 - Hitzeschutz und Sonnenwärme brauchen das Wetter aus Modul 9. Ob die Sonne wirklich scheint, lernt Modul 6 an fünf Tagen aus deiner Solaranlage
 - Eine Tür ohne eigenen Kontakt schließt nie von selbst. Den Kontakt wählst du in den Einstellungen des Rollladens
+- Störungen melden sich ab Werk an die Handys aus dem Hausplan oder Modul 8. Ändern unter Modul 13 › Einstellungen oder Einstellungen › Mitteilungen
 - Nur mit Sponsor Max. Update von 2027.1.1n15 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
 
 ## [2027.1.1n15] - 2026-12-25

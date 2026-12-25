@@ -225,6 +225,7 @@ async def test_eigener_speicher_alle_arten(E):
     assert E.gesendet == []                                     # steht schon auf Automatik
     await E.tun("modus", {"modus": "netz"})
     assert E.gesendet == [(LADEN, -0.8), (MODUS, "Manuell")]    # kW richtig umgerechnet, Leistung zuerst
+    E.akku = (790.0, 0.0)
     await vor(E, 10)
     assert len(E.gesendet) == 2 and E.snapshot()["ist"] == "netz"
     E.gesendet.clear()
@@ -441,3 +442,113 @@ async def test_abo_liefert_jeden_stand(B):
     assert [x["daten"]["an"] for x in con.out if x["modul"] == "batterie"][-1] is True   # Änderungen kommen von selbst
     for f in con.subscriptions.values():
         f()
+
+
+# ---------------------------------------------------------------- v0.9: Meldungen, Prüfung beim Netzladen, Auto aus Modul 8
+def handy(b, name="alex"):
+    post = []
+
+    async def push(c: ServiceCall):
+        post.append(c.data["title"])
+    b.hass.services.async_register("notify", name, push)
+    b.cfg["melden"]["to"] = [f"notify.{name}"]
+    return post
+
+
+async def test_netzladen_ohne_strom_wird_gestoppt_und_gemeldet(E):
+    post = handy(E)
+    await E.tun("steuern", {"an": True})
+    await E.tun("modus", {"modus": "netz"})
+    await vor(E, 4)
+    assert E.netz and len(E.gesendet) == 2                       # noch Geduld
+    await vor(E, 3)
+    assert E.netz and len(E.gesendet) > 2 and post == []         # ein zweiter Versuch
+    await vor(E, 8)
+    assert E.netz is None and "kam fast nichts" in E.fehler and post == ["Netzladen abgebrochen"]
+
+
+async def test_stoerungen_melden_sich_einmal(B):
+    post = handy(B)
+    await B.tun("steuern", {"an": True})
+    B.S(ST, "0")                                                 # Gerät nicht verbunden
+    await vor(B, 8)
+    assert post == []
+    await vor(B, 30)
+    assert post == ["Batteriespeicher wird nicht gesteuert"]
+    B.S(ST, "10")
+    await vor(B, 2)
+    B.S(OP, "off", OPT, context=Context(user_id="ich"))
+    await B.hass.async_block_till_done()
+    assert post[1:] == ["Speicher-Steuerung pausiert"]
+    B.cfg["melden"]["an"] = False
+    await B.tun("weiter", {})
+    B.S(OP, "off", OPT, context=Context(user_id="ich"))
+    await B.hass.async_block_till_done()
+    assert B.pause and len(post) == 2
+
+
+@pytest.fixture
+def auto(Q):
+    """Echtes Modul 8 mit angestecktem Auto, ohne Verbindung zur Wallbox."""
+    from custom_components.fenster_heizung.wallbox_plan import build_slots
+    from homeassistant.util import dt as dt_util
+    w = Q.hass.data[D]["wallbox"]
+
+    async def ruhig():
+        return None
+
+    async def fc(force=False):
+        w._slots = build_slots(dt_util.now(), {}, [], 60, flat_ct=30.0)
+        w._slot_res = "h"
+        return {}
+    w._run, w.forecast, w.soc = ruhig, fc, 50.0
+    w._soc = lambda: w.soc
+    w.cfg.update(enabled=True, ip="192.168.1.9", mode="now", limit=80, cap=60, maxA=16, ph="3", vehicles=[], planOn=False)
+    w.ok, w.info = True, {"car": 1}
+    return w
+
+
+async def test_auto_angesteckt_rechnet_sofort_neu(Q, auto):
+    await Q.tun("steuern", {"an": True})
+    await Q.tun("modus", {"modus": "plan"})
+    assert Q.snapshot()["auto"] is None and Q.netz and all(k["auto"] == 0 for k in Q.plan["kurve"])
+    auto.info = {"car": 3}
+    await vor(Q, 1)
+    a, p = Q.snapshot()["auto"], Q.plan
+    assert a["art"] == "now" and 17 <= sum(f["kwh"] for f in a["fenster"]) <= 18.5, a      # 30 % von 60 kWh
+    assert p["phasen"][0]["art"] == "auto" and p["kurve"][0]["auto"] > 8 and "Zeitleiste neu gerechnet" in titel(Q)
+    auto.info = {"car": 1}
+    await vor(Q, 1)
+    assert Q.snapshot()["auto"] is None and all(k["auto"] == 0 for k in Q.plan["kurve"])
+
+
+async def test_auto_mit_ladeplan_und_netzladen_zugleich(Q, auto):
+    auto.cfg.update(planOn=True, planTime="14:00", planSoc=80, planDays="all", planStrat="price")
+    auto.info = {"car": 3}
+    await vor(Q, 1)
+    a = Q.snapshot()["auto"]
+    assert a["art"] == "plan" and a["abfahrt"] and a["ziel"] == 80 and a["fenster"]
+    ohne = [k["tut"] for k in Q.plan["kurve"]]
+    await Q.tun("einstellen", {"auto_netz": True})
+    assert "auto" in ohne and [k["tut"] for k in Q.plan["kurve"]].count("netz") >= ohne.count("netz")
+    auto.cfg["mode"] = "off"
+    await vor(Q, 1)
+    assert Q.snapshot()["auto"]["art"] == "off" and not Q.snapshot()["auto"]["fenster"]
+
+
+async def test_gelernter_verbrauch_ohne_auto(Q, auto):
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    n, eb = dt_util.now(), Q.hass.data[D]["ebuch"]
+    eb.hours.clear()
+    auto._st["sessions"] = []
+    for i in range(1, 21):
+        t = (n - timedelta(days=i)).replace(hour=18, minute=0, second=0, microsecond=0)
+        laedt = i % 2 == 0
+        eb.hours[t.date().isoformat()] = {str(h): [0.0, 0.0, 9.0 if laedt and h == 18 else 0.5] + [0.0] * 8 for h in range(24)}
+        if laedt:
+            auto._st["sessions"].append({"start": t.isoformat(), "min": 50, "kwh": 8.5})
+    Q._plan_ts = 0.0
+    await Q._takt()
+    assert next(k["last"] for k in Q.plan["kurve"] if dt_util.as_local(dt_util.utc_from_timestamp(k["s"])).hour == 18) == 0.5

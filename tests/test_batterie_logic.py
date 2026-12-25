@@ -102,3 +102,10 @@ def test_spar_automatik():
     assert L.entscheiden(c, None, 0, 50, False) == ("auto", "wahl") and L.entscheiden(c, None, 0, 50, False, False, "pv") == ("pv", "preis")
     assert L.entscheiden(c, None, 0, 50, True, False, "pv") == ("halten", "auto_laedt")
     assert L.entscheiden({**c, "modus": "auto"}, None, 0, 50, False, False, "pv") == ("auto", "wahl")
+
+
+def test_meldungen_und_ladepruefung():
+    assert L.melden_sauber(None) == {"an": True, "fertig": False, "to": []} and L.melden_sauber({"an": False, "to": ["notify.a", "notify.a", "light.x", 5]}) == {"an": False, "fertig": False, "to": ["notify.a"]}
+    assert L.laedt_zu_wenig(10, 800, 30, 80) and not L.laedt_zu_wenig(700, 800, 30, 80) and not L.laedt_zu_wenig(None, 800, 30, 80) and not L.laedt_zu_wenig(10, 800, 79, 80)
+    c = L.sauber({"steuern": True, "auto_netz": True})
+    assert L.entscheiden(c, {"plan": True}, 0, 50, True) == ("netz", "preis") and L.entscheiden(c, None, 0, 50, True) == ("halten", "auto_laedt")
