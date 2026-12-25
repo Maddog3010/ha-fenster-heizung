@@ -85,11 +85,14 @@
   _n2Hand() { return performance.now() - (this._n2HandT || -1e9) < 800; }
   _n2Halt(main, sc, sy) {
     const tok = (this._n2HaltN = (this._n2HaltN || 0) + 1);
+    const y0 = sc ? sc.scrollTop : 0, faehrt = this._scFaehrt();
     const lit = [...main.querySelectorAll("*")].filter((n) => n.localName.includes("-") && n.updateComplete && !n.hasUpdated);
     const los = () => {
       if (this._n2HaltN !== tok) return;
-      if (sc && sy > 0 && Math.abs(sc.scrollTop - sy) > 2) { try { sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); } catch (_) { /* egal */ } }
-      main.style.minHeight = "";
+      /* Hat der Nutzer seit dem Neuaufbau weitergescrollt (Finger, Rad, Schwung), gilt seine Stelle. Die alte noch einmal zu setzen warf ihn bei jedem neuen Wert zurück. */
+      if (sc && sy > 0 && Math.abs(sc.scrollTop - y0) > 0 && (faehrt || this._scFaehrt())) sy = sc.scrollTop;
+      if (sc && sy > 0 && Math.abs(sc.scrollTop - sy) > 2) { try { sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); this._scEigen = sc.scrollTop; } catch (_) { /* egal */ } }
+      main.style.minHeight = ""; main.style.overflowAnchor = "";
       if (sc && sy > 0) this._scMerk(sc, this._mdActive(), sy);   /* erst jetzt zeigt sich, ob die Seite zu kurz ist: Stelle merken */
     };
     const frist = new Promise((ok) => setTimeout(ok, 1500));   /* Sicherheitsnetz: ein Baustein, der nie fertig meldet, hält die Höhe nicht fest */

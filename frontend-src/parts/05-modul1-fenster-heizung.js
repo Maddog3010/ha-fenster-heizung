@@ -590,6 +590,20 @@
     const ist = sc.scrollTop, z = this._scZiel;
     this._scZiel = soll - ist > 2 ? { sc, id, soll, ist, t: z && z.soll === soll ? z.t : Date.now() } : null;
   }
+  /* Bewegt der Nutzer die Seite gerade? Finger oder Rad eben benutzt, oder die Seite war vor dem Neuaufbau schon in Fahrt (Schwung, Bildlaufleiste, Tasten).
+     Was wir selbst setzen (_scEigen), zählt nicht. Ein einzelner Sprung (nachgeladenes Bild) auch nicht: Fahrt sind mindestens drei Schritte kurz nacheinander. */
+  _scFahrtAn(sc) {
+    const ziel = !sc || sc === document.scrollingElement || sc === document.documentElement ? window : sc, F0 = this._scFahrt;   /* ein Container in Home Assistant meldet sein Scrollen nur an sich selbst */
+    if (F0 && F0.ziel === ziel) return; this._scFahrtAus();
+    const o = { passive: true }, F = this._scFahrt = { t: [], h: -1e9, ziel, hand: () => { F.h = performance.now(); },
+      roll: () => { const y = (sc || document.documentElement).scrollTop; if (this._scEigen != null && Math.abs(y - this._scEigen) <= 1) return; this._scEigen = null; F.t = [...F.t.slice(-2), performance.now()]; } };
+    ["touchmove", "wheel"].forEach((e) => window.addEventListener(e, F.hand, o)); ziel.addEventListener("scroll", F.roll, o);
+  }
+  _scFahrtAus() {
+    const F = this._scFahrt; if (!F) return; this._scFahrt = null;
+    ["touchmove", "wheel"].forEach((e) => window.removeEventListener(e, F.hand)); F.ziel.removeEventListener("scroll", F.roll);
+  }
+  _scFaehrt() { const F = this._scFahrt, n = performance.now(); return !!F && (n - F.h < 400 || (F.t.length > 2 && n - F.t[0] < 250)); }
   /* Die Modulleiste behält beim Neuzeichnen ihre Scrollposition. Beim Wechsel des Moduls wird das gewählte Tab in die Mitte geholt. */
   _renderJetzt() {
     if (this._weg) return;   /* verlassene Seite */
@@ -619,14 +633,14 @@
     const keep = {}; if (sr0) sr0.querySelectorAll("img[data-keep]").forEach((i) => { keep[i.getAttribute("src")] = i; });  /* Bilder behalten, sonst flackern sie bei jedem Neuaufbau */
     const kk = {}; if (sr0) sr0.querySelectorAll("#main [data-kk]").forEach((e) => { kk[e.dataset.kk] = e; });  /* Raumbilder (Raumkarte 2.0): gleicher Zustand = altes Bild bleibt, Bewegung läuft weiter */
     /* Seitenposition merken: ändert sich beim Neuaufbau die Höhe (Daten laden nach, Zeilen kommen oder gehen), schiebt der Browser die Seite sonst ein Stück – besonders ganz unten ruckt es dann einmal */
-    const sc = this._scrollEl(), sy = this._scSoll(sc, id);
+    const sc = this._scrollEl(), sy = this._scSoll(sc, id); this._scFahrtAn(sc);
     const mainEl = sr0 && sr0.getElementById("main"), halt = sy > 0 && mainEl ? mainEl.offsetHeight : 0;   /* N6.7: Höhe halten, bis die Lit-Bausteine gezeichnet sind */
-    if (halt) mainEl.style.minHeight = halt + "px";
+    if (halt) { mainEl.style.minHeight = halt + "px"; mainEl.style.overflowAnchor = "none"; }   /* solange nicht vom Browser verschieben lassen: Dann war jede Bewegung der Nutzer */
     const at = this._animSave(kk);  /* Stand der laufenden Bewegung (Flüsse, Wolken …), sonst beginnt sie bei jedem neuen Wert von vorn */
     try { this._render0(); this._fundApply(sr0); try { this._kdApply(sr0); } catch (_) { /* Kopf-Szene vor dem Zurückscrollen, sonst ändert sie danach die Höhe und die Seite wandert (2026.12.2n54) */ } this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._nxKopfKurz) this._nxKopfKurz(sr0); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
     this._dkApply(sr0 && sr0.getElementById("main"));  /* aufgeklappte Bereiche vor dem Zurückscrollen öffnen, sonst ist die Seite dafür noch zu kurz */
     if (scL.length && sr0) { const mn = sr0.getElementById("main"); if (this._scKey && this._scKey.split("|")[0] === id) this._scZurueck(mn, scL); }
-    { const k = id + "|" + (this._efT || "") + "|" + (this._efPr ? this._efPr.range : ""); this._scGleich = k === this._scKey; if (sc && sy > 0 && k === this._scKey) { try { if (Math.abs(sc.scrollTop - sy) > 2) sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); this._scMerk(sc, id, sy); } catch (_) { /* egal */ } } this._scKey = k; }  /* gleiche Seite: alte Position zurück */
+    { const k = id + "|" + (this._efT || "") + "|" + (this._efPr ? this._efPr.range : ""); this._scGleich = k === this._scKey; if (sc && sy > 0 && k === this._scKey) { try { if (Math.abs(sc.scrollTop - sy) > 2) { sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); this._scEigen = sc.scrollTop; } this._scMerk(sc, id, sy); } catch (_) { /* egal */ } } this._scKey = k; }  /* gleiche Seite: alte Position zurück */
     if (halt) this._n2Halt(mainEl, sc, this._scGleich ? sy : 0);
     if (sr0) sr0.querySelectorAll(HS).forEach((e, n) => { const v = hsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollLeft = v; });
     if (sr0) sr0.querySelectorAll(VS).forEach((e, n) => { const v = vsx[e.className.split(" ")[0] + "|" + n]; if (v) e.scrollTop = v; });

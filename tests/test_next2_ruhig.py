@@ -150,3 +150,33 @@ def test_blatt_flackert_nicht(browser_liste):
         pg.wait_for_timeout(200)
         assert pg.evaluate("() => el.shadowRoot.querySelector('#modal .sheet').style.animationName") == "", bname
         ctx.close()
+
+
+# Nutzer scrollt stetig nach unten, währenddessen kommen laufend neue Werte: Die Stelle darf nie zurückspringen
+FAHRT = """async () => {
+  const sc = el._scrollEl(), max = () => sc.scrollHeight - sc.clientHeight; if (max() < 600) return null;
+  window.scrollTo(0, 40); await new Promise((r) => setTimeout(r, 250));
+  let letzter = sc.scrollTop, zurueck = 0, bauten = 0, tR = performance.now(); const t0 = tR;
+  while (performance.now() - t0 < 1200 && letzter < max() - 60) {
+    await new Promise((r) => requestAnimationFrame(r));
+    if (sc.scrollTop < letzter - 2) zurueck++;
+    sc.scrollTop += 6; letzter = sc.scrollTop;
+    if (performance.now() - tR > 200) { tR = performance.now(); bauten++; el._n2HandT = tR; el._renderJetzt(); }
+  }
+  await new Promise((r) => setTimeout(r, 300));
+  return { bauten, zurueck, ende: Math.round(letzter), steht: Math.round(sc.scrollTop) };
+}"""
+
+
+def test_neue_werte_werfen_beim_scrollen_nicht_zurueck(browser_liste):
+    ctx, pg, _ = U.neue_seite(_chromium(browser_liste), "iphone")
+    M.einrichten(pg)
+    for m in ("st", "bt", "rb", "ev", "en"):
+        U.zeige(pg, m)
+        pg.wait_for_timeout(300)
+        r = pg.evaluate(FAHRT)
+        if r is None:
+            continue
+        assert r["bauten"] >= 2 and r["zurueck"] == 0, f"{m}: {r}"
+        assert abs(r["steht"] - r["ende"]) <= 2, f"{m}: {r}"
+    ctx.close()

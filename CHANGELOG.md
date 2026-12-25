@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n17] - 2026-12-25
+
+Siebzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Die Seite springt beim Scrollen nicht mehr zurück.
+
+### Behoben
+- **Alle Module · Seite sprang beim Scrollen nach oben:** Kam beim Scrollen ein neuer Wert aus Home Assistant, wurdest du ein Stück zurückgeworfen. Jetzt bleibt die Seite dort, wo du bist
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n16 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n16] - 2026-12-25
 
 Sechzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 6 fährt deine Rollläden (v0.7), Modul 13 plant den Batteriespeicher mit dem Auto (v0.9).

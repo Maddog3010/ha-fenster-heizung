@@ -169,7 +169,7 @@ KERN = ROOT / "kern-methoden.json"
 KERN_SYMBOLE = ROOT / "kern-symbole.json"   # Symbole der Bibliothek _gxLib, die der Start zeigt (kern_messen.py)
 TEIL = "\n//@@TEIL@@\n"   # Trenner der Häppchen im Methoden-Paket (01b-nachladen.js teilt daran)
 TEILE = 5                    # Methoden-Häppchen
-KERN_FEST = {"_lazyWarte", "_lazyFehlt", "_cssAlles", "_render", "_renderJetzt", "_lesWrap", "_lesNoetig", "_n2Finde", "_schluesselAnders", "_n2Gleich", "_n2Hand", "_n2Halt"}   # müssen auch dann laufen, wenn das Paket fehlt          # Methoden, die schon beim Start laufen (python3 frontend-src/kern_messen.py)
+KERN_FEST = {"_lazyWarte", "_lazyFehlt", "_cssAlles", "_render", "_renderJetzt", "_lesWrap", "_lesNoetig", "_n2Finde", "_schluesselAnders", "_n2Gleich", "_n2Hand", "_n2Halt", "_scFahrtAn", "_scFahrtAus", "_scFaehrt"}   # müssen auch dann laufen, wenn das Paket fehlt          # Methoden, die schon beim Start laufen (python3 frontend-src/kern_messen.py)
 KLASSE = ("04", "05", "06", "07", "08", "09", "10", "11", "12", "13")   # Teile, die zusammen die Klasse der Oberfläche bilden
 CLASS_NAME = "FensterHeizungPanel"
 

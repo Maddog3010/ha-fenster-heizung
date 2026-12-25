@@ -17,7 +17,7 @@ class FensterHeizungPanel extends HTMLElement {
     document.addEventListener("visibilitychange", this._vis);
   }
   /* Verlassen: Home Assistant legt beim nächsten Öffnen eine neue Seite an. Diese hier darf ab jetzt nichts mehr zeichnen und keine Adresse mehr setzen. */
-  disconnectedCallback() { this._weg = true; ["_holdT", "_prT", "_mlT", "_wbT"].forEach((k) => clearTimeout(this[k])); ["_pnAb", "_meAb"].forEach((k) => { if (this[k]) { this[k](); this[k] = null; } }); if (this._raAb) { this._raAb(); this._raAb = null; } if (this._n2PfAb) { this._n2PfAb(); this._n2PfAb = null; } if (this._n2PeAb) { this._n2PeAb(); this._n2PeAb = null; } this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
+  disconnectedCallback() { this._weg = true; this._scFahrtAus(); ["_holdT", "_prT", "_mlT", "_wbT"].forEach((k) => clearTimeout(this[k])); ["_pnAb", "_meAb"].forEach((k) => { if (this[k]) { this[k](); this[k] = null; } }); if (this._raAb) { this._raAb(); this._raAb = null; } if (this._n2PfAb) { this._n2PfAb(); this._n2PfAb = null; } if (this._n2PeAb) { this._n2PeAb(); this._n2PeAb = null; } this._ro && this._ro.disconnect(); this._msnRo && this._msnRo.disconnect(); clearInterval(this._ti); clearInterval(this._supW); clearInterval(this._supTimer); if (this._vis) document.removeEventListener("visibilitychange", this._vis); }
   _tick() {
     this._tmTick();
     if (this._sfAlarmTick) this._sfAlarmTick();
