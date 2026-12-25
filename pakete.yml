@@ -25,12 +25,12 @@
 #   weglassen   Was passiert, wenn es (noch) nicht übernommen wird
 # ------------------------------------------------------------------
 
-stand: 2026-12-24
+stand: 2026-12-25
 seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüft; d9b76aa = Abzweig von next2 (next 2026.12.3n51): auf next2 zählen nur eigene Commits
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n11   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md); dritte Vorabversion (N6.7)
+next2: 2027.1.1n12   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md); dritte Vorabversion (N6.7)
 
 pakete:
 
@@ -3114,3 +3114,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleiben Schalter in offenen Fenstern optisch stehen, und die Ansicht springt gelegentlich in ein früher geöffnetes Modul."
+  - id: n2-leiste-ipad
+    name: "Seitenleiste am iPad bleibt nicht mehr leer"
+    art: korrektur
+    modul: alle
+    kanal: next2
+    versionen: [2027.1.1n12]
+    commits:
+      next2: ["9e1423aa"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-25
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt kann die Seitenleiste am iPad ohne Symbole dastehen, bis man die Seite verlässt und zurückkommt."
