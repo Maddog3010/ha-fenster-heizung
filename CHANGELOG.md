@@ -12,6 +12,9 @@ Neunzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Am Haus in Modul
 - **Modul 6 · Regler:** Zieh die Uhrzeit in den Abend, um die Nacht im Voraus zu sehen
 - **Modul 6 · Kacheln:** Nachts steht dort statt der Sonne, wie viel vom Mond beleuchtet ist
 
+### Behoben
+- **Alle Module · Seite rutschte beim Scrollen noch ein Stück weiter:** Vor allem am Handy schob sie sich manchmal um knapp 100 Pixel, wenn neue Werte kamen. Die Korrektur aus 2027.1.1n17 griff nicht in jedem Fall
+
 ### Hinweise
 - Nur mit Sponsor Max. Update von 2027.1.1n18 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
 

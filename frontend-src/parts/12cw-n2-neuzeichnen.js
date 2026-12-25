@@ -88,12 +88,16 @@
     const y0 = sc ? sc.scrollTop : 0, faehrt = this._scFaehrt();
     const lit = [...main.querySelectorAll("*")].filter((n) => n.localName.includes("-") && n.updateComplete && !n.hasUpdated);
     const los = () => {
-      if (this._n2HaltN !== tok) return;
+      if (this._n2HaltN !== tok) return; stelle();
+      main.style.minHeight = "";
+      if (sc && sy > 0) this._scMerk(sc, this._mdActive(), sy);   /* erst jetzt zeigt sich, ob die Seite zu kurz ist: Stelle merken */
+      /* Bausteine in Bausteinen (Kopf, Kacheln) zeichnen ein, zwei Bilder später. Darf der Browser die Seite in dieser Zeit schon wieder selbst festhalten, hält er sich an etwas, das noch wächst, und schiebt sie um genau dieses Stück. */
+      let n = 3; const ruhe = () => { if (this._n2HaltN !== tok) return; if (--n) { requestAnimationFrame(ruhe); return; } const z = this._scZiel; if (!z) stelle(); main.style.overflowAnchor = ""; }; requestAnimationFrame(ruhe);
+    };
+    const stelle = () => {
       /* Hat der Nutzer seit dem Neuaufbau weitergescrollt (Finger, Rad, Schwung), gilt seine Stelle. Die alte noch einmal zu setzen warf ihn bei jedem neuen Wert zurück. */
       if (sc && sy > 0 && Math.abs(sc.scrollTop - y0) > 0 && (faehrt || this._scFaehrt())) sy = sc.scrollTop;
       if (sc && sy > 0 && Math.abs(sc.scrollTop - sy) > 2) { try { sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); this._scEigen = sc.scrollTop; } catch (_) { /* egal */ } }
-      main.style.minHeight = ""; main.style.overflowAnchor = "";
-      if (sc && sy > 0) this._scMerk(sc, this._mdActive(), sy);   /* erst jetzt zeigt sich, ob die Seite zu kurz ist: Stelle merken */
     };
     const frist = new Promise((ok) => setTimeout(ok, 1500));   /* Sicherheitsnetz: ein Baustein, der nie fertig meldet, hält die Höhe nicht fest */
     Promise.race([Promise.all(lit.map((n) => n.updateComplete.catch(() => true))), frist]).then(() => requestAnimationFrame(los), los);

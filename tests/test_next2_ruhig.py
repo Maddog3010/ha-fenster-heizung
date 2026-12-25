@@ -180,3 +180,22 @@ def test_neue_werte_werfen_beim_scrollen_nicht_zurueck(browser_liste):
         assert r["bauten"] >= 2 and r["zurueck"] == 0, f"{m}: {r}"
         assert abs(r["steht"] - r["ende"]) <= 2, f"{m}: {r}"
     ctx.close()
+
+
+def test_spaet_wachsender_kopf_schiebt_die_seite_nicht(browser_liste):
+    """Rest-Fehler aus n17: Wuchs oben ein Baustein erst nach dem Freigeben der Höhe, hielt der Browser sich an ihm fest und schob die Seite um 85 bis 100 Pixel."""
+    ctx, pg, fehler = U.neue_seite(_chromium(browser_liste), "iphone")
+    M.einrichten(pg)
+    U.zeige(pg, "ev")
+    pg.wait_for_timeout(400)
+    r = pg.evaluate("""async () => {
+      const main = el.shadowRoot.getElementById('main'), bild = () => new Promise((r) => requestAnimationFrame(r)), O = [];
+      window.scrollTo(0, 900); await new Promise((r) => setTimeout(r, 100));
+      for (let i = 0; i < 5; i++) {
+        el._n2HandT = performance.now(); el._renderJetzt(); el._n2HandT = -1e9;
+        const oben = document.createElement('div'), unten = document.createElement('div'); unten.style.height = '85px'; main.prepend(oben); main.append(unten);
+        while (main.style.minHeight) await bild();                                  /* Höhe ist gerade freigegeben */
+        await bild(); oben.style.height = '85px'; unten.style.height = '0'; await new Promise((r) => setTimeout(r, 200)); O.push([scrollY, main.style.overflowAnchor]);
+      } return O; }""")
+    assert r == [[900, ""]] * 5, r
+    ctx.close()
