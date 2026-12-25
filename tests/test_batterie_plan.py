@@ -69,3 +69,26 @@ def test_preise_und_verbrauch_einlesen():
     assert len(P.stundenpreise([{"s": T0, "d": 3600, "ct": 1}, {"s": T0 + 7200, "d": 3600, "ct": 1}], T0)) == 1   # Lücke: nur bis dahin planen
     S = {f"2026-12-{d:02d}": {"18": [0.1, 0.2, 0.3, 9]} for d in range(1, 6)} | {"2026-12-06": {"19": [1, 1, 1], "20": None}, "2026-12-09": {"18": [9, 9, 9]}}
     assert P.verbrauch(S, "2026-12-09") == {18: pytest.approx(0.6)}
+
+
+def test_zeitleiste_ist_lueckenlos_und_nennt_jede_taetigkeit():
+    p = P.planen(ein([30, 12, 12, 30, 30, 30, 45, 45, 45, 45], soc=25, pv=[0, 0, 0, 0, 1.5, 0, 0, 0, 0, 0], ladepv=1.2, pvhalt=True))
+    F = p["phasen"]
+    assert F[0]["s"] == T0 and F[-1]["e"] == T0 + 10 * 3600 and all(a["e"] == b["s"] and a["art"] != b["art"] for a, b in zip(F, F[1:], strict=False))
+    assert {"netz", "sonne", "entladen"} <= {x["art"] for x in F} <= {"netz", "sonne", "halten", "entladen", "ruht"}
+    assert [k["tut"] for k in p["kurve"]] == [x["art"] for x in F for _ in range((x["e"] - x["s"]) // 3600)]
+    assert p["summe"]["netz"] > 0 and p["summe"]["sonne"] > 0 and p["summe"]["raus"] > 0
+
+
+def test_halten_laesst_die_sonne_weiter_laden():
+    k = dict(soc=40, pv=[0, 1.2, 1.2, 0, 0, 0], ladepv=1.2)
+    a, b = (P.planen(ein([28, 28, 28, 28, 50, 50], pvhalt=h, **k)) for h in (True, False))
+    assert a["kurve"][-1]["soc"] >= b["kurve"][-1]["soc"] and a["spart"] >= b["spart"]
+
+
+def test_ausgelassene_stunden_bleiben_frei():
+    E = ein([30, 12, 12, 30, 30, 30, 45, 45, 30], soc=20)
+    assert any(b["art"] == "netz" for b in P.planen(E)["bloecke"])
+    weg = [T0 + 3600, T0 + 7200]
+    p = P.planen({**E, "weg": weg})
+    assert not [b for b in p["bloecke"] if b["s"] in weg] and all(not k["art"] for k in p["kurve"] if k["s"] in weg)

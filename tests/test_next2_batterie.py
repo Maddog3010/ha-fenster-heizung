@@ -22,7 +22,7 @@ GER = {"name": "Hyper 2000", "sicherung": "group800", "status": 10, "soc": 64, "
 
 def stand(an=True, pruef=None, **k):
     P = L.pruefen(lage(**(pruef or {})))
-    return {"cfg": L.sauber({"steuern": an}), "an": an, "bereit": L.bereit(P), "pruefung": P, "moeglich": L.moeglich(ALLE), "netz": None, "pause": None, "fehler": "", "ist": "auto", "aus": False, "treiber": {"id": "zendure", "name": "Zendure", "steller": "Der Zendure Manager", "zendure": True},
+    return {"cfg": L.sauber({"steuern": an}), "an": an, "bereit": L.bereit(P), "pruefung": P, "moeglich": L.mit_plan(L.moeglich(ALLE)), "weg": 0, "netz": None, "pause": None, "fehler": "", "ist": "auto", "aus": False, "treiber": {"id": "zendure", "name": "Zendure", "steller": "Der Zendure Manager", "zendure": True},
             "soll": "auto", "grund": "wahl", "soc": 64, "plan": None, "plan_fehlt": [], "plan_aus": None, "geraete": [GER], "p1": {"ent": "sensor.netzleistung_zendure", "w": 35}, "wallbox": True, **k}
 
 
@@ -78,7 +78,7 @@ def test_seite_und_betriebsart_waehlen(seite):
     assert "64 %" in pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2bt').getAttribute('satz')")
     B = pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-bilanz').getAttribute('werte')).map((x) => [x.titel, x.wert, x.vergleich])")
     assert B == [["Ladestand", "64", "Untergrenze 20 %"], ["Akku", "360", "entlädt"], ["Netz", "35", "Bezug"], ["Betriebsart", "Automatik", "von Modul 13"]]
-    assert len(_t(pg, "#main .btm")) == 5 and "Automatik" in _t(pg, "#main .btm.on")[0]
+    assert len(_t(pg, "#main .btm")) == 6 and "Automatik" in _t(pg, "#main .btm.on")[0]
     assert not _acts(pg)
     _klick(pg, '#main .btm[data-k="haus"]')
     _klick(pg, '#main [data-act="n2btst"]')
@@ -118,7 +118,7 @@ def test_einstellungen_blatt(seite):
     _klick(pg, 'sw-blatt.n2btb [data-act="n2btsp"]')
     pg.evaluate("() => { const s = el.shadowRoot.querySelector('sw-blatt.n2btb [data-btf=netz_ziel]'); s.value = '90'; s.dispatchEvent(new Event('change', { bubbles: true })); }")
     _klick(pg, 'sw-blatt.n2btb [data-act="n2btsave"]')
-    assert _acts(pg) == [["einstellen", {"auto_sperre": False, "netz_w": 800, "netz_ziel": 90, "treiber": "zendure", "eigen": {"name": "", "arten": {}}, "preis": {"stufe": "aus", "vorteil": 5, "wirk": 80, "raus_w": 3000}}]]
+    assert _acts(pg) == [["einstellen", {"auto_sperre": False, "netz_w": 800, "netz_ziel": 90, "treiber": "zendure", "eigen": {"name": "", "arten": {}}, "preis": {"vorteil": 5, "wirk": 80, "raus_w": 3000}}]]
     assert not pg.evaluate("() => el.shadowRoot.querySelector('sw-blatt.n2btb').offen")
 
 
@@ -180,37 +180,56 @@ def test_seite_mit_anderem_speicher(seite):
     assert "Zendure" not in " ".join(_t(pg, "#main section.card"))
 
 
-def plan(stufe="zeigen", **k):
-    t0 = 1797670800 // 3600 * 3600                                                # Sa 19.12.2026, 9 Uhr (feste Zeit der Testseite)
-    ct = [24, 22, 21, 19, 18, 21, 27, 34, 41, 43, 39, 31, 27, 25, 24, 22, 21, 20, 20, 21, 25, 32, 36, 33]
-    p = P.planen({"jetzt": t0 + 600, "preise": [(t0 + i * 3600, float(c)) for i, c in enumerate(ct)], "pv": {t0 + i * 3600: v for i, v in enumerate([.2, .3, .5, .5, .3, .1])}, "last": {}, "uhr": lambda t: 0,
-                  "soc": 40, "cap": 5.76, "min": 20, "ziel": 80, "lade": .8, "raus": .8, "wirk": .8, "vorteil": 5})
-    s = stand(soc=40, plan={"t": t0, "sonne": True, "gelernt": True, **p}, **k)
-    s["cfg"]["preis"]["stufe"] = stufe
+def plan(modus="auto", ein=None, **k):
+    t0 = 1797667200 // 3600 * 3600                                                # Sa 19.12.2026, 9 Uhr (feste Zeit der Testseite)
+    ct = [31, 29, 27, 25, 24, 26, 30, 36, 42, 44, 40, 34, 30, 27, 25, 19, 17, 16, 17, 19, 27, 38, 41, 36, 31, 28, 26, 25, 27, 32]
+    last = [.25, .22, .2, .2, .2, .25, .4, .55, .5, .4, .4, .45, .6, .5, .4, .4, .5, .7, .9, .95, .8, .6, .45, .3]
+    p = P.planen({"jetzt": t0 + 600, "preise": [(t0 + i * 3600, float(c)) for i, c in enumerate(ct)], "pv": {t0 + i * 3600: v for i, v in enumerate([.3, .9, 1.4, 1.5, 1.1, .5, .1])}, "last": dict(enumerate(last)), "uhr": lambda t: (9 + (t - t0) // 3600) % 24,
+                  "soc": 40, "cap": 5.76, "min": 20, "ziel": 80, "lade": 1.2, "raus": .8, "wirk": .8, "vorteil": 5, "ladepv": 1.2, "pvhalt": True, **(ein or {})})
+    s = stand(soc=40, plan={"t": t0, "fest": False, "sonne": True, "gelernt": True, **p}, **k)
+    s["cfg"]["modus"] = modus
     return s
 
 
 @pytest.mark.parametrize("g", ["imac", "iphone"])
-def test_plan_nach_strompreis(seite, g):
+def test_zeitleiste_als_vorschau(seite, g):
     S = plan()
-    assert any(b["art"] == "netz" for b in S["plan"]["bloecke"])
+    assert {"sonne", "netz", "halten", "entladen"} <= {x["art"] for x in S["plan"]["phasen"]}
     pg = seite(S, g)
-    assert len(pg.evaluate("() => [...el.shadowRoot.querySelectorAll('#main .btbi rect')]")) == 24
-    assert any("Aus dem Netz laden" in t for t in _t(pg, "#main .btpl .raz")) and "geschätzt" in _t(pg, "#main .btpl")[0]
+    n, k = len(S["plan"]["phasen"]), len(S["plan"]["kurve"])
+    assert len(_t(pg, "#main .btzr.band > span")) == n and len(_t(pg, "#main .btzr.ct > span")) == k and len(_t(pg, "#main .btjn")) == 2
+    assert "Vorschau" in _t(pg, "#main .btpl .pnh")[0] and "Vorteil gegen Automatik" in _t(pg, "#main .btpl")[0] and not _t(pg, '#main [data-act="n2btweg"]')
     assert pg.evaluate("() => { const n = el.shadowRoot.querySelector('.btpl'); return n.scrollWidth <= n.clientWidth + 2; }")
-    _klick(pg, '#main [data-act="n2btpr"][data-k="steuern"]')
-    assert _acts(pg) == [["einstellen", {"preis": {"stufe": "steuern", "vorteil": 5, "wirk": 80, "raus_w": 3000}}]]
+    _klick(pg, "#main .btein")
+    assert _acts(pg) == [["modus", {"modus": "plan"}]]
+
+
+def test_spar_automatik_an(seite):
+    S = plan("plan")
+    pg = seite(S)
+    assert "Spar-Automatik" in _t(pg, "#main .btm.on")[0] and "Spar-Automatik steuert" in _t(pg, "#main .btpl .pnh")[0] and not _t(pg, "#main .btein")
+    B = pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-bilanz').getAttribute('werte'))[3]")
+    assert B["wert"] == "Sparen"
+    x = next(x for x in S["plan"]["phasen"] if x["art"] in ("netz", "halten"))
+    _klick(pg, '#main [data-act="n2btweg"]')
+    assert _acts(pg) == [["auslassen", {"s": x["s"], "e": x["e"]}]]
 
 
 def test_plan_hinweise(seite):
-    pg = seite(plan("steuern", an=False))
+    pg = seite(plan("plan", an=False))
     assert any("Steuerung eingeschaltet" in t for t in _t(pg, "#main .btpl .n2peh"))
-    pg = seite(plan("steuern", plan_aus=1797720000))
+    pg = seite(plan("plan", plan_aus=1797720000))
     assert any("Mitternacht" in t for t in _t(pg, "#main .btpl .n2peh"))
-    S = stand(plan_fehlt=["Strompreise je Stunde. Einrichten in Modul 14 mit einem dynamischen Tarif."])
-    S["cfg"]["preis"]["stufe"] = "zeigen"
-    pg = seite(S)
+    _klick(pg, '#main .btpl [data-act="n2btfrei"]')
+    assert _acts(pg) == [["plan_frei", {}]]
+    pg = seite(plan("plan", weg=2))
+    assert any("2 Stunden werden ausgelassen" in t for t in _t(pg, "#main .btpl .n2peh"))
+    pg = seite(stand(plan_fehlt=["Strompreise je Stunde. Einrichten in Modul 14 mit einem dynamischen Tarif."]))
     assert any("Modul 14" in t for t in _t(pg, "#main .btpl .n2per"))
+    S = plan()
+    S["plan"]["fest"] = True
+    pg = seite(S)
+    assert not _t(pg, "#main .btzr.ct") and "den ganzen Tag gleich" in _t(pg, "#main .btpl")[0]
 
 
 def verlauf():
@@ -267,7 +286,7 @@ def test_tablet_optik_und_bedienung(seite):
     assert _t(pg, ".tm2h .tm2hc i") == ["Akku64 %", "Entlädt360 W", "Netz35 W"]
     assert len(_t(pg, ".tm2bt .tm2sum")) == 4 and "64 %" in _t(pg, ".tm2bt .tm2evbadge")[0]
     assert "360 W" in _t(pg, ".tm2bt [data-tm2ch=btsc] svg")[0]
-    assert len(_t(pg, ".tm2bt .btm svg")) == 10 and "Automatik" in _t(pg, ".tm2bt .btm.sel")[0]
+    assert len(_t(pg, ".tm2bt .btm svg")) == 12 and "Automatik" in _t(pg, ".tm2bt .btm.sel")[0]
     _klick(pg, '.tm2bt .btm[data-k="haus"]')
     assert _acts(pg) == [["modus", {"modus": "haus"}]]
     _klick(pg, '.tm2bt [data-g="btxopen"]')
@@ -290,4 +309,20 @@ def test_stand_kommt_an(seite, art, warte):
     if art == "tot":
         assert "antwortet nicht" in " ".join(_t(pg, "#main .card.empty"))
     else:
-        assert len(_t(pg, "#main .btm")) == 5
+        assert len(_t(pg, "#main .btm")) == 6
+
+
+@pytest.mark.parametrize(("E", "w", "soll"), [
+    ({"bmode": "two", "ent": {"bat": "", "bchg": "sensor.rein", "bdis": "sensor.raus"}}, [30, 0], "lädt 30 W"),
+    ({"bmode": "two", "ent": {"bat": "", "bchg": "sensor.rein", "bdis": "sensor.raus"}}, [0, 360], "entlädt 360 W"),
+    ({"bmode": "one", "bsign": "discharge", "ent": {"bat": "sensor.rein"}}, [500, 0], "entlädt 500 W"),
+    ({"bmode": "two", "ent": {"bat": "", "bchg": "sensor.rein", "bdis": "sensor.raus"}}, ["unavailable", "unavailable"], "liefert gerade nichts"),
+    ({"bmode": "one", "ent": {"bat": ""}}, [0, 0], "nicht gewählt")])
+def test_blatt_nennt_den_speicher_aus_dem_haus(seite, E, w, soll):
+    pg = seite(stand())
+    pg.evaluate("""([E, W]) => { const alt = el._enState.bind(el); el._enState = () => { const s = alt(); return { ...s, bats: [], ...E, ent: { ...s.ent, bchg: '', bdis: '', ...E.ent } }; };
+      ['rein', 'raus'].forEach((n, i) => { el._hass.states['sensor.' + n] = { entity_id: 'sensor.' + n, state: String(W[i]), attributes: { unit_of_measurement: 'W' } }; });
+      el._act('btxopen', document.createElement('button')); }""", [E, w])
+    pg.wait_for_timeout(300)
+    z = [x for x in _t(pg, "sw-blatt.n2btb .n2hw") if x.startswith("Batterie")]
+    assert len(z) == 1 and soll in z[0], z

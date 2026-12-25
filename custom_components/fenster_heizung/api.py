@@ -997,7 +997,7 @@ async def ws_batterie_get(hass: HomeAssistant, connection, msg: dict) -> None:
 
 @websocket_api.require_admin
 @websocket_api.websocket_command({
-    vol.Required("type"): "fenster_heizung/batterie_act", vol.Required("act"): vol.In(["steuern", "modus", "netz_stopp", "weiter", "einstellen"]),
+    vol.Required("type"): "fenster_heizung/batterie_act", vol.Required("act"): vol.In(["steuern", "modus", "netz_stopp", "weiter", "einstellen", "auslassen", "plan_frei"]),
     vol.Optional("daten", default={}): dict,
 })
 @websocket_api.async_response

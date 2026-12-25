@@ -220,7 +220,7 @@ async def E(B):
 
 async def test_eigener_speicher_alle_arten(E):
     s = E.snapshot()
-    assert s["treiber"]["id"] == "eigen" and s["treiber"]["zendure"] and s["bereit"] and s["moeglich"] == ["auto", "haus", "halten", "netz"], s
+    assert s["treiber"]["id"] == "eigen" and s["treiber"]["zendure"] and s["bereit"] and s["moeglich"] == ["auto", "plan", "haus", "halten", "netz"], s
     await E.tun("steuern", {"an": True})
     assert E.gesendet == []                                     # steht schon auf Automatik
     await E.tun("modus", {"modus": "netz"})
@@ -298,7 +298,7 @@ async def Q(B):
     k.register.anbieten("solar.stunden", "test", lambda tag=0: [], rang=99)
     B.haus_cap = lambda: 5.76
     B.S(SOC, "25")
-    await B.tun("einstellen", {"preis": {"stufe": "zeigen", "vorteil": 5}})
+    await B.tun("einstellen", {"preis": {"vorteil": 5}})
     yield B
 
 
@@ -314,17 +314,17 @@ async def test_plan_nur_zeigen_schaltet_nichts(Q):
 async def test_plan_laedt_im_billigen_fenster(Q):
     await Q.tun("steuern", {"an": True})
     Q.sp.clear()
-    await Q.tun("einstellen", {"preis": {"stufe": "steuern"}})
+    await Q.tun("modus", {"modus": "plan"})
     assert Q.sp == [-800, "manual"] and Q.netz["plan"] and "Akku lädt günstigen Strom" in titel(Q) and Q.snapshot()["grund"] == "preis"
     await vor(Q, 110)
     assert Q.netz and Q.sp == [-800, "manual"]
     await vor(Q, 15)                                            # 11 Uhr vorbei
-    assert Q.netz is None and "off" in Q.sp and Q.snapshot()["soll"] in ("auto", "halten")
+    assert Q.netz is None and "off" in Q.sp and Q.snapshot()["soll"] in ("auto", "pv")
 
 
 async def test_plan_zuruecknehmen_gilt_bis_mitternacht(Q):
     await Q.tun("steuern", {"an": True})
-    await Q.tun("einstellen", {"preis": {"stufe": "steuern"}})
+    await Q.tun("modus", {"modus": "plan"})
     e = next(x for x in Q.haus.liste() if x["m"] == "bt" and x["a"] == "preis_laden")
     Q.sp.clear()
     k = Q.hass.data[D]["kern"].protokoll
@@ -336,15 +336,47 @@ async def test_plan_zuruecknehmen_gilt_bis_mitternacht(Q):
 async def test_plan_greift_nur_in_der_automatik(Q):
     await Q.tun("steuern", {"an": True})
     await Q.tun("modus", {"modus": "pv"})
-    await Q.tun("einstellen", {"preis": {"stufe": "steuern"}})
     await vor(Q, 5)
     assert Q.netz is None and Q.sp[-1] == "store_solar"
 
 
-async def test_plan_ohne_preise_sagt_was_fehlt(B):
-    await B.tun("einstellen", {"preis": {"stufe": "steuern"}})
+async def test_plan_ohne_stundenpreise(B):
+    k = B.hass.data[D]["kern"]
+    k._preis = lambda s="strom", when=None: {"ct": 32.0, "dyn": True}                     # dynamischer Tarif, aber gerade keine Preise
+    B.haus_cap = lambda: 5.76
+    await B._takt()
     s = B.snapshot()
     assert s["plan"] is None and any("Strompreise" in x for x in s["plan_fehlt"])
+    k._preis = lambda s="strom", when=None: {"ct": 32.0, "dyn": False}                    # Festpreis: Zeitleiste ohne Eingriffe
+    await B._takt()
+    p = B.snapshot()["plan"]
+    assert p["fest"] and p["bloecke"] == [] and p["phasen"][0]["art"] == "entladen" and len(p["kurve"]) == 24
+
+
+async def test_abschnitt_auslassen(Q):
+    await Q.tun("steuern", {"an": True})
+    await Q.tun("modus", {"modus": "plan"})
+    assert Q.netz and Q.netz["plan"]
+    x = next(p for p in Q.plan["phasen"] if p["art"] == "netz")
+    await Q.tun("auslassen", {"s": x["s"], "e": x["e"]})
+    s = Q.snapshot()
+    assert Q.netz is None and s["weg"] and not any(b["art"] == "netz" and b["s"] < x["e"] for b in s["plan"]["bloecke"]) and s["grund"] != "netz"
+    await vor(Q, 20)
+    assert Q.netz is None
+    await Q.tun("plan_frei", {})
+    assert Q.netz and Q.netz["plan"] and Q.snapshot()["weg"] == 0
+    with pytest.raises(ValueError, match="Abschnitt"):
+        await Q.tun("auslassen", {"s": 5, "e": "x"})
+
+
+async def test_wechsel_auf_automatik_beendet_den_plan(Q):
+    await Q.tun("steuern", {"an": True})
+    await Q.tun("modus", {"modus": "plan"})
+    await Q.tun("modus", {"modus": "auto"})
+    assert Q.netz is None and Q.sp[-1] == "smart"
+    Q.sp.clear()
+    await vor(Q, 10)
+    assert Q.sp == []
 
 
 async def test_plan_haelt_fuer_den_abend(Q):
@@ -355,8 +387,9 @@ async def test_plan_haelt_fuer_den_abend(Q):
     from homeassistant.util import dt as dt_util
     k.register.anbieten("tarif.verlauf", "test", lambda std=48: [{"s": int(t.timestamp()), "d": 3600, "ct": 60.0 if i >= 4 else 28.0} for i, t in ((i, dt_util.now().replace(minute=0, second=0, microsecond=0) + timedelta(hours=i)) for i in range(12))], rang=100)
     await Q.tun("steuern", {"an": True})
-    await Q.tun("einstellen", {"preis": {"stufe": "steuern", "vorteil": 30}})
-    assert Q.plan["bloecke"][0]["art"] == "halten" and Q.snapshot()["ist"] == "halten" and "Akku spart sich für teure Stunden auf" in titel(Q)
+    await Q.tun("einstellen", {"preis": {"vorteil": 30}})
+    await Q.tun("modus", {"modus": "plan"})
+    assert Q.plan["bloecke"][0]["art"] == "halten" and Q.snapshot()["ist"] == "pv" and "Akku spart sich für teure Stunden auf" in titel(Q)
 
 
 async def test_verlauf_zaehlt_auch_ohne_steuerung(B):

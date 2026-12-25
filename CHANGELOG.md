@@ -2,6 +2,27 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n15] - 2026-12-25
+
+Fünfzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Spar-Automatik für den Batteriespeicher (Modul 13 v0.8).
+
+### Neu
+- **Modul 13 · Spar-Automatik:** Zweite Automatik, die alles verbindet: lädt mit Sonne, lädt günstigen Strom aus dem Netz und gibt ihn in teuren Stunden ans Haus ab
+- **Modul 13 · Zeitleiste:** Zeigt im Voraus, was der Speicher wann tut und warum, mit Strompreis, Ladestand, Sonne und Verbrauch. In den anderen Betriebsarten als Vorschau
+- **Modul 13 · Auslassen:** Einzelne Abschnitte der Zeitleiste lassen sich überspringen, der Rest wird neu gerechnet
+
+### Geändert
+- **Modul 13:** Der bisherige Plan nach Strompreis geht in der Spar-Automatik auf. Stand er auf „steuern“, ist sie nach dem Update an
+- **Modul 13:** Beim Aufsparen für teure Stunden lädt Überschuss von der Sonne weiter
+- **Modul 13:** Die Zeitleiste gibt es auch mit festem Strompreis, dann nur mit Sonne und Verbrauch
+
+### Behoben
+- **Modul 13:** In den Einstellungen stand bei der Batterie „nicht gewählt“, wenn Laden und Entladen je einen eigenen Sensor haben. Jetzt steht dort die Leistung, zum Beispiel „lädt 30 W“
+- **Symbole:** Die Batterie hatte an einigen Stellen eine Tür als Symbol
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n14 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n14] - 2026-12-25
 
 Vierzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Korrektur für Modul 13.

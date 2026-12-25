@@ -1,6 +1,6 @@
 """Modul 13 Batteriespeicher: reine Logik (ohne Home Assistant, damit testbar).
 
-Fünf Betriebsarten gelten für jeden Speicher. Ein Treiber (batterie_treiber.py) übersetzt sie in Befehle. Die schnelle Regelung
+Fünf Betriebsarten gelten für jeden Speicher. Dazu kommt die Spar-Automatik: Sie wählt Stunde für Stunde selbst eine davon (batterie_plan.py). Ein Treiber (batterie_treiber.py) übersetzt sie in Befehle. Die schnelle Regelung
 auf den Zähler macht immer der Speicher selbst, Modul 13 wählt nur die Betriebsart.
 """
 from __future__ import annotations
@@ -9,8 +9,8 @@ import re
 from typing import Any
 
 MODI = ("auto", "pv", "haus", "halten", "netz")
-NAMEN = {"auto": "Automatik", "pv": "PV laden", "haus": "Haus aus Batterie", "halten": "Halten", "netz": "Netzladen"}
-GRUND = ("auto", "pv", "haus", "halten")   # dauerhaft wählbar; Netzladen läuft nur bis zum Ziel
+NAMEN = {"auto": "Automatik", "pv": "PV laden", "haus": "Haus aus Batterie", "halten": "Halten", "netz": "Netzladen", "plan": "Spar-Automatik"}
+GRUND = ("auto", "plan", "pv", "haus", "halten")   # dauerhaft wählbar; Netzladen läuft nur bis zum Ziel
 NETZ_MAX_H = 8                             # spätestens dann ist Schluss, auch wenn der Ladestand nicht ankommt
 VERBUNDEN = (10, 11, 12)
 P1_ALT_S = 300
@@ -29,15 +29,17 @@ def _i(v: Any, lo: int, hi: int, d: int) -> int:
 
 
 def preis_sauber(raw: Any) -> dict[str, Any]:
-    """Laden und Halten nach Strompreis. Ab Werk aus."""
+    """Regeln der Spar-Automatik."""
     r = raw if isinstance(raw, dict) else {}
-    return {"stufe": r.get("stufe") if r.get("stufe") in ("aus", "zeigen", "steuern") else "aus", "vorteil": _i(r.get("vorteil"), 1, 30, 5), "wirk": _i(r.get("wirk"), 60, 98, 80),
+    return {"vorteil": _i(r.get("vorteil"), 1, 30, 5), "wirk": _i(r.get("wirk"), 60, 98, 80),
             "raus_w": _i(r.get("raus_w"), 200, 20000, 3000)}
 
 
 def sauber(raw: Any) -> dict[str, Any]:
     """Einstellungen prüfen. Ohne ausdrückliches Einschalten steuert das Modul nichts."""
     r = raw if isinstance(raw, dict) else {}
+    if r.get("modus", "auto") == "auto" and isinstance(r.get("preis"), dict) and r["preis"].get("stufe") == "steuern":
+        r = {**r, "modus": "plan"}   # bis n14 war das ein Zusatz zur Automatik
     return {
         "steuern": r.get("steuern") is True,
         "modus": r.get("modus") if r.get("modus") in GRUND else "auto",
@@ -148,6 +150,11 @@ def moeglich(optionen: list[str]) -> list[str]:
     return [m for m in MODI if befehl(m, optionen, 100) is not None]
 
 
+def mit_plan(kann: list[str]) -> list[str]:
+    """Die Spar-Automatik braucht die Automatik und mindestens einen Eingriff."""
+    return [kann[0], "plan", *kann[1:]] if kann[:1] == ["auto"] and {"netz", "pv", "halten"} & set(kann) else kann
+
+
 def erkennen(option: str | None, watt: float | None) -> str:
     """Was der Manager gerade tut, als Betriebsart (leer = aus oder eine Leistung, die wir nicht kennen)."""
     if option == "manual":
@@ -155,13 +162,16 @@ def erkennen(option: str | None, watt: float | None) -> str:
     return {"smart": "auto", "store_solar": "pv", "smart_charging": "pv", "smart_discharging": "haus"}.get(option or "", "")
 
 
-def entscheiden(cfg: dict[str, Any], netz: dict[str, Any] | None, jetzt: float, soc: float | None, auto_laedt: bool, sperre_aus: bool = False, plan_haelt: bool = False) -> tuple[str, str]:
-    """(Betriebsart, Grund). Grund: wahl | auto_laedt | netz | preis (der Preis-Plan hält oder lädt). Ein laufendes Netzladen pausiert, solange das Auto lädt."""
+def entscheiden(cfg: dict[str, Any], netz: dict[str, Any] | None, jetzt: float, soc: float | None, auto_laedt: bool, sperre_aus: bool = False, plan_haelt: str = "") -> tuple[str, str]:
+    """(Betriebsart, Grund). Grund: wahl | auto_laedt | netz | preis (die Spar-Automatik hält oder lädt). plan_haelt: Betriebsart zum Halten. Ein laufendes Netzladen pausiert, solange das Auto lädt."""
     ziel = "netz" if netz else cfg["modus"]
+    plan = ziel == "plan"
+    if plan:
+        ziel = "auto"
     if auto_laedt and cfg["auto_sperre"] and not sperre_aus and ziel in ("auto", "haus", "netz"):
         return "halten", "auto_laedt"
-    if plan_haelt and ziel == "auto":
-        return "halten", "preis"
+    if plan and plan_haelt:
+        return plan_haelt, "preis"
     return ziel, ("preis" if netz.get("plan") else "netz") if netz else "wahl"
 
 

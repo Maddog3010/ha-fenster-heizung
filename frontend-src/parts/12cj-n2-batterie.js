@@ -1,9 +1,11 @@
   /* ================= next2 N4.11: Modul 13 Batteriespeicher in der Schablone =================
-     v0.5: Modul 13 steuert den Speicher (batterie.py), v0.6: über Treiber – Zendure oder ein selbst zugeordneter Speicher (batterie_treiber.py), v0.7: Plan nach Strompreis (batterie_plan.py) und Verlauf mit Ersparnis
+     v0.5: Modul 13 steuert den Speicher (batterie.py), v0.6: über Treiber – Zendure oder ein selbst zugeordneter Speicher (batterie_treiber.py), v0.8: Spar-Automatik mit Zeitleiste (batterie_plan.py), dazu Verlauf mit Ersparnis
      (batterie_verlauf.py). Kopf mit Lage-Satz und Bilanz, Hauptbild: Betriebsart
      und Speicher jetzt, Seitenspalte: Einrichtung mit Prüfung, „Heute entschieden“, „Verbunden mit“. Der Stand kommt über das Abo
      „batterie“, der Verlauf über batterie_get. Im Tablet-Modus zeichnet _tm2Bt mit den Bausteinen der Tablet-Module, Bilder in 02i. */
-  static BT_M = { auto: ["sun", "Automatik", "Lädt bei Überschuss, entlädt nach Verbrauch"], pv: ["battery", "PV laden", "Lädt nur, entlädt nicht"], haus: ["house", "Haus aus Batterie", "Entlädt nur, lädt nicht aus Überschuss"], halten: ["shield", "Halten", "Kein Laden, kein Entladen am Hausnetz"], netz: ["grid", "Netzladen", "Lädt aus dem Netz bis zum Ziel"] };
+  static BT_M = { auto: ["sun", "Automatik", "Lädt bei Überschuss, entlädt nach Verbrauch"], plan: ["price", "Spar-Automatik", "Sonne, günstiger Strom und teure Stunden zusammen"], pv: ["battery", "PV laden", "Lädt nur, entlädt nicht"], haus: ["house", "Haus aus Batterie", "Entlädt nur, lädt nicht aus Überschuss"], halten: ["shield", "Halten", "Kein Laden, kein Entladen am Hausnetz"], netz: ["grid", "Netzladen", "Lädt aus dem Netz bis zum Ziel"] };
+  /* Tätigkeiten der Zeitleiste: Bild, Name, Farbe im Tablet, Kurzname */
+  static BT_P = { sonne: ["sun", "Lädt mit Sonne", "#fbbf24", "Sonne laden"], netz: ["grid", "Lädt aus dem Netz", "#60a5fa", "Netz laden"], halten: ["shield", "Spart sich auf", "#a78bfa", "Aufsparen"], entladen: ["house", "Versorgt das Haus", "#34d399", "Ins Haus"], ruht: ["battery", "Ruht", "#94a3b8", "Ruht"] };
   _btAbo() {
     const D = globalThis.swNext2 && globalThis.swNext2.daten; if (!D || this._btAb || !this._hass) return;
     const nimm = () => { const w = D.stand("batterie").wert; if (w && w.cfg) this._btD = w; };
@@ -27,6 +29,7 @@
     if (D.grund === "auto_laedt") return `${s}Er hält, solange das Auto lädt.`;
     if (D.netz) return `${s}Er lädt ${D.netz.plan ? "günstigen Strom" : "aus dem Netz"} bis ${D.netz.ziel} %.`;
     if (D.grund === "preis") return `${s}Er spart sich für teurere Stunden auf.`;
+    if (D.cfg.modus === "plan") { const F = this._btPhasen(D), n = F[1]; return `${s}Spar-Automatik${n ? `, ab ${this._pnUhr(n.s)} Uhr: ${this.constructor.BT_P[n.art][1]}` : ""}.`; }
     return `${s}Betriebsart: ${X[D.soll][1]}.`;
   }
   _btSum(D, k) { const w = D.geraete.map((g) => g[k]).filter((v) => v != null); return w.length ? w.reduce((a, b) => a + b, 0) : null; }
@@ -41,19 +44,19 @@
     if (!D) return this._n2Leer(R, `${soc != null ? `Der Speicher steht bei ${num(soc, 0)} %. ` : ""}${this._btWart()}`);
     const lad = this._btSum(D, "laden"), ent = this._btSum(D, "entladen"), p = this._pv(), min = D.geraete.length ? D.geraete[0].min : p.soc_min != null && p.soc_sensor ? p.soc_min : null;
     const fluss = lad > 5 ? ["lädt", lad, "gut"] : ent > 5 ? ["entlädt", ent, "info"] : lad == null && ent == null ? ["kein Wert", null, "info"] : ["ruht", 0, "info"], zp = D.p1 && D.p1.w;
-    const jetzt = D.an && !D.pause ? D.soll : D.ist;
+    const spar = D.an && !D.pause && D.cfg.modus === "plan" && D.grund !== "netz", jetzt = spar ? "plan" : D.an && !D.pause ? D.soll : D.ist;
     const bil = [
       { titel: "Ladestand", wert: soc != null ? num(soc, 0) : "–", einheit: soc != null ? "%" : "", art: soc == null ? "info" : min != null && soc <= min ? "warnung" : "gut", vergleich: min != null ? `Untergrenze ${num(min, 0)} %` : soc != null ? "Speicher" : "Sensor fehlt" },
       { titel: "Akku", wert: fluss[1] != null ? num(fluss[1], 0) : "–", einheit: fluss[1] != null ? "W" : "", art: fluss[2], vergleich: fluss[0] },
       { titel: "Netz", wert: zp != null ? num(Math.abs(zp), 0) : "–", einheit: zp != null ? "W" : "", art: zp != null && zp < 0 ? "gut" : "info", vergleich: zp == null ? "Zähler fehlt" : zp < 0 ? "Einspeisung" : "Bezug" },
-      { titel: "Betriebsart", wert: jetzt ? X[jetzt][1] : D.aus ? "Aus" : "–", einheit: "", art: "info", vergleich: !D.an ? "am Speicher eingestellt" : D.pause ? "pausiert" : D.grund === "auto_laedt" ? "das Auto lädt" : D.grund === "preis" ? "nach Strompreis" : "von Modul 13" },
+      { titel: "Betriebsart", wert: spar ? "Sparen" : jetzt ? X[jetzt][1] : D.aus ? "Aus" : "–", einheit: "", art: "info", vergleich: !D.an ? "am Speicher eingestellt" : D.pause ? "pausiert" : D.grund === "auto_laedt" ? "das Auto lädt" : spar ? (D.netz ? "lädt günstigen Strom" : D.grund === "preis" ? "spart sich auf" : "Spar-Automatik") : "von Modul 13" },
     ];
     const arten = this._btArten(D, adm);
     const kasten = (c, t, kn = "") => `<div class="n2peh ${c}" role="${c === "rot" ? "alert" : "note"}"><b aria-hidden="true">i</b><span>${t}${kn}</span></div>`, kn = (a, t) => (adm ? `<button class="n2pek" data-act="${a}">${t}</button>` : "");
     const hin = [this._btFehler ? kasten("rot", esc(this._btFehler)) : "", D.fehler ? kasten("rot", esc(D.fehler)) : "",
       D.pause ? kasten("warn", `<b>Pausiert seit ${this._pnUhr(D.pause.t)} Uhr.</b> ${esc(D.pause.text)} Modul 13 schaltet nichts, bis du es wieder übernehmen lässt.`, kn("n2btweiter", "Wieder übernehmen")) : "",
       D.an && !D.pause && D.grund === "auto_laedt" ? kasten("", "Das Auto lädt. Der Speicher hält seinen Ladestand, damit er sich nicht ins Auto entlädt. Danach geht es von selbst weiter.") : "",
-      D.netz && !D.pause ? kasten("", D.netz.plan ? `Der Plan lädt günstigen Strom, höchstens bis ${this._pnUhr(D.netz.bis)} Uhr oder ${D.netz.ziel} %.` : `Netzladen läuft seit ${this._pnUhr(D.netz.start)} Uhr, höchstens bis ${this._pnUhr(D.netz.bis)} Uhr. Danach gilt wieder: ${X[D.cfg.modus][1]}.`, kn("n2btstopp", "Netzladen beenden")) : ""].join("");
+      D.netz && !D.pause ? kasten("", D.netz.plan ? `Die Spar-Automatik lädt günstigen Strom, höchstens bis ${this._pnUhr(D.netz.bis)} Uhr oder ${D.netz.ziel} %.` : `Netzladen läuft seit ${this._pnUhr(D.netz.start)} Uhr, höchstens bis ${this._pnUhr(D.netz.bis)} Uhr. Danach gilt wieder: ${X[D.cfg.modus][1]}.`, kn("n2btstopp", "Netzladen beenden")) : ""].join("");
     const zeile = (s, t, u, v) => `<div class="raz"><i aria-hidden="true">${this._gx(s, 26) || ""}</i><span><b>${t}</b><small>${u}</small></span><em>${v}</em></div>`, w = (k) => { const v = this._btSum(D, k); return v != null ? `${num(v, 0)} W` : "–"; };
     const live = D.geraete.length ? `<section class="card"><h3 class="pnh">Speicher jetzt<small>${esc(D.geraete.map((g) => g.name).join(", "))}</small></h3><div class="btz">
       ${[["sun", "Solar am Speicher", "Module direkt am Gerät", "sonne"], ["grid", "Aus dem Hausnetz", "Laden über das Hausnetz", "rein"], ["house", "Ins Haus", "Abgabe an das Hausnetz", "raus"]].filter((x) => D.treiber.id === "zendure" || this._btSum(D, x[3]) != null).map((x) => zeile(x[0], x[1], x[2], w(x[3]))).join("")}${zeile("battery", "Akku", fluss[0], fluss[1] != null ? `${num(fluss[1], 0)} W` : "–")}</div></section>` : `<div class="n2btk">${this._btLive()}</div>`;
@@ -62,36 +65,54 @@
     return `<sw-modulseite class="n2bt" modul="bt" symbol="battery" titel="Batteriespeicher" satz="${esc(this._btSatz(D, soc))}" ${adm ? `einstellungen data-n2act="btxopen"` : ""}>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       <div>${D.bereit ? "" : `<section class="card bteinr"><h3 class="pnh">Einrichtung<small>das fehlt noch</small></h3><div class="n2peg">${pr}</div></section>`}<section class="card"><div class="btst"><span><b>Steuerung durch Modul 13</b><small>${D.an ? "Modul 13 wählt die Betriebsart. Auf den Zähler regelt der Speicher selbst." : "Aus. Modul 13 schaltet nichts."}</small></span><button class="sw ${D.cfg.steuern ? "on" : ""}" data-act="n2btst" aria-pressed="${!!D.cfg.steuern}" aria-label="Steuerung durch Modul 13" ${adm && !this._btBusy ? "" : "disabled"}></button></div>${hin}
-        <h3 class="pnh btoh">Betriebsart</h3><div class="bta">${arten}</div></section>${live}${this._btPlan(D, adm)}${this._btVerlauf()}</div>
+        <h3 class="pnh btoh">Betriebsart</h3><div class="bta">${arten}</div></section>${this._btPlan(D, adm)}${live}${this._btVerlauf()}</div>
       ${D.bereit ? `<div class="card raside bteinr" slot="seite"><h3>Einrichtung</h3><div class="n2peg">${pr}</div></div>` : ""}
       ${this._n2PeModul("bt")}
       ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
     </sw-modulseite>`;
   }
 
-  /* ---- Plan nach Strompreis: Balken = Preis je Stunde, Linie = Ladestand (gestrichelt ohne Plan) */
-  _btBild(K) {
-    const n = K.length, W = 1000, H = 150, b = W / n, mx = Math.max(...K.map((k) => k.ct), 1), mn = Math.min(0, ...K.map((k) => k.ct)), y = (c) => H - 8 - (c - mn) / (mx - mn) * (H - 26), l = (f) => K.map((k, i) => `${i ? "L" : "M"}${((i + 0.5) * b).toFixed(1)},${(H - 8 - k[f] / 100 * (H - 26)).toFixed(1)}`).join(" ");
-    const bal = K.map((k, i) => `<rect x="${(i * b + b * 0.12).toFixed(1)}" y="${Math.min(y(k.ct), y(0)).toFixed(1)}" width="${(b * 0.76).toFixed(1)}" height="${Math.max(3, Math.abs(y(k.ct) - y(0))).toFixed(1)}" rx="4" class="${k.art || "a"}"><title>${this._pnUhr(k.s)} Uhr: ${num(k.ct, 1)} ct, Ladestand ${k.soc} %</title></rect>`).join("");
-    const lab = K.map((k, i) => [new Date(k.s * 1000).getHours(), i]).filter(([h]) => h % (n > 18 ? 6 : 3) === 0).map(([h, i]) => `<span style="left:${((i + 0.5) / n * 100).toFixed(2)}%">${String(h).padStart(2, "0")}</span>`).join(""), cts = K.map((k) => k.ct);
-    return `<div class="btbi" role="img" aria-label="Strompreis und Ladestand für ${n} Stunden, Preis von ${num(Math.min(...cts), 0)} bis ${num(Math.max(...cts), 0)} Cent"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${bal}<path d="${l("ohne")}" class="o" vector-effect="non-scaling-stroke"/><path d="${l("soc")}" class="s" vector-effect="non-scaling-stroke"/></svg><div class="btla">${lab}</div></div>
-      <div class="btle"><span class="netz">lädt aus dem Netz</span><span class="halten">hält</span><span class="a">Strompreis</span><span class="s">Ladestand</span><span class="o">ohne Plan</span></div>`;
+  /* ---- Zeitleiste der Spar-Automatik. In den anderen Betriebsarten ist sie eine Vorschau. */
+  _btPhasen(D) { const t = Date.now() / 1000; return D.plan ? D.plan.phasen.filter((x) => x.e > t) : []; }
+  _btWarum(x, P) {
+    const w = (n) => `${num(n, 1)} kWh`, sp = x.spaeter ? `${this._pnUhr(x.spaeter.s)} Uhr (${num(x.spaeter.ct, 0)} ct)` : "";
+    return x.art === "sonne" ? `Mehr Sonne als Verbrauch, etwa ${w(x.kwh)} in den Akku` : x.art === "netz" ? `${w(x.kwh)} zu ${num(x.ct, 0)} ct${sp ? `, für ${sp}` : ""}`
+      : x.art === "halten" ? `Hebt ${w(x.kwh)} auf${sp ? ` für ${sp}` : ""}` : x.art === "entladen" ? `Etwa ${w(x.kwh)}${P.fest ? "" : `, Strom kostet ${num(x.ct, 0)} ct`}` : x.soc <= Math.min(...P.kurve.map((k) => k.soc)) + 1 ? "Akku ist an der Untergrenze" : "Sonne und Verbrauch gleichen sich aus";
+  }
+  _btWann(x) {
+    const t = Date.now() / 1000, mg = (s) => new Date(s * 1000).toDateString() !== new Date().toDateString();
+    return `${x.s <= t ? "jetzt" : `${mg(x.s) ? "morgen " : ""}${this._pnUhr(x.s)}`} bis ${this._pnUhr(x.e)} Uhr`;
+  }
+  /* Vier Reihen über derselben Zeitachse: was der Speicher tut, Strompreis, Ladestand, Sonne und Verbrauch */
+  _btZeit(P) {
+    const X = this.constructor.BT_P, K = P.kurve, n = K.length, t0 = K[0].s, t1 = t0 + n * 3600, pr = (t) => `${((t - t0) / (t1 - t0) * 100).toFixed(2)}%`, jetzt = Math.max(t0, Math.min(t1, Date.now() / 1000)), cts = K.map((k) => k.ct), hi = Math.max(...cts, 1), lo = Math.min(0, ...cts), tief = Math.min(...cts);
+    const band = P.phasen.map((x) => `<span class="${x.art}" style="left:${pr(x.s)};width:${pr(t0 + x.e - x.s)}" title="${esc(`${this._btWann(x)}: ${X[x.art][1]}`)}">${(x.e - x.s) / (t1 - t0) > 0.075 ? `<em>${this._gx(X[x.art][0], 22) || ""}</em>` : ""}</span>`).join("");
+    const h = (c) => (c - lo) / (hi - lo) * 100, z0 = h(0), bal = K.map((k, i) => `<span class="${k.tut}" style="left:${(i / n * 100).toFixed(2)}%;width:${(100 / n).toFixed(2)}%" title="${this._pnUhr(k.s)} Uhr: ${num(k.ct, 1)} ct, Ladestand ${k.soc} %"><i style="bottom:${Math.min(z0, h(k.ct)).toFixed(1)}%;height:${Math.max(2, Math.abs(h(k.ct) - z0)).toFixed(1)}%"></i>${!P.fest && (i === cts.indexOf(hi) || i === cts.indexOf(tief)) ? `<b style="bottom:${Math.max(z0, h(k.ct)).toFixed(1)}%">${num(k.ct, 0)}</b>` : ""}</span>`).join("");
+    const li = (f, m) => K.map((k, i) => `${i ? "L" : "M"}${i + 0.5},${(100 - Math.min(100, k[f] / m * 100)).toFixed(1)}`).join(" "), fl = (d) => `${d} L${n - 0.5},100 L0.5,100Z`, svg = (c) => `<svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">${c}</svg>`, ve = 'vector-effect="non-scaling-stroke"', em = Math.max(0.3, ...K.map((k) => Math.max(k.pv, k.last)));
+    const uhr = K.map((k) => k.s).filter((s) => new Date(s * 1000).getHours() % 3 === 0 && s - t0 >= 1800).map((s) => { const x = new Date(s * 1000).getHours(); return `<span style="left:${pr(s)}"${x ? "" : ' class="m"'}>${x ? String(x).padStart(2, "0") : "morgen"}</span>`; }).join(""), nacht = K.map((k) => k.s).filter((s) => s > t0 && !new Date(s * 1000).getHours()).map((s) => `<u style="left:${pr(s)}"></u>`).join("");
+    const reihe = (k, t, u, c) => `<div class="btzn"><b>${t}</b><small>${u}</small></div><div class="btzr ${k}">${nacht}${c}<u class="j" style="left:${pr(jetzt)}"></u></div>`;
+    return `<div class="btzt" role="img" aria-label="Zeitleiste für ${n} Stunden: ${esc(P.phasen.map((x) => `${this._btWann(x)} ${X[x.art][1]}`).join(", "))}">
+      ${reihe("band", "Speicher", "was er tut", band)}${P.fest ? "" : reihe("ct", "Strompreis", `${num(tief, 0)} bis ${num(hi, 0)} ct`, bal)}
+      ${reihe("soc", "Ladestand", `am Ende ${K[n - 1].soc} %`, svg(`<path class="f" d="${fl(li("soc", 100))}"/><path class="o" d="${li("ohne", 100)}" ${ve}/><path class="l" d="${li("soc", 100)}" ${ve}/>`))}
+      ${reihe("pv", "Sonne", "und Verbrauch", svg(`<path class="f" d="${fl(li("pv", em))}"/><path class="l" d="${li("last", em)}" ${ve}/>`))}
+      <div></div><div class="btzu">${uhr}</div></div>
+      <div class="btle"><span class="t sonne">Sonne laden</span><span class="t netz">Netz laden</span><span class="t halten">aufsparen</span><span class="t entladen">ins Haus</span><span class="s">Ladestand</span><span class="o">nur Automatik</span></div>`;
   }
   _btPlan(D, adm) {
-    const st = D.cfg.preis.stufe, P = D.plan, seg = `<span class="rasg pnst" role="group" aria-label="Plan nach Strompreis">${[["aus", "aus"], ["zeigen", "zeigen"], ["steuern", "steuern"]].map(([k, t]) => `<button class="${st === k ? "on" : ""}" aria-pressed="${st === k}" data-act="n2btpr" data-k="${k}" ${adm && !this._btBusy ? "" : "disabled"}>${t}</button>`).join("")}</span>`;
-    const hin = (t, k = "") => `<div class="n2peh" role="note"><b aria-hidden="true">i</b><span>${t}${k}</span></div>`;
-    let h = "";
-    if (st === "aus") h = `<p class="btp">Lädt den Akku in billigen Stunden aus dem Netz und spart ihn für teure auf. Fang mit „zeigen“ an und schau ein paar Tage zu.</p>`;
-    else if (!P) h = D.plan_fehlt.length ? `<div class="n2peg">${D.plan_fehlt.map((t) => `<div class="n2per"><i class="nein" aria-hidden="true">✕</i><span><b>Es fehlt</b><small>${esc(t)}</small></span><em></em></div>`).join("")}</div>` : `<p class="btp">Der Plan wird gerechnet.</p>`;
-    else {
-      const jetzt = Date.now() / 1000, B = P.bloecke.filter((b) => b.e > jetzt);
-      h = `${this._btBild(P.kurve)}${B.length ? B.map((b) => `<div class="raz"><i aria-hidden="true">${this._gx(b.art === "netz" ? "grid" : "shield", 26) || ""}</i><span><b>${b.art === "netz" ? `Aus dem Netz laden bis ${b.soc} %` : "Halten"}</b><small>${b.s <= jetzt ? "jetzt" : this._pnUhr(b.s)} bis ${this._pnUhr(b.e)} Uhr${b.art === "halten" ? `, spart ${num(b.kwh, 1)} kWh für ${this._pnUhr(b.spaeter.s)} Uhr auf` : `, ${num(b.kwh, 1)} kWh`}</small></span><em>${num(b.ct, 0)} ct</em></div>`).join("") : `<p class="btp">Gerade lohnt sich kein Eingriff. Der Akku arbeitet in seiner Automatik.</p>`}
-        <p class="btp mut">${P.spart >= 0.05 ? `Spart in diesem Zeitraum geschätzt ${num(P.spart, 2)} €. ` : ""}${P.gelernt ? "Gerechnet mit deinem üblichen Verbrauch" : "Dein Verbrauch wird noch gelernt, bis dahin zählen 400 W"}${P.sonne ? " und der Solar-Prognose." : ". Ohne Solar-Prognose aus Modul 16 rechnet der Plan ohne Sonne."}</p>`;
-      if (D.plan_aus) h += hin("Der Plan greift bis Mitternacht nicht ein.", adm ? `<button class="n2pek" data-act="n2btpr" data-k="${st}">Wieder erlauben</button>` : "");
-      else if (st === "steuern" && !D.an) h += hin("Zum Steuern muss oben die Steuerung eingeschaltet sein.");
-      else if (st === "steuern" && D.cfg.modus !== "auto") h += hin("Der Plan greift nur in der Betriebsart Automatik ein.");
-    }
-    return `<section class="card btpl"><div class="btph"><h3 class="pnh">Plan nach Strompreis</h3>${seg}</div>${h}</section>`;
+    const P = D.plan, X = this.constructor.BT_P, ist = D.cfg.modus === "plan", an = ist && D.an && !D.pause, F = this._btPhasen(D), hin = (t, k = "") => `<div class="n2peh" role="note"><b aria-hidden="true">i</b><span>${t}${k}</span></div>`, kn = (a, t, d = "") => (adm ? `<button class="n2pek" data-act="${a}" ${d} ${this._btBusy ? "disabled" : ""}>${t}</button>` : "");
+    const kopf = `<div class="btph"><h3 class="pnh">Zeitleiste<small>${an ? "Spar-Automatik steuert" : "Vorschau, was die Spar-Automatik tun würde"}</small></h3>${!ist && D.an && !D.pause && P ? `<button class="n2pek h btein" data-act="n2btm" data-k="plan" ${adm && !this._btBusy ? "" : "disabled"}>Spar-Automatik einschalten</button>` : ""}</div>`;
+    if (!P) return `<section class="card btpl">${kopf}${D.plan_fehlt.length ? `<div class="n2peg">${D.plan_fehlt.map((t) => `<div class="n2per"><i class="nein" aria-hidden="true">✕</i><span><b>Es fehlt</b><small>${esc(t)}</small></span><em></em></div>`).join("")}</div>` : `<p class="btp">Die Zeitleiste wird gerechnet.</p>`}</section>`;
+    const j = F[0], n = F[1], gr = (x, t) => (x ? `<div class="btjn ${x.art}"><i aria-hidden="true">${this._gx(X[x.art][0], 34) || ""}</i><span><small>${t}</small><b>${X[x.art][1]}</b><small>${this._btWarum(x, P)}</small></span>${an && adm && (x.art === "netz" || x.art === "halten") ? `<button class="lnk" data-act="n2btweg" data-k="${x.s}|${x.e}" ${this._btBusy ? "disabled" : ""}>Auslassen</button>` : ""}</div>` : "");
+    const rows = F.slice(2).map((x) => this._btAbschnitt(x, P, adm, an)).join(""), S = P.summe;
+    return `<section class="card btpl">${kopf}<div class="btjg">${gr(j, an ? `Jetzt bis ${this._pnUhr(j.e)} Uhr` : `Jetzt wäre dran, bis ${this._pnUhr(j.e)} Uhr`)}${gr(n, n ? `Danach, ${this._btWann(n)}` : "")}</div>${this._btZeit(P)}
+      ${rows ? `<h4 class="btzh">Später</h4>${rows}` : ""}
+      <div class="btvw btsu"><div><small>Vorteil gegen Automatik</small><b>${num(P.spart, 2)} €</b><small>geschätzt</small></div><div><small>Aus Sonne</small><b>${num(S.sonne, 1)} kWh</b></div><div><small>Aus dem Netz</small><b>${num(S.netz, 1)} kWh</b></div><div><small>Ins Haus</small><b>${num(S.raus, 1)} kWh</b></div></div>
+      <p class="btp mut">${P.gelernt ? "Gerechnet mit deinem üblichen Verbrauch" : "Dein Verbrauch wird noch gelernt, bis dahin zählen 400 W"}${P.sonne ? " und der Solar-Prognose" : ". Ohne Solar-Prognose aus Modul 16 rechnet sie ohne Sonne"}. Alle 15 Minuten neu.${P.fest ? " Dein Strompreis ist den ganzen Tag gleich, deshalb gibt es kein Netzladen und kein Aufsparen." : ""}</p>
+      ${D.plan_aus ? hin("Die Spar-Automatik greift bis Mitternacht nicht ein. Der Akku läuft so lange in der Automatik.", kn("n2btfrei", "Wieder erlauben")) : D.weg ? hin(`${D.weg} ${D.weg === 1 ? "Stunde wird" : "Stunden werden"} ausgelassen.`, kn("n2btfrei", "Wieder erlauben")) : ""}${ist && !D.an ? hin("Zum Steuern muss oben die Steuerung eingeschaltet sein.") : ""}</section>`;
+  }
+  _btAbschnitt(x, P, adm, an) {
+    const X = this.constructor.BT_P;
+    return `<div class="raz btab ${x.art}"><i aria-hidden="true">${this._gx(X[x.art][0], 26) || ""}</i><span><b>${X[x.art][1]}</b><small>${this._btWann(x)}. ${this._btWarum(x, P)}</small></span>${an && adm && (x.art === "netz" || x.art === "halten") ? `<button class="lnk" data-act="n2btweg" data-k="${x.s}|${x.e}" ${this._btBusy ? "disabled" : ""}>Auslassen</button>` : `<em>${x.soc} %</em>`}</div>`;
   }
 
   /* ---- Verlauf: geladen aus Sonne und Netz, geliefert, Ersparnis; alle fünf Minuten neu */
@@ -132,37 +153,36 @@
   }
   _tm2BtJetzt(D, adm) {
     const F = this._tm2BtLage(D), X = this.constructor.BT_M, zu = !adm || !D.an || !!D.pause || this._btBusy, wahl = D.netz && !D.netz.plan ? "netz" : D.cfg.modus, dsc = (k) => this._tm2EvDisc(k, 58), W = (v) => (v == null ? ["–", ""] : wfmt(Math.abs(v)).split(/\s/));
-    const art = D.an && !D.pause ? D.soll : D.ist, fehler = this._btFehler || D.fehler || (D.pause ? D.pause.text : "") || ((D.pruefung.find((x) => x.art === "fehler") || {}).t || "");
+    const art = D.an && !D.pause ? (D.cfg.modus === "plan" && D.grund !== "netz" ? "plan" : D.soll) : D.ist, fehler = this._btFehler || D.fehler || (D.pause ? D.pause.text : "") || ((D.pruefung.find((x) => x.art === "fehler") || {}).t || "");
     const grund = !D.an ? "am Speicher eingestellt" : D.pause ? "Steuerung pausiert" : D.grund === "auto_laedt" ? "das Auto lädt" : D.grund === "preis" ? "nach Strompreis" : "";
     const bild = `<div class="tm2evsc${F.night ? " nt" : ""}"><div class="tm2ch tm2evpic" data-tm2ch="btsc"></div>
       <div class="tm2evbadge"><b>${F.soc != null ? `${num(F.soc, 0)} %` : "Speicher"}</b><small>${art ? X[art][1] : D.aus ? "Aus" : "Steuerung aus"}${grund ? ` · ${grund}` : ""}</small><small class="d">${D.geraete.map((x) => esc(x.name)).join(", ") || esc(D.treiber.name)}${D.netz ? ` · lädt bis ${D.netz.ziel} %` : ""}</small></div>
       ${fehler ? `<div class="tm2evw">${ic("alert", 18)}<span>${esc(fehler)}</span>${D.pause && adm ? `<button data-act="n2btweiter">Wieder übernehmen</button>` : ""}</div>` : ""}<div class="tm2evtr">${adm ? `<button class="tm2mini" data-act="tm2g" data-g="btxopen">${ic("lock", 16)}Speicher einstellen</button>` : ""}</div></div>`;
-    const st = D.cfg.preis.stufe, now = Date.now() / 1000, B = D.plan && st !== "aus" ? D.plan.bloecke.find((b) => b.e > now) : null;
+    const ist = D.an && !D.pause && D.cfg.modus === "plan", T = this.constructor.BT_P, B = this._btPhasen(D)[1];
     const tiles = [
       this._tm2Tile4("Akku", ...W(F.akku), F.akku == null ? "kein Wert" : F.lad ? "lädt" : F.ent ? "entlädt ins Haus" : "ruht", "#34d399", this._tm2Disc("akku", "#34d399", F.soc, 58)),
       this._tm2Tile4("Netz", ...W(F.netz), F.netz == null ? "Zähler fehlt" : F.netz < 0 ? "Einspeisung" : "Bezug", F.netz != null && F.netz < 0 ? "#2dd4bf" : "#60a5fa", dsc("btmast")),
       this._tm2Tile4("Solar", ...W(F.pv), F.pv == null ? "kein Sensor" : F.pv > 20 ? "vom Dach" : "keine Sonne", "#fbbf24", dsc("sun")),
-      this._tm2Tile4("Preis-Plan", st === "aus" ? "Aus" : B ? (B.art === "netz" ? "Netzladen" : "Halten") : "–", "", st === "aus" ? "nicht eingeschaltet" : B ? `${B.s <= now ? "jetzt" : `ab ${this._pnUhr(B.s)}`} bis ${this._pnUhr(B.e)} Uhr` : "kein Eingriff geplant", "#a78bfa", dsc("euro"))].join("");
-    const sub = { auto: "regelt sich selbst", pv: "nur Überschuss", haus: "entlädt nur", halten: "hält den Stand", netz: `bis ${D.cfg.netz_ziel} %` };
+      this._tm2Tile4(ist ? "Als Nächstes" : "Spar-Automatik", ist && B ? T[B.art][3] : ist ? "–" : "Aus", "", ist ? (B ? this._btWann(B) : "keine Zeitleiste") : "Vorschau unter Zeitleiste", ist && B ? T[B.art][2] : "#a78bfa", dsc(ist && B ? `ph${B.art}` : "btplan"))].join("");
+    const sub = { auto: "regelt sich selbst", plan: "spart mit Preis", pv: "nur Überschuss", haus: "entlädt nur", halten: "hält den Stand", netz: `bis ${D.cfg.netz_ziel} %` };
     const modes = Object.entries(X).map(([k, [, n]]) => { const geht = D.moeglich.includes(k), an = D.an && !D.pause && wahl === k; return `<button class="btm${an ? " sel" : ""}" style="--k:${TM2EV.col[`bt${k}`]}" data-act="n2btm" data-k="${k}" aria-pressed="${an}" ${zu || !geht ? "disabled" : ""}>${this._tm2EvScn(`bt${k}`)}<b>${n}</b><small>${!geht && D.moeglich.length ? "nicht zugeordnet" : sub[k]}</small>${this._tm2EvDisc(`bt${k}`, 52)}</button>`; }).join("");
-    return `${bild}<div class="tm2sums">${tiles}</div><div class="tm2lbl">Was soll der Speicher tun?${!D.an ? "<em>Die Steuerung ist aus</em>" : ""}</div><div class="tm2evm fuenf">${modes}</div>`;
+    return `${bild}<div class="tm2sums">${tiles}</div><div class="tm2lbl">Was soll der Speicher tun?${!D.an ? "<em>Die Steuerung ist aus</em>" : ""}</div><div class="tm2evm sechs">${modes}</div>`;
   }
   _tm2BtPlan(D, adm) {
-    const st = D.cfg.preis.stufe, P = st === "aus" ? null : D.plan, now = Date.now() / 1000, dsc = (k, n = 58) => this._tm2EvDisc(k, n);
-    const hin = D.plan_aus ? `Greift bis Mitternacht nicht ein.${adm ? ` <button class="tm2mini" data-act="n2btpr" data-k="${st}">Wieder erlauben</button>` : ""}` : st === "steuern" && !D.an ? "Zum Steuern muss die Steuerung eingeschaltet sein." : st === "steuern" && D.cfg.modus !== "auto" ? "Greift nur in der Betriebsart Automatik ein." : st === "zeigen" ? "Zeigt nur, was der Plan tun würde." : "";
-    const bar = `<div class="tm2bar bt"><div class="tm2seg" role="group" aria-label="Plan nach Strompreis">${[["aus", "Aus"], ["zeigen", "Nur zeigen"], ["steuern", "Steuern"]].map(([k, t]) => `<button class="${st === k ? "sel" : ""}" aria-pressed="${st === k}" data-act="n2btpr" data-k="${k}" ${adm && !this._btBusy ? "" : "disabled"}>${t}</button>`).join("")}</div><small>${hin}</small></div>`;
-    if (st === "aus") return `${bar}${this._tm2None("chart", "Der Preis-Plan ist aus.", "Er lädt den Akku in billigen Stunden aus dem Netz und spart ihn für teure auf. Fang mit „Nur zeigen“ an.")}`;
-    if (!P) return `${bar}${this._tm2None("chart", D.plan_fehlt.length ? "Für den Plan fehlt noch etwas." : "Der Plan wird gerechnet …", D.plan_fehlt.map(esc).join(" · "))}`;
-    const K = P.kurve, j = K.find((k) => k.s <= now && now < k.s + 3600) || K[0], B = P.bloecke.filter((b) => b.e > now), n = B[0], nz = B.filter((b) => b.art === "netz").reduce((a, b) => a + b.kwh, 0);
+    const P = D.plan, T = this.constructor.BT_P, ist = D.cfg.modus === "plan", an = ist && D.an && !D.pause, dsc = (k, n = 58) => this._tm2EvDisc(`ph${k}`, n), fr = adm ? ` <button class="tm2mini" data-act="n2btfrei">Wieder erlauben</button>` : "";
+    const hin = !D.an ? "Zum Steuern muss die Steuerung eingeschaltet sein." : D.plan_aus ? `Greift bis Mitternacht nicht ein.${fr}` : D.weg ? `${D.weg} ${D.weg === 1 ? "Stunde" : "Stunden"} ausgelassen.${fr}` : ist ? "Modul 13 steuert nach dieser Zeitleiste." : "Vorschau: So würde die Spar-Automatik arbeiten.";
+    const bar = `<div class="tm2bar bt"><div class="tm2seg" role="group" aria-label="Betriebsart">${[["auto", "Automatik"], ["plan", "Spar-Automatik"]].map(([k, t]) => `<button class="${D.cfg.modus === k ? "sel" : ""}" aria-pressed="${D.cfg.modus === k}" data-act="n2btm" data-k="${k}" ${adm && D.an && !D.pause && !this._btBusy && D.moeglich.includes(k) ? "" : "disabled"}>${t}</button>`).join("")}</div><small>${hin}</small></div>`;
+    if (!P) return `${bar}${this._tm2None("chart", D.plan_fehlt.length ? "Für die Zeitleiste fehlt noch etwas." : "Die Zeitleiste wird gerechnet …", D.plan_fehlt.map(esc).join(" · "))}`;
+    const F = this._btPhasen(D), j = F[0], n = F[1], now = Date.now() / 1000, K = P.kurve, k0 = K.find((k) => k.s <= now && now < k.s + 3600) || K[0];
     const tiles = [
-      this._tm2Tile4("Strompreis jetzt", num(j.ct, 1), "ct", `${num(Math.min(...K.map((k) => k.ct)), 0)} bis ${num(Math.max(...K.map((k) => k.ct)), 0)} ct im Plan`, "#60a5fa", dsc("kwh")),
-      this._tm2Tile4("Nächster Eingriff", n ? (n.art === "netz" ? "Netzladen" : "Halten") : "Keiner", "", n ? `${n.s <= now ? "läuft" : `ab ${this._pnUhr(n.s)}`} bis ${this._pnUhr(n.e)} Uhr` : "Automatik reicht", n ? TM2EV.col[`bt${n.art}`] : "#34d399", dsc(n ? `bt${n.art}` : "btauto")),
-      this._tm2Tile4("Aus dem Netz", num(nz, 1), "kWh", nz ? "zum günstigen Preis" : "nicht geplant", "#f97316", dsc("btnetz")),
-      this._tm2Tile4("Ersparnis", `${num(P.spart, 2)} €`, "", "geschätzt für den Plan", "#34d399", dsc("save"))].join("");
-    const land = this._tm2Land(), per = land ? (window.innerHeight < 760 ? 3 : 5) : 3, rows = B.slice(0, per).map((b) => `<div class="tm2btz">${dsc(`bt${b.art}`, 42)}<span><b>${b.art === "netz" ? `Laden bis ${b.soc} %` : "Halten"}</b><small>${b.s <= now ? "jetzt" : this._pnUhr(b.s)} bis ${this._pnUhr(b.e)} Uhr</small><small>${b.art === "halten" ? `${num(b.kwh, 1)} kWh für ${this._pnUhr(b.spaeter.s)} Uhr` : `${num(b.kwh, 1)} kWh aus dem Netz`}</small></span><em>${num(b.ct, 0)} ct</em></div>`).join("");
-    const leg = `<span class="tm2legend"><i style="background:#94a3b8"></i>Automatik <i style="background:#f97316"></i>Netzladen <i style="background:#a78bfa"></i>Halten <i class="l" style="color:#2dd4bf"></i>Ladestand <i class="d" style="color:#94a3b8"></i>ohne Plan</span>`;
-    return `${bar}<div class="tm2sums">${tiles}</div><div class="tm2stat"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}Preis und Akku</span>${leg}</div><div class="tm2ch" data-tm2ch="btpl"></div></div>
-      <div class="card tm2cc"><div class="tm2sh"><span>${ic("clock", 18)}Geplant</span>${B.length > per ? `<em>${per} von ${B.length}</em>` : ""}</div><div class="tm2btl">${rows || `<div class="mut tm2nox">Gerade lohnt sich kein Eingriff.</div>`}</div><p class="tm2btf">${P.gelernt ? "Gerechnet mit deinem üblichen Verbrauch" : "Verbrauch wird gelernt, bis dahin zählen 400 W"}${P.sonne ? " und der Solar-Prognose." : ", ohne Solar-Prognose."}</p></div></div>`;
+      j ? this._tm2Tile4(an ? "Jetzt" : "Jetzt wäre dran", T[j.art][3], "", `bis ${this._pnUhr(j.e)} Uhr`, T[j.art][2], dsc(j.art)) : "",
+      n ? this._tm2Tile4("Als Nächstes", T[n.art][3], "", this._btWann(n), T[n.art][2], dsc(n.art)) : this._tm2Tile4("Als Nächstes", "–", "", "", "#94a3b8", dsc("ruht")),
+      this._tm2Tile4("Strompreis jetzt", num(k0.ct, 1), "ct", P.fest ? "den ganzen Tag gleich" : `${num(Math.min(...K.map((k) => k.ct)), 0)} bis ${num(Math.max(...K.map((k) => k.ct)), 0)} ct voraus`, "#f97316", this._tm2EvDisc("euro", 58)),
+      this._tm2Tile4("Vorteil", `${num(P.spart, 2)} €`, "", "gegen Automatik, geschätzt", "#34d399", this._tm2EvDisc("save", 58))].join("");
+    const land = this._tm2Land(), per = land ? (window.innerHeight < 700 ? 2 : window.innerHeight < 790 ? 4 : window.innerHeight < 900 ? 5 : 8) : 3, rows = F.slice(0, per).map((x) => `<div class="tm2btz">${dsc(x.art, 42)}<span><b>${T[x.art][1]}</b><small>${this._btWann(x)}</small><small>${this._btWarum(x, P)}</small></span>${an && adm && (x.art === "netz" || x.art === "halten") ? `<button class="tm2mini" data-act="n2btweg" data-k="${x.s}|${x.e}">Auslassen</button>` : `<em>${x.soc} %</em>`}</div>`).join("");
+    const leg = `<span class="tm2legend">${["sonne", "netz", "halten", "entladen"].map((k) => `<i style="background:${T[k][2]}"></i>${{ sonne: "Sonne", netz: "Netz", halten: "aufsparen", entladen: "ins Haus" }[k]}`).join(" ")} <i class="d" style="color:#94a3b8"></i>nur Automatik</span>`;
+    return `${bar}<div class="tm2sums">${tiles}</div><div class="tm2stat"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}Zeitleiste</span>${leg}</div><div class="tm2ch" data-tm2ch="btpl"></div></div>
+      <div class="card tm2cc"><div class="tm2sh"><span>${ic("clock", 18)}Ablauf</span>${F.length > per ? `<em>${per} von ${F.length}</em>` : ""}</div><div class="tm2btl">${rows}</div><p class="tm2btf">${P.gelernt ? "Gerechnet mit deinem üblichen Verbrauch" : "Verbrauch wird gelernt, bis dahin zählen 400 W"}${P.sonne ? " und der Solar-Prognose." : ", ohne Solar-Prognose."}</p></div></div>`;
   }
   _tm2BtHist() {
     const V = this._btVLade(), D = V.d, dsc = (k) => this._tm2EvDisc(k, 58), da = D && D.seit;
@@ -178,7 +198,7 @@
   _tm2BtDraw(kind, box, w, h) {
     if (!this._btD) return;
     if (kind === "btsc") box.innerHTML = this._tm2BtBild(w, h);
-    else if (kind === "btpl" && this._btD.plan) box.innerHTML = this._tm2BtPlanBild(this._btD.plan.kurve, w, h);
+    else if (kind === "btpl" && this._btD.plan) box.innerHTML = this._tm2BtPlanBild(this._btD.plan, w, h);
     else if (kind === "bthi" && this._btV && this._btV.d) box.innerHTML = this._tm2BtHistBild(this._btV, w, h);
   }
   /* Bild: Netz auf dem Hügel, Speicher mit Füllstand, Haus mit Solardach. Die Leitungen laufen in Richtung des Stroms. */
@@ -214,26 +234,27 @@
       <path d="M${bx + 14} ${gy} v4 M${bx + bw - 14} ${gy} v4" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
       ${netz ? pill(sx, sy, `${wfmt(Math.abs(F.netz))} ${F.netz < 0 ? "ins Netz" : "vom Netz"}`, nc) : ""}${F.pv != null && F.pv > 20 ? pill(hx + 112, hy - 36, wfmt(F.pv), "#fde047") : ""}`)}</svg>`;
   }
-  /* Oben der Strompreis je Stunde, darunter der Ladestand mit und ohne Plan */
-  _tm2BtPlanBild(K, w, h) {
-    const n = K.length, x0 = 40, x1 = w - 8, y0 = 24, yb = h - 22, ym = Math.round(y0 + (yb - y0) * 0.56), z0 = ym + 34, bw = (x1 - x0) / n, bar = Math.max(4, Math.min(40, bw * 0.68));
-    const hi = Math.max(1, ...K.map((k) => k.ct)), lo = Math.min(0, ...K.map((k) => k.ct)), step = enStep(hi - lo), top = Math.ceil(hi / step) * step, bot = Math.floor(lo / step) * step, Y = (v) => ym - (v - bot) / (top - bot) * (ym - y0), Z = (v) => yb - v / 100 * (yb - z0), X = (i) => x0 + (i + 0.5) * bw, F = { netz: "bn", halten: "bh" };
-    let g = `<defs>${[["ba", "#cbd5e1", "#64748b"], ["bn", "#fdba74", "#ea580c"], ["bh", "#c4b5fd", "#7c3aed"]].map(([k, a, b]) => `<linearGradient id="${k}§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join("")}<linearGradient id="bl§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".45"/><stop offset="1" stop-color="#2dd4bf" stop-opacity=".04"/></linearGradient></defs><text x="${x0 - 8}" y="11" class="tm2ax" text-anchor="end">ct</text><text x="${x0 - 8}" y="${z0 - 11}" class="tm2ax" text-anchor="end">%</text>`;
+  /* Band mit der Tätigkeit, Strompreis je Stunde in derselben Farbe, darunter Ladestand, Sonne und Verbrauch */
+  _tm2BtPlanBild(P, w, h) {
+    const K = P.kurve, T = this.constructor.BT_P, n = K.length, x0 = 40, x1 = w - 8, yb = h - 22, b0 = 14, b1 = b0 + (h > 330 ? 30 : 22), y0 = b1 + 26, ym = Math.round(y0 + (yb - y0) * 0.5), z0 = ym + 32, bw = (x1 - x0) / n, bar = Math.max(4, Math.min(40, bw * 0.68)), dz = [["sonne", "#fde68a", "#d97706"], ["netz", "#93c5fd", "#2563eb"], ["halten", "#c4b5fd", "#7c3aed"], ["entladen", "#86efac", "#059669"], ["ruht", "#cbd5e1", "#64748b"]];
+    const hi = Math.max(1, ...K.map((k) => k.ct)), lo = Math.min(0, ...K.map((k) => k.ct)), step = enStep(hi - lo), top = Math.ceil(hi / step) * step, bot = Math.floor(lo / step) * step, Y = (v) => ym - (v - bot) / (top - bot) * (ym - y0), Z = (v) => yb - v / 100 * (yb - z0), X = (i) => x0 + (i + 0.5) * bw, xt = (t) => x0 + (t - K[0].s) / 3600 * bw, em = Math.max(0.5, ...K.map((k) => Math.max(k.pv, k.last))) * 1.6, L = (v) => yb - v / em * (yb - z0);
+    let g = `<defs>${dz.map(([k, a, b]) => `<linearGradient id="p${k}§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join("")}<linearGradient id="bl§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".45"/><stop offset="1" stop-color="#2dd4bf" stop-opacity=".04"/></linearGradient></defs><text x="${x0 - 8}" y="${y0 - 11}" class="tm2ax" text-anchor="end">ct</text><text x="${x0 - 8}" y="${z0 - 11}" class="tm2ax" text-anchor="end">%</text>`;
+    P.phasen.forEach((x) => { const a = xt(x.s), b = xt(x.e), br = b - a, f = T[x.art][3]; g += `<g><title>${esc(`${this._btWann(x)}: ${f}`)}</title><rect x="${(a + 1).toFixed(1)}" y="${b0}" width="${(br - 2).toFixed(1)}" height="${b1 - b0}" rx="7" fill="${T[x.art][2]}" opacity="${x.art === "ruht" ? 0.28 : 0.92}"/>${br > f.length * 6.6 + 12 ? `<text x="${((a + b) / 2).toFixed(1)}" y="${(b0 + b1) / 2 + 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${x.art === "ruht" ? "currentColor" : "#0b1220"}">${f}</text>` : ""}</g>`; });
     const li = (y, t) => `<line x1="${x0}" x2="${x1}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="tm2gl"/><text x="${x0 - 8}" y="${(y + 4).toFixed(1)}" class="tm2ax" text-anchor="end">${t}</text>`;
     for (let v = bot; v <= top + 1e-9; v += step) g += li(Y(v), num(v, step < 1 ? 1 : 0));
     for (const v of yb - z0 > 90 ? [0, 50, 100] : [0, 100]) g += li(Z(v), v);
-    const jede = Math.max(1, Math.ceil(30 / bw)), tief = Math.min(...K.map((k) => k.ct)), hoch = Math.max(...K.map((k) => k.ct));
+    const jede = Math.max(1, Math.ceil(30 / bw)), tief = Math.min(...K.map((k) => k.ct)), hoch = Math.max(...K.map((k) => k.ct)), pl = (f, y) => K.map((k, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${y(k[f]).toFixed(1)}`).join(" "), fl = (d) => `${d} L${X(n - 1).toFixed(1)} ${yb} L${X(0).toFixed(1)} ${yb}Z`;
     K.forEach((k, i) => {
       const a = Math.min(Y(k.ct), Y(0)), b = Math.max(3, Math.abs(Y(k.ct) - Y(0))), hr = new Date(k.s * 1000).getHours();
-      if (k.art) g += `<rect x="${(x0 + i * bw).toFixed(1)}" y="${z0}" width="${bw.toFixed(1)}" height="${(yb - z0).toFixed(1)}" fill="${k.art === "netz" ? "#f97316" : "#a78bfa"}" opacity=".14"/>`;
-      g += `<g><title>${this._pnUhr(k.s)} Uhr: ${num(k.ct, 1)} ct, Ladestand ${k.soc} %</title><rect x="${(X(i) - bar / 2).toFixed(1)}" y="${a.toFixed(1)}" width="${bar.toFixed(1)}" height="${b.toFixed(1)}" rx="4" fill="url(#${F[k.art] || "ba"}§)"/></g>`;
-      if (bw >= 24 || k.ct === tief || k.ct === hoch) g += `<text x="${X(i).toFixed(1)}" y="${(a - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">${num(k.ct, 0)}</text>`;
+      if (!hr && i) g += `<line x1="${xt(k.s).toFixed(1)}" x2="${xt(k.s).toFixed(1)}" y1="${y0 - 6}" y2="${yb}" stroke="currentColor" opacity=".25"/><text x="${(xt(k.s) + 5).toFixed(1)}" y="${y0 - 9}" class="tm2ax">morgen</text>`;
+      g += `<g><title>${this._pnUhr(k.s)} Uhr: ${num(k.ct, 1)} ct, Ladestand ${k.soc} %, Sonne ${num(k.pv, 1)} kWh, Verbrauch ${num(k.last, 1)} kWh</title><rect x="${(X(i) - bar / 2).toFixed(1)}" y="${a.toFixed(1)}" width="${bar.toFixed(1)}" height="${b.toFixed(1)}" rx="4" fill="url(#p${k.tut}§)"/></g>`;
+      if (!P.fest && (bw >= 24 || k.ct === tief || k.ct === hoch)) g += `<text x="${X(i).toFixed(1)}" y="${(a - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">${num(k.ct, 0)}</text>`;
       if (hr % jede === 0) g += `<text x="${X(i).toFixed(1)}" y="${h - 5}" class="tm2ax" text-anchor="middle">${hr}</text>`;
     });
-    const l = (f) => K.map((k, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Z(k[f]).toFixed(1)}`).join(" "), jx = x0 + (Date.now() / 1000 - K[0].s) / 3600 * bw;
-    g += `<path d="${l("soc")} L${X(n - 1).toFixed(1)} ${yb} L${X(0).toFixed(1)} ${yb}Z" fill="url(#bl§)"/><path d="${l("ohne")}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/><path d="${l("soc")}" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linejoin="round"/>`;
-    if (jx >= x0 && jx < x1) g += `<line x1="${jx.toFixed(1)}" x2="${jx.toFixed(1)}" y1="${y0 - 8}" y2="${yb}" class="tm2dl"/><text x="${(jx + 5).toFixed(1)}" y="${y0 - 12}" class="tm2ax b">jetzt</text>`;
-    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Strompreis und Ladestand für ${n} Stunden">${this._tm2Uid(g)}</svg>`;
+    const jx = xt(Date.now() / 1000);
+    g += `<path d="${fl(pl("pv", L))}" fill="#fbbf24" opacity=".35"/><path d="${fl(pl("soc", Z))}" fill="url(#bl§)"/><path d="${pl("ohne", Z)}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/><path d="${pl("soc", Z)}" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linejoin="round"/>`;
+    if (jx >= x0 && jx < x1) g += `<line x1="${jx.toFixed(1)}" x2="${jx.toFixed(1)}" y1="${b0 - 4}" y2="${yb}" class="tm2dl"/><text x="${(jx + 5).toFixed(1)}" y="${b0 - 4}" class="tm2ax b">jetzt</text>`;
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Zeitleiste für ${n} Stunden mit Strompreis und Ladestand">${this._tm2Uid(g)}</svg>`;
   }
   _tm2BtHistBild(V, w, h) {
     const mon = V.z === "12", L = mon ? V.d.monate : V.z === "30" ? V.d.tage : V.d.tage.slice(-7), n = L.length, mx = Math.max(0.5, ...L.map((x) => Math.max(x.sonne + x.netz, x.raus))) * 1.12, step = mx > 4 ? enStep(mx) : mx > 2 ? 1 : 0.5, top = Math.ceil(mx / step) * step;
@@ -251,7 +272,7 @@
     if (act.length > 1) g += `<line x1="${x0}" x2="${x1}" y1="${Y(avg).toFixed(1)}" y2="${Y(avg).toFixed(1)}" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="6 4"/><rect x="${x1 - 142}" y="${y0 - 26}" width="140" height="18" rx="9" fill="#4c1d95"/><text x="${x1 - 72}" y="${y0 - 13}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ddd6fe">Ø ${num(avg, 1)} kWh geliefert</text>`;
     return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Geladen und geliefert in Kilowattstunden">${this._tm2Uid(g)}</svg>`;
   }
-  _tm2BtStatus() { const D = this._btD; if (!D) return "Wird geladen"; const f = D.pruefung.find((x) => x.art === "fehler"); return D.fehler || (D.pause ? "Steuerung pausiert" : !D.an ? "Steuerung aus" : f ? f.t : `Betriebsart ${this.constructor.BT_M[D.soll][1]}`); }
+  _tm2BtStatus() { const D = this._btD; if (!D) return "Wird geladen"; const f = D.pruefung.find((x) => x.art === "fehler"); return D.fehler || (D.pause ? "Steuerung pausiert" : !D.an ? "Steuerung aus" : f ? f.t : `Betriebsart ${this.constructor.BT_M[D.cfg.modus === "plan" && D.grund !== "netz" ? "plan" : D.soll][1]}`); }
 
   /* ---- Einstellungen-Blatt (liegt neben #main, übersteht jedes Neuzeichnen) */
   static BT_DOM = /^(select|input_select|switch|input_boolean|number|input_number|script)\./;
@@ -294,14 +315,14 @@
   _btForm(B) {
     const f = B.f, D = this._btD, X = this.constructor.BT_M, m = MODS.find((x) => x.id === "bt"), an = this._stIsOn(m), eigen = f.treiber === "eigen";
     const sel = (k, L, u) => `<select data-btf="${k}" aria-label="${k === "netz_w" ? "Ladeleistung" : "Ladeziel"}">${[...new Set([...L, f[k]])].sort((x, y) => x - y).map((v) => `<option value="${v}" ${f[k] === v ? "selected" : ""}>${num(v, 0)} ${u}</option>`).join("")}</select>`, pz = (k, L, u, l) => `<select data-btp="${k}" aria-label="${l}">${[...new Set([...L, f.preis[k]])].sort((x, y) => x - y).map((v) => `<option value="${v}" ${f.preis[k] === v ? "selected" : ""}>${num(v, 0)} ${u}</option>`).join("")}</select>`, info = (t, c = "") => `<div class="n2peh ${c}" ${c === "rot" ? 'role="alert"' : ""}><b aria-hidden="true">i</b><span>${t}</span></div>`;
-    const arten = !eigen ? "" : `<label class="btna">Name<input class="n2saq" data-btname value="${esc(f.eigen.name)}" maxlength="30" placeholder="zum Beispiel Huawei LUNA"></label><h4>Was stellt welche Betriebsart?</h4>${Object.entries(X).map(([k, [s, t, u]]) => { const S = f.eigen.arten[k] || [];
+    const arten = !eigen ? "" : `<label class="btna">Name<input class="n2saq" data-btname value="${esc(f.eigen.name)}" maxlength="30" placeholder="zum Beispiel Huawei LUNA"></label><h4>Was stellt welche Betriebsart?</h4>${Object.entries(X).filter(([k]) => k !== "plan").map(([k, [s, t, u]]) => { const S = f.eigen.arten[k] || [];
       return `<div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx(s, 28) || ""}</i><span><b>${t}${k === "auto" ? " (nötig)" : ""}</b><small>${k === "auto" ? "Dein Speicher regelt selbst auf den Zähler" : u}</small></span></div>${S.map((x, n) => `<div class="btsc"><span><b>${esc(this._wzName(x.e))}</b><small>${esc(x.e)}</small></span>${this._btWertFeld(k, n, x)}<button class="btx" data-act="n2btwx" data-k="${k}|${n}" aria-label="Schritt entfernen">✕</button></div>`).join("")}${S.length < 3 ? `<button class="lnk btplus" data-act="n2btwn" data-k="${k}">${S.length ? "Noch einen Schritt hinzufügen" : "Entität zuordnen"}</button>` : ""}</div>`; }).join("")}
       ${info("Die Schritte laufen von oben nach unten. Stelle zuerst die Leistung, dann den Modus. Gibt es bei deinem Speicher nur Aktionen, lege in Home Assistant ein Skript an und wähle es hier.")}`;
     const neu = D && (f.treiber !== D.cfg.treiber || (eigen && JSON.stringify(f.eigen) !== JSON.stringify(D.cfg.eigen)));
     return `<div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("battery", 28) || ""}</i><span><b>Dein Speicher</b><small>${eigen ? "Du ordnest die Befehle selbst zu" : D && D.treiber.zendure ? "Zendure Manager gefunden" : "Kein Zendure Manager gefunden"}</small></span><span class="rasg pnst" role="group" aria-label="Speicher">${[["zendure", "Zendure"], ["eigen", "Anderer"]].map(([k, t]) => `<button class="${f.treiber === k ? "on" : ""}" aria-pressed="${f.treiber === k}" data-act="n2bttr" data-k="${k}">${t}</button>`).join("")}</span></div></div>${arten}
       ${eigen ? "<h4>Verhalten</h4>" : ""}<div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("car", 28) || ""}</i><span><b>Akku nicht ins Auto entladen</b><small>${D && D.wallbox ? "Hält den Ladestand, solange die Wallbox lädt" : "Wirkt, sobald in Modul 8 eine Wallbox eingerichtet ist"}</small></span><button class="sw ${f.auto_sperre ? "on" : ""}" data-act="n2btsp" aria-pressed="${!!f.auto_sperre}" aria-label="Akku nicht ins Auto entladen"></button></div>${eigen && f.auto_sperre && !(f.eigen.arten.halten || []).length ? `<p>Dafür braucht „Halten“ eine Zuordnung.</p>` : ""}</div>
-      <div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("grid", 28) || ""}</i><span><b>Netzladen</b><small>startet, wenn du es antippst oder der Preis-Plan steuern darf</small></span></div><p>Laden mit ${sel("netz_w", eigen ? [500, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000] : [200, 400, 600, 800, 1000, 1200], "W")} bis ${sel("netz_ziel", [50, 60, 70, 80, 90, 100], "%")}. Spätestens nach acht Stunden ist Schluss.</p></div>
-      <div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("price", 28) || ""}</i><span><b>Plan nach Strompreis</b><small>nutzt Leistung und Ziel von oben</small></span></div><p>Eingreifen ab ${pz("vorteil", [2, 3, 5, 8, 10, 15], "ct", "Mindestvorteil")} Vorteil je kWh. Vom geladenen Strom kommen ${pz("wirk", [70, 75, 80, 85, 90], "%", "Wirkungsgrad")} wieder heraus.${eigen ? ` Dein Speicher gibt höchstens ${pz("raus_w", [800, 2000, 3000, 5000, 8000, 10000], "W", "Abgabeleistung")} ab.` : ""}</p></div>
+      <div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("grid", 28) || ""}</i><span><b>Netzladen</b><small>startet, wenn du es antippst oder wenn die Spar-Automatik es für lohnend hält</small></span></div><p>Laden mit ${sel("netz_w", eigen ? [500, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000] : [200, 400, 600, 800, 1000, 1200], "W")} bis ${sel("netz_ziel", [50, 60, 70, 80, 90, 100], "%")}. Spätestens nach acht Stunden ist Schluss.</p></div>
+      <div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("price", 28) || ""}</i><span><b>Spar-Automatik</b><small>nutzt Leistung und Ziel von oben</small></span></div><p>Aus dem Netz laden ab ${pz("vorteil", [2, 3, 5, 8, 10, 15], "ct", "Mindestvorteil")} Vorteil je kWh. Vom geladenen Strom kommen ${pz("wirk", [70, 75, 80, 85, 90], "%", "Wirkungsgrad")} wieder heraus.${eigen ? ` Dein Speicher gibt höchstens ${pz("raus_w", [800, 2000, 3000, 5000, 8000, 10000], "W", "Abgabeleistung")} ab.` : ""}</p></div>
       <div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("battery", 28) || ""}</i><span><b>Modul eingeschaltet</b><small>Ausschalten stellt den Speicher zurück auf seine Automatik</small></span><button class="sw ${an ? "on" : ""}" data-act="n2btmod" aria-pressed="${!!an}" aria-label="Modul 13 ein- oder ausschalten"></button></div></div>
       <h4>Werte aus dem Haus</h4>${this._n2MsRows("bt")}
       ${eigen ? "" : info("Unter- und Obergrenze des Ladestands und die Sicherungsgruppe stellst du am Gerät in der Zendure-Integration ein. Modul 13 ändert sie nicht.")}${neu && D.cfg.steuern ? info("Beim Speichern geht die Steuerung aus. Prüfe die Einrichtung und schalte sie danach wieder ein.", "warn") : ""}${B.fehler ? info(esc(B.fehler), "rot") : ""}
@@ -323,7 +344,8 @@
     if (a === "n2btst") this._btTun("steuern", { an: !D.cfg.steuern });
     else if (a === "n2btm") this._btTun("modus", { modus: k });
     else if (a === "n2btstopp") this._btTun("netz_stopp");
-    else if (a === "n2btpr") this._btTun("einstellen", { preis: { ...D.cfg.preis, stufe: k } });
+    else if (a === "n2btweg") { const [von, bis] = k.split("|"); this._btTun("auslassen", { s: +von, e: +bis }); }
+    else if (a === "n2btfrei") this._btTun("plan_frei");
     else if (a === "n2btweiter") this._btTun("weiter");
     else if (a === "n2bttr" && this._btB) { this._btB.f.treiber = k; if (k === "zendure") this._btB.f.netz_w = Math.min(1200, this._btB.f.netz_w); this._btNeu(); }
     else if (a === "n2btwn" && this._btB) { this._btB.wahl = { art: k, q: "" }; this._btNeu(); }

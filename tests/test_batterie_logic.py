@@ -92,3 +92,13 @@ def test_eigene_pruefung():
     assert not L.bereit(L.eigen_pruefen(e, {"select.m": {"da": True, "name": "Modus", "opts": ["Auto"]}}, 50, True))
     assert not L.bereit(L.eigen_pruefen(e, {}, 50, True)) and not L.bereit(L.eigen_pruefen(L.eigen_sauber({}), {}, 50, True))
     assert {x["id"] for x in L.eigen_pruefen(e, st, None, False) if x["art"] == "warnung"} == {"soc", "akku"}
+
+
+def test_spar_automatik():
+    assert L.sauber({"preis": {"stufe": "steuern"}})["modus"] == "plan"                       # bis n14 ein Zusatz zur Automatik
+    assert L.sauber({"modus": "pv", "preis": {"stufe": "steuern"}})["modus"] == "pv" and L.sauber({"preis": {"stufe": "zeigen"}})["modus"] == "auto"
+    assert L.mit_plan(["auto", "halten"]) == ["auto", "plan", "halten"] and L.mit_plan(["auto"]) == ["auto"] and L.mit_plan(["netz"]) == ["netz"]
+    c = L.sauber({"steuern": True, "modus": "plan"})
+    assert L.entscheiden(c, None, 0, 50, False) == ("auto", "wahl") and L.entscheiden(c, None, 0, 50, False, False, "pv") == ("pv", "preis")
+    assert L.entscheiden(c, None, 0, 50, True, False, "pv") == ("halten", "auto_laedt")
+    assert L.entscheiden({**c, "modus": "auto"}, None, 0, 50, False, False, "pv") == ("auto", "wahl")

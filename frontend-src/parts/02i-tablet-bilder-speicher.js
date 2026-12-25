@@ -16,13 +16,16 @@
     bthaus: g(-11, 1, .7, akku(2)) + g(9, 1, .82, haus),
     bthalten: g(0, 0, 1, akku(3)) + g(8, 8, .8, pause),
     btnetz: g(-10, 0, .92, mast) + g(9, 1, .84, akku(3, "#60a5fa")),
+    btplan: g(-10, -7, .66, sonne) + g(8, 3, .74, akku(3)) + g(-9, 10, .5, '<circle r="14" fill="#fbbf24" stroke="#92400e" stroke-width="1"/><text y="6.5" font-size="18" font-weight="800" text-anchor="middle" fill="#78350f" font-family="Inter,sans-serif">€</text>'),
+    phsonne: g(0, 0, 1.15, sonne), phnetz: g(0, 0, 1.12, mast), phhalten: g(0, 0, 1, akku(3)) + g(8, 8, .8, pause), phentladen: g(0, 0, 1.12, haus), phruht: g(0, 0, 1.12, akku(1)),
     bthome: g(0, 0, 1.12, haus), btakku: g(0, 0, 1.12, akku(3)), btmast: g(0, 0, 1.12, mast),
   });
-  Object.assign(TM2EV.col, { btauto: "#34d399", btpv: "#fbbf24", bthaus: "#60a5fa", bthalten: "#a78bfa", btnetz: "#f97316", bthome: "#34d399", btakku: "#34d399", btmast: "#60a5fa" });
-  Object.assign(TM2EV.bg, { btauto: ["#065f46", "#0f172a"], btpv: ["#0c4a6e", "#164e63"], bthaus: ["#1e3a8a", "#0f172a"], bthalten: ["#4c1d95", "#1e1b4b"], btnetz: ["#7c2d12", "#431407"], bthome: ["#064e3b", "#0f172a"], btakku: ["#064e3b", "#0f172a"], btmast: ["#1e3a8a", "#0f172a"] });
-  Object.assign(TM2EV.sky, { btauto: ["#0ea5e9", "#bbf7d0"], btpv: ["#38bdf8", "#fde68a"], bthaus: ["#1e3a8a", "#818cf8"], bthalten: ["#312e81", "#a78bfa"], btnetz: ["#7c2d12", "#fdba74"] });
+  Object.assign(TM2EV.col, { btauto: "#2dd4bf", btplan: "#f97316", btpv: "#fbbf24", bthaus: "#34d399", bthalten: "#a78bfa", btnetz: "#60a5fa", phsonne: "#fbbf24", phnetz: "#60a5fa", phhalten: "#a78bfa", phentladen: "#34d399", phruht: "#94a3b8", bthome: "#34d399", btakku: "#34d399", btmast: "#60a5fa" });
+  Object.assign(TM2EV.bg, { btauto: ["#065f46", "#0f172a"], btpv: ["#0c4a6e", "#164e63"], btplan: ["#7c2d12", "#431407"], bthaus: ["#065f46", "#0f172a"], bthalten: ["#4c1d95", "#1e1b4b"], btnetz: ["#1e3a8a", "#0f172a"], phsonne: ["#0c4a6e", "#164e63"], phnetz: ["#1e3a8a", "#0f172a"], phhalten: ["#4c1d95", "#1e1b4b"], phentladen: ["#064e3b", "#0f172a"], phruht: ["#334155", "#0f172a"], bthome: ["#064e3b", "#0f172a"], btakku: ["#064e3b", "#0f172a"], btmast: ["#1e3a8a", "#0f172a"] });
+  Object.assign(TM2EV.sky, { btauto: ["#0ea5e9", "#bbf7d0"], btplan: ["#9a3412", "#fde68a"], btpv: ["#38bdf8", "#fde68a"], bthaus: ["#065f46", "#86efac"], bthalten: ["#312e81", "#a78bfa"], btnetz: ["#1e3a8a", "#93c5fd"] });
   Object.assign(TM2EV.scn, {
     btauto: wiese + g(232, 30, 1.5, sonne) + g(196, 78, 1.8, akku(3)),
+    btplan: wiese + g(240, 28, 1.3, sonne) + [[168, 26], [182, 14], [196, 32], [210, 48]].map(([x, b]) => `<rect x="${x - 34}" y="${104 - b}" width="10" height="${b}" rx="2" fill="#fed7aa" opacity=".9"/>`).join("") + g(206, 78, 1.7, akku(3)),
     btpv: wiese + g(246, 32, 1.8, sonne) + g(190, 76, 1.9, akku(4)),
     bthaus: wiese + g(150, 80, 1.6, akku(2)) + g(192, 74, 1.5, pfeil("#86efac")) + g(246, 62, 2.3, haus),
     bthalten: wiese + g(196, 66, 2.4, akku(3)),

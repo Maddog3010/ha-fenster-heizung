@@ -13,6 +13,12 @@
       n.dataset.n2act = "msxopen"; n.dataset.k = id; n.setAttribute("einstellungen", "");
     });
   }
+  /* Leistung aller Speicher, egal ob ein Sensor mit Vorzeichen oder je einer für Laden und Entladen gewählt ist */
+  _n2HwAkku() {
+    if (!this._enBats().length) return "";
+    const s = this._enBatW(); if (s == null) return "liefert gerade nichts";
+    return s > 5 ? `lädt ${wfmt(s)}` : s < -5 ? `entlädt ${wfmt(-s)}` : "ruht";
+  }
   _n2MsRows(id) {
     const E = this._enState(), nm = (e) => (e ? this._wzName(e) : ""), W = () => (this._wxs && this._wxs().cfg) || {};
     const R = {
@@ -21,7 +27,7 @@
       wetter: () => this._n2HwZeile("partly", "Wetterquelle", nm(this._wxCfg().entity) || "automatisch", "wx", "Wetter-Entität des Hauses"),
       preis: () => this._n2HwZeile("total", "Strompreis", `${num(this._price(), 1)} ct/kWh`, "pr", "Bezugspreis"),
       pv: () => this._n2HwZeile("sun", "Solar-Leistung", nm(E.ent.pv), "en", "Solaranlage"),
-      batterie: () => this._n2HwZeile("battery", "Batterie", nm(E.ent.bat), "en", "Leistung des Speichers"),
+      batterie: () => this._n2HwZeile("battery", "Batterie", this._n2HwAkku(), "en", "Leistung des Speichers"),
     };
     return (this.constructor.N2_MS_HAUS[id] || []).map((k) => R[k]()).join("");
   }
