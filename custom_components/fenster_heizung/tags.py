@@ -40,7 +40,7 @@ BINS = ("rest", "bio", "papier", "gelb")
 GROUPS = {
     "fh": "Modul 1 · Fenster & Heizung", "lf": "Modul 1 · Luftentfeuchter", "pe": "Personen", "ww": "Modul 2 · Warmwasser",
     "ev": "Modul 8 · Elektroauto", "sf": "Modul 11 · Sicherheit",
-    "mu": "Modul 17 · Müllabfuhr", "li": "Modul 18 · Licht", "ab": "Modul 20 · Abrechnungen",
+    "mu": "Modul 17 · Müllabfuhr", "li": "Modul 18 · Licht", "rb": "Modul 6 · Rollläden", "ab": "Modul 20 · Abrechnungen",
 }
 ACTIONS: dict[str, tuple[str, str, str | None]] = {
     "pres_home": ("fh", "Alle Räume auf „Zu Hause“", None),
@@ -70,6 +70,9 @@ ACTIONS: dict[str, tuple[str, str, str | None]] = {
     "li_arrive": ("li", "Szene „Ankommen“", None),
     "li_cozy": ("li", "Szene „Gemütlich“", None),
     "li_off": ("li", "Alle Lampen aus", None),
+    "rb_zu": ("rb", "Alle Rollläden schließen", None),     # kein „alle öffnen“: Karten lassen sich kopieren
+    "rb_schatten": ("rb", "Alle Rollläden auf Schatten", None),
+    "rb_markise": ("rb", "Markise einfahren", None),
     "ab_read": ("ab", "Zählerstand erfassen", "abmeter"),
     "ab_fuel": ("ab", "Tankbeleg erfassen", "abcar"),
     "ab_take": ("ab", "Vorrat: 1 entnommen", "abitem"),
@@ -87,7 +90,7 @@ def default_cfg() -> dict[str, Any]:
 
 MAX_QUICK = 8
 # Schnellaktionen, die auf der Startseite immer erst bestätigt werden (wirken auf das ganze Haus oder auf Sicherheit)
-QUICK_CONFIRM = {"pres_home", "pres_away", "pres_vac", "fh_on", "fh_off", "plan_on", "plan_off", "sf_tested", "ww_away_on", "ev_h1", "ev_goal"}
+QUICK_CONFIRM = {"pres_home", "pres_away", "pres_vac", "fh_on", "fh_off", "plan_on", "plan_off", "sf_tested", "ww_away_on", "ev_h1", "ev_goal", "rb_zu"}
 
 
 def clean_quick(raw: Any) -> list[dict[str, Any]]:
@@ -473,6 +476,11 @@ class TagManager:
             if ab is None or not modul_an(self.hass, "abrechnung"):
                 return False, "Modul 20 ist aus"
             return await ab.async_tag({"ab_read": "read", "ab_fuel": "fuel", "ab_take": "take"}[k], str(arg or ""))
+        if k.startswith("rb_"):
+            b = D.get("beschattung")
+            if b is None or not b.aktiv():
+                return False, "Modul 6 ist aus"
+            return await b.per_tag(k)
         if k.startswith("li_"):
             from .modul_basis import modul_an
             if not modul_an(self.hass, "licht"):

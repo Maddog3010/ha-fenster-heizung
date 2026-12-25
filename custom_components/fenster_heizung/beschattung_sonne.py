@@ -217,8 +217,8 @@ class SonnenTeil:
 
     def _mit_hitze(self, x: dict[str, Any], F: list[list[Any]], tag: int) -> list[list[Any]]:
         """Fahrten dieses Rollladens an dem Tag, mit Hitzeschutz und der Angabe, ob wirklich gefahren wird."""
-        echt = self.cfg["zeiten"]["stufe"] == "steuern"
-        if self.cfg["zeiten"]["stufe"] == "aus":
+        echt = self.zst() == "steuern"
+        if self.zst() == "aus":
             F = []
         if not self._heiss(tag) or self._kann_hitze(x):
             return [[*f[:3], echt] for f in F]
@@ -384,7 +384,7 @@ class SonnenTeil:
         for x in self.cfg["laeden"]:
             e, z = x["e"], self.ist(x)
             y = aus.get(e)
-            ab = next((f[0] for f in P.get(e, []) if f[1]), None) if self.cfg["zeiten"]["stufe"] != "aus" else None
+            ab = next((f[0] for f in P.get(e, []) if f[1]), None) if self.zst() != "aus" else None
             start = L.um_uhr(tag0, y["aufz"]) if y and y["auf"] == "zeit" else frueh
             if (y and y["auf"] == "nie") or (A["art"] == "nie" and not (y and y["auf"] == "zeit")):
                 continue

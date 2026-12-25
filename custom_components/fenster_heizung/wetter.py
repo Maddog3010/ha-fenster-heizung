@@ -795,7 +795,7 @@ class WetterManager:
                 temp = float(a["temperature"])
             except (TypeError, ValueError):
                 temp = None
-        wind = None
+        wind, boe = None, False
         ws = self.hass.states.get(self.cfg["wind"]) if self.cfg["wind"] else None
         if ws is not None:
             wind = to_kmh(ws.state, ws.attributes.get("unit_of_measurement"))
@@ -803,6 +803,7 @@ class WetterManager:
             unit = a.get("wind_speed_unit") or self.hass.config.units.wind_speed_unit
             wind = to_kmh(a.get("wind_speed"), unit)
             gust = to_kmh(a.get("wind_gust_speed"), unit)
+            boe = gust is not None
             if gust is not None and (wind is None or gust > wind):
                 wind = gust
         rain, rsrc = None, ""
@@ -824,7 +825,7 @@ class WetterManager:
         wet = wet_state(wst.state) if wst is not None else None
         ss = self.hass.states.get(self.cfg["rainsum"]) if self.cfg["rainsum"] else None
         rsum = to_mm(ss.state, ss.attributes.get("unit_of_measurement")) if ss is not None else None
-        return {"temp": temp, "wind": wind, "cond": w.state if w is not None else None, "rain": rain, "rain_src": rsrc, "hum": hum, "wet": wet, "rainsum": rsum,
+        return {"temp": temp, "wind": wind, "boe": boe, "cond": w.state if w is not None else None, "rain": rain, "rain_src": rsrc, "hum": hum, "wet": wet, "rainsum": rsum,
                 "unit": a.get("wind_speed_unit") or self.hass.config.units.wind_speed_unit}
 
     async def _forecast(self, force: bool = False) -> list[dict[str, Any]]:
@@ -855,7 +856,7 @@ class WetterManager:
                 temp = None
             p = r.get("precipitation")
             hum = r.get("humidity")
-            out.append({"t": t.isoformat(), "temp": temp, "wind": wind, "cond": r.get("condition"), "p": p if isinstance(p, (int, float)) else None, "hum": hum if isinstance(hum, (int, float)) else None})
+            out.append({"t": t.isoformat(), "temp": temp, "wind": wind, "boe": gust is not None, "cond": r.get("condition"), "p": p if isinstance(p, (int, float)) else None, "hum": hum if isinstance(hum, (int, float)) else None})
             if len(out) >= FC_HOURS:
                 break
         self._fc = out

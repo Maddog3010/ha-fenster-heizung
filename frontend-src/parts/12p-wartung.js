@@ -45,12 +45,14 @@
     const d = t.days;
     if (t.st === "off") return "pausiert";
     if (t.st === "new") return "noch kein Datum";
+    if (t.voll) return `nach ${num(t.fahrten, 0)} Fahrten fällig`;
     if (d === 0) return "heute fällig";
     if (d === 1) return "morgen";
     if (d > 1) return d > 60 ? `am ${this._wtDay(t.due)}` : `in ${d} Tagen`;
     return d === -1 ? "seit gestern fällig" : `seit ${-d} Tagen fällig`;
   }
   _wtPct(t) {
+    if (t.voll) return 100;
     if (!t.due || !t.last) return t.st === "new" ? 0 : 100;
     const a = new Date(t.last + "T12:00:00").getTime(), b = new Date(t.due + "T12:00:00").getTime(), n = Date.now();
     return Math.max(0, Math.min(100, Math.round(((n - a) / Math.max(1, b - a)) * 100)));
@@ -69,7 +71,7 @@
     const col = { ok: "#2dd4bf", soon: "#fbbf24", due: "#f87171", over: "#f87171", new: "#a78bfa", off: "#8e99ae" };
     const rows = T.map((t) => {
       const h = (t.hist || [])[(t.hist || []).length - 1], undo = adm && h && h.d === today && "prev" in h;
-      const sub = [t.area, this._wtEvery(t), t.last ? `zuletzt ${this._wtDay(t.last)}` : "", t.pro ? "Fachbetrieb" : ""].filter(Boolean).map(esc).join(" · ");
+      const sub = [t.area, this._wtEvery(t), t.last ? `zuletzt ${this._wtDay(t.last)}` : "", t.cov ? (t.fahrten != null ? `${num(t.fahrten, 0)} von ${num(t.ziel, 0)} Fahrten` : "Rollladen fehlt in Modul 6") : "", t.pro ? "Fachbetrieb" : ""].filter(Boolean).map(esc).join(" · ");
       const btns = adm ? `<div class="wtbtns">${undo ? `<button class="wtun" data-act="waxtundo" data-id="${esc(t.id)}">Rückgängig</button>` : ""}${t.st !== "off" && !undo ? `<button class="wtok" data-act="waxtdone" data-id="${esc(t.id)}" aria-label="${esc(t.name)} erledigt">${ic("check", 15)} Erledigt</button>` : ""}<button data-act="waxtedit" data-id="${esc(t.id)}" aria-label="${esc(t.name)} bearbeiten">${ic("pencil", 15)}</button></div>` : "";
       return `<div class="wtr ${t.st}"><div class="wtring" style="--p:${this._wtPct(t)};--c:${col[t.st] || col.ok}"><span>${ic(t.icon || "tools", 18)}</span></div>
         <div class="t"><b>${esc(t.name)}</b><small>${sub}</small><span class="wtst ${t.st}">${lbl[t.st] || ""}${t.st !== "new" && t.st !== "off" ? " · " + esc(this._wtWhen(t)) : ""}</span></div>${btns}</div>`;
@@ -167,7 +169,7 @@
     else if (a === "waxgaddr") this._hass.callWS({ type: "fenster_heizung/wt_gar_addr" }).then((r) => { this._wtGa = { url: r.url, path: r.path }; this._render(); }).catch(() => this._toast("Adresse nicht geladen"));
     else if (a === "waxgcopy") { const A = this._wtGa || {}; this._clip(A.url || A.path || "", "Adresse kopiert"); }
   }
-  _wtTpl() { return [["Schornsteinfeger", 1, "y", "flame", "Heizung"], ["Heizungswartung", 1, "y", "flame", "Heizung"], ["Rauchmelder prüfen", 1, "y", "shield", "Sicherheit"], ["Lüftungsfilter", 6, "m", "fan", "Lüftung"], ["Dunstabzug-Filter", 3, "m", "pot", "Küche"], ["Wasserfilter", 6, "m", "drop", "Wasser"], ["Regenrinne reinigen", 1, "y", "roof", "Haus"], ["Klimaanlage Filter", 3, "m", "fan", "Klima"], ["Wärmepumpe Service", 1, "y", "heatpump", "Heizung"], ["Saugroboter Bürsten", 2, "m", "robot", "Geräte"]]; }
+  _wtTpl() { return [["Schornsteinfeger", 1, "y", "flame", "Heizung"], ["Heizungswartung", 1, "y", "flame", "Heizung"], ["Rauchmelder prüfen", 1, "y", "shield", "Sicherheit"], ["Lüftungsfilter", 6, "m", "fan", "Lüftung"], ["Dunstabzug-Filter", 3, "m", "pot", "Küche"], ["Wasserfilter", 6, "m", "drop", "Wasser"], ["Regenrinne reinigen", 1, "y", "roof", "Haus"], ["Klimaanlage Filter", 3, "m", "fan", "Klima"], ["Wärmepumpe Service", 1, "y", "heatpump", "Heizung"], ["Saugroboter Bürsten", 2, "m", "robot", "Geräte"], ["Rollladen prüfen", 2, "y", "home", "Haus"]]; }
   _wtEditor() {
     const E = this._wtEd, isNew = !E.id, u = E.unit || "m";
     const icons = ["tools", "flame", "fan", "drop", "shield", "heatpump", "boiler", "home", "roof", "plant", "car", "robot", "energy", "sun", "wave", "lamp", "laundry", "pot"];
@@ -179,6 +181,7 @@
       <div class="row">${fld("Name", inp("name", "text", 'maxlength="40" placeholder="zum Beispiel Heizungswartung"'))}${fld("Raum oder Anlage", inp("area", "text", 'maxlength="30" placeholder="zum Beispiel Heizung" list="wtraum"'))}<datalist id="wtraum">${((this._raStand() || {}).raeume || []).map((r) => `<option value="${esc(r.name)}">Raum</option>`).join("")}</datalist></div>
       <div class="row">${fld("Abstand", `<div class="inl">${inp("every", "number", 'min="1" max="3650" inputmode="numeric"')}<select class="osel" data-f="wtf" data-k="unit">${[["d", "Tage"], ["w", "Wochen"], ["m", "Monate"], ["y", "Jahre"]].map(([k, l]) => `<option value="${k}"${k === u ? " selected" : ""}>${l}</option>`).join("")}</select></div>`)}${fld("Vorwarnung (Tage vorher „bald“)", inp("lead", "number", 'min="0" max="90" inputmode="numeric"'))}</div>
       <div class="row">${fld("Zuletzt erledigt", inp("last", "date", `max="${esc(this._wt().today || "")}"`))}${fld("Erster Termin (wenn noch nie erledigt)", inp("first", "date"))}</div>
+      ${(this._wt().zaehler || []).length || E.cov ? `<div class="row">${fld("Zählt Fahrten von (Modul 6)", `<select class="osel" data-f="wtf" data-k="cov"><option value="">keinem Rollladen</option>${[...(this._wt().zaehler || []), ...(E.cov && !(this._wt().zaehler || []).some((z) => z.e === E.cov) ? [{ e: E.cov, name: this._wzName(E.cov), n: 0 }] : [])].map((z) => `<option value="${esc(z.e)}"${z.e === E.cov ? " selected" : ""}>${esc(z.name)} (bisher ${num(z.n, 0)})</option>`).join("")}</select>`)}${fld("Fällig nach so vielen Fahrten", inp("ziel", "number", 'min="10" max="100000" inputmode="numeric"'))}</div><div class="mut sm">Fällig wird der Termin, sobald das Datum oder die Zahl erreicht ist. Gezählt wird ab der letzten Erledigung.</div>` : ""}
       ${fld("Symbol", `<div class="wtic">${icons.map((k) => `<button class="${(E.icon || "tools") === k ? "on" : ""}" data-act="waxticon" data-k="${k}" aria-label="${k}">${ic(k, 18)}</button>`).join("")}</div>`)}
       ${fld("Notiz", inp("note", "text", 'maxlength="200" placeholder="zum Beispiel Filtertyp oder Telefonnummer"'))}
       <label class="ck"><input type="checkbox" data-f="wtf" data-k="pro"${E.pro ? " checked" : ""}> Macht ein Fachbetrieb</label>
@@ -197,14 +200,14 @@
   _wtAct(a, b) {
     if (a.startsWith("waxg")) { this._wtGarAct(a, b); return; }
     const id = b.dataset.id || "", T = this._wt().tasks || [];
-    if (a === "waxtnew") { this._wtEd = { name: "", area: "", every: 12, unit: "m", lead: 7, last: "", first: "", icon: "tools", note: "", pro: false, off: false }; this._wtDelAsk = null; this._render(); }
-    else if (a === "waxtedit") { const t = T.find((x) => x.id === id); if (t) { const { hist, st, due, days, created, ...rest } = t; this._wtEd = { ...rest }; this._wtDelAsk = null; this._render(); } }
+    if (a === "waxtnew") { this._wtEd = { name: "", area: "", every: 12, unit: "m", lead: 7, last: "", first: "", icon: "tools", note: "", pro: false, off: false, cov: "", ziel: 5000 }; this._wtDelAsk = null; this._render(); }
+    else if (a === "waxtedit") { const t = T.find((x) => x.id === id); if (t) { const { hist, st, due, days, created, voll, fahrten, stand, ...rest } = t; this._wtEd = { ziel: 5000, ...rest }; this._wtDelAsk = null; this._render(); } }
     else if (a === "waxtcancel") { this._wtEd = null; this._wtDelAsk = null; this._render(); }
     else if (a === "waxttpl") { const x = this._wtTpl()[+b.dataset.i]; if (x && this._wtEd) { Object.assign(this._wtEd, { name: x[0], every: x[1], unit: x[2], icon: x[3], area: x[4] }); this._render(); } }
     else if (a === "waxticon") { if (this._wtEd) { this._wtEd.icon = b.dataset.k; this._render(); } }
     else if (a === "waxtsave") {
       const E = { ...this._wtEd }; if (!String(E.name || "").trim()) { this._toast("Bitte einen Namen eingeben"); return; }
-      E.every = +E.every || 1; E.lead = E.lead === "" ? 7 : +E.lead;
+      E.every = +E.every || 1; E.ziel = +E.ziel || 5000; E.lead = E.lead === "" ? 7 : +E.lead;
       this._wtCall({ type: "fenster_heizung/wt_save", task: E }, (r) => { const t = (r.tasks || []).find((x) => x.id === r.id); this._wtEd = null; this._toast(t && t.due ? `Gespeichert – nächster Termin ${this._wtDay(t.due)}` : "Gespeichert"); });
     }
     else if (a === "waxtdel") {

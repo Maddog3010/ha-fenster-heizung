@@ -246,7 +246,7 @@ Eine neue Funktion hebt die Modulversion um 0.1 und setzt den Build auf 1. Eine 
 | 3 | **Energie** | Stabil 1.7 | Solar, Netz, Batterie und Hausverbrauch, Tag/Woche/Monat/Jahr, Energie-Szene, Kosten und Autarkie, Gaszähler, Sparschwein 2.0, Anpassen |
 | 4 | **Gerätestrom** | Stabil 1.5 | Geräte-Szene, Gerätekarten mit Herkunfts-Ring und Restzeit, Geräte-Seite mit Programm-Kurve, bestes Startfenster, Standby, Monatsziel, Dein Jahr, Speicherkosten, „Läuft dauerhaft“, Tablet-Wand |
 | 5 | Lüftung & Raumluft | In Entwicklung 0.1 | Konzept, Reiter „Jetzt“ mit echten Werten |
-| 6 | Rollläden & Beschattung | In Entwicklung 0.1 | Konzept, Reiter „Jetzt“ mit echten Werten |
+| 6 | Rollläden & Beschattung | Beta 0.8 (neue Oberfläche) | Rollläden und Markise: Hitzeschutz, Zeiten, Windschutz, Tagesplan |
 | 7 | Wärmepumpe | In Entwicklung 0.1 | Konzept, Reiter „Jetzt“ mit echten Außenwerten |
 | 8 | **Elektroauto & Wallbox** | Stabil 1.1 | go-e und KEBA direkt (auch SolarEdge EV Charger) oder andere Wallboxen über Home Assistant (Easee, Zaptec, Wallbox, Alfen, openWB, OCPP …), Carport-Szene, Überschuss-Balken, Abfahrt aus dem Kalender, Ladeplan, Statistik, Laden unterwegs, Sensoren je Fahrzeug |
 | 9 | **Wetter & Warnungen** | Stabil 1.1 | Wetter-Szene, Stufen 1–4 wie beim DWD, alle amtlichen Warnungen, 48-Stunden-Zeitleiste, Aktionen mit Aussperrschutz, Vorsorge, Regen-Melder und Regenmenge der Wetterstation, Tablet-Alarm |
@@ -359,6 +359,21 @@ Solar, Netz, Batterie und Hausverbrauch für Tag, Woche, Monat und Jahr, mit ‹
 <p align="center"><img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_geraet_protokoll.png" width="420" alt="Durchlauf-Protokoll"> <img src="https://raw.githubusercontent.com/Maddog3010/ha-fenster-heizung/main/docs/vorschau_geraetestrom_jahr.png" width="420" alt="Dein Jahr"></p>
 
 Die Aufteilung ist eine Näherung aus Messwerten im 20-Sekunden-Takt. Die Startzeit kommt aus Modul 16 oder Forecast.Solar, sonst aus dem Mittel der letzten 7 Tage deines PV-Sensors.
+</details>
+
+<details>
+<summary><b>6 · Rollläden & Beschattung</b> (Beta 0.8, nur neue Oberfläche)</summary>
+
+Fährt Rollläden, Jalousien und Markisen aus Home Assistant. Ab Werk ist jede Automatik aus.
+
+- **Fahrprobe:** Du siehst einmal zu, danach kennt das Modul die Richtung. Ohne Probe fährt nichts.
+- **Dein Haus in 3D:** Dach, Etagen und Fenster stellst du ein, dann fährst du jeden Rollladen durch Antippen am Haus.
+- **Vier Regeln** mit den Stufen aus, zeigen und steuern: Hitze draußen halten, morgens und abends, Sonnenwärme nutzen, im Urlaub bewohnt wirken.
+- **Schutz:** Eine offene Tür schließt nie von selbst. Bei Frost nach Nässe fährt nichts von selbst. Außenjalousien haben eine eigene Windgrenze.
+- **Markise:** fährt vor Wind und Gewitter ein, bei Regen und am Abend. Von selbst ausfahren geht mit eigenem Windmesser und nach einem Probelauf von 14 Tagen. Ohne Home Assistant, Funk oder Strom fährt sie nicht ein, dafür braucht es einen Windwächter am Antrieb.
+- **Warum?** nennt zu jeder Fahrt den Grund und nimmt sie zurück.
+- Anleitung: [Anleitung_Modul6_Rolllaeden.pdf](docs/Anleitung_Modul6_Rolllaeden.pdf)
+
 </details>
 
 <details>

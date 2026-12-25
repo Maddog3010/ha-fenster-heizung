@@ -182,7 +182,7 @@ def aus_akku(soc: float | None, laden_w: float, cap_kwh: float | None, now: date
 
 def aus_rollladen(gruppen: list[dict[str, Any]] | None, tz: tzinfo | None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Modul 6: gemeinsame Fahrten („5 Rollläden schließen“)."""
-    warum = {"hell": "es wird hell", "frueh": "es ist hell", "dunkel": "es wird dunkel", "spaet": "späteste Uhrzeit", "zeit": "nach Uhrzeit", "hitze": "Hitzeschutz", "sonneweg": "Sonne ist weg"}
+    warum = {"hell": "es wird hell", "frueh": "es ist hell", "dunkel": "es wird dunkel", "spaet": "späteste Uhrzeit", "zeit": "nach Uhrzeit", "hitze": "Hitzeschutz", "sonneweg": "Sonne ist weg", "urlaub": "Urlaub"}
     ev = []
     for g in gruppen or []:
         N, zu = g["namen"], bool(g["ziel"])

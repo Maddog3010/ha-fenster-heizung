@@ -384,6 +384,7 @@ class FensterHeizungPanel extends HTMLElement {
         passt: (t) => (B.enthaelt(t, ["zirkulation", "pumpe"]) ? {} : null), titel: () => "Zirkulation 5 Minuten",
         vorschau: async () => ({ zeilen: [["Was", "Zirkulationspumpe läuft 5 Minuten"]] }), aus: async () => { await cmd("circ5", true); return "Zirkulationspumpe läuft 5 Minuten"; }, zurueck: async () => { await cmd("circ5", false); } });
     }
+    if (has("rb") && swLazyDa("methoden")) this._rbBefehle(B, C, sym);   /* „Heute“ ruft das schon beim Start: dafür kein Paket holen */
     return C;
   }
   _n2WbNeu() { try { this._wbLoad(true); } catch (_) { /* egal */ } }

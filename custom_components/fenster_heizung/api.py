@@ -1027,7 +1027,8 @@ async def ws_beschattung_get(hass: HomeAssistant, connection, msg: dict) -> None
 
 
 @websocket_api.websocket_command({
-    vol.Required("type"): "fenster_heizung/beschattung_act", vol.Required("act"): vol.In(["einstellen", "probe", "probe_antwort", "fahren", "stopp", "alle", "frei", "umzug"]),
+    vol.Required("type"): "fenster_heizung/beschattung_act", vol.Required("act"): vol.In(["einstellen", "probe", "probe_antwort", "fahren", "stopp", "alle", "frei", "umzug",
+                                                                                                  "markise_probe", "markise_probe_antwort", "markise_lauf", "markise_fahren", "markise_stopp", "markise_frei"]),
     vol.Optional("daten", default={}): dict,
 })
 @websocket_api.async_response
@@ -1040,7 +1041,7 @@ async def ws_beschattung_act(hass: HomeAssistant, connection, msg: dict) -> None
         connection.send_error(msg["id"], "not_ready", "Modul 6 ist noch nicht bereit")
         return
     u, act = connection.user, msg["act"]
-    if act in ("einstellen", "probe", "probe_antwort", "umzug"):
+    if act in ("einstellen", "probe", "probe_antwort", "umzug", "markise_probe", "markise_probe_antwort", "markise_lauf"):
         darf = u.is_admin
     else:
         E = [x["e"] for x in b.cfg["laeden"]] if act == "alle" else [str(msg["daten"].get("e") or "")]

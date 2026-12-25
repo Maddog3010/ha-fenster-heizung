@@ -38,12 +38,14 @@
     if (a.k === "sf_tested") return `${a.arg ? this._tgxName(a.arg) : "Alle Melder"} geprüft`;
     return c.n;
   }
-  _tgxIcon(a) { const g = (this._tgxD.actions.find((x) => x.k === a.k) || {}).g; return { fh: "home", pe: "user", lf: "fan", ww: "drop", ev: "car", sf: "shield", mu: "trash", li: "lamp" }[g] || "nfc"; }
+  _tgxIcon(a) { const g = (this._tgxD.actions.find((x) => x.k === a.k) || {}).g; return { fh: "home", pe: "user", lf: "fan", ww: "drop", ev: "car", sf: "shield", mu: "trash", li: "lamp", rb: "blinds" }[g] || "nfc"; }
   _tgxName(e) { const s = this._hass.states[e]; return (s && s.attributes.friendly_name) || String(e || "").split(".").pop(); }
   _tgxDets() { const st = this._hass.states; return Object.keys(st).filter((e) => e.startsWith("binary_sensor.") && ["smoke", "carbon_monoxide", "gas", "heat"].includes((st[e].attributes || {}).device_class)); }
   _tgxNeed(k) {
     const g = ((this._tgxD.actions.find((x) => x.k === k)) || {}).g;
     if (g === "li" && !this._liOn()) return "Modul 18 Licht ist ausgeschaltet (Einstellungen → Module).";
+    if (g === "rb" && !(this._mdState().on || {}).rb) return "Modul 6 Rollläden & Beschattung ist ausgeschaltet.";
+    if (k === "rb_markise" && !((this._rbD || {}).markisen || []).length && this._rbD) return "In Modul 6 ist noch keine Markise eingerichtet.";
     if (g === "mu" && !this._muOn()) return "Modul 17 Müllabfuhr ist ausgeschaltet (Einstellungen → Module).";
     if (g === "lf" && !this._lfDevs().length) return "Es ist noch kein Luftentfeuchter eingerichtet (Einstellungen → Modul 1 → Geräte).";
     if (g === "sf" && !(this._mdState().on || {}).sf) return "Modul 11 Sicherheit ist ausgeschaltet.";

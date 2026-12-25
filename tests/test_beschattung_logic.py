@@ -3,12 +3,21 @@ from __future__ import annotations
 
 import importlib.util
 import pathlib
+import sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import pytest
 
 P = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "beschattung_logic.py"
+_m = importlib.util.spec_from_file_location("markise_logic", P.with_name("markise_logic.py"))
+MK = importlib.util.module_from_spec(_m)
+_m.loader.exec_module(MK)
+sys.modules["markise_logic"] = MK      # beschattung_logic holt sie sich ohne Paket von hier
+_h = importlib.util.spec_from_file_location("fassade_logic", P.with_name("fassade_logic.py"))
+FA = importlib.util.module_from_spec(_h)
+_h.loader.exec_module(FA)
+sys.modules["fassade_logic"] = FA
 _s = importlib.util.spec_from_file_location("beschattung_logic", P)
 L = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(L)
@@ -178,3 +187,98 @@ def test_neue_einstellungen_sauber():
     c = L.sauber({"laeden": [{"e": "cover.a"}, {"e": "cover.b", "hitze": False}], "hitze": {"stufe": "steuern", "ab": 99, "zu": "x"}, "waerme": 3, "quelle": "mond", "sensor": "light.x", "umzug_alt": {"liste": ["cover.a", 4]}})
     assert [x["hitze"] for x in c["laeden"]] == [True, False] and c["hitze"]["ab"] == 38 and c["hitze"]["zu"] == 70 and c["waerme"] == {"stufe": "aus", "unter": 12}
     assert c["quelle"] == "auto" and c["sensor"] == "" and c["rauch"] is False and c["umzug_alt"]["liste"] == ["cover.a"] and L.sauber(None)["hitze"]["stufe"] == "aus"
+
+
+# ---------------------------------------------------------------- Urlaub, Wind, Markise
+def test_urlaub_jeden_tag_anders_aber_fest():
+    from datetime import date
+    F = [[1000000, 0, "frueh"], [1050000, 100, "dunkel"]]
+    T = [L.unregelmaessig(F, "cover.a", date(2027, 7, d)) for d in range(1, 29)]
+    assert T[0] == L.unregelmaessig(F, "cover.a", date(2027, 7, 1)) and len({x[0][0] for x in T}) > 20 and T[0] != L.unregelmaessig(F, "cover.b", date(2027, 7, 1))
+    assert all(0 <= x[0][0] - 1000000 <= 2400 and -1500 <= x[1][0] - 1050000 <= 2100 and x[0][2] == "urlaub" for x in T)
+
+
+def test_windgrenze_vorschlag():
+    assert L.windgrenze("blind", "x") == 45 and L.windgrenze(None, "cover.raffstore_sued", "") == 45 and L.windgrenze("shutter", "Rollladen") == 0 and L.windgrenze(None, "Rollladen Küche") == 0
+
+
+def _u(**k):
+    return {"wind": {"wert": 8, "eigen": True, "frisch": True}, "nass": False, "temp": 24.0, "stunden": [{"t": 3600 * i, "boeen": 10, "regen": 0, "gewitter": False} for i in range(24)], "warnungen": [],
+            "vorhersage": True, "sonnig": True, "hoch": 40, **k}
+
+
+def _h2(i, **k):
+    S = _u()["stunden"]
+    S[i] = {**S[i], **k}
+    return S
+
+
+def test_markise_muss_rein():
+    m, j = MK.sauber({"e": "cover.m", "raus": "open"}), 36000
+    g = lambda u, **k: [(x["art"], x["hart"]) for x in MK.gruende({**m, **k}, u, j, 0)]  # noqa: E731
+    assert m["grenze"] == 28 and g(_u()) == []
+    assert g(_u(wind={"wert": 28, "eigen": True, "frisch": True})) == [("boe", True)]
+    assert g(_u(stunden=_h2(10, boeen=30)))[0] == ("wind", True) and g(_u(stunden=_h2(11, boeen=30))) == []       # mit Windmesser eine halbe Stunde vorher
+    assert g(_u(stunden=_h2(11, boeen=30), wind=None))[0] == ("wind", True)                                       # ohne eine ganze
+    assert g(_u(stunden=_h2(11, gewitter=True)))[0] == ("gewitter", True) and g(_u(stunden=_h2(11, gewitter=True)), gewitter=False) == []
+    assert g(_u(warnungen=[{"art": "storm", "ab": j + 600}]))[0] == ("wind", True)
+    assert g(_u(nass=True)) == [("regen", False)] and g(_u(nass=True), regen=False) == [] and g(_u(hoch=-2)) == [("abend", False)]
+    assert [x["art"] for x in MK.gruende(m, _u(), j, j - 1900)] == ["blind"] and MK.gruende(m, _u(), j, j - 900) == []
+
+
+@pytest.mark.parametrize("neu,wort", [({}, ""), ({"wind": None}, "Windmesser"), ({"wind": {"wert": 5, "eigen": False, "frisch": True}}, "Windmesser"), ({"wind": {"wert": 5, "eigen": True, "frisch": False}}, "gerührt"),
+                                      ({"vorhersage": False}, "Vorhersage"), ({"sonnig": False}, "Wolken"), ({"sonnig": None}, "unbekannt"), ({"temp": 12.0}, "kühler"), ({"nass": True}, "regnet"),
+                                      ({"wind": {"wert": 23, "eigen": True, "frisch": True}}, "nur bis 21"), ({"stunden": _h2(10, boeen=25)}, "Gleich kommen"), ({"stunden": _h2(10, regen=0.4)}, "Regen")])
+def test_was_das_ausfahren_verhindert(neu, wort):
+    m, u = MK.sauber({"e": "cover.m", "raus": "open", "seite": "S"}), _u(**neu)
+    h = MK.hindernis(m, u, 36000, MK.gruende(m, u, 36000, 0), 50000, 0, 0, False)
+    assert (h == "") if not wort else wort in h, h
+
+
+def test_markise_weitere_bremsen():
+    m, u = MK.sauber({"e": "cover.m", "raus": "open"}), _u()
+    h = lambda *a: MK.hindernis(m, u, 36000, [], *a)  # noqa: E731
+    assert "keine Sonne" in h(0, 0, 0, False) and "gleich weg" in h(37000, 0, 0, False) and "Nach dem Wind" in h(50000, 35000, 0, False) and "6-mal" in h(50000, 0, 6, False) and "Urlaub" in h(50000, 0, 0, True)
+
+
+def test_markise_einstellungen():
+    assert MK.sauber({"e": "light.x"}) is None and MK.sauber({"e": "cover.m", "stufe": "beschatten"})["stufe"] == "knoepfe"      # ohne Fahrprobe nur Knöpfe
+    assert MK.sauber({"e": "cover.m", "klasse": "3", "grenze": 60})["grenze"] == 49 and MK.sauber({"e": "cover.m", "klasse": "eigen", "grenze": 99})["grenze"] == 60
+    assert len(MK.liste([{"e": f"cover.m{i}"} for i in range(5)])) == 3 and MK.nennt_boeen("sensor.ws90_gust") and MK.nennt_boeen("Böen") and not MK.nennt_boeen("sensor.windgeschwindigkeit")
+    assert not MK.lauf_stand(1, 14, 2)["fertig"] and MK.lauf_stand(1, 14, 3)["fertig"] and not MK.lauf_stand(0, 99, 99)["fertig"]
+
+
+# ---------------------------------------------------------------- Das eigene Haus
+def _haus(*T, **k):
+    return {"dach": "sattel", "etagen": 2, "breit": 11, "tief": 9, "teile": list(T), **k}
+
+
+def _teil(i, art="fenster", w="S", et=0, x=50, e="", **k):
+    return {"id": i, "art": art, "w": w, "et": et, "x": x, "e": e, **k}
+
+
+def test_haus_prueft_alles():
+    LA, MA = [{"e": "cover.a"}, {"e": "cover.b"}], [{"e": "cover.m"}]
+    s = lambda *T, **k: FA.sauber(_haus(*T, **k), LA, MA)["teile"]  # noqa: E731
+    assert FA.sauber(None, LA, MA) is None and FA.sauber("x", LA, MA) is None
+    h = FA.sauber({"dach": "x", "breit": 999, "tief": float("nan"), "etagen": True, "schraeg": "ja", "wand": ["x"], "teile": "x"}, LA, MA)
+    assert (h["dach"], h["breit"], h["tief"], h["etagen"], h["schraeg"], h["wand"], h["teile"]) == ("sattel", 25, 9, 1, False, "weiss", [])
+    T = s(_teil("a", e="cover.a"), _teil("a"), _teil("b", e="cover.a"), _teil("c", e="cover.m"), _teil("d", "markise", e="cover.m", b=99), _teil("e", w="X"), _teil("f", "turm"), _teil("G!"), _teil("h", e="cover.fremd"), "x")
+    assert [(t["id"], t["e"]) for t in T] == [("a", "cover.a"), ("b", ""), ("c", ""), ("d", "cover.m"), ("h", "")] and T[3]["b"] == 7       # jeder Antrieb nur einmal, Markise nur an Markise
+    assert [t["et"] for t in s(_teil("a", et=9), _teil("b", "breit", et=9), _teil("c", "haustuer", et=1), _teil("d", "markise", et=1))] == [2, 1, 0, 1]
+    assert s(_teil("a", et=9), dach="flach")[0]["et"] == 1 and len(s(*[_teil(f"t{i}") for i in range(80)])) == 60
+
+
+def test_platz_bestimmt_die_richtung_und_umgekehrt():
+    c = L.sauber({"laeden": [{"e": "cover.a", "seite": "N"}, {"e": "cover.b"}], "haus": _haus(_teil("a", "schiebe", w="S", e="cover.a"), schraeg=True)})
+    FA.haus_gilt(c)
+    assert c["laeden"][0]["seite"] == "SW" and c["laeden"][0]["tuer"] is True and c["laeden"][1]["seite"] == ""
+    c["laeden"][0]["seite"] = "NO"
+    FA.seite_gilt(c)
+    assert c["haus"]["teile"][0]["w"] == "N"
+    c["haus"] = None
+    FA.haus_gilt(c)
+    FA.seite_gilt(c)
+    for sch in (False, True):
+        assert all(FA.wand(FA.richtung(w, sch), sch) == w for w in FA.WAENDE)
+    assert all(FA.wand(r, False) == L.hauptseite(r) for r in L.RICHTUNGEN)

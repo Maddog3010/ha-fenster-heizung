@@ -32,7 +32,7 @@ K, L = _lade()
 
 # ---------------------------------------------------------------- Katalog
 def test_katalog_ist_vollstaendig_und_eindeutig():
-    assert K.anzahl() == (38, 105)
+    assert K.anzahl() == (38, 111)
     quelle = (FH / "fehlercheck.py").read_text(encoding="utf-8")
     ids = set()
     for m in ["", *K.MODULE]:

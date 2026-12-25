@@ -102,10 +102,25 @@ def clean_hist(raw: Any) -> list[dict[str, Any]]:
         n = _txt(h.get("note"), 200)
         if n:
             e["note"] = n
+        if isinstance(h.get("pz"), int) and not isinstance(h["pz"], bool):  # Zähler vor dem Eintrag
+            e["pz"] = h["pz"]
         if "prev" in h:  # Stand vor dem Eintrag – für „Rückgängig“
             e["prev"] = str(h["prev"])[:10] if parse_day(h.get("prev")) else ""
         out.append(e)
     return out[-MAX_HIST:]
+
+
+_COVER = re.compile(r"^cover\.[a-z0-9_]{1,80}$")
+FAHRTEN = (10, 100000, 5000)  # kleinster und größter Wert, Vorgabe
+
+
+def clean_zaehler(raw: Any, old: dict[str, Any]) -> dict[str, Any]:
+    """Fällig auch nach Fahrten eines Rollladens aus Modul 6. „stand“ ist der Zähler bei der letzten Erledigung und kommt nie aus der Oberfläche."""
+    e = str(raw.get("cov") or "")
+    if not _COVER.match(e):
+        return {}
+    gleich = old.get("cov") == e
+    return {"cov": e, "ziel": _int(raw.get("ziel"), *FAHRTEN), "stand": _int(old.get("stand"), 0, 10**9, 0) if gleich else -1}      # -1: ab jetzt zählen
 
 
 def clean_task(raw: Any, old: dict[str, Any] | None = None) -> dict[str, Any] | None:
@@ -134,8 +149,16 @@ def clean_task(raw: Any, old: dict[str, Any] | None = None) -> dict[str, Any] | 
         "off": bool(raw.get("off")),  # pausiert: keine Ampel, zählt nicht mit
         "hist": clean_hist(old.get("hist")) if old else [],
         "created": str(old.get("created") or raw.get("created") or "")[:10],
+        **clean_zaehler(raw, old),
     }
     return t
+
+
+def gefahren(t: dict[str, Any], zahl: int | None) -> int | None:
+    """Fahrten seit der letzten Erledigung. None: kein Rollladen gewählt oder Modul 6 kennt ihn nicht. Wurde der Zähler neu begonnen, zählt er von vorn."""
+    if not t.get("cov") or zahl is None:
+        return None
+    return zahl - t["stand"] if zahl >= t["stand"] >= 0 else zahl if t["stand"] >= 0 else 0
 
 
 def due_of(t: dict[str, Any]) -> date | None:
@@ -146,26 +169,29 @@ def due_of(t: dict[str, Any]) -> date | None:
     return parse_day(t.get("first"))
 
 
-def status(t: dict[str, Any], today: date) -> dict[str, Any]:
+def status(t: dict[str, Any], today: date, zahl: int | None = None) -> dict[str, Any]:
     """Ampel eines Termins: ok (grün), soon (in der Vorwarnzeit), due (ab Fälligkeit, GRACE_DAYS lang), over (danach)."""
     due = due_of(t)
     if t.get("off"):
         return {"st": "off", "due": due.isoformat() if due else "", "days": None}
+    n = gefahren(t, zahl)
+    if n is not None and n >= t["ziel"] and (due is None or due >= today):   # was zuerst kommt: Datum oder Fahrten
+        return {"st": "due", "due": today.isoformat(), "days": 0, "fahrten": n, "voll": True}
     if due is None:
-        return {"st": "new", "due": "", "days": None}
+        return {"st": "new", "due": "", "days": None, **({} if n is None else {"fahrten": n})}
     days = (due - today).days
     lead = int(t.get("lead") if t.get("lead") is not None else LEAD_DEF)
     st = "ok" if days > lead else "soon" if days > 0 else "due" if days > -GRACE_DAYS else "over"
-    return {"st": st, "due": due.isoformat(), "days": days}
+    return {"st": st, "due": due.isoformat(), "days": days, **({} if n is None else {"fahrten": n})}
 
 
-def summary(tasks: list[dict[str, Any]], today: date) -> dict[str, Any]:
+def summary(tasks: list[dict[str, Any]], today: date, zahlen: dict[str, int] | None = None) -> dict[str, Any]:
     n = {k: 0 for k in (*STATES, "off")}
     nxt: dict[str, Any] | None = None
     year, cost = str(today.year), 0.0
     done_year = 0
     for t in tasks:
-        s = status(t, today)
+        s = status(t, today, (zahlen or {}).get(t.get("cov") or ""))
         n[s["st"]] += 1
         if s["st"] not in ("off", "new") and (nxt is None or s["days"] < nxt["days"]):
             nxt = {"id": t["id"], "name": t["name"], **s}
@@ -462,10 +488,10 @@ class WartungManager:
 
     def kern_termine(self, nur_faellig: bool = False) -> list[dict[str, Any]] | None:
         """Wartungstermine (ohne ausgeschaltete): [{"id", "name", "ampel", "faellig", "tage"}] nach Fälligkeit; nur_faellig zeigt nur soon, due und over; None, wenn es keine gibt."""
-        today = self._today()
+        today, Z = self._today(), self._zahlen()
         out = []
         for t in self.tasks:
-            s = status(t, today)
+            s = status(t, today, Z.get(t.get("cov") or ""))
             if s["st"] in ("off", "new") or (nur_faellig and s["st"] == "ok"):
                 continue
             out.append({"id": t["id"], "name": t["name"], "ampel": s["st"], "faellig": s["due"], "tage": s["days"]})
@@ -474,9 +500,9 @@ class WartungManager:
 
     def raum_karte(self, raum: dict[str, Any], _ents: list[str]) -> dict[str, Any] | None:
         """Karte „Wartung“ auf der Raum-Seite: Termine, deren Raum so heißt."""
-        z = []
+        z, Z = [], self._zahlen()
         for t in self.tasks:
-            s = status(t, self._today())
+            s = status(t, self._today(), Z.get(t.get("cov") or ""))
             if s["st"] in ("off", "new") or t["area"].strip().lower() != raum["name"].lower():
                 continue
             n = s["days"]
@@ -487,7 +513,16 @@ class WartungManager:
         """Zählung der Ampel (ok, soon, due, over, off, new), Anzahl, nächster Termin und Erledigungen im Jahr; None ohne Termine."""
         if not self.tasks:
             return None
-        return summary(self.tasks, self._today())
+        return summary(self.tasks, self._today(), self._zahlen())
+
+    def _zaehler(self) -> list[dict[str, Any]]:
+        """Rollläden mit gezählten Fahrten aus Modul 6, leer ohne Modul 6."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern") if self.hass is not None else None
+        a = kern.register.frage("beschattung.fahrten") if kern is not None else None
+        return a.wert if a is not None and a.ok and a.wert else []
+
+    def _zahlen(self) -> dict[str, int]:
+        return {x["e"]: x["n"] for x in self._zaehler()} if any(t.get("cov") for t in self.tasks) else {}
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"v": SCHEMA, "tasks": self.tasks, "log": self.log, "gar": self.gar}, 2)
@@ -505,11 +540,11 @@ class WartungManager:
 
     # ---- Lesen
     async def snapshot(self) -> dict[str, Any]:
-        today = self._today()
-        tasks = [{**t, **status(t, today)} for t in self.tasks]
+        today, Z = self._today(), self._zahlen()
+        tasks = [{**t, **status(t, today, Z.get(t.get("cov") or ""))} for t in self.tasks]
         order = {"over": 0, "due": 1, "soon": 2, "ok": 3, "new": 4, "off": 5}
         tasks.sort(key=lambda t: (order.get(t["st"], 9), t["days"] if t["days"] is not None else 99999, t["name"].lower()))
-        return {"v": SCHEMA, "today": today.isoformat(), "grace": GRACE_DAYS, "tasks": tasks, "sum": summary(self.tasks, today), "log": self.log[:20], "max": MAX_TASKS, "gar": self.gar_view(today)}
+        return {"v": SCHEMA, "today": today.isoformat(), "grace": GRACE_DAYS, "tasks": tasks, "sum": summary(self.tasks, today, Z), "zaehler": self._zaehler(), "log": self.log[:20], "max": MAX_TASKS, "gar": self.gar_view(today)}
 
     # ---- Ändern
     async def async_save_task(self, raw: Any) -> dict[str, Any]:
@@ -522,6 +557,8 @@ class WartungManager:
         t = clean_task(raw, old)
         if t is None:
             return {"ok": False, "err": "name", **(await self.snapshot())}
+        if t.get("cov") and t["stand"] < 0:
+            t["stand"] = next((x["n"] for x in self._zaehler() if x["e"] == t["cov"]), 0)
         if old is None:
             t["id"] = new_id({x["id"] for x in self.tasks})
             t["created"] = self._today().isoformat()
@@ -557,6 +594,8 @@ class WartungManager:
             e["cost"] = c
         if _txt(note, 200):
             e["note"] = _txt(note, 200)
+        if t.get("cov") and (z := self._zahlen().get(t["cov"])) is not None:
+            e["pz"], t["stand"] = t["stand"], z
         t["hist"] = [*t.get("hist", []), e][-MAX_HIST:]
         if not t.get("last") or d.isoformat() >= t["last"]:  # ein nachgetragener älterer Eintrag verschiebt den Termin nicht zurück
             t["last"] = d.isoformat()
@@ -581,6 +620,8 @@ class WartungManager:
         e = t["hist"].pop()
         if t.get("last") == e["d"]:
             t["last"] = e.get("prev") or ""
+        if t.get("cov") and "pz" in e:
+            t["stand"] = e["pz"]
         self._add(f"Rückgängig: {t['name']}")
         self._save()
         return {"ok": True, **(await self.snapshot())}
@@ -782,8 +823,9 @@ class WartungManager:
 
     def diag(self) -> dict[str, Any]:
         today = self._today()
-        sm = summary(self.tasks, today)
+        Z = self._zahlen()
+        sm = summary(self.tasks, today, Z)
         if sm.get("next"):
             sm["next"] = {k: v for k, v in sm["next"].items() if k != "name"}
-        return {"schema": SCHEMA, "tasks": [{k: t[k] for k in ("id", "trig", "every", "unit", "last", "first", "lead", "off")} | status(t, today) | {"hist": len(t["hist"])} for t in self.tasks],
+        return {"schema": SCHEMA, "tasks": [{k: t[k] for k in ("id", "trig", "every", "unit", "last", "first", "lead", "off")} | status(t, today, Z.get(t.get("cov") or "")) | {"hist": len(t["hist"])} for t in self.tasks],
                 "sum": sm, "garantien": {"an": bool(self.gar["hook"]), "anzahl": len(self.gar["items"]), "vorlauf": self.gar["lead"], "meldedienst": bool(self.gar["notify"])}}

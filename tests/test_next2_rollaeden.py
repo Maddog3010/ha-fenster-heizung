@@ -82,14 +82,31 @@ def mit_hitze(stufe="steuern", uhr=13.4, **w):
     return S
 
 
+def markise(**k):
+    m = {"e": "cover.markise", "name": "Markise", "raus": "open", "um": False, "klasse": "2", "grenze": 38, "stufe": "schuetzen", "regen": True, "gewitter": True, "abend": True, "seite": "S", "warm": 18, "weit": 100, "lauf": 0,
+         "da": True, "pos": 100, "faehrt": "", "sicher": True, "halt": True, "stellung": True, "gruende": [], "naechste": None, "ruht": 0, "fehler": "", "warum": "", "heute": [], "sonne": True,
+         "lauf_stand": {"an": False, "tage": 0, "von": 14, "sonne": 0, "braucht": 3, "fertig": False, "liste": []}}
+    return {**m, **k}
+
+
+def mit_markise(S=None, eigen="sensor.ws90_boeen", wind=12, **k):
+    S = S or mit_hitze()
+    m = markise(**k)
+    S["markisen"] = [m]
+    S["cfg"]["markisen"] = [{x: m[x] for x in ("e", "raus", "um", "klasse", "grenze", "stufe", "regen", "gewitter", "abend", "seite", "warm", "weit", "lauf")} | {"name": ""}]
+    S["mwetter"] = {"eigen": eigen, "wind": {"wert": wind, "eigen": bool(eigen), "frisch": True} if wind is not None else None, "geschaetzt": False, "nass": False}
+    return S
+
+
 GEFUNDEN = [{"e": x["e"], "name": x["name"], "raum": x["raum"], "seite": x["seite"], "tuer": x["tuer"], "da": False} for x in ALLE[:3]]
 MOCK = """(A) => { const [S, G, F] = A; window.__rb = []; const mk = window.__mkHass; window.__mkHass = (s) => { const h = mk(s), alt = h.callWS;
   h.callWS = async (m) => { if (!m.type.startsWith('fenster_heizung/beschattung_')) return alt(m); if (m.gefunden) return { gefunden: G }; if (m.type.endsWith('_get')) return el._rbD;
     window.__rb.push([m.act, m.daten]); if (F && !m.daten.trotzdem) throw F; const st = JSON.parse(JSON.stringify(el._rbD));
     if (m.act === 'einstellen') { const alt2 = Object.fromEntries(st.cfg.laeden.map((x) => [x.e, x.probe])); st.cfg = { ...st.cfg, ...m.daten, laeden: (m.daten.laeden || st.cfg.laeden).map((x) => ({ ...x, probe: alt2[x.e] || '' })) }; }
+    if (m.act === 'markise_probe_antwort') { st.cfg.markisen.find((x) => x.e === m.daten.e).raus = m.daten.sah === 'nichts' ? '' : 'open'; return { stand: st, ergebnis: m.daten.sah === 'nichts' ? { fertig: false, naechste: 'close' } : { fertig: true } }; }
     if (m.act === 'probe_antwort') st.cfg.laeden.find((x) => x.e === m.daten.e).probe = m.daten.sah === 'nichts' ? '' : 'ok';
     if (m.act === 'umzug') { const f = st.hitze.umzug && st.hitze.umzug.fehlt; if (!f) st.hitze.umzug = null; return { stand: st, ergebnis: f ? { fertig: false, probe: true } : { fertig: true } }; }
-    return { stand: st, ergebnis: m.act === 'probe' ? { runter: true, haelt: true } : m.act === 'alle' ? { ok: 7, nicht: [{ name: 'Terrassentür', text: 'Die Tür ist offen.' }] } : null }; }; return h; };
+    return { stand: st, ergebnis: m.act === 'probe' ? { runter: true, haelt: true } : m.act === 'markise_probe' ? { haelt: true } : m.act === 'alle' ? { ok: 7, nicht: [{ name: 'Terrassentür', text: 'Die Tür ist offen.' }] } : null }; }; return h; };
   el.hass = window.__mkHass(window.__states); try { el._mdState().on.rb = true; } catch (_) {} el._rbD = S; el._mdActiveSet('rb'); el._render(); }"""
 
 ARG = [mit_hitze(), GEFUNDEN, None]   # für das Musterhaus
@@ -142,6 +159,7 @@ def test_raeume_und_fahren(seite):
     assert "4 von 8 unten" in pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2rb').getAttribute('satz')")
     B = pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-bilanz').getAttribute('werte')).map((x) => [x.titel, x.wert, x.vergleich])")
     assert [x[0] for x in B] == ["Sonne", "Draußen", "Unten", "Fenster offen"] and B[2][1] == "4" and B[3][2] == "Terrassentür"
+    _klick(pg, '[data-act="n2rbal"]')
     assert len(_t(pg, ".rbf")) == 8 and [x.split("Sonne")[0] for x in _t(pg, ".n2rb .rbs")][0].startswith("Süden")
     _klick(pg, '[data-act="n2rbf"][data-k="cover.kueche|0"]')
     _klick(pg, '[data-act="n2rbf"][data-k="cover.bad|schatten"]')
@@ -168,7 +186,7 @@ def test_einwand_mit_trotzdem(seite):
 
 def test_leer_auswaehlen_und_fahrprobe(seite):
     pg = seite(stand([]))
-    assert "Noch kein Rollladen" in " ".join(_t(pg, ".rbh"))
+    assert "Noch kein Rollladen" in " ".join(_t(pg, "#main sw-modulseite .rbhh, #main sw-modulseite .kopf") + [pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2rb').getAttribute('satz')")])
     _klick(pg, '[data-act="n2rbwahl"]')
     assert len(_t(pg, "sw-blatt.n2rbb .n2sar")) == 3
     for x in GEFUNDEN[:2]:
@@ -199,7 +217,6 @@ def test_einstellungen(seite):
 
 def test_fassade_in_3d_und_regler(seite):
     pg = seite(stand())
-    _klick(pg, '[data-act="n2rbtab"][data-k="fassade"]')
     pg.wait_for_function("() => !!el.shadowRoot.querySelector('[data-rbsz] sw-fassade canvas')", timeout=8000)
     pg.evaluate("() => { const r = el.shadowRoot.querySelector('[data-rbz]'); r.value = 720; r.dispatchEvent(new Event('input')); r.dispatchEvent(new Event('change')); }")
     pg.wait_for_timeout(400)
@@ -208,18 +225,17 @@ def test_fassade_in_3d_und_regler(seite):
     pg.wait_for_timeout(200)
     assert pg.evaluate("() => window.__e === el.shadowRoot.querySelector('sw-fassade')")          # dasselbe Bild nach dem Neuzeichnen
     _klick(pg, '[data-act="n2rbs"][data-k="W"]')
-    assert "Bad" in " ".join(_t(pg, ".rbcs"))
+    assert "Bad" in " ".join(_t(pg, ".rbf"))
     assert "3 Rollläden" in " ".join(_t(pg, ".n2rb .raside"))
 
 
 def test_ohne_webgl_einfache_zeichnung(seite):
     pg = seite(stand(), init="HTMLCanvasElement.prototype.getContext = ((alt) => function (a, ...r) { return /webgl/.test(a) ? null : alt.call(this, a, ...r); })(HTMLCanvasElement.prototype.getContext);")
-    _klick(pg, '[data-act="n2rbtab"][data-k="fassade"]')
     pg.wait_for_function("() => !!el.shadowRoot.querySelector('[data-rbsz] > svg')", timeout=8000)
     assert not pg.evaluate("() => !!el.shadowRoot.querySelector('sw-fassade')")
 
 
-@pytest.mark.parametrize("tab", ["raeume", "fassade", "plan", "auto"])
+@pytest.mark.parametrize("tab", ["haus", "plan", "auto"])
 def test_iphone_ohne_seitlichen_ueberlauf(seite, tab):
     pg = seite(mit_hitze(), "iphone")
     _klick(pg, f'[data-act="n2rbtab"][data-k="{tab}"]')
@@ -237,6 +253,7 @@ def test_ohne_daten_kein_fehler(seite):
 # ---------------------------------------------------------------- Teil 2: Tagesplan, Automatik, Sätze, Tablet
 def test_tagesplan(seite):
     pg = seite(mit_plan())
+    pg.evaluate("() => { el._rbAlS = true; el._rbTb = 'haus'; el._render(); }")
     assert "schließt um 16:" in " ".join(_t(pg, "#main .rbf small")) and "ruht bis 4:00" in " ".join(_t(pg, "#main .rbf small"))
     _klick(pg, '[data-act="n2rbfrei"]')
     assert _acts(pg) == [["frei", {"e": "cover.schlafen"}]]
@@ -265,7 +282,7 @@ def test_automatik_stufen(seite):
     assert "nicht vor 6:45, am Wochenende 8:30 Uhr" in " ".join(_t(pg, "#main .rbau")) and "2 Ausnahmen" in " ".join(_t(pg, "#main .rbau"))
     _klick(pg, '[data-act="n2rbstu"][data-k="zeiten|steuern"]')
     a, d = _acts(pg)[-1]
-    assert a == "einstellen" and d["zeiten"]["stufe"] == "steuern" and len(d["zeiten"]["aus"]) == 2 and _t(pg, "#main .rbsf .on") == ["aus", "steuern", "aus"]
+    assert a == "einstellen" and d["zeiten"]["stufe"] == "steuern" and len(d["zeiten"]["aus"]) == 2 and _t(pg, "#main .rbsf .on") == ["aus", "steuern", "aus", "aus"]
 
 
 SATZ = "(b) => { const alt = el._hass.callWS; el._hass.callWS = async (m) => { if (m.type === 'fenster_heizung/saetze_get') { window.__rb.push(['satz', m.modul]); return b; } return alt(m); }; }"
@@ -349,8 +366,9 @@ def test_tablet_viele_blaettern(seite):
 # ---------------------------------------------------------------- Teil 3: Hitze, Sonnenwärme, Fluchtweg, Umzug
 def test_hitze_auf_der_seite(seite):
     pg = seite(mit_hitze())
+    _klick(pg, '[data-act="n2rbal"]')
     t = " ".join(_t(pg, "#main .rbf"))
-    assert "Der Süden bleibt kühl" in _t(pg, ".rbh")[0] and "Hitzeschutz bis 17:" in t and "Schatten ab 13:" in t and "Tür ist offen" in t
+    assert "Der Süden bleibt kühl" in pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2rb').getAttribute('satz')") and "Hitzeschutz bis 17:" in t and "Schatten ab 13:" in t and "Tür ist offen" in t
     assert "heute bis 34 °C" in pg.evaluate("() => el.shadowRoot.querySelector('sw-bilanz').getAttribute('werte')")
     _klick(pg, '[data-act="n2rbtab"][data-k="plan"]')
     n = " ".join(_t(pg, "#main .raside"))
@@ -360,7 +378,7 @@ def test_hitze_auf_der_seite(seite):
 def test_regeln_schalten(seite):
     pg = seite(mit_hitze())
     _klick(pg, '[data-act="n2rbtab"][data-k="auto"]')
-    assert _t(pg, "#main .rbsf .on") == ["steuern", "steuern", "zeigen"] and "mindestens 25 °C warm: zu 70 %" in " ".join(_t(pg, "#main .rbau"))
+    assert _t(pg, "#main .rbsf .on") == ["steuern", "steuern", "zeigen", "aus"] and "mindestens 25 °C warm: zu 70 %" in " ".join(_t(pg, "#main .rbau"))
     assert "Scheint die Sonne?" in " ".join(_t(pg, "#main .raside"))
     _klick(pg, '[data-act="n2rbstu"][data-k="hitze|aus"]')
     _klick(pg, '[data-act="n2rbra"]')
@@ -423,4 +441,295 @@ def test_rauchalarm_und_ruhe_mit_grund(seite):
     for x in S["laeden"]:
         x |= {"zu": 0, "ruht": S["sonne"]["bogen"][-1][0] + 4 * 3600, "weil": "Rauchalarm", "plan": [], "hitze": False}
     pg = seite(S)
-    assert "Rauchalarm" in _t(pg, ".rbh")[0] and "Rauchalarm, ruht bis 4:00 Uhr" in " ".join(_t(pg, "#main .rbf small"))
+    assert "Rauchalarm" in pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2rb').getAttribute('satz')") and "Rauchalarm, ruht bis 4:00 Uhr" in " ".join(_t(pg, "#main .rbf small"))
+
+
+# ---------------------------------------------------------------- Teil 4: Markise, Urlaub, Suche
+def test_markise_karte_und_fahren(seite):
+    pg = seite(mit_markise())
+    t = _t(pg, ".mkk")[0]
+    assert "draußen" in t and "Fährt ein ab 38 km/h, bei Regen und am Abend." in t and "Wind 12 von 38 km/h" in t and "geschützt" in t
+    _klick(pg, '[data-act="n2rbmf"][data-k="cover.markise|0"]')
+    assert _acts(pg) == [["markise_fahren", {"e": "cover.markise", "ziel": 0}]]
+    pg = seite(mit_markise(faehrt="rein"))
+    _klick(pg, ".mkk .rbk.halt")
+    assert _acts(pg) == [["markise_stopp", {"e": "cover.markise"}]]
+
+
+def test_markise_bei_wind(seite):
+    boe = [{"art": "boe", "hart": True, "text": "Böe 44 km/h, Grenze 38"}]
+    pg = seite(mit_markise(gruende=boe, pos=0, wind=44))
+    assert "Böe 44 km/h, Grenze 38." in _t(pg, ".mkk")[0] and pg.evaluate("() => el.shadowRoot.querySelector('[data-k=\"cover.markise|100\"]').disabled")
+    pg = seite(mit_markise(gruende=boe, stufe="knoepfe", wind=44))                       # draußen, und niemand schützt sie
+    assert "Bitte einfahren" in _t(pg, ".mkk")[0] and "Markise braucht Hilfe" in pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2rb').getAttribute('satz')")
+
+
+def test_markise_einwand_faehrt_mit_dem_richtigen_befehl(seite):
+    pg = seite(mit_markise(pos=0), fehler={"code": "einwand", "message": "Es regnet."})
+    _klick(pg, '[data-act="n2rbmf"][data-k="cover.markise|100"]')
+    _klick(pg, '.mkk [data-act="n2rbt"]')
+    assert _acts(pg)[-1] == ["markise_fahren", {"e": "cover.markise", "ziel": 100, "trotzdem": True}]
+
+
+def test_markise_stufen_und_probelauf(seite):
+    pg = seite(mit_markise())
+    _klick(pg, '[data-act="n2rbtab"][data-k="auto"]')
+    assert pg.evaluate("() => el.shadowRoot.querySelector('[data-act=n2rbms][data-k$=beschatten]').disabled") and "Windwächter" in " ".join(_t(pg, "#main .n2peh"))
+    _klick(pg, '[data-act="n2rbml"]')
+    _klick(pg, '[data-act="n2rbms"][data-k$="knoepfe"]')
+    A = _acts(pg)
+    assert A[0] == ["markise_lauf", {"e": "cover.markise"}] and A[1][0] == "einstellen" and A[1][1]["markisen"][0]["stufe"] == "knoepfe"
+    pg = seite(mit_markise(eigen=""))
+    _klick(pg, '[data-act="n2rbtab"][data-k="auto"]')
+    assert "eigenen Windmesser" in _t(pg, ".mkl")[0] and not pg.evaluate("() => !!el.shadowRoot.querySelector('[data-act=n2rbml]')")
+    pg = seite(mit_markise(lauf=1, lauf_stand={"an": True, "tage": 14, "von": 14, "sonne": 3, "braucht": 3, "fertig": True, "liste": [{"tag": "2027-07-13", "er": [[1815467400, 1815482400, "Böe 41 km/h, Grenze 38"]]}]}))
+    _klick(pg, '[data-act="n2rbtab"][data-k="auto"]')
+    assert "fertig" in _t(pg, ".mkl")[0] and "Böe 41" in _t(pg, ".mkz")[0]
+    _klick(pg, '[data-act="n2rbms"][data-k$="beschatten"]')
+    assert _acts(pg)[-1][1]["markisen"][0]["stufe"] == "beschatten"
+
+
+def test_markise_einrichten(seite):
+    pg = seite(mit_markise(raus="", stufe="knoepfe"))
+    _klick(pg, '.mkk [data-act="n2rbmp"]')
+    _klick(pg, '[data-act="n2rbmpl"]')
+    _klick(pg, '[data-act="n2rbmpa"][data-k="nichts"]')
+    assert "andere Richtung" in _t(pg, ".n2rbb")[0]
+    _klick(pg, '[data-act="n2rbmpl"]')
+    assert _acts(pg)[-1] == ["markise_probe", {"e": "cover.markise", "was": "close"}]
+    _klick(pg, '[data-act="n2rbmpa"][data-k="rein"]')
+    assert "Windwiderstandsklasse" in _t(pg, ".n2rbb")[0]
+    pg.evaluate("() => { const s = el.shadowRoot.querySelector('[data-rbm=klasse]'); s.value = 'eigen'; s.dispatchEvent(new Event('change', { bubbles: true })); }")
+    pg.evaluate("() => { const s = el.shadowRoot.querySelector('[data-rbm=grenze]'); s.value = '99'; s.dispatchEvent(new Event('change', { bubbles: true })); }")
+    _klick(pg, '[data-act="n2rbmks"][data-k="regen"]')
+    _klick(pg, '[data-act="n2rbsave"]')
+    m = _acts(pg)[-1][1]["markisen"][0]
+    assert m["klasse"] == "eigen" and m["grenze"] == 60 and m["regen"] is False
+
+
+def test_nur_eine_markise_ohne_rollladen(seite):
+    S = mit_markise(stand([]))
+    pg = seite(S)
+    assert "Markise ist draußen" in pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2rb').getAttribute('satz')") and _t(pg, ".mkk")
+    _klick(pg, '[data-act="n2rbtab"][data-k="auto"]')
+    assert "Windwächter" in " ".join(_t(pg, "#main .n2peh"))
+
+
+def test_urlaub_stufe_und_windgrenze(seite):
+    S = mit_plan("aus")
+    S["auto"]["urlaub"] = True
+    pg = seite(S)
+    _klick(pg, '[data-act="n2rbtab"][data-k="auto"]')
+    _klick(pg, '[data-act="n2rbstu"][data-k="urlaub|steuern"]')
+    assert _acts(pg)[-1] == ["einstellen", {"urlaub": {"stufe": "steuern"}}]
+    pg.evaluate("() => { el._n2RbAct('n2rbopen', ''); el._n2RbAct('n2rbein', 'cover.kueche'); }")
+    pg.evaluate("() => { const s = el.shadowRoot.querySelector('[data-rbx=wind]'); s.value = '45'; s.dispatchEvent(new Event('change', { bubbles: true })); }")
+    _klick(pg, '[data-act="n2rbsave"]')
+    assert next(x for x in _acts(pg)[-1][1]["laeden"] if x["e"] == "cover.kueche")["wind"] == 45
+
+
+@pytest.mark.parametrize("text,was", [("alle rollläden zu", "Alle Rollläden schließen"), ("Rollläden alle hoch", "Alle Rollläden öffnen"), ("Küche auf", "Küche öffnen"), ("Rollladen Bad zu", "Bad schließen"), ("Markise rein", "Markise einfahren"),
+                                      ("Küche auf 21 Grad", None), ("Licht Küche zu", None), ("Auto auf 80 %", None), ("Zufahrt", None), ("Markise raus", None)])
+def test_suche_befehle(seite, text, was):
+    pg = seite(mit_markise())
+    r = pg.evaluate("(t) => el._n2Befehle().filter((c) => c.modul === 'rb').map((c) => { const p = c.passt(t); return p ? c.titel(p) : null; }).filter(Boolean)", text)
+    assert r == ([was] if was else []), r
+
+
+def test_suche_faehrt(seite):
+    pg = seite(mit_markise())
+    r = pg.evaluate("async () => { const c = el._n2Befehle().find((x) => x.id === 'rb_alle'), p = c.passt('alle rollläden zu'); const v = await c.vorschau(p); return [v.hinweis, await c.aus(p)]; }")
+    assert "Terrassentür" in r[0] and "Terrassentür" in r[1] and _acts(pg)[-1] == ["alle", {"ziel": "zu"}]
+
+
+@pytest.mark.parametrize("g", ["fire", "ipad"])
+def test_tablet_markise_nur_einfahren(seite, g):
+    pg = seite(mit_markise(), g)
+    pg.evaluate(TABLET, "now")
+    pg.wait_for_timeout(500)
+    assert "Einfahren" in _t(pg, ".mkr")[0] and "Ausfahren" not in " ".join(_t(pg, ".tm2rb"))
+    assert pg.evaluate("() => { const r = el.shadowRoot.querySelector('.tm2rb .re'); return r.scrollHeight - r.clientHeight; }") <= 1
+    _klick(pg, '.mkr [data-act="n2rbmf"]')
+    assert _acts(pg)[-1] == ["markise_fahren", {"e": "cover.markise", "ziel": 0}]
+
+
+def test_wartung_editor_und_zeile(seite):
+    pg = seite(mit_markise())
+    pg.evaluate("""() => { el._mdState().on.wa = true; el._wtD = { ts: Date.now() + 1e10, d: { today: '2027-07-14', sum: { due: 1, ok: 0, next: null }, zaehler: [{ e: 'cover.kueche', name: 'Küche', n: 5012 }],
+      tasks: [{ id: 'abcd', name: 'Rollladen prüfen', every: 2, unit: 'y', st: 'due', days: 0, due: '2027-07-14', last: '2026-07-01', hist: [], cov: 'cover.kueche', ziel: 5000, stand: 0, fahrten: 5012, voll: true }] } };
+      el._mdActiveSet('wa'); el._render(); }""")
+    pg.wait_for_timeout(300)
+    t = _t(pg, ".wtr")[0]
+    assert "5.012 von 5.000 Fahrten" in t and "nach 5.012 Fahrten fällig" in t
+    pg.evaluate("() => { window.__wt = []; el._wtCall = (m) => window.__wt.push(m); }")
+    _klick(pg, '[data-act="waxtedit"]')
+    pg.evaluate("() => { const i = el.shadowRoot.querySelector('[data-f=wtf][data-k=ziel]'); i.value = '800'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }")
+    _klick(pg, '[data-act="waxtsave"]')
+    m = pg.evaluate("() => window.__wt[0].task")
+    assert m["cov"] == "cover.kueche" and m["ziel"] == 800 and "stand" not in m and "voll" not in m
+
+
+def test_abfahrt_zeigt_rolllaeden(seite):
+    pg = seite(mit_markise())
+    r = pg.evaluate("""() => { el._mdState().on.rb = true; const C = el._sfx(); el._sfxD = { d: { ...C, rb: [{ id: 'cover.markise', name: 'Markise', txt: 'draußen' }], cfg: { ...C.cfg, depart: { ...C.cfg.depart, rb: true, ents: ['cover.x'] } } }, ts: Date.now() + 1e10 };
+      return [el._sfDepRows().map((x) => [x.name, x.open, x.txt]), el._sfDepRows(true).length]; }""")
+    assert r[0][1] == ["Markise", True, "draußen"] and r[1] == 1
+
+
+def test_sonne_im_raum_von_modul_1(seite):
+    pg = seite(mit_hitze())
+    f = """([zu, hitze]) => { el._raZu = () => ({ id: 'r1' }); el._rbD.laeden.forEach((x) => { x.rid = ''; }); Object.assign(el._rbD.laeden[0], { rid: 'r1', sonne: true, zu, hitze }); return el._fhrSonne({ id: 'x' }); }"""
+    assert "wärmt mit" in pg.evaluate(f, [0, False]) and "hält gerade die Sonne ab" in pg.evaluate(f, [70, True])
+    assert pg.evaluate("() => { el._rbD.laeden[0].sonne = false; return el._fhrSonne({ id: 'x' }); }") == ""
+
+
+# ---------------------------------------------------------------- Das eigene Haus
+def teil(i, art, w, et, x, e="", b=0):
+    return {"id": i, "art": art, "w": w, "et": et, "x": x, "b": b, "e": e and f"cover.{e}"}
+
+
+HAUS = {"dach": "sattel", "first": "OW", "etagen": 2, "breit": 12, "tief": 9, "schraeg": False, "wand": "weiss", "ziegel": "rot", "teile": [
+    teil("k1", "schiebe", "S", 0, 33, "terrasse"), teil("k2", "breit", "S", 0, 72, "wohnen"), teil("k3", "fenster", "S", 1, 25, "kueche"), teil("k4", "fenster", "S", 1, 72, "buero"), teil("k0", "markise", "S", 0, 33, "markise", 4.5),
+    teil("k5", "fenster", "W", 1, 30, "kind"), teil("k6", "klein", "W", 1, 72, "bad"), teil("k7", "fenster", "W", 2, 50, "schlafen"), teil("k9", "haustuer", "N", 0, 50), teil("ka", "fenster", "N", 0, 22)]}
+
+
+def mit_haus(**k):
+    S = mit_markise()
+    S["cfg"]["haus"] = {**json.loads(json.dumps(HAUS)), **k}
+    return S
+
+
+def _haus(pg):
+    return pg.evaluate("() => el._rbB.f.haus")
+
+
+def _teil(pg, i):
+    return next(t for t in _haus(pg)["teile"] if t["id"] == i)
+
+
+def _wahl(pg, sel, wert):
+    pg.evaluate("([s, v]) => { const x = el.shadowRoot.querySelector(s); x.value = v; x.dispatchEvent(new Event('change', { bubbles: true })); }", [sel, wert])
+
+
+def test_musterhaus_stimmt_mit_dem_backend_ueberein(seite):
+    from test_beschattung_logic import FA
+    pg = seite(mit_markise())
+    H = pg.evaluate("() => el._rbHaus()")
+    S = mit_markise()
+    assert FA.sauber(H, S["cfg"]["laeden"], S["cfg"]["markisen"]) == H and {t["e"] for t in H["teile"]} >= {x["e"] for x in S["laeden"]} | {"cover.markise"}
+    assert pg.evaluate("() => el._rbHaus().teile.every((t) => el._rbhFrei(el._rbHaus(), t, t.x) === t.x)")                    # nichts liegt übereinander
+    assert "Musterhaus" in " ".join(_t(pg, ".rbhh .n2peh"))
+    for w in "OSWN":                                                                                                          # dieselbe Zuordnung wie im Backend
+        for sch in (False, True):
+            assert pg.evaluate("([w, s]) => el._rbhRi(w, s)", [w, sch]) == FA.richtung(w, sch)
+    for r in L.RICHTUNGEN:
+        for sch in (False, True):
+            assert pg.evaluate("([r, s]) => el._rbhVon(r, s)", [r, sch]) == FA.wand(r, sch), (r, sch)
+
+
+def test_fenster_am_haus_antippen_und_fahren(seite):
+    pg = seite(mit_haus())
+    pg.wait_for_function("() => !!el.shadowRoot.querySelector('[data-rbsz] sw-fassade canvas')", timeout=8000)
+    assert "Tippe am Haus" in _t(pg, ".rbwl")[0] and "Musterhaus" not in " ".join(_t(pg, ".rbhh"))
+    P = pg.evaluate("""async () => { const f = el.shadowRoot.querySelector('[data-rbsz] sw-fassade'), r = f.getBoundingClientRect(), T = {}; await new Promise((k) => setTimeout(k, 600));
+      const alt = f.dispatchEvent.bind(f); f.dispatchEvent = (e) => { if (e.type === 'sw-teil') { T[e.detail.id] = T[e.detail.id] || [e.x0, e.y0]; return true; } return alt(e); };
+      for (let y = 20; y < r.height; y += 8) for (let x = 20; x < r.width; x += 8) { const n = Object.keys(T).length, o = { bubbles: true, clientX: r.left + x, clientY: r.top + y, button: 0, pointerId: 1 }; alt(new PointerEvent('pointerdown', o)); alt(new PointerEvent('pointerup', o)); if (Object.keys(T).length > n) { const k = Object.keys(T).pop(); T[k] = [x, y]; } }
+      delete f.dispatchEvent; return T; }""")
+    assert {"k0", "k1", "k2", "k3", "k4"} <= set(P) and "k9" not in P                                                          # die Haustür auf der Rückseite trifft niemand
+    pg.evaluate("([x, y]) => { const f = el.shadowRoot.querySelector('[data-rbsz] sw-fassade'), r = f.getBoundingClientRect(), o = { bubbles: true, clientX: r.left + x, clientY: r.top + y, button: 0, pointerId: 1 }; f.dispatchEvent(new PointerEvent('pointerdown', o)); f.dispatchEvent(new PointerEvent('pointerup', o)); }", P["k3"])
+    pg.wait_for_timeout(200)
+    assert "Küche" in _t(pg, ".rbwl")[0]
+    _klick(pg, '.rbwl [data-act="n2rbf"][data-k="cover.kueche|0"]')
+    assert _acts(pg)[-1] == ["fahren", {"e": "cover.kueche", "ziel": 0}]
+    pg.evaluate("() => el._rbhTipp({ s: 'S', id: 'k0' })")
+    _klick(pg, '.rbwl [data-act="n2rbmf"][data-k="cover.markise|0"]')
+    assert _acts(pg)[-1] == ["markise_fahren", {"e": "cover.markise", "ziel": 0}]
+    pg.evaluate("() => el._rbhTipp({ s: 'N', id: 'ka' })")
+    assert "Ohne Rollladen" in _t(pg, ".rbwl")[0]
+
+
+def test_karten_der_wand_und_ohne_platz(seite):
+    pg = seite(mit_haus())
+    t = " ".join(_t(pg, ".n2rb .rbs"))
+    assert "Süden" in t and "Noch ohne Platz am Haus" in t and len(_t(pg, ".rbf")) == 6                                        # vier Rollläden, Markise, dazu das Gästezimmer
+    _klick(pg, '[data-act="n2rbs"][data-k="W"]')
+    assert len(_t(pg, ".rbf")) == 4
+    _klick(pg, '[data-act="n2rbal"]')
+    assert len(_t(pg, ".rbf")) == 9
+
+
+def test_haus_einrichten_form(seite):
+    pg = seite(mit_markise())
+    _klick(pg, '.rbhr [data-act="n2rbxo"]')
+    for k in ("dach|walm", "etagen|2", "wand|klinker", "schraeg|true"):
+        _klick(pg, f'[data-act="n2rbxf"][data-k="{k}"]')
+    _wahl(pg, '[data-rbhf="breit"]', "14.5")
+    assert "Südwest" in " ".join(_t(pg, ".rbhs button"))
+    _klick(pg, '[data-act="n2rbxok"]')
+    a, d = _acts(pg)[-1]
+    h = d["haus"]
+    assert a == "einstellen" and (h["dach"], h["etagen"], h["wand"], h["schraeg"], h["breit"]) == ("walm", 2, "klinker", True, 14.5)
+
+
+def test_haus_fenster_setzen_und_aendern(seite):
+    pg = seite(mit_haus())
+    _klick(pg, '.rbhr [data-act="n2rbxo"]')
+    _klick(pg, '[data-act="n2rbxw"][data-k="O"]')
+    assert "+ Gästezimmer" in _t(pg, ".rbhn .pillbtn")[0]
+    _klick(pg, '[data-act="n2rbxe"][data-k="cover.gast"]')
+    g = next(t for t in _haus(pg)["teile"] if t["e"] == "cover.gast")
+    assert g["w"] == "O" and g["et"] == 0 and g["art"] == "fenster" and "Noch ohne Platz" not in " ".join(_t(pg, ".n2rbb"))
+    _wahl(pg, '[data-rbhs="et"]', "2")
+    _klick(pg, '[data-act="n2rbxm"][data-k="1"]')
+    assert _teil(pg, g["id"])["et"] == 2 and _teil(pg, g["id"])["x"] > g["x"]
+    _wahl(pg, '[data-rbhs="art"]', "haustuer")                                                                                 # eine Haustür steht unten und hat keinen Rollladen
+    assert _teil(pg, g["id"])["et"] == 0 and _teil(pg, g["id"])["e"] == ""
+    _klick(pg, '[data-act="n2rbxd"]')
+    assert len(_haus(pg)["teile"]) == len(HAUS["teile"])
+
+
+def test_haus_fenster_ziehen_ohne_ueberlappen(seite):
+    pg = seite(mit_haus())
+    pg.evaluate("() => el._rbhAuf('k3')")
+    pg.wait_for_timeout(500)
+    b = pg.evaluate("() => { const r = el.shadowRoot.querySelector('g[data-t=k3] rect:nth-of-type(2)').getBoundingClientRect(), s = el.shadowRoot.querySelector('[data-rbhw]'); return [r.x + r.width / 2, r.y + r.height / 2, s.getBoundingClientRect().width / s.viewBox.baseVal.width]; }")
+    pg.mouse.move(b[0], b[1])
+    pg.mouse.down()
+    pg.mouse.move(b[0] + 60, b[1], steps=4)
+    pg.mouse.move(b[0] + 0.47 * 12 * 40 * b[2], b[1], steps=6)                                                                  # genau auf das Büro
+    pg.mouse.up()
+    t, o = _teil(pg, "k3"), _teil(pg, "k4")
+    assert t["et"] == 1 and t["x"] > 45 and abs(t["x"] - o["x"]) / 100 * 12 >= 1.3 + 0.27 and pg.evaluate("() => el._rbB.ht") == "k3"
+    pg.mouse.move(*pg.evaluate("() => { const r = el.shadowRoot.querySelector('g[data-t=k4] rect:nth-of-type(2)').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }"))
+    pg.mouse.down()
+    pg.mouse.up()
+    assert pg.evaluate("() => el._rbB.ht") == "k4"                                                                             # nur getippt, nicht verschoben
+
+
+def test_haus_kleiner_nennt_was_wegfaellt(seite):
+    pg = seite(mit_haus())
+    pg.evaluate("() => { el._rbhAuf(); el._rbB.hw = 'form'; el._rbNeu(); }")
+    _wahl(pg, '[data-rbhf="breit"]', "5")
+    assert "anderen Etage" in " ".join(_t(pg, ".n2rbb .n2peh.rot")) and pg.evaluate("() => el._rbB.f.haus.teile.every((t) => el._rbhFrei(el._rbB.f.haus, t, t.x) != null)")
+
+
+@pytest.mark.parametrize("k", [{"dach": "walm"}, {"dach": "pult"}, {"dach": "pult", "first": "NS"}, {"dach": "flach", "etagen": 3}, {"first": "NS", "schraeg": True}, {"etagen": 1, "teile": []}, {"breit": 25, "tief": 5}])
+def test_jede_hausform_laesst_sich_zeichnen(seite, k):
+    pg = seite(mit_haus(**k))
+    pg.wait_for_function("() => !!el.shadowRoot.querySelector('[data-rbsz] sw-fassade canvas')", timeout=8000)
+    for w in "OSWN":
+        pg.evaluate("(w) => { el._rbhAuf(); el._rbB.hw = w; el._rbNeu(); }", w)
+        assert pg.evaluate("() => !/NaN|undefined/.test(el.shadowRoot.querySelector('.n2rbb').innerHTML)")
+
+
+def test_haus_einrichten_nur_fuer_admins(seite):
+    pg = seite(mit_haus())
+    pg.evaluate("() => { el._admin = () => false; el._render(); el._n2RbAct('n2rbxo', ''); }")
+    assert not pg.evaluate("() => !!el.shadowRoot.querySelector('.rbhr .pillbtn') || !!el._rbB")
+
+
+def test_haus_kein_platz_faellt_weg(seite):
+    pg = seite(mit_haus(etagen=1, dach="flach", teile=[teil(f"t{i}", "schiebe", "S", 0, 10 + i * 27) for i in range(3)]))
+    pg.evaluate("() => { el._rbhAuf(); el._rbB.hw = 'form'; el._rbNeu(); }")
+    _wahl(pg, '[data-rbhf="breit"]', "7")
+    assert len(_haus(pg)["teile"]) == 2 and "weggefallen" in " ".join(_t(pg, ".n2rbb .n2peh.rot"))

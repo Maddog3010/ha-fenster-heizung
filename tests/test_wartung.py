@@ -508,3 +508,24 @@ def test_schaden_fragen_nur_mit_verbindung_und_einmal():
     m._max = lambda: False
     assert run(m.schaden_fragen("rain", 99999.0)) is False  # ohne Max nichts
     assert len(sent) == 3
+
+
+# ---------------------------------------------------------------- Fahrten eines Rollladens (Modul 6)
+def test_faellig_nach_datum_oder_fahrten():
+    t = W.clean_task({"name": "Rollladen", "every": 2, "unit": "y", "last": "2026-06-01", "cov": "cover.a", "ziel": 100}) | {"stand": 20}
+    h = date(2026, 12, 25)
+    assert W.status(t, h, 119)["st"] == "ok" and W.status(t, h, 119)["fahrten"] == 99
+    s = W.status(t, h, 120)
+    assert s["st"] == "due" and s["voll"] and s["due"] == "2026-12-25"
+    assert W.status(t, h, None)["st"] == "ok" and "fahrten" not in W.status(t, h, None)          # Modul 6 aus: das Datum gilt weiter
+    assert W.status(t, date(2028, 6, 20), 500)["st"] == "over" and "voll" not in W.status(t, date(2028, 6, 20), 500)
+    assert W.gefahren(t, 7) == 7                                                                    # Zähler neu begonnen
+    assert W.status({**t, "off": True}, h, 500)["st"] == "off"
+
+
+def test_zaehlerstand_kommt_nie_aus_der_oberflaeche():
+    t = W.clean_task({"name": "R", "cov": "cover.a", "ziel": 1, "stand": 999})
+    assert t["stand"] == -1 and t["ziel"] == 10
+    alt = {**t, "id": "abcd", "stand": 40}
+    assert W.clean_task({"name": "R", "cov": "cover.a", "stand": 999}, alt)["stand"] == 40 and W.clean_task({"name": "R", "cov": "cover.b"}, alt)["stand"] == -1
+    assert "cov" not in W.clean_task({"name": "R", "cov": "light.a"}) and "cov" not in W.clean_task({"name": "R"}, alt)

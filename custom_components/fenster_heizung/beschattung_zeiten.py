@@ -48,6 +48,7 @@ class ZeitenTeil:
         self._ruhte: dict[str, int] = {}                         # Antrieb → letzte Stellung in Ruhe
         self._war_aus = False
         self._plan_heute: Any = None
+        self._urlaub_gesagt: Any = None
         self._tage: dict[str, list[list[float]]] = {}
 
     def _zeiten_daten(self) -> dict[str, Any]:
@@ -69,7 +70,32 @@ class ZeitenTeil:
 
     def _plan(self, tag: int = 0, Z: dict[str, Any] | None = None) -> dict[str, list[list[Any]]]:
         tag0, B = self._bogen_am(tag)
-        return L.tagesplan(Z or self.cfg["zeiten"], [x["e"] for x in self.cfg["laeden"]], tag0, B, self._frei(tag0))
+        P = L.tagesplan(Z or self.cfg["zeiten"], [x["e"] for x in self.cfg["laeden"]], tag0, B, self._frei(tag0))
+        if Z is None and self.cfg["urlaub"]["stufe"] == "steuern" and self.urlaub_an():
+            P = {e: L.unregelmaessig(F, e, tag0.date()) for e, F in P.items()}
+        return P
+
+    def urlaub_an(self) -> bool:
+        p = self._mgr("presence")
+        try:
+            return p is not None and p.effective() == "vacation"
+        except Exception:  # noqa: BLE001 - ohne Anwesenheit eben kein Urlaub
+            return False
+
+    def zst(self) -> str:
+        """Stufe für morgens und abends. Im Urlaub fährt die Urlaubsregel, auch wenn die Zeiten sonst aus sind."""
+        return "steuern" if self.cfg["urlaub"]["stufe"] == "steuern" and self.urlaub_an() else self.cfg["zeiten"]["stufe"]
+
+    def _urlaub_zeigen(self) -> None:
+        """Stufe „zeigen“: einmal am Tag aufschreiben, wann heute gefahren würde."""
+        tag0 = self._bogen_am(0)[0]
+        if self.cfg["urlaub"]["stufe"] != "zeigen" or not self.urlaub_an() or self._urlaub_gesagt == tag0.date():
+            return
+        self._urlaub_gesagt = tag0.date()
+        P = self._plan(0)
+        Z = [f"{self._name(x, self._raum(x['e']))} {' und '.join(uhr(f[0]) for f in L.unregelmaessig(P[x['e']], x['e'], tag0.date()))}" for x in self.cfg["laeden"] if P.get(x["e"])]
+        if Z:
+            protokoll(self.hass, "rb", "urlaub_zeigen", "Hätte heute unregelmäßig gefahren", "Urlaub", g="urlaub", frage="Was wäre passiert?", satz=f"So wären die Rollläden heute gefahren: {', '.join(Z)}.")
 
     def _tuer_ohne(self, x: dict[str, Any]) -> bool:
         """Tür, deren Kontakt nicht sicher bekannt ist. Ein Fensterkontakt aus demselben Raum zählt nicht."""
@@ -85,11 +111,11 @@ class ZeitenTeil:
 
     def _kommt(self, x: dict[str, Any], plan: dict[str, list[list[Any]]], ab: float) -> list[list[Any]]:
         """Was für diesen Rollladen noch ansteht, ohne Ruhezeiten nach der Hand und ohne unsichere Türen."""
-        if not x["probe"] or (self.cfg["zeiten"]["stufe"] == "aus" and self.cfg["hitze"]["stufe"] == "aus"):
+        if not x["probe"] or (self.zst() == "aus" and self.cfg["hitze"]["stufe"] == "aus"):
             return []
         F, tag = plan.get(x["e"], []), 0 if plan is self._plan_heute else 1
         if self._tuer_ohne(x):                                   # schließt nie, also gibt es auch keinen Schatten
-            F = [[*f[:3], self.cfg["zeiten"]["stufe"] == "steuern"] for f in F if not f[1]] if self.cfg["zeiten"]["stufe"] != "aus" else []
+            F = [[*f[:3], self.zst() == "steuern"] for f in F if not f[1]] if self.zst() != "aus" else []
         else:
             F = self._mit_hitze(x, F, tag)
         F = [f for f in F if f[0] > ab and f[0] >= self.hand.get(x["e"], 0)]
@@ -114,7 +140,7 @@ class ZeitenTeil:
 
     def kern_plan(self, tag: int = 0) -> list[dict[str, Any]] | None:
         """Für den Tagesplan auf „Heute“: nur, was wirklich gefahren wird."""
-        return [g for g in self.plan_gruppen(1 if tag == 1 else 0) if g["echt"]] if self.aktiv() and "steuern" in (self.cfg["zeiten"]["stufe"], self.cfg["hitze"]["stufe"]) else None
+        return [g for g in self.plan_gruppen(1 if tag == 1 else 0) if g["echt"]] if self.aktiv() and "steuern" in (self.zst(), self.cfg["hitze"]["stufe"]) else None
 
     # ---- Hand, Verlauf
     def _neu_beginnen(self, *E: str) -> None:
@@ -190,12 +216,15 @@ class ZeitenTeil:
             return "Antrieb ist nicht erreichbar", "weg", True
         if frost:
             return "kalt und nass", "frost", True
+        if ziel and x["e"] in self._windig:
+            return "zu windig für diesen Behang", "wind", True
         if ziel and self.zahl["n"].get(x["e"], 0) >= AM_TAG:
             return f"heute schon {AM_TAG}-mal gefahren", "zahl", False
         return None
 
     async def _zeiten_takt(self, frost: bool, sturm: bool = False) -> None:
-        stufe, jetzt = self.cfg["zeiten"]["stufe"], time.time()
+        self._urlaub_zeigen()
+        stufe, jetzt = self.zst(), time.time()
         if stufe == "aus":
             self._neu_beginnen()
             return
@@ -307,6 +336,8 @@ class ZeitenTeil:
         if warum == "spaet":
             g = Z["ab"]["spaet"].lstrip("0")
             return f"spätestens um {g} Uhr", f"weil deine späteste Uhrzeit erreicht ist ({g} Uhr), auch wenn es noch hell ist", [grund("Uhrzeit", f"spätestens {g} Uhr", f"{uhr(time.time())} Uhr")]
+        if warum == "urlaub":
+            return "Urlaub, jeden Tag anders", "weil Urlaub ist und das Haus bewohnt wirken soll", [grund("Urlaub", "Schalter in Modul 1", "an"), grund("Uhrzeit", "jeden Tag etwas anders", f"{uhr(time.time())} Uhr")]
         return "nach Uhrzeit", "weil es so eingestellt ist", [grund("Uhrzeit", "feste Zeit aus den Einstellungen", f"{uhr(time.time())} Uhr")]
 
     def _schreib_fahrt(self, ziel: int, warum: str, G: list[tuple[dict[str, Any], int | None]], echt: bool) -> None:
@@ -336,6 +367,14 @@ class ZeitenTeil:
 
     # ---- Zurücknehmen
     async def zurueck(self, e: dict[str, Any]) -> tuple[str, float | None]:
+        if (me := (e.get("daten") or {}).get("markise")) is not None:
+            if self.mhand.get(str(me), 0) > time.time():
+                raise Geaendert("Inzwischen hat jemand von Hand gefahren")
+            try:
+                await self.mfahre(str(me), 0)
+            except ValueError as err:
+                raise NichtMoeglich(str(err)) from None
+            return "Fährt wieder ein", self.mhand[str(me)]
         vor = (e.get("daten") or {}).get("vor")
         if not isinstance(vor, dict) or not vor:
             raise NichtMoeglich("Schutz bei Sturm lässt sich nicht zurücknehmen. Fahr den Rollladen von Hand.")
@@ -370,6 +409,8 @@ class ZeitenTeil:
         return ("Wieder geöffnet" if e["daten"].get("ziel") else "Wieder geschlossen") + (f". Nicht gefahren: {' '.join(nicht)}" if nicht else ""), bis
 
     async def wieder_automatisch(self, e: dict[str, Any]) -> str:
+        if (me := (e.get("daten") or {}).get("markise")) is not None:
+            self.mhand.pop(str(me), None)
         for k in (e.get("daten") or {}).get("vor") or {}:
             self.hand.pop(k, None)
         self._speichern()
@@ -383,9 +424,9 @@ class ZeitenTeil:
         t0 = dt_util.start_of_local_day().timestamp()
         bis = self.hand.get(e, 0)
         return {"plan": self._kommt(x, heute, jetzt), "danach": self._kommt(x, morgen, jetzt), "ruht": bis if bis > jetzt else 0, "weil": self.weil.get(e, "von Hand"), "verlauf": [v for v in self.verlauf.get(e, []) if v[0] >= t0],
-                "sperr": {k: s[k] for k in ("von", "bis", "text", "wartet")} if s and s["bis"] >= t0 else None, "ohne": OHNE_KONTAKT if self._tuer_ohne(x) else "", "hitze": e in self.hitze and self.hitze[e]["echt"], "hitze_nein": self._kann_hitze(x)}
+                "sperr": {k: s[k] for k in ("von", "bis", "text", "wartet")} if s and s["bis"] >= t0 else None, "ohne": OHNE_KONTAKT if self._tuer_ohne(x) else "", "hitze": e in self.hitze and self.hitze[e]["echt"], "hitze_nein": self._kann_hitze(x), "wind": x["wind"], "windig": e in self._windig, "fahrten": self.fahrten.get(e, 0)}
 
     def _zeiten_stand(self) -> dict[str, Any]:
         tag0, B = self._bogen_am(0)
         hell, dunkel = L.daemmerung(B)
-        return {"noch": self.plan_gruppen(0), "morgen": self.plan_gruppen(1), "hell": hell, "dunkel": dunkel, "feiertag": L.feiertag(tag0.date(), self.cfg["land"])}
+        return {"noch": self.plan_gruppen(0), "morgen": self.plan_gruppen(1), "hell": hell, "dunkel": dunkel, "feiertag": L.feiertag(tag0.date(), self.cfg["land"]), "urlaub": self.urlaub_an()}

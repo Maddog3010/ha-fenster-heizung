@@ -44,6 +44,7 @@ QUELLEN: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
     "en": ("haus", ("haus", "energiebuch"), ("haus",)),
     "gs": ("geraete", ("wasser", "geraete"), ("modules",)),
     "ev": ("wallbox", ("wallbox", "wallbox_stats"), ()),
+    "rb": ("beschattung", ("beschattung",), ()),
     "wx": ("wetter", ("wetter",), ("wetter", "haus")),
     "ga": ("garten", ("garten",), ()),
     "sf": ("sicherheit", ("sicherheit",), ()),
@@ -73,6 +74,10 @@ def _de(v: float, n: int = 1) -> str:
 
 def _dauer(s: float) -> str:
     return f"{s:.0f} Sekunden" if s < 90 else f"{s / 60:.0f} Minuten" if s < 5400 else f"{s / 3600:.0f} Stunden" if s < 172800 else f"{s / 86400:.0f} Tagen"
+
+
+def _uhrzeit(t: float) -> str:
+    return f"{dt_util.as_local(dt_util.utc_from_timestamp(t)):%H:%M}".lstrip("0")
 
 
 def _entitaeten(o: Any, tiefe: int = 0) -> Iterator[str]:
@@ -406,7 +411,7 @@ class Lauf:
         d = dienst(self.hass)
         if d is None:
             return
-        mk = [m for m in self.mods if m in ("fh", "ww", "ev", "gs")] or [""]
+        mk = [m for m in self.mods if m in ("fh", "ww", "ev", "gs", "rb")] or [""]
         T, liste = self.um or time.time(), []
         for m in mk:
             liste += [e for e in d.p.verlauf(time.time(), "" if self.m == "ra" else m, None, 200)["liste"] if abs(e["t"] - T) < (7200 if self.um else 86400)]
@@ -423,7 +428,7 @@ class Lauf:
             self.f("rechnung", "ok", f"Entscheidung um {j['t'][-5:]} Uhr: {j['titel']}. {j['satz']}".strip())
             if e.get("weg") and e.get("haelt"):
                 self.f("einstellung", "warn", f"„{j['titel']}“ wurde von Hand zurückgenommen und gilt noch.", "einstellung", "Mit „Wieder automatisch“ läuft die Regelung normal weiter.", ["mdgo", self.m] if self.m in KATALOG else None)
-        elif self.m in ("fh", "ww", "ev", "gs"):
+        elif self.m in ("fh", "ww", "ev", "gs", "rb"):
             self.f("rechnung", "na", "Für die Zeit steht keine Entscheidung im Protokoll.")
 
     def _b_f(self) -> None:
@@ -546,7 +551,7 @@ class Lauf:
         """Eingriff von außen: Wer hat Thermostate oder Schalter zuletzt geändert? Home Assistant merkt sich Benutzer oder auslösende Automation."""
         ziel = []
         for m in self.mods:
-            ziel += [e for e in dict.fromkeys(_entitaeten(self.fc._cfg(m, self.ort))) if e.split(".", 1)[0] in ("climate", "switch", "number", "select", "water_heater", "light")]
+            ziel += [e for e in dict.fromkeys(_entitaeten(self.fc._cfg(m, self.ort))) if e.split(".", 1)[0] in ("climate", "switch", "number", "select", "water_heater", "light", "cover")]
         n = 0
         for eid in ziel[:60]:
             s = self.hass.states.get(eid)
@@ -771,6 +776,72 @@ class Lauf:
                 self.f("befehl", "warn", f"{w._cmd[k]} {t}.", "geraet")
         if w._grid_stale:
             self.f("messwert", "bad", "Der Netz-Sensor ist zu alt, um den Überschuss zu berechnen.", "geraet", "Prüfe den Stromzähler.")
+
+    def _x_rb(self) -> None:
+        b = self.fc._s("beschattung")
+        if b is None:
+            return
+        c, go = b.cfg, ["mdgo", "rb"]
+        if not c["laeden"] and not c["markisen"]:
+            self.f("einstellung", "bad", "Es ist kein Rollladen ausgewählt.", "einstellung", "Wähle sie auf der Seite von Modul 6 aus.", go)
+            return
+        w = self.fc._s("wetter")
+        if w is None or not w.active():
+            self.f("einstellung", "warn", "Modul 9 ist aus. Hitzeschutz, Frost- und Windschutz pausieren.", "einstellung", "Schalte Modul 9 ein.", ["mdgo", "wx"])
+        frage = str(self.p.get("id") or "").partition(".")[2]
+        for x in c["laeden"]:
+            e = x["e"]
+            n = self.e(e)
+            if not x["probe"]:
+                self.f("einstellung", "bad", f"{n}: Die Fahrprobe fehlt, deshalb fährt er nicht.", "einstellung", "Mach die Fahrprobe auf der Seite von Modul 6.", go)
+                continue
+            z = b.ist(x)
+            if z is None:
+                self.f("geraet", "bad", f"{n} ist nicht erreichbar.", "geraet", "Prüfe Strom, Funk und den Antrieb in Home Assistant.")
+            elif b.fehler.get(e):
+                self.f("geraet", "bad", f"{n} ist nach zwei Versuchen nicht angekommen.", "geraet", "Prüfe Hindernisse und den Antrieb. Fahr ihn einmal mit dem Schalter an der Wand.")
+            else:
+                self.f("geraet", "ok", f"{n} steht auf {z} % zu.")
+            if b.hand.get(e, 0) > time.time():
+                self.f("einstellung", "warn", f"{n} ruht bis {_uhrzeit(b.hand[e])} Uhr ({b.weil.get(e, 'von Hand')}).", "einstellung", "„Automatik an“ beendet die Pause.", go)
+            t = b.zahl["n"].get(e, 0)
+            if t >= 6:
+                self.f("rechnung", "bad" if frage == "zu_oft" else "warn", f"{n} ist heute schon {t}-mal von selbst gefahren.", "einstellung", "Stell beim Hitzeschutz eine längere Pause bei Wolken ein.", go)
+            if b._tuer_ohne(x):
+                self.f("einstellung", "warn", f"{n} ist eine Tür ohne eigenen Kontakt und schließt nie von selbst.", "einstellung", "Wähle den Kontakt in den Einstellungen des Rollladens.", go)
+            if (s := b.sperr.get(e)) and s["text"]:
+                self.f("rechnung", "warn", f"{n} ist nicht gefahren: {s['text']}.")
+            if frage == "hitze" and (h := b._kann_hitze(x)):
+                self.f("einstellung", "bad", f"{n} macht beim Hitzeschutz nicht mit: {h}.", "einstellung", go=go)
+        if c["laeden"]:
+            st = {"aus": "ausgeschaltet", "zeigen": "auf „zeigen“ und fährt nichts", "steuern": "auf „steuern“"}
+            for k, t in (("zeiten", "Morgens und abends"), ("hitze", "Der Hitzeschutz")):
+                schlecht = c[k]["stufe"] != "steuern" and frage in ({"zeiten": ("faehrt_nicht", "falsche_zeit"), "hitze": ("hitze",)}[k])
+                self.f("einstellung", "warn" if schlecht else "ok", f"{t} steht {st[c[k]['stufe']]}." if c[k]["stufe"] != "aus" else f"{t} ist ausgeschaltet.", "einstellung" if schlecht else "", go=go if schlecht else None)
+            if frage in ("falsche_zeit", ""):
+                tz = str(self.hass.config.time_zone)
+                self.f("messwert", "ok", f"Home Assistant rechnet mit der Zeitzone {tz}." + (" Heute ist Feiertag, es gelten die Zeiten vom Wochenende." if b._zeiten_stand()["feiertag"] else ""))
+        if frage == "hitze":
+            s, quelle, _ = b._sonnig()
+            hoch = b._hoch()
+            self.f("messwert", "ok" if hoch is not None else "bad", f"Tageshöchstwert {hoch:.0f} °C, Grenze {c['hitze']['ab']} °C." if hoch is not None else "Die Temperatur für heute fehlt.", "" if hoch is not None else "geraet", "" if hoch is not None else "Prüfe die Wetterquelle in Modul 9.")
+            self.f("messwert", "ok", f"Die Sonne scheint {'' if s else 'gerade nicht' if s is False else 'vielleicht'} ({quelle}).".replace("scheint  (", "scheint ("))
+        for m in c["markisen"]:
+            n, s = self.e(m["e"]), b.mstand(m)
+            if not m["raus"]:
+                self.f("einstellung", "bad", f"{n}: Die Fahrprobe fehlt, deshalb fährt sie nicht.", "einstellung", "Mach die Fahrprobe auf der Seite von Modul 6.", go)
+                continue
+            if not s["da"]:
+                self.f("geraet", "bad", f"{n} ist nicht erreichbar und wird nicht geschützt.", "geraet", "Fahr sie von Hand ein und prüfe den Antrieb.")
+            elif b.fehler.get(m["e"]):
+                self.f("geraet", "bad", f"{n} ist nach zwei Versuchen nicht angekommen.", "geraet", "Fahr sie von Hand ein und prüfe den Antrieb.")
+            if m["stufe"] == "knoepfe":
+                self.f("einstellung", "bad" if frage == "markise" else "warn", f"{n} steht auf „Nur Knöpfe“ und fährt bei Wind nicht ein.", "einstellung", "Stell sie auf „Schützen“.", go)
+            u = b.umwelt()
+            if u["wind"] is None:
+                self.f("messwert", "bad", "Es gibt keinen Windwert. Nur die Vorhersage schützt.", "geraet", "Wähle in Modul 9 einen Windmesser.", ["mdgo", "wx"])
+            for g in b.mgruende(m, u)[:2]:
+                self.f("rechnung", "ok", f"{n} soll drin sein: {g['text']}.")
 
     async def _x_wx(self) -> None:
         s = await self.fc._s("wetter").snapshot()

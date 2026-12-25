@@ -96,7 +96,7 @@ def default_cfg() -> dict[str, Any]:
         "acts": [], "notify": {"alarm": True, "end": False, "bat": True, "off": True, "test": True, "life": True, "depart": True, "self": True, "to": []},
         "meta": {}, "add": [],
         "quiet": {"on": False, "from": "22:00", "to": "07:00"}, "lead": 30,
-        "depart": {"on": True, "ents": [], "frost": {"on": False, "ent": "", "below": 3}},
+        "depart": {"on": True, "ents": [], "rb": False, "frost": {"on": False, "ent": "", "below": 3}},
         "proto": {"name": "", "addr": "", "who": ""}, "ui": {"old": False},
         "stages": {"s2": {"on": True, "sec": 10}, "s3": {"on": False, "sec": 60}, "s4": {"on": False, "sec": 300}},
         "tts": {"player": "", "engine": ""}, "contact": {"to": ""}, "offask": {"mode": "ask", "days": 7},
@@ -203,7 +203,7 @@ def clean_cfg(raw: Any) -> dict[str, Any]:
         if e and e not in de and len(de) < MAX_DEP:
             de.append(e)
     fr = dp.get("frost") if isinstance(dp.get("frost"), dict) else {}
-    d["depart"] = {"on": bool(dp.get("on", True)), "ents": de, "frost": {"on": bool(fr.get("on", False)), "ent": _ent(fr.get("ent"), ("sensor", "weather")), "below": int(_num(fr.get("below"), -10, 10, 3))}}
+    d["depart"] = {"on": bool(dp.get("on", True)), "ents": de, "rb": bool(dp.get("rb", False)), "frost": {"on": bool(fr.get("on", False)), "ent": _ent(fr.get("ent"), ("sensor", "weather")), "below": int(_num(fr.get("below"), -10, 10, 3))}}
     pr = r.get("proto") if isinstance(r.get("proto"), dict) else {}
     d["proto"] = {k: str(pr.get(k) or "").strip()[:60] for k in ("name", "addr", "who")}
     ui = r.get("ui") if isinstance(r.get("ui"), dict) else {}
@@ -1068,7 +1068,13 @@ class SicherheitManager:
             st = self.hass.states.get(e)
             if st is not None and self._is_open(st.state):
                 out.append({"id": e, "name": st.attributes.get("friendly_name") or e})
-        return out
+        return out + [{"id": x["id"], "name": f"{x['name']} ({x['txt']})"} for x in self.depart_rb() if x["id"] not in self.cfg["depart"]["ents"]]
+
+    def depart_rb(self) -> list[dict[str, str]]:
+        """Rollläden, die nicht unten sind, und eine ausgefahrene Markise aus Modul 6. Nur auf Wunsch, ab Werk aus."""
+        kern = self.hass.data.get(DOMAIN, {}).get("kern") if self.cfg["depart"]["rb"] else None
+        a = kern.register.frage("beschattung.oben") if kern is not None else None
+        return a.wert if a is not None and a.ok and a.wert else []
 
     async def _check_depart(self) -> None:
         """Alle Personen weg und noch etwas offen: einmal melden."""
@@ -1159,7 +1165,7 @@ class SicherheitManager:
             excl.append({"id": e, "name": (st.attributes.get("friendly_name") if st is not None else "") or e})
         xs = sum(1 for d in det if d["src"] == "xsense")
         xs_any = any(e.platform == "xsense" for e in reg.entities.values())
-        return {"cfg": self.cfg, "det": det, "excl": excl, "test": test, "log": self.log[:40], "open": self.depart_open(), "home": self._home, "xs": {"found": xs_any, "n": xs},
+        return {"cfg": self.cfg, "det": det, "excl": excl, "test": test, "log": self.log[:40], "open": self.depart_open(), "rb": self.depart_rb(), "home": self._home, "xs": {"found": xs_any, "n": xs},
                 "sum": self._sum or self._summary(det, now), "now": time.time(),
                 "src_off": [{"src": k, "name": src_name(k), "since": v} for k, v in self.src_off.items()], "selftest": self.selftest or None,
                 "selftest_next": self._selftest_next(now) if self.cfg["selftest"]["on"] else None}

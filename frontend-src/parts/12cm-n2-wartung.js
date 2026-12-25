@@ -18,7 +18,7 @@
     const ent = t !== "fp" ? this._waShot(t) : `<div class="gast">${WA_STEPS.map(([n, tt, d], i) => `<div class="s"><b><span class="gastg ${i < WA_DONE ? "d" : "s"}">${/^\d+$/.test(n) ? "Build " + n : n}</span>${tt}</b><span class="d">${d}</span></div>`).join("")}</div>
       <div class="card"><h2>${ic("puzzle", 18)}Weitere Ideen</h2><div class="gschips">${WA_IDEAS.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div></div>
       <div class="card"><h2>${ic("info", 18)}Noch offen</h2><ul style="margin:6px 0 0;padding-left:20px;line-height:1.6">${WA_OPEN.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
-    const verb = this._n2Verbunden([["sf", "shield", "meldet Melder-Tausch"], ["fh", "radiator", "meldet Heizungs-Termine"], ["ww", "boiler", "meldet Kalk und Speicher"]]);
+    const verb = this._n2Verbunden([["sf", "shield", "meldet Melder-Tausch"], ["fh", "radiator", "meldet Heizungs-Termine"], ["ww", "boiler", "meldet Kalk und Speicher"], ["rb", "shutter", "zählt die Fahrten"]]);
     return `<sw-modulseite class="n2wa" modul="wa" symbol="wrench" titel="Wartung" satz="${esc(satz)}">
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       <div class="n2wak">${this._wtPage()}</div>

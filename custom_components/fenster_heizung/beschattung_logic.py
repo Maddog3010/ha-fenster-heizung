@@ -4,10 +4,18 @@ Stellung: 0 = offen, 100 = zu, wie man es am Fenster sieht. Home Assistant zähl
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
+
+try:
+    from .markise_logic import liste as _markisen
+    from .fassade_logic import sauber as _haus
+except ImportError:                     # im Test ohne Paket geladen
+    from markise_logic import liste as _markisen  # type: ignore[no-redef]
+    from fassade_logic import sauber as _haus  # type: ignore[no-redef]
 
 SEITEN = ("O", "S", "W", "N")
 RICHTUNGEN = {"N": 0, "NO": 45, "O": 90, "SO": 135, "S": 180, "SW": 225, "W": 270, "NW": 315}
@@ -25,6 +33,7 @@ NASS_H = 12
 KEIN_ROLLLADEN = ("garage", "gate", "door", "damper", "window")   # Geräteklassen, die nie gefahren werden
 _TOR = re.compile(r"(?<!fenster)\btor\b|garagen?tor|hoftor|einfahrtstor|gartentor|garage|schranke|\bgate\b", re.I)
 _MARKISE = re.compile(r"markise|awning|sonnensegel|pergola", re.I)
+_JALOUSIE = re.compile(r"jalousie|raffstore|screen|stoffrollo|textil|zip", re.I)
 _TUER = re.compile(r"t[üu]e?r|terrasse|balkon|door", re.I)
 _UHR = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)(?::\d\d)?$")
 _SENSOR = re.compile(r"^sensor\.[a-z0-9_]+$")
@@ -47,7 +56,7 @@ def laden_sauber(x: Any) -> dict[str, Any] | None:
     k = x.get("kontakt")
     return {"e": x["e"], "name": str(x.get("name") or "").strip()[:40], "seite": x.get("seite") if x.get("seite") in RICHTUNGEN else "",
             "kontakt": k if isinstance(k, str) and (k == "-" or _BIN.match(k)) else "", "tuer": bool(x.get("tuer")),
-            "probe": x.get("probe") if x.get("probe") in ("ok", "um") else "", "zeit": int(_zahl(x.get("zeit"), 0, 180, 0)), "hitze": x.get("hitze") is not False}
+            "probe": x.get("probe") if x.get("probe") in ("ok", "um") else "", "zeit": int(_zahl(x.get("zeit"), 0, 180, 0)), "hitze": x.get("hitze") is not False, "wind": int(_zahl(x.get("wind"), 0, 90, 0))}
 
 
 def _wahl(v: Any, L: tuple[str, ...], d: str) -> str:
@@ -97,10 +106,12 @@ def sauber(c: Any) -> dict[str, Any]:
         if s and s["e"] not in {y["e"] for y in L} and len(L) < MAX:
             L.append(s)
     h = c.get("weg") if isinstance(c.get("weg"), dict) else {}
-    return {"laeden": L, "schatten": int(_zahl(c.get("schatten"), 30, 90, 70)), "sturm": c.get("sturm") if c.get("sturm") in STURM else "aus",
+    mk = _markisen(c.get("markisen"))
+    return {"haus": _haus(c.get("haus"), L, mk), "laeden": L, "schatten": int(_zahl(c.get("schatten"), 30, 90, 70)), "sturm": c.get("sturm") if c.get("sturm") in STURM else "aus",
             "weg": {s: int(_zahl(h.get(s), 0, 60, 0)) for s in SEITEN}, "melden": bool(c.get("melden", True)),
             "hinweis": bool(c.get("hinweis")), "pause": _wahl(c.get("pause"), ("morgen", "naechste"), "morgen"), "land": _wahl(c.get("land"), LAENDER, ""),
             "hitze": hitze_sauber(c.get("hitze")), "waerme": waerme_sauber(c.get("waerme")), "rauch": bool(c.get("rauch")),
+            "urlaub": {"stufe": _wahl((c.get("urlaub") if isinstance(c.get("urlaub"), dict) else {}).get("stufe"), STUFEN, "aus")}, "markisen": mk,
             "quelle": _wahl(c.get("quelle"), QUELLEN, "auto"), "sensor": c["sensor"] if isinstance(c.get("sensor"), str) and _SENSOR.match(c["sensor"]) else "",
             "umzug": _wahl(c.get("umzug"), ("", "nein", "ja"), ""), "umzug_alt": umzug_sauber(c.get("umzug_alt")),
             "zeiten": zeiten_sauber(c.get("zeiten"), {x["e"] for x in L})}
@@ -116,6 +127,11 @@ def ist_tor(klasse: Any, *namen: str) -> bool:
 
 def ist_markise(klasse: Any, *namen: str) -> bool:
     return klasse == "awning" or bool(_MARKISE.search(" ".join(namen)))
+
+
+def windgrenze(klasse: Any, *namen: str) -> int:
+    """Vorschlag für Außenjalousien und Stoffrollos: Sie vertragen weniger Wind als Rollläden. 0 = keine eigene Grenze."""
+    return 45 if klasse in ("blind", "shade") or (klasse != "shutter" and _JALOUSIE.search(" ".join(namen))) else 0
 
 
 def ist_tuer(*namen: str) -> bool:
@@ -375,3 +391,14 @@ def rueckblick(H: dict[str, Any], laeden: list[dict[str, Any]], B: list[list[flo
             if b - a >= 900:
                 G.setdefault((seite, a // 600, b // 600), {"seite": seite, "von": a, "bis": b, "namen": []})["namen"].append(x["name"])
     return sorted(G.values(), key=lambda g: (g["von"], g["seite"]))
+
+
+# ---------------------------------------------------------------- Urlaub
+def unregelmaessig(F: list[list[Any]], e: str, tag: date) -> list[list[Any]]:
+    """Im Urlaub jeden Tag anders, damit das Haus bewohnt wirkt: morgens bis 40 Minuten später, abends zwischen 25 Minuten früher und 35 später.
+    Aus Antrieb und Datum gerechnet: Nach einem Neustart kommt dieselbe Zeit heraus."""
+    out = []
+    for f in F:
+        z = int(hashlib.sha256(f"{e}|{tag.isoformat()}|{f[1]}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+        out.append([f[0] + int(z * 2400 if not f[1] else z * 3600 - 1500), f[1], "urlaub", *f[3:]])
+    return out

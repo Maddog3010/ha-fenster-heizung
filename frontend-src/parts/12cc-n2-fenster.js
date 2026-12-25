@@ -164,7 +164,7 @@
       h = `<div class="fhrj"><b>${s.cur != null ? num(s.cur, 1) + "°" : "–"}</b><span><b>${s.ziel != null && !s.thOff ? `Ziel ${num(s.ziel, 1)} °C` : "Heizung aus"}</b><small>${[s.hum != null ? `Feuchte ${num(s.hum, 0)} %${a ? ` · Schimmel ${MOLD[a.lvl][0]}` : ""}` : "", s.ventil != null ? `Ventil ${s.ventil} %` : "", w ? `heute ≈\u00a0${num(w.heute, 1)}\u00a0kWh Wärme` : ""].filter(Boolean).join(" · ")}</small></span></div>
         ${a && (a.open || a.lvl >= 1 || a.rh >= 60) ? this._airMsg(a) : ""}<h4>Was passiert</h4>${zl || `<div class="mut sm">Noch kein Verlauf.</div>`}
         ${w && w.kern && w.kern.kette && w.kern.kette.schritte.length && !s.anyOpen ? this._fhrKette(w.kern.kette) : ""}
-        <h4>Warum gerade so?</h4><div class="why-l">${(r.why || []).map((x) => `<div class="wl ${x.s || "info"}"><i></i><span>${esc(x.t || x)}</span></div>`).join("") || `<div class="mut sm">Keine Angaben.</div>`}</div>
+        <h4>Warum gerade so?</h4><div class="why-l">${this._fhrSonne(r)}${(r.why || []).map((x) => `<div class="wl ${x.s || "info"}"><i></i><span>${esc(x.t || x)}</span></div>`).join("") || `<div class="mut sm">Keine Angaben.</div>`}</div>
         ${this._stMode() === "experte" ? this._regDiag(r) : ""}${G || this._lfMove(r.id) ? `<h4>Geräte</h4>${G}${this._lfMove(r.id)}` : ""}
         ${r.sw ? `<div class="fhxg">${this._fhxZeile("Fensterregelung in diesem Raum", "Aus: Offene Fenster pausieren die Heizung hier nicht.", `<button class="sw ${r.on ? "on" : ""}" role="switch" aria-checked="${!!r.on}" data-act="sw" data-sw="${esc(r.sw)}" aria-label="Fensterregelung in ${esc(r.name)}"></button>`, "eng")}</div>` : ""}`;
     }
@@ -172,6 +172,12 @@
       <div class="sh"><div class="fhrb0" style="background-image:url('${esc(this._n2FhBild(r))}');--c:${s.col}"><b>${esc(r.name)}</b><span class="fhch"><i></i>${esc(s.lab)}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button><div class="seg" role="tablist">${T.map(([k, t]) => `<button class="${m.tab === k ? "sel" : ""}" role="tab" aria-selected="${m.tab === k}" data-act="fhrtab" data-k="${k}">${t}</button>`).join("")}</div></div>
       <div class="fhrc">${h}</div>
       <div class="foot2">${adm ? `<button class="btn2" data-act="fhxopen" data-id="${id}">${ic("sliders", 16)}${esc(r.name)} einstellen</button>` : ""}<button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
+  }
+  /* Aus Modul 6: Scheint die Sonne gerade durch ein offenes Fensterband ins Zimmer? Nur ein Hinweis, die Regelung bleibt gleich. */
+  _fhrSonne(r) {
+    if (!(this._mdState().on || {}).rb) return ""; this._rbAbo(); const D = this._rbD, z = this._raZu(r.id) || {}; if (!D || !D.laeden) return "";
+    const L = D.laeden.filter((x) => x.rid && x.rid === z.id && x.sonne); if (!L.length || (D.hitze && D.hitze.sonnig === false)) return "";
+    return L.some((x) => x.zu != null && x.zu < 50) ? `<div class="wl ok"><i></i><span>Die Sonne scheint gerade ins Zimmer und wärmt mit (Modul 6).</span></div>` : L.some((x) => x.hitze) ? `<div class="wl info"><i></i><span>Der Rollladen hält gerade die Sonne ab (Modul 6).</span></div>` : "";
   }
   /* Ziel-Kette: jeder Schritt mit Name und Zahl, so wie das Backend rechnet */
   _fhrKette(k) {

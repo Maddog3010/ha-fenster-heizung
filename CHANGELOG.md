@@ -2,6 +2,32 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n18] - 2026-12-25
+
+Achtzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 6 fährt jetzt auch Markisen und zeigt dein eigenes Haus (v0.8).
+
+### Neu
+- **Modul 6 · Markise (Beta):** Ausfahren, Einfahren und Stopp, dazu ein Bild mit der Stellung. Vor der ersten Fahrt kommt die Fahrprobe
+- **Modul 6 · Haus:** „Räume“ und „Fassade“ sind jetzt ein Reiter. Tippe am 3D-Haus ein Fenster oder die Markise an und fahr es direkt
+- **Modul 6 · Haus einrichten:** Dach, First, Etagen, Größe, Farben und jedes Fenster, wie es bei dir wirklich ist, auch Dachfenster und Fenster ohne Rollladen. Der Platz am Haus bestimmt die Himmelsrichtung für den Hitzeschutz
+- **Modul 6 · Schützen:** Die Markise fährt ein, sobald eine Böe die Windgrenze erreicht, eine halbe Stunde vor angesagtem Wind, eine Stunde vor Gewitter, bei Regen und bei Sonnenuntergang. Die Grenze kommt aus der Windwiderstandsklasse
+- **Modul 6 · Beschatten:** Auf Wunsch fährt sie bei Sonne von selbst aus. Vorher schreibt ein Probelauf 14 Tage lang nur auf, was sie getan hätte. Dafür braucht es einen eigenen Windmesser in Modul 9
+- **Modul 6 · Meldung:** Kommt die Markise nicht herein, meldet sich das Handy sofort, auch in der Ruhezeit
+- **Modul 6 · Windgrenze:** Außenjalousien und Stoffrollos fahren ab ihrer eigenen Grenze hoch und bleiben bei Wind oben
+- **Modul 6 · Urlaub:** Ist in Modul 1 Urlaub eingestellt, fahren die Rollläden auf Wunsch jeden Tag zu etwas anderen Zeiten. Ab Werk aus
+- **Modul 6 · Tablet-Modus:** Die Markise lässt sich dort einfahren und stoppen, aber nicht ausfahren
+- **Fehler-Check:** Modul 6 ist dabei, zum Beispiel „Rollladen fährt nicht“, „Fährt zu oft“ oder „Markise fährt nicht ein“
+- **Suche:** „Alle Rollläden zu“, „Küche auf“ und „Markise einfahren“ als Befehl
+- **Tags & Karten:** Alle Rollläden schließen, alle auf Schatten, Markise einfahren. Öffnen gibt es bewusst nicht, denn Karten lassen sich kopieren
+- **Anleitung:** Modul 6 hat eine eigene Anleitung als PDF
+- **Modul 15 · Fahrten zählen:** Ein Termin kann auch nach einer Zahl von Fahrten fällig werden, zum Beispiel „Rollladen prüfen“ nach zwei Jahren oder 5.000 Fahrten. Fahrten am Schalter an der Wand zählen mit
+- **Modul 11 · Abfahrt-Prüfung:** Nennt auf Wunsch auch Rollläden, die oben sind, und eine Markise, die draußen ist. Ab Werk aus
+- **Modul 1 · Raum:** „Warum gerade so?“ sagt, wenn die Sonne gerade ins Zimmer scheint oder der Rollladen sie abhält
+
+### Hinweise
+- **Markise:** Fällt Home Assistant, das Funknetz oder der Strom aus, fährt sie nicht ein. Ein Windwächter direkt am Antrieb schützt auch dann
+- Nur mit Sponsor Max. Update von 2027.1.1n17 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n17] - 2026-12-25
 
 Siebzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Die Seite springt beim Scrollen nicht mehr zurück.

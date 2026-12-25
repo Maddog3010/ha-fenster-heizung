@@ -140,6 +140,14 @@ MODULE: dict[str, list[tuple[str, str, str, str]]] = {
         ("standby", "Standby-Wert falsch", "mx", "leerlauf"),
         ("erinnerung", "Erinnerung kommt nicht", "bxp", "melden fertig"),
     ],
+    "rb": [
+        ("faehrt_nicht", "Rollladen fährt nicht", "xpenv", "bewegt sich nicht klemmt antrieb schließt öffnet"),
+        ("zu_oft", "Fährt zu oft", "xpnv", "ständig dauernd immer wieder hoch runter"),
+        ("falsche_zeit", "Fährt zur falschen Zeit", "xpnv", "zu früh zu spät nachts morgens abends uhrzeit"),
+        ("richtung", "Fährt in die falsche Richtung", "xev", "andersherum verkehrt prozent stellung"),
+        ("hitze", "Hitzeschutz schließt nicht oder grundlos", "xpmv", "sonne schatten heiß wolken"),
+        ("markise", "Markise fährt nicht ein oder nicht aus", "xpemnv", "wind regen draußen terrasse"),
+    ],
     "ev": [
         ("laedt_nicht", "Auto lädt nicht", "xpmnv", "wartet startet keine ladung"),
         ("ohne_sonne", "Lädt trotz fehlender Sonne", "xpmv", "netz nachts"),
@@ -229,7 +237,7 @@ MODULE: dict[str, list[tuple[str, str, str, str]]] = {
     ],
 }
 # Noch nicht fertige Module: nur die Gruppen, die überall gelten
-ENTWURF = ("lu", "rb", "wp", "pl", "bt", "mk")
+ENTWURF = ("lu", "wp", "pl", "bt", "mk")
 TITEL = {"st": "Karten, Tablet, Lounge", "ra": "Räume, Plan, Bericht"}
 UNKLAR = ("unklar", "Passt nicht oder weiß ich nicht", "mexpgfbvsnrzAH", "keine ahnung sonstiges anderes")
 WANN = (("jetzt", "Gerade jetzt"), ("heute", "Heute, zu einer Uhrzeit"), ("tag", "An einem anderen Tag"), ("immer", "Immer"),

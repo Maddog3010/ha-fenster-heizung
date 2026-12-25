@@ -6,13 +6,14 @@
   _sfDetMap() { const m = {}; this._sfList().forEach((d) => { m[d.id] = d; }); return m; }
   /* Etagen kommen aus „Räume“ (next2 N9); den gezeichneten Plan gibt es nicht mehr */
   _sfPl() { const D = this._raStand ? this._raStand() : null; return { floors: ((D && D.etagen) || []).map((e) => ({ id: e.id, n: e.name })) }; }
-  _sfDepRows() {
+  _sfDepRows(nurWahl) {
     const H = this._hass, C = this._sfx().cfg;
-    return C.depart.ents.map((e) => {
+    const rb = nurWahl ? [] : (this._sfx().rb || []).filter((x) => !C.depart.ents.includes(x.id)).map((x) => ({ id: x.id, name: x.name, open: true, txt: x.txt, ico: "blinds" }));
+    return [...C.depart.ents.map((e) => {
       const s = H.states[e], st = s ? s.state : "unavailable", dom = e.split(".")[0], dc = s ? (s.attributes || {}).device_class : "", open = ["on", "open", "opening", "unlocked"].includes(st);
       const txt = dom === "lock" ? (open ? "entriegelt" : "verriegelt") : dom === "switch" || dom === "light" || dom === "input_boolean" ? (open ? "an" : "aus") : st === "unavailable" || st === "unknown" ? "unbekannt" : open ? "offen" : "zu";
       return { id: e, name: this._wzName(e), open, txt, ico: dom === "lock" ? "lock" : dom === "light" ? "lamp" : dom === "switch" || dom === "input_boolean" ? "energy" : dc === "door" || dc === "garage_door" ? "door" : "windowOpen" };
-    });
+    }), ...rb];
   }
   _sfStat() {
     const S = this._sfx(), C = S.cfg, l = this._sfList(), al = l.filter((x) => x.alarm), pa = l.filter((x) => x.paused && !x.alarm), act = l.filter((x) => !x.paused), low = act.filter((x) => x.bat != null && x.bat < C.bat.pct), off = act.filter((x) => x.off);
@@ -144,11 +145,11 @@
         ${fld(`Test-Knopf des Melders${sel.test ? "" : " (keiner gefunden)"}`, this._sfSel(btn, m.press || "", "sfxmpress", `data-e="${esc(sel.id)}"`, "automatisch suchen", /test/i))}
         <div class="sfbtn" style="margin-top:12px"><button class="btn2 sfdel" data-act="sfxrmdet" data-k="${esc(sel.id)}">${sel.manual ? "Entfernen" : "Ausblenden"}</button><button class="btn2 pri" data-act="sfxeditdet" data-k="">Fertig</button></div></div>`;
     }
-    const rows = this._sfDepRows(), dc = Object.keys(H.states).filter((e) => { const d = e.split(".")[0], dcl = (H.states[e].attributes || {}).device_class; return d === "cover" || d === "lock" || d === "switch" || d === "light" || d === "input_boolean" || (d === "binary_sensor" && ["window", "door", "garage_door", "opening"].includes(dcl)); }).filter((e) => !C.depart.ents.includes(e));
+    const rows = this._sfDepRows(true), dc = Object.keys(H.states).filter((e) => { const d = e.split(".")[0], dcl = (H.states[e].attributes || {}).device_class; return d === "cover" || d === "lock" || d === "switch" || d === "light" || d === "input_boolean" || (d === "binary_sensor" && ["window", "door", "garage_door", "opening"].includes(dcl)); }).filter((e) => !C.depart.ents.includes(e));
     let m1 = []; try { m1 = [...new Set(this._collect0().flatMap((r) => r.windows || []))].filter((e) => !C.depart.ents.includes(e)); } catch (_) { /* Modul 1 nicht bereit */ }
     const fr = C.depart.frost, wx = Object.keys(H.states).filter((e) => e.startsWith("weather.") || (e.startsWith("sensor.") && (H.states[e].attributes || {}).device_class === "temperature"));
     const dep = `<div class="card sfc" data-sec="abfahrt"><h2>${ic("lock", 18)}Abfahrt-Prüfung</h2><div class="mut sm" style="margin:-4px 0 6px">Du bekommst eine Meldung, wenn alle Personen weg sind und hier noch etwas offen ist. Kameras und Schlösser werden nur angezeigt, nie gesteuert.</div>
-      <div class="vrow"><span>Beim Verlassen melden<small class="mut" style="display:block">Wenn die letzte Person geht</small></span>${sw("sfxdep", "", C.depart.on, "Abfahrt-Prüfung")}</div>
+      <div class="vrow"><span>Beim Verlassen melden<small class="mut" style="display:block">Wenn die letzte Person geht</small></span>${sw("sfxdep", "", C.depart.on, "Abfahrt-Prüfung")}</div>${(this._mdState().on || {}).rb ? `<div class="vrow"><span>Rollläden und Markise<small class="mut" style="display:block">Meldet auch, was oben oder draußen ist</small></span>${sw("sfxdrb", "", !!C.depart.rb, "Rollläden und Markise melden")}</div>` : ""}
       ${rows.map((x, i) => `<div class="sfap">${ic(x.ico, 16)}<span>${esc(x.name)}</span><button class="ibtn" data-act="sfxdrm" data-i="${i}" aria-label="Entfernen">${ic("close", 16)}</button></div>`).join("")}
       <div class="sffld">${this._sfSel(dc, "", "sfxdadd", "", "+ Fenster, Tür, Herd oder Garage", /fenster|window|tür|door|herd|haust|garage|bügel/i)}</div>
       ${m1.length ? `<button class="btn2" data-act="sfxdm1" style="flex:none;width:100%;margin-top:8px">${m1.length} Fenster aus Modul 1 übernehmen</button>` : ""}
@@ -176,6 +177,7 @@
     if (a === "sfxeditdet") { this._sfSelDet = k || ""; this._sfT = "se"; this._render(); return true; }
     if (a === "sfxrmdet") { this._sfSelDet = ""; this._sfxPatch((c) => { if (c.add.includes(k)) { c.add = c.add.filter((x) => x !== k); delete c.meta[k]; } else if (!c.excl.includes(k)) c.excl.push(k); }); return true; }
     if (a === "sfxdep") { this._sfxPatch((c) => { c.depart.on = !c.depart.on; }); return true; }
+    if (a === "sfxdrb") { this._sfxPatch((c) => { c.depart.rb = !c.depart.rb; }); return true; }
     if (a === "sfxfrost") { this._sfxPatch((c) => { c.depart.frost.on = !c.depart.frost.on; }); return true; }
     if (a === "sfxfb") { this._sfxPatch((c) => { c.depart.frost.below = Math.max(-10, Math.min(10, c.depart.frost.below + s)); }); return true; }
     if (a === "sfxdrm") { this._sfxPatch((c) => { c.depart.ents.splice(Number(b.dataset.i), 1); }); return true; }
