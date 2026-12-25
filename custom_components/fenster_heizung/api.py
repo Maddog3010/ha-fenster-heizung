@@ -985,19 +985,20 @@ async def ws_hausplan_act(hass: HomeAssistant, connection, msg: dict) -> None:
 
 
 # ---- Modul 13: Batteriespeicher
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/batterie_get", vol.Optional("verlauf", default=False): bool})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/batterie_get", vol.Optional("verlauf", default=False): bool,
+                                 vol.Optional("zeit"): vol.In(["tag", "monat", "jahr"]), vol.Optional("k", default=""): vol.Match(r"^(\d{4}(-\d{2}){0,2})?$")})
 @websocket_api.async_response
 async def ws_batterie_get(hass: HomeAssistant, connection, msg: dict) -> None:
     b = hass.data.get(DOMAIN, {}).get("batterie")
     if b is None:
         connection.send_error(msg["id"], "not_ready", "Modul 13 ist noch nicht bereit")
         return
-    connection.send_result(msg["id"], b.verlauf_stand() if msg["verlauf"] else b.snapshot())
+    connection.send_result(msg["id"], b.sparbuch(msg["zeit"], msg["k"]) if msg.get("zeit") else b.verlauf_stand() if msg["verlauf"] else b.snapshot())
 
 
 @websocket_api.require_admin
 @websocket_api.websocket_command({
-    vol.Required("type"): "fenster_heizung/batterie_act", vol.Required("act"): vol.In(["steuern", "modus", "netz_stopp", "weiter", "einstellen", "auslassen", "plan_frei"]),
+    vol.Required("type"): "fenster_heizung/batterie_act", vol.Required("act"): vol.In(["steuern", "modus", "netz_stopp", "weiter", "einstellen", "auslassen", "plan_frei", "ki_fragen", "ki_ja", "ki_nein", "ki_sagen", "ki_vergessen"]),
     vol.Optional("daten", default={}): dict,
 })
 @websocket_api.async_response

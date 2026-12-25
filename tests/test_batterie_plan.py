@@ -64,9 +64,9 @@ def test_nie_teurer_und_immer_in_den_grenzen():
 
 def test_preise_und_verbrauch_einlesen():
     R = [{"s": T0 + i * 900, "d": 900, "ct": [10, 20, 30, 40][i % 4]} for i in range(8)]
-    assert P.stundenpreise(R, T0 + 600) == [(T0, 25.0), (T0 + 3600, 25.0)]
-    assert P.stundenpreise([{"s": T0, "d": 86400, "ct": 30}], T0) == [] and P.stundenpreise(None, T0) == []
-    assert len(P.stundenpreise([{"s": T0, "d": 3600, "ct": 1}, {"s": T0 + 7200, "d": 3600, "ct": 1}], T0)) == 1   # Lücke: nur bis dahin planen
+    assert P.preisreihe(R, T0 + 600) == [(T0, 25.0), (T0 + 3600, 25.0)]
+    assert P.preisreihe([{"s": T0, "d": 86400, "ct": 30}], T0) == [] and P.preisreihe(None, T0) == []
+    assert len(P.preisreihe([{"s": T0, "d": 3600, "ct": 1}, {"s": T0 + 7200, "d": 3600, "ct": 1}], T0)) == 1   # Lücke: nur bis dahin planen
     S = {f"2026-12-{d:02d}": {"18": [0.1, 0.2, 0.3, 9]} for d in range(1, 6)} | {"2026-12-06": {"19": [1, 1, 1], "20": None}, "2026-12-09": {"18": [9, 9, 9]}}
     assert P.verbrauch(S, "2026-12-09") == {18: pytest.approx(0.6)}
 
@@ -114,3 +114,26 @@ def test_verbrauch_ohne_auto_und_nach_wochentag():
     assert P.verbrauch(S, "2026-12-21", ohne={(f"2026-12-{d:02d}", 18) for d in range(1, 21, 2)}) == {18: 0.5}
     W = {f"2026-12-{d:02d}": {"9": [0, 0, 2.0 if d in (5, 6, 12, 13, 19, 20) else 1.0]} for d in range(1, 21)}
     assert P.verbrauch(W, "2026-12-21", frei=True) == {9: 2.0} and P.verbrauch(W, "2026-12-21", frei=False) == {9: 1.0}
+
+
+def test_viertelstunden():
+    R = [{"s": T0 + i * 900, "d": 900, "ct": [10, 20, 30, 40][i % 4]} for i in range(8)]
+    assert P.raster(R) == 900 and P.raster([{**x, "ct": 5} for x in R]) == 3600 and P.raster([{"s": T0, "d": 3600, "ct": 1}]) == 3600 and P.raster(None) == 3600
+    assert P.preisreihe(R, T0 + 1000, 900)[:2] == [(T0 + 900, 20.0), (T0 + 1800, 30.0)]
+    E = ein([1], soc=20, last={T0 + i * 900: .8 for i in range(48)}, uhr=lambda t: t)
+    E |= {"d": 900, "preise": [(T0 + i * 900, 12.0 if 5 <= i < 11 else 45.0 if i >= 30 else 36.0) for i in range(48)]}
+    p = P.planen(E)
+    assert arten(p) and p["bloecke"][0]["s"] == T0 + 5 * 900 and p["bloecke"][0]["e"] == T0 + 11 * 900
+    assert p["bloecke"][0]["kwh"] == pytest.approx(.8 * 1.5, abs=.01) and p["kurve"][0]["last"] == .8              # Leistung bleibt Leistung
+
+
+def test_viertelstunden_springen_nicht():
+    """Sägezahn innerhalb der Stunde: wenige lange Abschnitte statt ständigem Hin und Her, und schnell gerechnet."""
+    import time
+    z = random.Random(3)
+    E = ein([1], soc=45, cap=5.76, pvhalt=True, pv=[1.0 if 3 <= i < 7 else 0 for i in range(36)])
+    E |= {"d": 900, "preise": [(T0 + i * 900, 30 + (8 if i // 4 % 12 > 7 else 0) + (1.4, .3, -.5, -1.2)[i % 4] + z.uniform(-.3, .3)) for i in range(144)]}
+    t = time.perf_counter()
+    p = P.planen(E)
+    assert time.perf_counter() - t < 1.5 and p["spart"] > 0 and len(p["phasen"]) <= 16, len(p["phasen"])
+    assert all(b["e"] - b["s"] >= 1800 for b in p["bloecke"])

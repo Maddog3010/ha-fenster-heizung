@@ -552,3 +552,336 @@ async def test_gelernter_verbrauch_ohne_auto(Q, auto):
     Q._plan_ts = 0.0
     await Q._takt()
     assert next(k["last"] for k in Q.plan["kurve"] if dt_util.as_local(dt_util.utc_from_timestamp(k["s"])).hour == 18) == 0.5
+
+
+# ---------------------------------------------------------------- v0.9.1: Preise alle 15 Minuten
+async def test_plan_rechnet_mit_viertelstunden(Q):
+    """9:00 bis 9:30 teuer, 9:30 bis 10:45 billig: Geladen wird genau dann, nicht nach dem Mittel der Stunde."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    d0 = dt_util.now().replace(minute=0, second=0, microsecond=0)
+    k = Q.hass.data[D]["kern"]
+    ct = lambda i: 12.0 + i % 4 if 2 <= i < 7 else 48.0 if 32 <= i < 44 else 40.0 + i % 4  # noqa: E731
+    k.register.anbieten("tarif.verlauf_fein", "test", lambda std=48: [{"s": int((d0 + timedelta(minutes=15 * i)).timestamp()), "d": 900, "ct": ct(i)} for i in range(80)], rang=99)
+    Q._plan_ts = 0.0
+    await Q.tun("steuern", {"an": True})
+    await Q.tun("modus", {"modus": "plan"})
+    P = Q.plan
+    netz = [b for b in P["bloecke"] if b["art"] == "netz"]
+    assert P["d"] == 900 and len(P["kurve"]) > 70 and Q.netz is None
+    assert [((b["s"] - d0.timestamp()) / 900, (b["e"] - d0.timestamp()) / 900) for b in netz] == [(2, 7)], netz
+    await vor(Q, 32)
+    assert Q.netz and Q.netz["plan"] and Q.netz["bis"] == d0.timestamp() + 7 * 900
+    await Q.tun("auslassen", {"s": int(d0.timestamp()) + 1800, "e": int(d0.timestamp()) + 7 * 900})
+    assert Q.netz is None and Q.snapshot()["weg"] == 75 and not any(b["art"] == "netz" and b["s"] < d0.timestamp() + 7 * 900 for b in Q.plan["bloecke"])
+
+
+async def test_ausgelassene_stunden_von_n17_bleiben(Q):
+    t = int(__import__("time").time() // 3600) * 3600
+    from custom_components.fenster_heizung.batterie import BatterieManager
+    m = BatterieManager(Q.hass)
+
+    async def alt():
+        return {"cfg": Q.cfg, "weg": [t]}
+    m._store.async_load = alt
+    await m.async_start()
+    assert m.weg == [t, t + 900, t + 1800, t + 2700]
+    await m.async_stop()
+
+
+async def test_tibber_holt_viertelstunden_auch_bei_stundenmitteln(hass):
+    """Modul 8 und 14 rechnen weiter mit Stundenmitteln, die Viertelstunden liegen daneben bereit."""
+    from custom_components.fenster_heizung.tibber import TibberError, TibberManager
+
+    def antwort(viertel):
+        return {"data": {"viewer": {"homes": [{"id": "a", "currentSubscription": {"priceInfo": {"today": [
+            {"total": .30 + (q / 100 if viertel else .015), "startsAt": f"2026-12-25T{h:02d}:{q * 15:02d}:00+01:00", "level": "NORMAL"} for h in range(24) for q in range(4 if viertel else 1)]}}}]}}}
+    t, gefragt = TibberManager(hass), []
+
+    async def post(token, viertel, alt=False):
+        gefragt.append(viertel)
+        return antwort(viertel)
+    t._post = post
+    r = await t._fetch("x", "a", "h")
+    assert len(r["prices"]) == 24 and r["prices"][0]["ct"] == pytest.approx(31.5) and len(r["fein"]) == 96 and r["fein"][1]["ct"] == pytest.approx(31) and gefragt == [True]
+    r = await t._fetch("x", "a", "q")
+    assert len(r["prices"]) == 96 == len(r["fein"])
+
+    async def alt(token, viertel):
+        if viertel:
+            raise TibberError("HTTP 400")
+        return antwort(False)
+    t._post = alt
+    r = await t._fetch("x", "a", "h")                          # ältere Schnittstelle: Stunden wie bisher
+    assert len(r["prices"]) == 24 and r["fein"] == []
+
+
+# ---------------------------------------------------------------- v1.0: Sparpilot mit Wetter, Reserve, Sparbuch und KI
+def _max(b, an=True):
+    b.hass.data[D]["kern"].ist_max = lambda: an
+
+
+@pytest.fixture
+async def KI(Q):
+    """Eine KI in Home Assistant, die antwortet, was im Test steht."""
+    import json
+
+    from homeassistant.core import SupportsResponse
+    Q.hass.states.async_set("ai_task.claude", "unknown", {"supported_features": 1, "friendly_name": "Claude Haiku"})
+    Q.fragen, Q.antwort = [], {"bloecke": []}
+
+    async def frage(c: ServiceCall):
+        Q.fragen.append(c.data)
+        a = Q.antwort(c.data) if callable(Q.antwort) else Q.antwort
+        if isinstance(a, Exception):
+            raise a
+        return {"conversation_id": "x", "data": a if isinstance(a, str) else json.dumps(a)}
+    Q.hass.services.async_register("ai_task", "generate_data", frage, supports_response=SupportsResponse.ONLY)
+    _max(Q)
+    await Q.tun("steuern", {"an": True})
+    await Q.tun("modus", {"modus": "plan"})
+    yield Q
+
+
+async def fertig(b):
+    import asyncio
+    for _ in range(50):
+        await b.hass.async_block_till_done(wait_background_tasks=True)
+        if not b.ki.laeuft:
+            break
+        await asyncio.sleep(0)
+    await b.hass.async_block_till_done()
+
+
+def ab(minuten, dauer, art="netz"):
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    t = dt_util.now().replace(second=0, microsecond=0) + timedelta(minutes=minuten)
+    return {"art": art, "von": t.strftime("%Y-%m-%d %H:%M"), "bis": (t + timedelta(minutes=dauer)).strftime("%Y-%m-%d %H:%M")}
+
+
+async def test_ki_plant_und_ihr_plan_gilt(KI):
+    assert KI.netz and KI.netz["plan"]                                                          # der eigene Plan lädt jetzt
+    KI.antwort = {"satz": "Ich warte noch.", "bloecke": [ab(60, 60)], "gruende": [{"titel": "Eine Stunde später", "text": "Dann ist es genauso billig."}]}
+    await KI.tun("einstellen", {"ki": {"an": "plant"}})
+    await fertig(KI)
+    s = KI.snapshot()
+    assert len(KI.fragen) == 1 and KI.fragen[0]["entity_id"] == "ai_task.claude" and " | " in KI.fragen[0]["instructions"]
+    assert s["plan"]["ki"] and s["ki"]["gilt"] and s["ki"]["plan"]["satz"] == "Ich warte noch." and s["ki"]["name"] == "Claude Haiku" and s["plan_ohne"]["phasen"], s["ki"]
+    assert KI.netz is None and not s["plan_aus"] and "Die KI hat neu geplant" in titel(KI)
+    await vor(KI, 62)
+    assert KI.netz and KI.netz["plan"]
+    import json
+    json.dumps(KI.snapshot())
+    json.dumps([KI._daten(), KI._vdaten()])
+
+
+async def test_ki_schlaegt_nur_vor(KI):
+    KI.antwort = {"satz": "Nichts tun.", "bloecke": []}
+    await KI.tun("einstellen", {"ki": {"an": "vorschlag"}})
+    await fertig(KI)
+    s = KI.snapshot()
+    assert s["ki"]["vorschlag"]["satz"] == "Nichts tun." and not s["ki"]["gilt"] and KI.netz
+    await KI.tun("ki_ja", {})
+    assert KI.snapshot()["ki"]["gilt"] and KI.netz is None
+    with pytest.raises(ValueError, match="nicht mehr"):
+        await KI.tun("ki_ja", {})
+
+
+@pytest.mark.parametrize("a", ["Tut mir leid.", {"bloecke": [{"art": "sprengen", "von": "x", "bis": "y"}]}, ValueError("Guthaben leer")])
+async def test_unbrauchbare_antwort_eigener_plan_gilt(KI, a):
+    KI.antwort = a
+    await KI.tun("einstellen", {"ki": {"an": "plant"}})
+    await fertig(KI)
+    s = KI.snapshot()
+    assert s["ki"]["fehler"] and not s["ki"]["gilt"] and KI.netz and KI.netz["plan"]
+    await vor(KI, 30)
+    assert len(KI.fragen) == 1                                                                   # nicht gleich wieder fragen
+
+
+async def test_ki_nur_mit_max(KI):
+    _max(KI, False)
+    await KI.tun("einstellen", {"ki": {"an": "plant"}})
+    await vor(KI, 5)
+    s = KI.snapshot()["ki"]
+    assert KI.fragen == [] and not s["max"] and s["quellen"] == [] and s["zugang"] is None
+    for act in ("ki_fragen", "ki_sagen", "ki_ja"):
+        with pytest.raises(ValueError, match="Sponsor Max"):
+            await KI.tun(act, {"text": "Gäste am Abend"})
+
+
+async def test_ki_plan_verfaellt_ohne_max(KI):
+    KI.antwort = {"bloecke": []}
+    await KI.tun("einstellen", {"ki": {"an": "plant"}})
+    await fertig(KI)
+    assert KI.snapshot()["ki"]["gilt"]
+    _max(KI, False)
+    KI._plan_ts = 0.0
+    await vor(KI, 1)
+    assert not KI.snapshot()["plan"].get("ki")
+
+
+async def test_ki_grenze_je_tag_und_hinweise(KI):
+    KI.antwort = {"bloecke": [], "verstanden": [{"nr": 1, "text": "Samstag etwa 3 kWh mehr", "bis": "2099-01-01"}]}
+    await KI.tun("einstellen", {"ki": {"an": "plant", "max": 2}})
+    await fertig(KI)
+    await KI.tun("ki_sagen", {"text": "Am Samstag kommen <b>acht</b> Gäste"})
+    await fertig(KI)
+    n = KI.snapshot()["ki"]["notizen"]
+    assert len(KI.fragen) == 2 and "acht" in KI.fragen[1]["instructions"] and "<b>" not in KI.fragen[1]["instructions"] and n[0]["verstanden"] == "Samstag etwa 3 kWh mehr" and n[0]["bis"] < "2099"
+    await KI.tun("ki_vergessen", {"id": n[0]["id"]})
+    await fertig(KI)
+    assert len(KI.fragen) == 2 and KI.snapshot()["ki"]["notizen"] == []                            # die Grenze gilt
+    with pytest.raises(ValueError, match="kurzen Satz"):
+        await KI.tun("ki_sagen", {"text": " "})
+
+
+async def test_ki_erfaehrt_nur_was_erlaubt_ist(KI):
+    from homeassistant.core import SupportsResponse
+    KI.hass.states.async_set("calendar.privat", "off")
+
+    async def termine(c: ServiceCall):
+        return {"calendar.privat": {"events": [{"start": "2027-01-04T14:00:00+01:00", "end": "2027-01-04T18:00:00+01:00", "summary": "Zahnarzt Dr. Geheim", "location": "Musterstadt"}]}}
+    KI.hass.services.async_register("calendar", "get_events", termine, supports_response=SupportsResponse.ONLY)
+    KI.hass.data[D]["kern"].register.anbieten("anwesenheit.status", "test", lambda: {"modus": "home", "personen": 3, "zuhause": 2, "bis": ""}, rang=99)
+    await KI.tun("einstellen", {"ki": {"an": "plant", "kalender": ["calendar.privat"]}})
+    await fertig(KI)
+    assert "Termin" not in KI.fragen[0]["instructions"] and "Personen" not in KI.fragen[0]["instructions"]
+    await KI.tun("einstellen", {"ki": {"an": "plant", "kalender": ["calendar.privat"], "wissen": {"kalender": True, "zuhause": True}}})
+    await fertig(KI)
+    t = KI.fragen[1]["instructions"]
+    assert "2027-01-04 14:00 bis 2027-01-04 18:00" in t and "2 von 3 Personen" in t and "Geheim" not in t and "Musterstadt" not in t
+
+
+async def test_claude_abo_ueber_werkzeuge(KI):
+    """Der Weg ohne API-Schlüssel: Claude liest und schreibt über die Schnittstelle von Home Assistant."""
+    from homeassistant.helpers import llm
+    from homeassistant.exceptions import HomeAssistantError
+    ctx = lambda c=None: llm.LLMContext(platform="mcp_server", context=c, language="*", assistant=None, device_id=None)  # noqa: E731
+    with pytest.raises(HomeAssistantError):
+        await llm.async_get_api(KI.hass, "sparpilot", ctx())
+    from homeassistant.setup import async_setup_component
+    assert await async_setup_component(KI.hass, "homeassistant", {}) and await async_setup_component(KI.hass, "conversation", {})
+    await KI.tun("einstellen", {"ki": {"an": "plant", "weg": "abo"}})
+    api = await llm.async_get_api(KI.hass, "sparpilot", ctx())
+    assert [t.name for t in api.tools] == ["sparpilot_daten", "sparpilot_plan"]
+    d = await api.async_call_tool(llm.ToolInput("sparpilot_daten", {}))
+    assert "sparpilot_plan" in d["auftrag"] and KI.fragen == []
+    r = await api.async_call_tool(llm.ToolInput("sparpilot_plan", {"bloecke": [{"art": "quatsch", "von": "x", "bis": "y"}]}))
+    assert not r["angenommen"] and r["fehler"] and KI.netz
+    r = await api.async_call_tool(llm.ToolInput("sparpilot_plan", {"bloecke": [], "satz": "Heute lieber nichts kaufen."}))
+    await KI.hass.async_block_till_done()
+    assert r["angenommen"] and r["gilt"] and KI.netz is None and KI.snapshot()["ki"]["plan"]["wer"] == "Claude"
+    await KI.hass.auth.async_create_user("Erster")    # der erste ist immer Administrator
+    u = await KI.hass.auth.async_create_user("Gast")
+    api = await llm.async_get_api(KI.hass, "sparpilot", ctx(Context(user_id=u.id)))
+    assert "Administrator" in (await api.async_call_tool(llm.ToolInput("sparpilot_plan", {"bloecke": []})))["fehler"]
+    z = KI.snapshot()["ki"]["zugang"]
+    assert not z["server"] and not z["mehr"]
+    await KI.tun("einstellen", {"ki": {"an": "aus", "weg": "abo"}})
+    with pytest.raises(HomeAssistantError):
+        await llm.async_get_api(KI.hass, "sparpilot", ctx())
+
+
+async def test_echte_mcp_schnittstelle(KI):
+    """Mit dem Server, den Home Assistant für Claude bereitstellt."""
+    pytest.importorskip("mcp")
+    from homeassistant.components.mcp_server.server import create_server
+    from homeassistant.helpers import llm
+    from homeassistant.setup import async_setup_component
+    from mcp import types
+    assert await async_setup_component(KI.hass, "homeassistant", {}) and await async_setup_component(KI.hass, "conversation", {})
+    await KI.tun("einstellen", {"ki": {"an": "plant", "weg": "abo"}})
+    srv = await create_server(KI.hass, ["sparpilot"], llm.LLMContext(platform="mcp_server", context=None, language="*", assistant="conversation", device_id=None))
+    T = (await srv.request_handlers[types.ListToolsRequest](types.ListToolsRequest(method="tools/list"))).root.tools
+    assert [t.name for t in T] == ["sparpilot_daten", "sparpilot_plan"] and T[1].inputSchema["properties"]["bloecke"]["type"] == "array"
+
+    async def ruf(name, a):
+        return (await srv.request_handlers[types.CallToolRequest](types.CallToolRequest(method="tools/call", params={"name": name, "arguments": a}))).root.content[0].text
+    assert "Strompreis" in await ruf("sparpilot_daten", {})
+    assert '"angenommen": true' in await ruf("sparpilot_plan", {"bloecke": [ab(60, 60)], "satz": "Später"})
+
+
+async def test_reserve_und_sturm(B):
+    k = B.hass.data[D]["kern"]
+    warn = []
+    k.register.anbieten("wetter.warnungen", "test", lambda: warn, rang=99)
+    B.S(SOC, "30")
+    await B.tun("steuern", {"an": True})
+    await B.tun("einstellen", {"reserve": {"an": True, "pct": 20, "sturm": 60}})
+    assert B.snapshot()["grund"] == "wahl"
+    warn.append({"art": "wind", "name": "Sturmböen", "stufe": 2})
+    await B._takt()
+    assert B.snapshot()["grund"] == "reserve" and B.snapshot()["ist"] == "pv" and "Akku behält 60 % als Reserve" in titel(B)
+    B.S(SOC, "61")
+    await B._takt()
+    assert B.snapshot()["grund"] == "reserve"                                                      # erst mit etwas Abstand wieder frei
+    warn.clear()
+    await B._takt()
+    assert B.snapshot()["grund"] == "wahl" and B.snapshot()["ist"] == "auto"
+
+
+async def test_speichergroesse_selbst_und_gemessen(Q):
+    assert Q.snapshot()["lage"]["cap"] == 5.76
+    Q.wissen.mess = [5.0, 5.1, 5.2]
+    Q._plan_ts = 0.0
+    await Q._takt()
+    assert Q.snapshot()["lage"]["cap"] == 5.1 and Q.snapshot()["lage"]["gemessen"] == 5.1
+    await Q.tun("einstellen", {"groesse": {"art": "selbst", "kwh": 4.2}})
+    assert Q.cap() == 4.2 and Q.snapshot()["lage"]["cap"] == 4.2
+    await Q.tun("einstellen", {"groesse": {"art": "auto"}, "wissen": {"messen": False}})
+    assert Q.cap() == 5.76
+
+
+async def test_wetter_aendert_den_plan(Q):
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    d0 = dt_util.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    k = Q.hass.data[D]["kern"]
+    k.register.anbieten("solar.stunden", "test", lambda tag=0: [{"h": h, "kwh": 1.0} for h in range(10, 15)], rang=100)
+    k.register.anbieten("wetter.vorhersage", "test", lambda std=24: [{"t": (d0 + timedelta(hours=i)).isoformat(), "temp": -5.0, "bedingung": "snowy"} for i in range(48)], rang=99)
+    T = [(d0 - timedelta(days=i)).date().isoformat() for i in range(1, 31)]
+    Q.hass.data[D]["solar"].hist = {t: {"f": 5.0, "a": 1.0 if i % 2 else 5.0} for i, t in enumerate(T)}
+    Q.wissen.tage = {t: {"himmel": 2 if i % 2 else 0, "temp": 5 + i % 8, "kwh": 12 - .5 * (i % 8)} for i, t in enumerate(T)}
+    Q._plan_ts = 0.0
+    await Q._takt()
+    x = Q.snapshot()["lage"]["tage"][1]
+    assert x["himmel"] == "trüb" and x["pv_roh"] == 5 and x["pv"] == 1 and x["pv_tage"] >= 14 and x["mehr"] == pytest.approx(6.7, abs=.4) and x["temp"] == -5
+    a = sum(r["pv"] for r in Q.plan["kurve"])
+    await Q.tun("einstellen", {"wissen": {"wetter": False, "prognose": False}})
+    assert Q.snapshot()["lage"]["tage"][1]["mehr"] == 0 and sum(r["pv"] for r in Q.plan["kurve"]) > a * 2
+
+
+async def test_sparbuch_ueber_die_schnittstelle(B):
+    k = B.hass.data[D]["kern"]
+    k._preis = lambda s="strom", when=None: {"ct": 40.0 if s == "strom" else 8.0}
+    en = er.async_get(B.hass)
+    g = next(d for d in dr.async_get(B.hass).devices.values() if d.name == "Hyper 2000")
+    for eid, key in (("sensor.hyper_laden", "output_pack_power"), ("sensor.hyper_entladen", "pack_input_power")):
+        en.async_get_or_create("sensor", "zendure_ha", f"hyper_2000_{key}", suggested_object_id=eid.split(".")[1], device_id=g.id, translation_key=key)
+    B.S("sensor.hyper_laden", "0"), B.S("sensor.hyper_entladen", "600")
+    await B.tun("steuern", {"an": True})
+    await vor(B, 60)
+    from custom_components.fenster_heizung import api
+
+    async def hol(**m):
+        class Con:
+            def send_result(self, _i, r): self.r = {"success": True, "result": r}
+            def send_error(self, *_a): self.r = {"success": False}
+        import voluptuous as vol
+        try:
+            m = api.ws_batterie_get._ws_schema({"id": 1, "type": "fenster_heizung/batterie_get", **m})
+        except vol.Invalid:
+            return {"success": False}
+        con = Con()
+        api.ws_batterie_get(B.hass, con, m)
+        await B.hass.async_block_till_done()
+        return con.r
+    t = (await hol(zeit="tag"))["result"]
+    assert t["e"] == pytest.approx(24, abs=1.5) and t["a"] == t["e"] and t["std"]["A"] == pytest.approx(1, abs=.1) and "h" in t["t"]
+    m = (await hol(zeit="monat", k="2027-01"))["result"]
+    assert m["summe"]["e"] == pytest.approx(t["e"], abs=.2) and m["energie"]["raus"] == pytest.approx(.6, abs=.05)
+    assert len((await hol(zeit="jahr"))["result"]["liste"]) == 1 and not (await hol(zeit="tag", k="<x>"))["success"]

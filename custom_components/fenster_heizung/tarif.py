@@ -500,6 +500,8 @@ class TarifManager:
         self._store = SafeStore(hass, 1, f"{DOMAIN}_tarif")
         self.cfg = default_cfg()
         self.series: list[dict[str, Any]] = []
+        self.fein: list[dict[str, Any]] = []    # Viertelstunden von Tibber, auch wenn series Stundenmittel hat
+        self._roh: list[tuple[datetime, float]] = []
         self.src = ""
         self.src_name = ""
         self.boerse = False
@@ -556,6 +558,7 @@ class TarifManager:
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("tarif.preis_jetzt", "tarif", self.kern_jetzt, bedingung=bed)
             r.anbieten("tarif.verlauf", "tarif", self.kern_verlauf, bedingung=bed)
+            r.anbieten("tarif.verlauf_fein", "tarif", self.kern_verlauf_fein, bedingung=bed)
             r.anbieten("tarif.fenster", "tarif", self.kern_fenster, bedingung=bed)
             r.anbieten("tarif.tagestief", "tarif", self.kern_tagestief, bedingung=bed)
             r.anbieten("preis.jetzt", "tarif", self.kern_preis, bedingung=bed)
@@ -572,12 +575,16 @@ class TarifManager:
         avg = st["avg"] if st else None
         return {"ct": round(ct, 4), "stufe": level(ct, avg, self.cfg), "schnitt": avg, "quelle": self.src, "name": self.src_name}
 
-    def kern_verlauf(self, stunden: float = 48.0) -> list[dict[str, Any]] | None:
+    def kern_verlauf(self, stunden: float = 48.0, fein: bool = False) -> list[dict[str, Any]] | None:
         """Preisreihe ab jetzt (laufende Zeitscheibe eingeschlossen) für die nächsten `stunden`; None ohne Preisreihe."""
         now = dt_util.now().timestamp()
         end = now + max(1.0, min(float(stunden), 96.0)) * 3600
-        rows = [{"s": int(x["s"]), "d": int(x["d"]), "ct": x["ct"]} for x in self.series if x["s"] + x["d"] > now and x["s"] < end]
+        rows = [{"s": int(x["s"]), "d": int(x["d"]), "ct": x["ct"]} for x in (self.fein if fein and self.fein else self.series) if x["s"] + x["d"] > now and x["s"] < end]
         return rows or None
+
+    def kern_verlauf_fein(self, stunden: float = 48.0) -> list[dict[str, Any]] | None:
+        """Wie kern_verlauf, aber in Viertelstunden, wenn Tibber sie liefert. Auch dann, wenn sonst mit Stundenmitteln gerechnet wird."""
+        return self.kern_verlauf(stunden, True)
 
     def kern_preis(self, sparte: str = "strom", mit_grundpreis: bool = False) -> dict[str, Any] | None:
         """Preis der Sparte (strom, gas, wasser, einspeisung) jetzt aus dem Preisdienst: {"ct", "unit", "src", "name", "dyn"}; None, wenn keine Quelle einen Preis kennt."""
@@ -673,6 +680,7 @@ class TarifManager:
             _LOGGER.debug("Tarif/Tibber: %s", err)
             return []
         rows = [(p["start"], float(p["ct"])) for p in (c or {}).get("prices") or [] if p.get("start") is not None and p.get("ct") is not None]
+        self._roh = [(p["start"], float(p["ct"])) for p in (c or {}).get("fein") or []]
         return to_series(sorted(rows, key=lambda r: r[0].timestamp()), 1.0)
 
     def _from_sensor(self) -> tuple[list[dict[str, Any]], bool, str]:
@@ -703,6 +711,7 @@ class TarifManager:
     async def _load(self) -> None:
         order = {"auto": ("tibber", "sensor", "fix"), "tibber": ("tibber", "sensor", "fix"), "sensor": ("sensor", "tibber", "fix"), "fix": ("fix",)}[self.cfg["src"]]
         series, src, name, boerse, note = [], "", "", False, ""
+        self._roh = []
         for o in order:
             if o == "tibber":
                 series = await self._from_tibber()
@@ -722,6 +731,8 @@ class TarifManager:
             series = [{**x, "ct": end_price(x["ct"], self.cfg), "b": x["ct"]} for x in series]
         if self.cfg["nne"]["on"] and src != "fix":
             series = [{**x, "ct": round(x["ct"] + nne_add(x["s"], self.cfg), 4)} for x in series]
+        fein = to_series(sorted(self._roh, key=lambda r: r[0].timestamp()), 1.0) if src == "tibber" and self._roh else []
+        self.fein = [{**x, "ct": round(x["ct"] + nne_add(x["s"], self.cfg), 4)} for x in fein] if self.cfg["nne"]["on"] else fein
         self.series, self.src, self.src_name, self.boerse, self.note = series, src, name, boerse, note
 
     def _remember(self) -> None:

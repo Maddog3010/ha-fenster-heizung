@@ -1,6 +1,6 @@
 """Modul 13 Batteriespeicher: reine Logik (ohne Home Assistant, damit testbar).
 
-Fünf Betriebsarten gelten für jeden Speicher. Dazu kommt die Spar-Automatik: Sie wählt Stunde für Stunde selbst eine davon (batterie_plan.py). Ein Treiber (batterie_treiber.py) übersetzt sie in Befehle. Die schnelle Regelung
+Fünf Betriebsarten gelten für jeden Speicher. Dazu kommt der Sparpilot: Er wählt Schritt für Schritt selbst eine davon (batterie_plan.py). Ein Treiber (batterie_treiber.py) übersetzt sie in Befehle. Die schnelle Regelung
 auf den Zähler macht immer der Speicher selbst, Modul 13 wählt nur die Betriebsart.
 """
 from __future__ import annotations
@@ -9,7 +9,7 @@ import re
 from typing import Any
 
 MODI = ("auto", "pv", "haus", "halten", "netz")
-NAMEN = {"auto": "Automatik", "pv": "PV laden", "haus": "Haus aus Batterie", "halten": "Halten", "netz": "Netzladen", "plan": "Spar-Automatik"}
+NAMEN = {"auto": "Automatik", "pv": "PV laden", "haus": "Haus aus Batterie", "halten": "Halten", "netz": "Netzladen", "plan": "Sparpilot"}
 GRUND = ("auto", "plan", "pv", "haus", "halten")   # dauerhaft wählbar; Netzladen läuft nur bis zum Ziel
 NETZ_MAX_H = 8                             # spätestens dann ist Schluss, auch wenn der Ladestand nicht ankommt
 VERBUNDEN = (10, 11, 12)
@@ -29,10 +29,30 @@ def _i(v: Any, lo: int, hi: int, d: int) -> int:
 
 
 def preis_sauber(raw: Any) -> dict[str, Any]:
-    """Regeln der Spar-Automatik."""
+    """Regeln des Sparpiloten."""
     r = raw if isinstance(raw, dict) else {}
     return {"vorteil": _i(r.get("vorteil"), 1, 30, 5), "wirk": _i(r.get("wirk"), 60, 98, 80),
             "raus_w": _i(r.get("raus_w"), 200, 20000, 3000)}
+
+
+def wissen_sauber(raw: Any) -> dict[str, bool]:
+    """Was der Sparpilot berücksichtigt, ab Werk alles."""
+    r = raw if isinstance(raw, dict) else {}
+    return {k: r.get(k) is not False for k in ("wetter", "messen", "prognose", "schonen", "negativ")}
+
+
+def reserve_sauber(raw: Any) -> dict[str, Any]:
+    r = raw if isinstance(raw, dict) else {}
+    return {"an": r.get("an") is True, "pct": _i(r.get("pct"), 5, 80, 15), "sturm": _i(r.get("sturm"), 5, 100, 40)}
+
+
+def groesse_sauber(raw: Any) -> dict[str, Any]:
+    r = raw if isinstance(raw, dict) else {}
+    try:
+        kwh = round(min(200.0, max(0.0, float(r.get("kwh") or 0))), 2)
+    except (TypeError, ValueError):
+        kwh = 0.0
+    return {"art": "selbst" if r.get("art") == "selbst" and kwh >= 0.3 else "auto", "kwh": kwh}
 
 
 def melden_sauber(raw: Any) -> dict[str, Any]:
@@ -56,6 +76,10 @@ def sauber(raw: Any) -> dict[str, Any]:
         "netz_w": _i(r.get("netz_w"), 100, 10000 if r.get("treiber") == "eigen" else 1200, 800),
         "netz_ziel": _i(r.get("netz_ziel"), 20, 100, 80),
         "preis": preis_sauber(r.get("preis")),
+        "wissen": wissen_sauber(r.get("wissen")),
+        "reserve": reserve_sauber(r.get("reserve")),
+        "groesse": groesse_sauber(r.get("groesse")),
+        "kauf": _i(r.get("kauf"), 0, 100000, 0),
         "treiber": r.get("treiber") if r.get("treiber") in TREIBER else "zendure",
         "eigen": eigen_sauber(r.get("eigen")),
     }
@@ -160,7 +184,7 @@ def moeglich(optionen: list[str]) -> list[str]:
 
 
 def mit_plan(kann: list[str]) -> list[str]:
-    """Die Spar-Automatik braucht die Automatik und mindestens einen Eingriff."""
+    """Der Sparpilot braucht die Automatik und mindestens einen Eingriff."""
     return [kann[0], "plan", *kann[1:]] if kann[:1] == ["auto"] and {"netz", "pv", "halten"} & set(kann) else kann
 
 
@@ -171,8 +195,8 @@ def erkennen(option: str | None, watt: float | None) -> str:
     return {"smart": "auto", "store_solar": "pv", "smart_charging": "pv", "smart_discharging": "haus"}.get(option or "", "")
 
 
-def entscheiden(cfg: dict[str, Any], netz: dict[str, Any] | None, jetzt: float, soc: float | None, auto_laedt: bool, sperre_aus: bool = False, plan_haelt: str = "") -> tuple[str, str]:
-    """(Betriebsart, Grund). Grund: wahl | auto_laedt | netz | preis (die Spar-Automatik hält oder lädt). plan_haelt: Betriebsart zum Halten. Ein laufendes Netzladen pausiert, solange das Auto lädt,
+def entscheiden(cfg: dict[str, Any], netz: dict[str, Any] | None, jetzt: float, soc: float | None, auto_laedt: bool, sperre_aus: bool = False, plan_haelt: str = "", reserve: str = "") -> tuple[str, str]:
+    """(Betriebsart, Grund). Grund: wahl | auto_laedt | netz | preis (der Sparpilot hält oder lädt) | reserve. plan_haelt: Betriebsart zum Halten. Ein laufendes Netzladen pausiert, solange das Auto lädt,
     außer „auto_netz“ erlaubt beides zugleich (ins Auto entlädt er dabei nie)."""
     ziel = "netz" if netz else cfg["modus"]
     plan = ziel == "plan"
@@ -180,6 +204,8 @@ def entscheiden(cfg: dict[str, Any], netz: dict[str, Any] | None, jetzt: float, 
         ziel = "auto"
     if auto_laedt and cfg["auto_sperre"] and not sperre_aus and ziel in (("auto", "haus") if cfg.get("auto_netz") else ("auto", "haus", "netz")):
         return "halten", "auto_laedt"
+    if reserve and ziel in ("auto", "haus"):    # Notfall-Reserve: nur noch laden, nichts abgeben
+        return reserve, "reserve"
     if plan and plan_haelt:
         return plan_haelt, "preis"
     return ziel, ("preis" if netz.get("plan") else "netz") if netz else "wahl"

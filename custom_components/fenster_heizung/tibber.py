@@ -74,9 +74,15 @@ class TibberManager:
             raise TibberError(str(err) or err.__class__.__name__) from err
 
     async def _fetch(self, token: str, home: str, res: str) -> dict[str, Any]:
-        resp = await self._post(token, res == "q")
-        if isinstance(resp, dict) and resp.get("errors") and res == "q":
-            resp = await self._post(token, False)  # ältere API ohne Viertelstunden
+        """Bei Stundenmitteln werden die Viertelstunden trotzdem geholt und liegen unter „fein“ bereit (Modul 13)."""
+        viertel, resp = res in ("q", "h"), None
+        try:
+            resp = await self._post(token, viertel)
+        except TibberError as err:
+            if res != "h" or "Token" in str(err):
+                raise
+        if viertel and (resp is None or (isinstance(resp, dict) and resp.get("errors"))):
+            viertel, resp = False, await self._post(token, False)  # ältere API ohne Viertelstunden
         if not isinstance(resp, dict) or resp.get("errors") and not (resp.get("data") or {}).get("viewer"):
             msg = ""
             try:
@@ -85,6 +91,7 @@ class TibberManager:
                 pass
             raise TibberError(msg or "Unerwartete Antwort")
         out = parse_tibber(resp, home)
+        out["fein"] = out["prices"] if viertel else []
         if res != "q":
             out["prices"] = hourly_mean(out["prices"])
         return out

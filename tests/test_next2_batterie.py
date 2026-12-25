@@ -13,21 +13,31 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ui"))
 import musterhaus as M  # noqa: E402
 import umgebung as U  # noqa: E402
+from test_batterie_ki import K  # noqa: E402
 from test_batterie_logic import ALLE, L, lage  # noqa: E402
 from test_batterie_plan import P  # noqa: E402
+from test_batterie_sparbuch import MT, S as SB  # noqa: E402
 
 FE = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "frontend"
 GER = {"name": "Hyper 2000", "sicherung": "group800", "status": 10, "soc": 64, "min": 20, "rein": 0, "raus": 420, "sonne": 60, "laden": 0, "entladen": 360}
 
 
-def stand(an=True, pruef=None, **k):
+LAGE = {"tage": [{"temp": 4.0, "himmel": "wechselhaft", "pv_roh": 2.0, "pv": 1.6, "pv_tage": 9, "mehr": 0.0, "last": 8.7}, {"temp": 1.0, "himmel": "trüb", "pv_roh": 1.4, "pv": .9, "pv_tage": 12, "mehr": 1.1, "last": 9.8}],
+        "temp_tage": 24, "temp_noetig": 14, "cap": 1.8, "cap_nenn": 1.92, "gemessen": 1.8, "messungen": 7, "min": 15, "nutzbar": 1.53, "reserve": 0, "sturm": False}
+
+
+def ki(**k):
+    return {"max": False, "quellen": [], "ent": "", "name": "", "laeuft": False, "fehler": "", "heute": 0, "plan": None, "vorschlag": None, "notizen": [], "gilt": False, "zugang": None, **k}
+
+
+def stand(an=True, pruef=None, kicfg=None, **k):
     P = L.pruefen(lage(**(pruef or {})))
-    return {"cfg": L.sauber({"steuern": an}), "an": an, "bereit": L.bereit(P), "pruefung": P, "moeglich": L.mit_plan(L.moeglich(ALLE)), "weg": 0, "netz": None, "pause": None, "fehler": "", "ist": "auto", "aus": False, "treiber": {"id": "zendure", "name": "Zendure", "steller": "Der Zendure Manager", "zendure": True},
+    return {"cfg": {**L.sauber({"steuern": an}), "ki": K.sauber(kicfg)}, "lage": LAGE, "ki": ki(), "plan_ohne": None, "an": an, "bereit": L.bereit(P), "pruefung": P, "moeglich": L.mit_plan(L.moeglich(ALLE)), "weg": 0, "netz": None, "pause": None, "fehler": "", "ist": "auto", "aus": False, "treiber": {"id": "zendure", "name": "Zendure", "steller": "Der Zendure Manager", "zendure": True},
             "soll": "auto", "grund": "wahl", "soc": 64, "plan": None, "plan_fehlt": [], "plan_aus": None, "geraete": [GER], "p1": {"ent": "sensor.netzleistung_zendure", "w": 35}, "wallbox": True, "auto": None, "an_wen": ["notify.mobile_app_iphone"], **k}
 
 
 MOCK = """(A) => { const [S, FEHLER] = A || [VORGABE, ""]; window.__bt = []; const mk = window.__mkHass; window.__mkHass = (s) => { const h = mk(s), alt = h.callWS;
-  h.callWS = async (m) => { if (!m.type.startsWith('fenster_heizung/batterie_')) return alt(m); window.__bt.push(m); if (m.verlauf) return window.__btv || null; if (FEHLER && m.type.endsWith('_act')) throw { message: FEHLER }; return el._btD; }; return h; };
+  h.callWS = async (m) => { if (!m.type.startsWith('fenster_heizung/batterie_')) return alt(m); window.__bt.push(m); if (m.zeit) return (window.__sb || {})[m.zeit] || null; if (FEHLER && m.type.endsWith('_act')) throw { message: FEHLER }; return el._btD; }; return h; };
   el.hass = window.__mkHass(window.__states); try { el._mdState().on.bt = true; } catch (_) {} el._btD = S; el._mdActiveSet('bt'); el._render(); }""".replace("VORGABE", json.dumps(stand()))   # ohne Angaben: test_next2_bestaendig.py
 
 
@@ -118,7 +128,7 @@ def test_einstellungen_blatt(seite):
     _klick(pg, 'sw-blatt.n2btb [data-act="n2btsp"]')
     pg.evaluate("() => { const s = el.shadowRoot.querySelector('sw-blatt.n2btb [data-btf=netz_ziel]'); s.value = '90'; s.dispatchEvent(new Event('change', { bubbles: true })); }")
     _klick(pg, 'sw-blatt.n2btb [data-act="n2btsave"]')
-    assert _acts(pg) == [["einstellen", {"auto_sperre": False, "auto_netz": False, "melden": {"an": True, "fertig": False, "to": []}, "netz_w": 800, "netz_ziel": 90, "treiber": "zendure", "eigen": {"name": "", "arten": {}}, "preis": {"vorteil": 5, "wirk": 80, "raus_w": 3000}}]]
+    assert _acts(pg) == [["einstellen", {"auto_sperre": False, "auto_netz": False, "melden": {"an": True, "fertig": False, "to": []}, "netz_w": 800, "netz_ziel": 90, "treiber": "zendure", "eigen": {"name": "", "arten": {}}, "preis": {"vorteil": 5, "wirk": 80, "raus_w": 3000}, "reserve": {"an": False, "pct": 15, "sturm": 40}, "groesse": {"art": "auto", "kwh": 0}, "kauf": 0}]]
     assert not pg.evaluate("() => el.shadowRoot.querySelector('sw-blatt.n2btb').offen")
 
 
@@ -186,7 +196,7 @@ def plan(modus="auto", ein=None, **k):
     last = [.25, .22, .2, .2, .2, .25, .4, .55, .5, .4, .4, .45, .6, .5, .4, .4, .5, .7, .9, .95, .8, .6, .45, .3]
     p = P.planen({"jetzt": t0 + 600, "preise": [(t0 + i * 3600, float(c)) for i, c in enumerate(ct)], "pv": {t0 + i * 3600: v for i, v in enumerate([.3, .9, 1.4, 1.5, 1.1, .5, .1])}, "last": dict(enumerate(last)), "uhr": lambda t: (9 + (t - t0) // 3600) % 24,
                   "soc": 40, "cap": 5.76, "min": 20, "ziel": 80, "lade": 1.2, "raus": .8, "wirk": .8, "vorteil": 5, "ladepv": 1.2, "pvhalt": True, **(ein or {})})
-    s = stand(soc=40, plan={"t": t0, "fest": False, "sonne": True, "gelernt": True, **p}, **k)
+    s = stand(plan={"t": t0, "fest": False, "sonne": True, "gelernt": True, **p}, **{"soc": 40, **k})
     s["cfg"]["modus"] = modus
     return s
 
@@ -211,7 +221,7 @@ def test_zeitleiste_als_vorschau(seite, g):
 def test_spar_automatik_an(seite):
     S = plan("plan")
     pg = seite(S)
-    assert "Spar-Automatik" in _t(pg, "#main .btm.on")[0] and "Spar-Automatik steuert" in _t(pg, "#main .btpl .pnh")[0] and not _t(pg, "#main .btein")
+    assert "Sparpilot" in _t(pg, "#main .btm.on")[0] and "Der Sparpilot steuert" in _t(pg, "#main .btpl .pnh")[0] and not _t(pg, "#main .btein")
     B = pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-bilanz').getAttribute('werte'))[3]")
     assert B["wert"] == "Sparen"
     x = next(x for x in S["plan"]["phasen"] if x["art"] in ("netz", "halten"))
@@ -226,7 +236,7 @@ def test_plan_hinweise(seite):
     assert any("Mitternacht" in t for t in _t(pg, "#main .btpl .n2peh"))
     _klick(pg, '#main .btpl [data-act="n2btfrei"]')
     assert _acts(pg) == [["plan_frei", {}]]
-    pg = seite(plan("plan", weg=2))
+    pg = seite(plan("plan", weg=120))
     assert any("2 Stunden werden ausgelassen" in t for t in _t(pg, "#main .btpl .n2peh"))
     pg = seite(stand(plan_fehlt=["Strompreise je Stunde. Einrichten in Modul 14 mit einem dynamischen Tarif."]))
     assert any("Modul 14" in t for t in _t(pg, "#main .btpl .n2per"))
@@ -236,44 +246,158 @@ def test_plan_hinweise(seite):
     assert not _t(pg, "#main .btzr.ct") and "den ganzen Tag gleich" in _t(pg, "#main .btpl")[0]
 
 
-def verlauf():
-    from test_batterie_verlauf import V
-    v = V.Verlauf()
-    tage = [f"2026-{m}-{d:02d}" for m, r in (("11", range(20, 31)), ("12", range(1, 20))) for d in r]
-    v.tage = {t: [1.2 + i % 5 * .6, .4 + i % 3 * .5, 1.5 + i % 4 * .7, (1.5 + i % 4 * .7) * 34, (.4 + i % 3 * .5) * 21, (1.2 + i % 5 * .6) * 8] for i, t in enumerate(tage)}
-    return v.stand("2026-12-19", tage, [f"2026-{m:02d}" for m in range(1, 13)], 0, 5.76)
+def buch(voll=True):
+    """Ein Monat im Sparbuch, wie ihn das Backend liefert. Heute ist der 19.12.2026 (feste Zeit der Testseite)."""
+    b = SB.Sparbuch()
+    ak, opt = [42, 60, 35, 71, 58, 29, 66, 80, 40, 51, 38, 69, 74, 33, 45, 62, 29, 72, 20], [31, 12, 44, 8, 25, 52, 18, 5, 38, 29, 41, 15, 9, 47, 33, 22, 55, 13, 11]
+    t = "w" * 4 + "n" * 16 + "w" * 4 + "h" * 16 + "s" * 16 + "w" * 12 + "h" * 24 + "w" * 4
+    ve = [None] * 96
+    for q in range(96):
+        ve[q] = round(-24 * min(1, max(0, q - 4) / 16) + 46 * min(1, max(0, q - 24) / 16) + 52 * min(1, max(0, q - 68) / 24), 1)
+    va = [round(45 * min(1, max(0, q - 68) / 24), 1) for q in range(96)]
+    for i in range(19 if voll else 1):
+        d, a, o = (i + 1, ak[i], opt[i]) if voll else (19, 2, -1)
+        heute = d == 19
+        b.tage[f"2026-12-{d:02d}"] = {"e": float(a + o), "a": float(a), "netz": 412.0, "ws": a * 1.0, "wn": o * 1.0, "m": {"P": 60000.0, "A": 21600.0, "L": 4800.0} if not heute else {"P": 34800.0}, "t": t if not heute else t[:38].ljust(96),
+                                      "b": ("P" * 68 + "L" * 6 + "P" * 22) if not heute else ("P" * 38).ljust(96), "ve": ve if not heute else ve[:38] + [None] * 58, "va": va if not heute else va[:38] + [None] * 58}
+    geld = {f"2026-{m:02d}-15": v for m, v in enumerate((210, 540, 1180, 1620, 1890, 1960, 1990, 2000, 1900, 1850, 1910), 1)} if voll else {}
+    E = {"sonne": 18.6, "netz": 6.8, "raus": 17.5}
+    x = lambda z, k: {**b.auszug(z, k, geld, "2026-12-19", MT), "heute": "2026-12-19", "energie": E, "kauf": 1050 if voll else 0, "alles": sum(geld.values()) + sum(v["e"] for v in b.tage.values())}  # noqa: E731
+    return {"tag": x("tag", "2026-12-18" if voll else "2026-12-19"), "monat": x("monat", "2026-12"), "jahr": x("jahr", "2026")}
 
 
-SETZE_V = "(d) => { window.__btv = d; el._btV = { z: '7', t: Date.now(), d }; el._render(); }"
+SETZE_V = "(d) => { window.__sb = d; el._btS = null; el._render(); }"
 
 
 @pytest.mark.parametrize("g", ["imac", "iphone"])
-def test_verlauf(seite, g):
+def test_sparbuch(seite, g):
     pg = seite(stand(), g)
-    pg.evaluate(SETZE_V, verlauf())
-    pg.wait_for_timeout(200)
-    assert len(_t(pg, "#main .btvb > div")) == 7 and any("Ersparnis" in t and "€" in t for t in _t(pg, "#main .btvw > div"))
-    _klick(pg, '#main [data-act="n2btvz"][data-k="30"]')
-    assert len(_t(pg, "#main .btvb > div")) == 30
-    assert pg.evaluate("() => { const n = el.shadowRoot.querySelector('.btve'); return n.scrollWidth <= n.clientWidth + 2; }")
-    _klick(pg, '#main [data-act="n2btvz"][data-k="12"]')
-    assert len(_t(pg, "#main .btvb > div")) == 12 and not _acts(pg)
+    pg.evaluate(SETZE_V, buch())
+    pg.wait_for_timeout(300)
+    passt = "() => { const n = el.shadowRoot.querySelector('.btsb'); return n.scrollWidth <= n.clientWidth + 2; }"
+    x = _t(pg, "#main .btsb")[0]
+    assert "Im Dezember hast du bisher" in x and "davon kommen von der Optimierung" in x and "Sparpilot" in x and "Was hat der Akku getan?" in x and pg.evaluate(passt)
+    assert len(_t(pg, "#main .sbb .pl > button")) == 31 and len(_t(pg, "#main .sbr .sbz")) == 7
+    _klick(pg, '#main [data-act="n2bts_t"][data-k="2026-12-18"]')
+    assert "Freitag, 18. Dezember: 85 ct gespart, davon 13 ct" in _t(pg, "#main .btsb .btzi")[0]
+    _klick(pg, '#main [data-act="n2bts_auf"]')
+    x = _t(pg, "#main .btsb")[0]
+    assert "Am Freitag, 18. Dezember hast du 85 ct gespart." in x and "Billig gekauft, teuer vermieden" in x and "ohne Akku 4,97" in x and len(_t(pg, "#main .sbl path")) == 2 and pg.evaluate(passt)
+    _klick(pg, '#main [data-act="n2bts_z"][data-k="jahr"]')
+    x = _t(pg, "#main .btsb")[0]
+    assert len(_t(pg, "#main .sbb .pl > button")) == 12 and "Akku bezahlt" in x and "von 1.050 €" in x and pg.evaluate(passt)
+    assert pg.evaluate("() => window.__bt.filter((m) => m.zeit).map((m) => m.zeit + m.k)") == ["monat2026-12", "tag2026-12-18", "jahr2026"] and not _acts(pg)
+    _klick(pg, '#main [data-act="n2bts_z"][data-k="tag"]')
+    _klick(pg, '#main [data-act="n2bts_w"][data-k="-1"]')
+    assert pg.evaluate("() => window.__bt.filter((m) => m.zeit).pop().k") == "2026-12-17"
 
 
-def test_verlauf_wird_geholt_und_leer(seite):
+def test_sparbuch_am_ersten_tag_und_leer(seite):
     pg = seite(stand())
-    pg.evaluate("() => { el._btV = null; el._render(); }")
-    pg.wait_for_timeout(200)
-    assert any(m.get("verlauf") for m in pg.evaluate("() => window.__bt"))
-    pg.evaluate(SETZE_V, {**verlauf(), "seit": ""})
-    assert "Noch keine Werte" in _t(pg, "#main .btve")[0]
+    pg.evaluate(SETZE_V, buch(False))
+    pg.wait_for_timeout(300)
+    x = _t(pg, "#main .btsb")[0]
+    assert "hast du bisher 1 ct gespart. Ohne Optimierung wären es 2 ct gewesen." in x                # auch ein Nachteil steht da
+    assert sum(pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.sbb button')].map((b) => +b.disabled)")) == 30
+    pg.evaluate(SETZE_V, {"monat": {**buch()["monat"], "seit": ""}})
+    pg.wait_for_timeout(300)
+    assert "Noch keine Werte" in _t(pg, "#main .btsb")[0]
+
+
+def test_womit_er_rechnet(seite):
+    S = plan("plan")
+    pg = seite(S, "iphone")
+    x = _t(pg, "#main .btwi")[0]
+    assert "Trüb, 1 °C" in x and "0,9 kWh" in x and "aus 12 Tagen gelernt" in x and "1,1 kWh mehr" in x and "1,53 kWh" in x and "gemessen" in x and not _t(pg, "#main .btwi .sw")
+    _klick(pg, '#main [data-act="n2btauf"]')
+    assert len(_t(pg, "#main .btwi .kz")) == 6
+    _klick(pg, '#main [data-act="n2btwi"][data-k="wetter"]')
+    _klick(pg, '#main [data-act="n2btwi"][data-k="reserve"]')
+    A = _acts(pg)
+    assert A[0][1]["wissen"]["wetter"] is False and A[0][1]["wissen"]["messen"] is True and A[1][1]["reserve"]["an"] is True
+    S["lage"] = {**LAGE, "tage": [{**LAGE["tage"][0]}, {"temp": None, "himmel": "", "pv_roh": 0, "pv": 0, "pv_tage": 0, "mehr": 0, "last": None}], "gemessen": None, "messungen": 1, "temp_tage": 3, "sturm": True, "reserve": 40}
+    pg = seite(S)
+    x = _t(pg, "#main .btwi")[0]
+    assert "Sturmwarnung" in x and "3 von 14 Tagen" in x and "1 von 3 Messungen" in x and "heute" in x
+
+
+def test_ki_ohne_max(seite):
+    pg = seite(plan("plan"))
+    assert "Mit Sponsor Max" in _t(pg, "#main .btki")[0] and not _t(pg, "#main .btki button")
+
+
+def ki_plan(**k):
+    S = viertel()
+    A = {int(x["s"]): "halten" if 80 <= i < 88 else x["art"] for i, x in enumerate(S["plan"]["kurve"])}
+    t0 = S["plan"]["t"]
+    P2 = P.bewerten(viertel_ein(), A)
+    p = {"t": t0 + 300, "satz": "Morgen ist Feiertag, der Akku versorgt euch später am Vormittag.", "gruende": [{"t": "Ab 7 Uhr statt ab 5 Uhr ins Haus", "u": "Am Feiertag steht ihr vermutlich später auf."}], "anlass": "neue Strompreise", "wer": "Claude Haiku", "spart": P2["spart"], "ohne": S["plan"]["spart"]}
+    K0 = ki(**{"max": True, "quellen": [{"id": "ai_task.claude", "name": "Claude Haiku", "da": True}], "name": "Claude Haiku", "heute": 2, "plan": p, "gilt": True, **k})
+    return {**S, "cfg": {**S["cfg"], "ki": K.sauber({"an": "plant"})}, "plan_ohne": {"phasen": S["plan"]["phasen"], "spart": S["plan"]["spart"]}, "plan": {**S["plan"], **P2, "ki": True}, "ki": K0}
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_ki_plant(seite, g):
+    S = ki_plan(notizen=[{"id": "1.5", "t": 0, "text": "Am Samstag kommen <acht> Gäste", "verstanden": "3 kWh mehr", "bis": "2026-12-20"}])
+    pg = seite(S, g)
+    x = _t(pg, "#main .btki")[0]
+    assert "Morgen ist Feiertag" in x and "Warum plant sie anders?" in x and "Heute 2 von 6 Anfragen" in x and "Verstanden: 3 kWh mehr" in x and "<acht>" in x and len(_t(pg, "#main .btki .sbz")) == 2
+    assert "Claude Haiku hat geplant" in _t(pg, "#main .btpl .pnh")[0]
+    pg.evaluate("() => { el.shadowRoot.querySelector('[data-btsag]').value = 'Heute wird gebacken'; }")
+    _klick(pg, '#main [data-act="n2btk_sagen"]')
+    _klick(pg, '#main [data-act="n2btk_weg"]')
+    _klick(pg, '#main [data-act="n2btk_fragen"]')
+    assert _acts(pg) == [["ki_sagen", {"text": "Heute wird gebacken"}], ["ki_vergessen", {"id": "1.5"}], ["ki_fragen", {}]]
+    assert pg.evaluate("() => { const n = el.shadowRoot.querySelector('.btki'); return n.scrollWidth <= n.clientWidth + 2; }")
+
+
+def test_ki_vorschlag_und_fehler(seite):
+    S = ki_plan()
+    S["ki"] = {**S["ki"], "vorschlag": S["ki"]["plan"], "plan": None, "gilt": False, "fehler": "Guthaben leer"}
+    pg = seite(S)
+    assert "Gerade gilt der Plan ohne KI. Guthaben leer" in " ".join(_t(pg, "#main .btki .n2peh"))
+    _klick(pg, '#main [data-act="n2btk_ja"]')
+    _klick(pg, '#main [data-act="n2btk_nein"]')
+    assert [a for a, _ in _acts(pg)] == ["ki_ja", "ki_nein"]
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_ki_einrichten(seite, g):
+    S = plan("plan", ki=ki(max=True))
+    pg = seite(S, g)
+    _klick(pg, '#main [data-act="n2btk_blatt"]')
+    x = " ".join(_t(pg, "sw-blatt.n2btb .btsn"))
+    assert "Anthropic" in x and "Free und Pro enthalten diesen Zugang nicht" in x and pg.evaluate("() => [...el.shadowRoot.querySelectorAll('sw-blatt.n2btb a')].every((a) => a.rel.includes('noopener') && /^(https:|\\/config)/.test(a.getAttribute('href')))")
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btk_tab"][data-k="gpt"]')
+    assert "OpenAI" in " ".join(_t(pg, "sw-blatt.n2btb .btsn"))
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btk_tab"][data-k="abo"]')
+    x = " ".join(_t(pg, "sw-blatt.n2btb .btsn"))
+    assert "Model Context Protocol" in x or "Speichern" in x
+    assert "sparpilot_plan" in x
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btk_wi"][data-k="zuhause"]')
+    assert pg.evaluate("() => { const b = el.shadowRoot.querySelector('sw-blatt.n2btb'); return [...b.querySelectorAll('.btsn')].every((n) => n.scrollWidth <= n.clientWidth + 2); }")
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btk_save"]')
+    k = _acts(pg)[-1][1]["ki"]
+    assert k["weg"] == "abo" and k["wissen"]["zuhause"] is True and k["wissen"]["kalender"] is False
+
+
+def test_groesse_reserve_und_kaufpreis_einstellen(seite):
+    pg = seite(stand())
+    pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite').dispatchEvent(new CustomEvent('sw-einstellungen', {bubbles:true, composed:true}))")
+    pg.wait_for_timeout(300)
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btgr"][data-k="selbst"]')
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btre"]')
+    pg.evaluate("() => { for (const [q, v] of [['[data-btg]', '1,92'], ['[data-btkauf]', '1.050'], ['[data-btr=pct]', '20']]) { const s = el.shadowRoot.querySelector('sw-blatt.n2btb ' + q); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); } }")
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btsave"]')
+    d = _acts(pg)[0][1]
+    assert d["groesse"] == {"art": "selbst", "kwh": 1.92} and d["kauf"] == 1050 and d["reserve"] == {"an": True, "pct": 20, "sturm": 40}
 
 
 @pytest.mark.parametrize("g", ["fire", "ipad"])
-@pytest.mark.parametrize(("t", "sel"), [("now", ".tm2bt .btm"), ("plan", ".tm2bt .btzr.soc svg"), ("hist", ".tm2bt [data-tm2ch=bthi] svg")])
+@pytest.mark.parametrize(("t", "sel"), [("now", ".tm2bt .btm"), ("plan", ".tm2bt .btzr.soc svg"), ("hist", ".tm2bt .sbb button")])
 def test_tablet_modus(seite, g, t, sel):
     pg = seite(plan(), g)
-    pg.evaluate(SETZE_V, verlauf())
+    pg.evaluate(SETZE_V, buch())
     pg.evaluate("(t) => { el._tmOn = () => true; el._tmView = 'bt'; el._tm2Tab = () => t; el._render(); }", t)
     pg.wait_for_timeout(400)
     assert pg.evaluate("(s) => !!el.shadowRoot.querySelector(s)", sel)
@@ -300,7 +424,7 @@ def test_tablet_optik_und_bedienung(seite):
 
 # Der Stand kommt wie in echt über das Abo, nicht vorgegeben
 ABO = """([S, ART]) => { window.__bt = []; const mk = window.__mkHass; window.__mkHass = (s) => { const h = mk(s), alt = h.callWS;
-  h.callWS = async (m) => { if (m.type !== 'fenster_heizung/batterie_get') return alt(m); window.__bt.push(m); if (ART === 'tot') throw { message: 'Unbekannt' }; return m.verlauf ? null : S; };
+  h.callWS = async (m) => { if (m.type !== 'fenster_heizung/batterie_get') return alt(m); window.__bt.push(m); if (ART === 'tot') throw { message: 'Unbekannt' }; return m.zeit ? null : S; };
   h.connection = { ...(h.connection || {}), addEventListener() {}, subscribeMessage: async (cb, m) => { if (m.modul === 'batterie' && ART === 'abo') setTimeout(() => cb({ modul: 'batterie', nr: 1, daten: S }), 50); return () => {}; } }; return h; };
   sessionStorage.removeItem('sw-n2-abo-batterie'); el._btD = null; el._btAb = null; el.hass = window.__mkHass(window.__states); el._mdState().on.bt = true; el._mdActiveSet('bt'); el._render(); }"""
 
@@ -396,3 +520,58 @@ def test_tablet_zeitleiste_passt_ohne_abschneiden(seite, w, h):
     r = pg.evaluate("() => ['.tm2bt', '.tm2bt .btpl', '.tm2bt .btzt'].map((q) => { const n = el.shadowRoot.querySelector(q); return n.scrollHeight - n.clientHeight; })")
     assert max(r) <= 2, r
     assert pg.evaluate("() => el.shadowRoot.querySelector('.tm2bt .btzr.soc').clientHeight") >= 24
+
+
+def viertel_ein():
+    """Die gleichen Eingaben, mit denen viertel() rechnet."""
+    merk = {}
+    alt, P.planen = P.planen, lambda e: merk.update(e) or alt(e)
+    try:
+        viertel()
+    finally:
+        P.planen = alt
+    return merk
+
+
+def viertel(modus="plan", leer=False, **k):
+    """Preise wie bei Tibber: alle 15 Minuten ein anderer."""
+    t0 = 1797667200 // 3600 * 3600
+    ct = [31, 29, 27, 25, 24, 26, 30, 36, 42, 44, 40, 34, 30, 27, 25, 19, 17, 16, 17, 19, 27, 38, 41, 36, 31, 28, 26, 25, 27, 32]
+    if leer:
+        ct = [35, 34.8, 34.6, 34.3, 34.4, 33, 30, 29, 28, 27, 27, 26, 27, 27, 29, 29, 28, 27, 26, 26, 28, 28, 29, 28, 28, 27, 24, 22, 20, 18]
+    fein = [c + (n - c) * q / 4 + (1.4, .3, -.5, -1.2)[q] for c, n in zip(ct, [*ct[1:], ct[-1]], strict=True) for q in range(4)]
+    ein = {"preise": [(t0 + i * 900, round(c, 2)) for i, c in enumerate(fein)], "d": 900, "last": {}, "uhr": lambda t: 0}
+    if leer:
+        ein |= {"soc": 15, "min": 15, "pv": {}, "lade": .8}
+    return plan(modus, ein={**ein, **k.pop("ein", {})}, **({"soc": 15} if leer else {}) | k)
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_viertelstunden(seite, g):
+    S = viertel()
+    K = S["plan"]["kurve"]
+    assert len(K) == 120 and S["plan"]["d"] == 900 and any(x["s"] % 3600 for x in S["plan"]["phasen"])
+    pg = seite(S, g)
+    assert len(_t(pg, "#main .btzr.ct > button")) == 120 and "alle 15 Minuten" in " ".join(_t(pg, "#main .btzk.pk"))
+    hoch = max(K, key=lambda x: x["ct"])
+    assert any(t.startswith(f"{hoch['ct']:.0f} ct") for t in _t(pg, "#main .btzr.ct button b")) and len(_t(pg, "#main .btzr.ct button b")) == 2
+    _klick(pg, "#main .btzr.ct > button:nth-of-type(6)")
+    assert "10:15 bis 10:30 Uhr" in _t(pg, "#main .btzi")[0]
+    _klick(pg, "#main .btzi .btx:last-child")
+    assert "10:30 bis 10:45 Uhr" in _t(pg, "#main .btzi")[0]
+    assert pg.evaluate("() => { const n = el.shadowRoot.querySelector('.btpl'); return n.scrollWidth <= n.clientWidth + 2; }")
+
+
+@pytest.mark.parametrize("wh", [(1280, 800), (800, 1280), (1024, 600), (1920, 1080)])
+def test_tablet_sparbuch_passt(seite, wh):
+    pg = seite(stand(), "fire")
+    pg.set_viewport_size({"width": wh[0], "height": wh[1]})
+    pg.evaluate(SETZE_V, buch())
+    pg.evaluate("() => { el._tmOn = () => true; el._tmView = 'bt'; el._tm2Tab = () => 'hist'; el._render(); }")
+    pg.wait_for_timeout(600)
+    for z, sel, mind in (("monat", ".tm2bt .sbb .a", 25), ("jahr", ".tm2bt .sbb .a", 25), ("tag", ".tm2bt .sbl svg", 60)):
+        _klick(pg, f'[data-act="n2bts_z"][data-k="{z}"]')
+        pg.wait_for_timeout(300)
+        h = pg.evaluate("(s) => Math.max(...[...el.shadowRoot.querySelectorAll(s)].map((n) => n.getBoundingClientRect().height))", sel)
+        r = pg.evaluate("() => ['.tm2bt', '.tm2bt .btsb'].map((q) => { const n = el.shadowRoot.querySelector(q); return Math.max(n.scrollHeight - n.clientHeight, n.scrollWidth - n.clientWidth); })")
+        assert h >= mind and max(r) <= 2, (z, h, r)

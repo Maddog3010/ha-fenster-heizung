@@ -2,6 +2,36 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n20] - 2026-12-25
+
+Zwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Aus der Spar-Automatik wird der Sparpilot. Er rechnet mit Wetter und Strompreisen alle 15 Minuten, führt ein Sparbuch und lässt auf Wunsch eine KI planen (v0.9.1).
+
+### Neu
+- **Modul 13 · Sparbuch:** Zeigt für Tag, Monat und Jahr, was der Akku gespart hat und wie viel davon durch die Optimierung dazukam. Verglichen wird mit einem gedachten Akku, der in der reinen Automatik nebenher läuft. Darunter steht, welche Betriebsart wann aktiv war
+- **Modul 13 · Akku bezahlt:** Trag den Kaufpreis ein, dann siehst du, wie viel davon schon hereingeholt ist
+- **Modul 13 · KI plant (Sponsor Max):** Eine KI erstellt den Plan selbst oder schlägt ihn nur vor. Sie begründet jede Abweichung, und du siehst beide Pläne im Vergleich. Ab Werk aus
+- **Modul 13 · Zwei Wege zur KI:** Über einen API-Zugang (Claude, ChatGPT oder eine andere KI aus Home Assistant) oder über dein Claude-Abo mit einem Connector. Die Einrichtung führt Schritt für Schritt durch beide Wege
+- **Modul 13 · Sag es ihr einfach:** Schreib der KI, was ansteht, zum Beispiel „Am Samstag kommen acht Gäste“. Sie plant es ein
+- **Modul 13 · Was darf die KI wissen?:** Du entscheidest einzeln über Geräte, Heizung, Auto, Anwesenheit, Kalender und Feiertage. Namen von Personen und Geräten, Titel und Orte von Terminen gehen nicht hinaus. Was du ihr selbst schreibst, geht im Wortlaut an den Anbieter
+- **Modul 13 · Wetter:** Bei Wolken rechnet der Sparpilot mit weniger Sonne, bei Kälte mit mehr Verbrauch
+- **Modul 13 · Solar-Prognose:** Lernt jeden Tag aus Prognose und Wirklichkeit deiner Anlage
+- **Modul 13 · Speichergröße:** Vom Speicher übernehmen, selbst eintragen oder beim Entladen messen lassen
+- **Modul 13 · Reserve für den Notfall:** Behält einen Teil zurück, bei Sturmwarnung mehr. Ab Werk aus
+- **Modul 13 · Negative Strompreise und Akku schonen:** Lädt voll, wenn du Geld dafür bekommst, und füllt sonst erst kurz vor dem Bedarf ganz auf
+- **Modul 13 · Strompreis alle 15 Minuten:** Laden, Warten und Versorgen auf die Viertelstunde genau. Tippe im Diagramm eine Viertelstunde an, um Preis, Ladestand, Sonne und Verbrauch zu sehen
+
+### Geändert
+- **Modul 13 · Sparpilot:** Neuer Name für die Spar-Automatik. Deine Einstellungen bleiben
+- **Modul 13 · Verlauf:** Heißt jetzt Sparbuch. Die bisher gezählte Ersparnis bleibt erhalten
+- **Modul 13 · Zeitleiste:** Sucht die günstigste Folge für den ganzen Zeitraum und wechselt nicht wegen kleiner Preissprünge hin und her
+
+### Hinweise
+- Der Anteil der Optimierung wird ab diesem Update gezählt. Prognose, Verbrauch bei Kälte und gemessene Speichergröße brauchen einige Tage
+- Der Sparpilot prüft jeden Plan der KI. Die Grenzen deines Speichers, die Sperre fürs Auto und was du von Hand einstellst, kann sie nicht ändern. Antwortet sie nicht, gilt der eigene Plan des Sparpiloten
+- Der API-Zugang kostet beim Anbieter extra und ist in Claude Free und Pro nicht enthalten. Für den Weg über das Claude-Abo muss Home Assistant von außen erreichbar sein
+- Mit Tibber direkt verbunden ist für die Viertelstunden nichts einzustellen, bei einem Preis-Sensor gelten sie, wenn er sie liefert
+- Nur mit Sponsor Max. Update von 2027.1.1n19 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n19] - 2026-12-25
 
 Neunzehnte Vorabversion der neuen Oberfläche für Sponsor Max: Am Haus in Modul 6 wird es nachts dunkel, und der Mond zieht seine Bahn (v0.9).
