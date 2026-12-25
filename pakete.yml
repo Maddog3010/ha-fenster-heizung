@@ -3131,13 +3131,13 @@ pakete:
     lounge: nein
     weglassen: "Ohne diesen Schritt kann die Seitenleiste am iPad ohne Symbole dastehen, bis man die Seite verlässt und zurückkommt."
   - id: n2-m13-zendure
-    name: "Modul 13 steuert den Batteriespeicher: Zendure und andere, Plan nach Strompreis, Verlauf, Tablet (Beta)"
+    name: "Modul 13 steuert den Batteriespeicher: Zendure und andere, Spar-Automatik mit Zeitleiste, Verlauf, Tablet (Beta)"
     art: funktion
     modul: 13
     kanal: next2
-    versionen: [2027.1.1n13, 2027.1.1n14]
+    versionen: [2027.1.1n13, 2027.1.1n14, 2027.1.1n15]
     commits:
-      next2: ["79e3dd00", "ee263fda", "45613ca0", "6ae52745"]
+      next2: ["79e3dd00", "ee263fda", "45613ca0", "6ae52745", "57fdc4cc"]
     braucht: []
     ruhend: []
     risiko: mittel
