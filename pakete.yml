@@ -3147,13 +3147,13 @@ pakete:
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt Modul 13 ein Entwurf, der nur den Ladestand zeigt."
   - id: n2-m6-rolllaeden
-    name: "Modul 6 fährt Rollläden: Fahrprobe, Zeiten, Hitzeschutz, Fluchtweg, Tagesplan, Fassade in 3D, Tablet (Beta)"
+    name: "Modul 6 fährt Rollläden: Fahrprobe, Zeiten, Hitzeschutz, Fluchtweg, Markise, Tagesplan, eigenes Haus in 3D, Tablet (Beta)"
     art: funktion
     modul: 6
     kanal: next2
-    versionen: [2027.1.1n16]
+    versionen: [2027.1.1n16, 2027.1.1n18]
     commits:
-      next2: ["28023eb0"]
+      next2: ["28023eb0", "1e3c6a72"]
     braucht: []
     ruhend: []
     risiko: mittel
