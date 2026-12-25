@@ -31,7 +31,9 @@ def _i(v: Any, lo: int, hi: int, d: int) -> int:
 def preis_sauber(raw: Any) -> dict[str, Any]:
     """Regeln des Sparpiloten."""
     r = raw if isinstance(raw, dict) else {}
-    return {"vorteil": _i(r.get("vorteil"), 1, 30, 5), "wirk": _i(r.get("wirk"), 60, 98, 80),
+    wirk = _i(r.get("wirk"), 60, 98, 80)
+    art = r.get("wirk_art") if r.get("wirk_art") in ("auto", "selbst") else "selbst" if wirk != 80 else "auto"    # bis n20 gab es nur den Wert von Hand
+    return {"vorteil": _i(r.get("vorteil"), 1, 30, 5), "wirk": wirk, "wirk_art": art,
             "raus_w": _i(r.get("raus_w"), 200, 20000, 3000)}
 
 

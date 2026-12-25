@@ -835,6 +835,20 @@ async def test_speichergroesse_selbst_und_gemessen(Q):
     assert Q.cap() == 5.76
 
 
+async def test_verlust_gemessen_oder_eingestellt(Q):
+    S = Q.snapshot()["lage"]
+    assert S["wirk"] == 80 and S["verlust"]["wirk"] is None and S["verlust"]["noetig"] == 28.8
+    Q.wissen.verluste.teile = [{"ein": 6.4, "an": 6.0, "ab": 5.7, "raus": 5.4, "voll": 6.0, "leer": 5.7, "soc": 0.0} for _ in range(5)]
+    Q._plan_ts = 0.0
+    await Q._takt()
+    S = Q.snapshot()["lage"]
+    assert S["wirk"] == S["verlust"]["wirk"] == 84 and (S["verlust"]["laden"], S["verlust"]["akku"], S["verlust"]["entladen"]) == (94, 95, 95)
+    assert Q.plan_ein["wirk"] == .84                                                                # der Plan rechnet damit
+    await Q.tun("einstellen", {"preis": {"vorteil": 5, "wirk": 70, "wirk_art": "selbst"}})
+    assert Q.wirk() == 70 and Q.cfg["preis"]["wirk_art"] == "selbst"
+    assert Q._vdaten()["wissen"]["verlust"]["teile"] == Q.wissen.verluste.teile                    # bleibt über einen Neustart
+
+
 async def test_wetter_aendert_den_plan(Q):
     from datetime import timedelta
 

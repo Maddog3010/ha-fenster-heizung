@@ -45,7 +45,7 @@
   _btSum(D, k) { const w = D.geraete.map((g) => g[k]).filter((v) => v != null); return w.length ? w.reduce((a, b) => a + b, 0) : null; }
   _btArten(D, adm) {
     const X = this.constructor.BT_M, zu = !adm || !D.an || !!D.pause, wahl = D.netz && !D.netz.plan ? "netz" : D.cfg.modus;
-    return Object.entries(X).map(([k, [s, t, u]]) => { const geht = D.moeglich.includes(k), an = D.an && !D.pause && wahl === k; return `<button class="btm${an ? " on" : ""}" data-act="n2btm" data-k="${k}" aria-pressed="${an}" ${zu || !geht || this._btBusy ? "disabled" : ""}><i aria-hidden="true">${this._gx(s, 30) || ""}</i><span><b>${t}</b><small>${!geht && D.moeglich.length ? (D.treiber.id === "eigen" ? "noch nicht zugeordnet" : "kann deine Zendure-Version nicht") : k === "netz" ? `Mit ${num(D.cfg.netz_w, 0)} W bis ${D.cfg.netz_ziel} %` : u}</small></span></button>`; }).join("");
+    return Object.entries(X).map(([k, [s, t, u]]) => { const geht = D.moeglich.includes(k), an = D.an && !D.pause && wahl === k; return `<button class="btm${an ? " on" : ""}" data-act="n2btm" data-k="${k}" aria-pressed="${an}" ${zu || !geht || this._btBusy ? "disabled" : ""}><i aria-hidden="true">${this._gx(s, 30) || ""}</i><span><b>${t}</b><small${geht ? "" : ' class="w"'}>${!geht && D.moeglich.length ? (D.treiber.id === "eigen" ? "noch nicht zugeordnet" : "kann deine Zendure-Version nicht") : k === "netz" ? `Mit ${num(D.cfg.netz_w, 0)} W bis ${D.cfg.netz_ziel} %` : u}</small></span></button>`; }).join("");
   }
   _n2BtPage() {
     this._btAbo();
@@ -70,16 +70,36 @@
     const zeile = (s, t, u, v) => `<div class="raz"><i aria-hidden="true">${this._gx(s, 26) || ""}</i><span><b>${t}</b><small>${u}</small></span><em>${v}</em></div>`, w = (k) => { const v = this._btSum(D, k); return v != null ? `${num(v, 0)} W` : "–"; };
     const live = D.geraete.length ? `<section class="card"><h3 class="pnh">Speicher jetzt<small>${esc(D.geraete.map((g) => g.name).join(", "))}</small></h3><div class="btz">
       ${[["sun", "Solar am Speicher", "Module direkt am Gerät", "sonne"], ["grid", "Aus dem Hausnetz", "Laden über das Hausnetz", "rein"], ["house", "Ins Haus", "Abgabe an das Hausnetz", "raus"]].filter((x) => D.treiber.id === "zendure" || this._btSum(D, x[3]) != null).map((x) => zeile(x[0], x[1], x[2], w(x[3]))).join("")}${zeile("battery", "Akku", fluss[0], fluss[1] != null ? `${num(fluss[1], 0)} W` : "–")}</div></section>` : `<div class="n2btk">${this._btLive()}</div>`;
-    const pr = D.pruefung.map((x) => `<div class="n2per o3"><i class="${x.art === "gut" ? "ja" : "nein"}" aria-hidden="true">${x.art === "gut" ? "✓" : x.art === "warnung" ? "!" : "✕"}</i><span><b>${esc(x.t)}</b><small>${esc(x.u)}</small></span><em></em></div>`).join("");
     const verb = this._n2Verbunden([["ev", "car", "sperrt den Akku beim Laden"], ["en", "energyMix", "zeigt den Speicher"], ["sp", "sun", "liefert die Prognose"], ["dt", "price", "liefert günstige Stunden"]]);
+    /* Vier Reiter, damit keine Seite lang wird. Störungen und Pausen stehen auf jedem. */
+    const V = D.ki && D.ki.vorschlag, T = [["jetzt", "Jetzt"], ["plan", "Plan"], ["spar", "Sparbuch"], ...(D.ki && D.cfg.ki ? [["ki", "KI"]] : [])], tab = T.some((x) => x[0] === this._btTab) ? this._btTab : "jetzt", stoer = this._btFehler || D.fehler || D.pause;
+    const reiter = `<div slot="steuerung" class="rasg rbt" role="tablist">${T.map(([k, n]) => `<button role="tab" class="${k === tab ? "on" : ""}" aria-selected="${k === tab}" data-act="n2btt" data-k="${k}">${n}${k === "ki" && V ? `<i class="btneu" role="img" aria-label="neuer Vorschlag"></i>` : ""}</button>`).join("")}</div>`;
+    const vor = V ? kasten("", `<b>Die KI hat einen Vorschlag.</b> ${esc(V.satz || "")}`, `<button class="n2pek" data-act="n2btt" data-k="ki">Ansehen</button>`) : "";
+    const seite = tab === "plan" ? `${this._btPlan(D, adm)}${this._btWissen(D, adm)}` : tab === "spar" ? this._btSpar() : tab === "ki" ? this._btKi(D, adm)
+      : `${D.bereit ? "" : `<section class="card bteinr"><h3 class="pnh">Einrichtung<small>das fehlt noch</small></h3><div class="n2peg">${this._btPruef(D)}</div></section>`}${this._btNaechstes(D, adm, vor)}<section class="card"><div class="btst"><span><b>Steuerung durch Modul 13</b><small>${D.an ? "Modul 13 wählt die Betriebsart. Auf den Zähler regelt der Speicher selbst." : "Aus. Modul 13 schaltet nichts."}</small></span><button class="sw ${D.cfg.steuern ? "on" : ""}" data-act="n2btst" aria-pressed="${!!D.cfg.steuern}" aria-label="Steuerung durch Modul 13" ${adm && !this._btBusy ? "" : "disabled"}></button></div>${hin}
+        <h3 class="pnh btoh">Betriebsart</h3><div class="bta">${arten}</div></section>${this._btHeute()}${live}`;
     return `<sw-modulseite class="n2bt" modul="bt" symbol="battery" titel="Batteriespeicher" satz="${esc(this._btSatz(D, soc))}" ${adm ? `einstellungen data-n2act="btxopen"` : ""}>
-      <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
-      <div>${D.bereit ? "" : `<section class="card bteinr"><h3 class="pnh">Einrichtung<small>das fehlt noch</small></h3><div class="n2peg">${pr}</div></section>`}<section class="card"><div class="btst"><span><b>Steuerung durch Modul 13</b><small>${D.an ? "Modul 13 wählt die Betriebsart. Auf den Zähler regelt der Speicher selbst." : "Aus. Modul 13 schaltet nichts."}</small></span><button class="sw ${D.cfg.steuern ? "on" : ""}" data-act="n2btst" aria-pressed="${!!D.cfg.steuern}" aria-label="Steuerung durch Modul 13" ${adm && !this._btBusy ? "" : "disabled"}></button></div>${hin}
-        <h3 class="pnh btoh">Betriebsart</h3><div class="bta">${arten}</div></section>${this._btPlan(D, adm)}${this._btWissen(D, adm)}${this._btKi(D, adm)}${live}${this._btSpar()}</div>
-      ${D.bereit ? `<div class="card raside bteinr" slot="seite"><h3>Einrichtung</h3><div class="n2peg">${pr}</div></div>` : ""}
-      ${this._n2PeModul("bt")}
-      ${verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
+      ${reiter}${tab === "jetzt" ? `<sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>` : ""}
+      <div>${tab !== "jetzt" && stoer ? `<section class="card">${hin}</section>` : ""}${seite}</div>
+      ${tab === "jetzt" ? this._n2PeModul("bt") : ""}
+      ${tab === "jetzt" && verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}
     </sw-modulseite>`;
+  }
+
+  /* Was der Sparpilot jetzt tut und was danach kommt */
+  _btNaechstes(D, adm, vor = "") {
+    const P = D.plan, F = this._btPhasen(D), an = D.cfg.modus === "plan" && D.an && !D.pause;
+    if (!P || !an || !F.length) return vor ? `<section class="card btpl btnx">${vor}</section>` : "";
+    const X = this.constructor.BT_P, j = F[0], n = F[1], gr = (x, t) => (x ? `<div class="btjn ${x.art}"><i aria-hidden="true">${this._gx(X[x.art][0], 34) || ""}</i><span><small>${t}</small><b>${X[x.art][1]}</b><small>${this._btWarum(x, P)}</small></span>${this._btWegK(x, adm)}</div>` : "");
+    return `<section class="card btpl btnx"><div class="btph"><h3 class="pnh">Als Nächstes<small>${this._btWer(D)}</small></h3><button class="lnk" data-act="n2btt" data-k="plan">Ganzer Plan ›</button></div><p class="btkern">${esc(D.ki && D.ki.gilt && D.ki.plan.satz ? D.ki.plan.satz : this._btKern(D))}</p><div class="btjg">${gr(j, `Jetzt bis ${this._pnUhr(j.e)} Uhr`)}${gr(n, n ? `Danach, ${this._btWann(n)}` : "")}</div>${vor}</section>`;
+  }
+  _btWer(D) { return D.ki && D.ki.gilt ? `${esc(D.ki.plan.wer)} hat geplant` : "Der Sparpilot steuert"; }
+  _btWegK(x, adm) { return adm && (x.art === "netz" || x.art === "halten") ? `<button class="lnk" data-act="n2btweg" data-k="${x.s}|${x.e}" ${this._btBusy ? "disabled" : ""}>Auslassen</button>` : ""; }
+  /* Kurzfassung des Sparbuchs: heute und dieser Monat */
+  _btHeute() {
+    const M = this._btSMonat(), h = this._btSIso(new Date()); if (!M || !M.seit) return "";
+    const t = M.liste.find((x) => x.k === h), z = (a, b, c) => `<div><small>${a}</small><b>${b}</b><small>${c}</small></div>`, o = t ? (t.e - t.a) / 100 : 0;
+    return `<section class="card btsb btheu"><div class="btph"><h3 class="pnh">Gespart</h3><button class="lnk" data-act="n2btt" data-k="spar">Sparbuch ›</button></div><div class="sbw drei">${z("Heute", t ? this._btGeld(t.e / 100) : "–", t ? "bis jetzt" : "noch nicht gezählt")}${z("Heute durch Optimierung", t ? this._btGeld(o, true) : "–", o < -0.005 ? "weniger als die Automatik" : "gegen die reine Automatik")}${z(`Im ${new Date().toLocaleDateString("de-DE", { month: "long" })}`, this._btGeld(M.summe.e / 100), "bisher")}</div></section>`;
   }
 
   /* ---- Zeitleiste des Sparpiloten. In den anderen Betriebsarten ist sie eine Vorschau. */
@@ -134,12 +154,11 @@
   }
   _btPlan(D, adm) {
     const P = D.plan, X = this.constructor.BT_P, ist = D.cfg.modus === "plan", an = ist && D.an && !D.pause, F = this._btPhasen(D), hin = (t, k = "") => `<div class="n2peh" role="note"><b aria-hidden="true">i</b><span>${t}${k}</span></div>`, kn = (a, t, d = "") => (adm ? `<button class="n2pek" data-act="${a}" ${d} ${this._btBusy ? "disabled" : ""}>${t}</button>` : "");
-    const kopf = `<div class="btph"><h3 class="pnh">Zeitleiste<small>${an ? D.ki && D.ki.gilt ? `${esc(D.ki.plan.wer)} hat geplant` : "Der Sparpilot steuert" : "Vorschau, was der Sparpilot tun würde"}</small></h3>${!ist && D.an && !D.pause && P ? `<button class="n2pek h btein" data-act="n2btm" data-k="plan" ${adm && !this._btBusy ? "" : "disabled"}>Sparpilot einschalten</button>` : ""}</div>`;
+    const kopf = `<div class="btph"><h3 class="pnh">Zeitleiste<small>${an ? this._btWer(D) : "Vorschau, was der Sparpilot tun würde"}</small></h3>${!ist && D.an && !D.pause && P ? `<button class="n2pek h btein" data-act="n2btm" data-k="plan" ${adm && !this._btBusy ? "" : "disabled"}>Sparpilot einschalten</button>` : ""}</div>`;
     if (!P) return `<section class="card btpl">${kopf}${D.plan_fehlt.length ? `<div class="n2peg">${D.plan_fehlt.map((t) => `<div class="n2per"><i class="nein" aria-hidden="true">✕</i><span><b>Es fehlt</b><small>${esc(t)}</small></span><em></em></div>`).join("")}</div>` : `<p class="btp">Die Zeitleiste wird gerechnet.</p>`}</section>`;
-    const j = F[0], n = F[1], gr = (x, t) => (x ? `<div class="btjn ${x.art}"><i aria-hidden="true">${this._gx(X[x.art][0], 34) || ""}</i><span><small>${t}</small><b>${X[x.art][1]}</b><small>${this._btWarum(x, P)}</small></span>${an && adm && (x.art === "netz" || x.art === "halten") ? `<button class="lnk" data-act="n2btweg" data-k="${x.s}|${x.e}" ${this._btBusy ? "disabled" : ""}>Auslassen</button>` : ""}</div>` : "");
-    const rows = F.slice(2).map((x) => this._btAbschnitt(x, P, adm, an)).join(""), S = P.summe;
-    return `<section class="card btpl">${kopf}<p class="btkern">${esc(D.ki && D.ki.gilt && D.ki.plan.satz ? D.ki.plan.satz : this._btKern(D))}</p><div class="btjg">${gr(j, an ? `Jetzt bis ${this._pnUhr(j.e)} Uhr` : `Jetzt wäre dran, bis ${this._pnUhr(j.e)} Uhr`)}${gr(n, n ? `Danach, ${this._btWann(n)}` : "")}</div>${this._btAutoBox(D)}${this._btZeit(P, D.auto)}
-      ${rows ? `<h4 class="btzh">Später</h4>${rows}` : ""}
+    const S = P.summe, rows = this._btAuf ? F.map((x) => this._btAbschnitt(x, P, adm, an)).join("") : "";
+    return `<section class="card btpl">${kopf}<p class="btkern">${esc(D.ki && D.ki.gilt && D.ki.plan.satz ? D.ki.plan.satz : this._btKern(D))}</p>${this._btAutoBox(D)}${this._btZeit(P, D.auto)}
+      <button class="lnk btauf" data-act="n2btauf" aria-expanded="${!!this._btAuf}">${this._btAuf ? "Liste schließen" : F.length > 1 ? `Alle ${F.length} Abschnitte als Liste` : "Als Liste"}</button>${rows}
       <div class="btvw btsu"><div><small>Vorteil gegen Automatik</small><b>${this._btGeld(P.spart)}</b><small>geschätzt</small></div><div><small>Aus Sonne</small><b>${num(S.sonne, 1)} kWh</b></div><div><small>Aus dem Netz</small><b>${num(S.netz, 1)} kWh</b></div><div><small>Ins Haus</small><b>${num(S.raus, 1)} kWh</b></div></div>
       <p class="btp mut">${P.gelernt ? "Gerechnet mit deinem üblichen Verbrauch" : "Dein Verbrauch wird noch gelernt, bis dahin zählen 400 W"}${P.sonne ? " und der Solar-Prognose" : ". Ohne Solar-Prognose aus Modul 16 rechnet sie ohne Sonne"}. Zu jeder Viertelstunde neu.${P.fest ? " Dein Strompreis ist den ganzen Tag gleich, deshalb gibt es kein Netzladen und kein Aufsparen." : ""}</p>
       ${D.plan_aus ? hin("Der Sparpilot greift bis Mitternacht nicht ein. Der Akku läuft so lange in der Automatik.", kn("n2btfrei", "Wieder erlauben")) : D.weg ? hin(`${this._btWeg(D.weg)} ausgelassen.`, kn("n2btfrei", "Wieder erlauben")) : ""}${ist && !D.an ? hin("Zum Steuern muss oben die Steuerung eingeschaltet sein.") : ""}</section>`;
@@ -161,7 +180,7 @@
   }
   _btAbschnitt(x, P, adm, an) {
     const X = this.constructor.BT_P;
-    return `<div class="raz btab ${x.art}"><i aria-hidden="true">${this._gx(X[x.art][0], 26) || ""}</i><span><b>${X[x.art][1]}</b><small>${this._btWann(x)}. ${this._btWarum(x, P)}</small></span>${an && adm && (x.art === "netz" || x.art === "halten") ? `<button class="lnk" data-act="n2btweg" data-k="${x.s}|${x.e}" ${this._btBusy ? "disabled" : ""}>Auslassen</button>` : `<em>${x.soc} %</em>`}</div>`;
+    return `<div class="raz btab ${x.art}"><i aria-hidden="true">${this._gx(X[x.art][0], 26) || ""}</i><span><b>${X[x.art][1]}</b><small>${this._btWann(x)}. ${this._btWarum(x, P)}</small></span>${(an && this._btWegK(x, adm)) || `<em>${x.soc} %</em>`}</div>`;
   }
 
   _btKwh(v) { return num(v, v > 0 && v < 0.995 ? 2 : 1); }
@@ -258,7 +277,8 @@
       b.addEventListener("change", (e) => {
         const d = e.target.dataset || {}, f = this._btB && this._btB.f; if (!f) return;
         if (d.btf) f[d.btf] = +e.target.value;
-        else if (d.btp) f.preis[d.btp] = +e.target.value;
+        else if (d.btp) { f.preis[d.btp] = +e.target.value; this._btNeu(); }
+        else if (d.btw !== undefined) { const v = e.target.value; f.preis.wirk_art = v === "auto" ? "auto" : "selbst"; if (v !== "auto") f.preis.wirk = +v; this._btNeu(); }
         else if (d.btr) f.reserve[d.btr] = +e.target.value;
         else if (d.btg !== undefined) f.groesse.kwh = Math.max(0, parseFloat(String(e.target.value).replace(",", ".")) || 0);
         else if (d.btkauf !== undefined) f.kauf = Math.max(0, Math.round(parseFloat(String(e.target.value).replace(/\./g, "").replace(",", ".")) || 0));
@@ -268,11 +288,11 @@
       });
       b.addEventListener("input", (e) => { if (e.target.dataset && e.target.dataset.btq !== undefined && this._btB && this._btB.wahl) { this._btB.wahl.q = e.target.value; const l = b.querySelector(".btql"); if (l) l.innerHTML = this._btTreffer(this._btB.wahl.q); } });
     }
-    let titel = "Batteriespeicher einstellen", html;
+    let titel = this._btFTitel(B.seite), html;
     if (B.wahl) {
       titel = `${this.constructor.BT_M[B.wahl.art][1]}: Was soll gestellt werden?`;
       html = `<input class="n2saq btqi" type="search" data-btq value="${esc(B.wahl.q)}" placeholder="Name oder Entität suchen …" aria-label="Name oder Entität suchen" autocomplete="off"><div class="btql">${this._btTreffer(B.wahl.q)}</div><div slot="fuss" class="n2pef"><div class="n2pekn"><button class="n2pek" data-act="n2btwz">Zurück</button></div></div>`;
-    } else if (B.seite === "ki") { titel = "KI für den Sparpiloten"; html = this._btKiForm(B); } else html = this._btForm(B);
+    } else if (B.seite === "ki") html = this._btKiForm(B); else html = this._btForm(B);
     b.titel = titel; if (b._html !== html) { b.innerHTML = html; b._html = html; } if (!b.offen) b.offen = true;
   }
   _btTreffer(q) {
@@ -289,30 +309,6 @@
     const fest = typeof x.v === "number", u = (st && st.attributes.unit_of_measurement) || "";
     return `${a === "netz" ? `<select ${k} aria-label="Art des Werts">${opt([["fest", "fester Wert"], ["w", "Ladeleistung"], ["-w", "Ladeleistung als Minus"]], fest ? "fest" : x.v)}</select>` : ""}${fest ? `<label class="btzz"><input type="number" step="any" inputmode="decimal" ${k} data-btz="1" value="${x.v}" aria-label="Wert"> ${esc(u)}</label>` : ""}`;
   }
-  _btForm(B) {
-    const f = B.f, D = this._btD, X = this.constructor.BT_M, m = MODS.find((x) => x.id === "bt"), an = this._stIsOn(m), eigen = f.treiber === "eigen";
-    const sel = (k, L, u) => `<select data-btf="${k}" aria-label="${k === "netz_w" ? "Ladeleistung" : "Ladeziel"}">${[...new Set([...L, f[k]])].sort((x, y) => x - y).map((v) => `<option value="${v}" ${f[k] === v ? "selected" : ""}>${num(v, 0)} ${u}</option>`).join("")}</select>`, pz = (k, L, u, l) => `<select data-btp="${k}" aria-label="${l}">${[...new Set([...L, f.preis[k]])].sort((x, y) => x - y).map((v) => `<option value="${v}" ${f.preis[k] === v ? "selected" : ""}>${num(v, 0)} ${u}</option>`).join("")}</select>`, info = (t, c = "") => `<div class="n2peh ${c}" ${c === "rot" ? 'role="alert"' : ""}><b aria-hidden="true">i</b><span>${t}</span></div>`;
-    const arten = !eigen ? "" : `<label class="btna">Name<input class="n2saq" data-btname value="${esc(f.eigen.name)}" maxlength="30" placeholder="zum Beispiel Huawei LUNA"></label><h4>Was stellt welche Betriebsart?</h4>${Object.entries(X).filter(([k]) => k !== "plan").map(([k, [s, t, u]]) => { const S = f.eigen.arten[k] || [];
-      return `<div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx(s, 28) || ""}</i><span><b>${t}${k === "auto" ? " (nötig)" : ""}</b><small>${k === "auto" ? "Dein Speicher regelt selbst auf den Zähler" : u}</small></span></div>${S.map((x, n) => `<div class="btsc"><span><b>${esc(this._wzName(x.e))}</b><small>${esc(x.e)}</small></span>${this._btWertFeld(k, n, x)}<button class="btx" data-act="n2btwx" data-k="${k}|${n}" aria-label="Schritt entfernen">✕</button></div>`).join("")}${S.length < 3 ? `<button class="lnk btplus" data-act="n2btwn" data-k="${k}">${S.length ? "Noch einen Schritt hinzufügen" : "Entität zuordnen"}</button>` : ""}</div>`; }).join("")}
-      ${info("Die Schritte laufen von oben nach unten. Stelle zuerst die Leistung, dann den Modus. Gibt es bei deinem Speicher nur Aktionen, lege in Home Assistant ein Skript an und wähle es hier.")}`;
-    const neu = D && (f.treiber !== D.cfg.treiber || (eigen && JSON.stringify(f.eigen) !== JSON.stringify(D.cfg.eigen)));
-    return `<div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("battery", 28) || ""}</i><span><b>Dein Speicher</b><small>${eigen ? "Du ordnest die Befehle selbst zu" : D && D.treiber.zendure ? "Zendure Manager gefunden" : "Kein Zendure Manager gefunden"}</small></span><span class="rasg pnst" role="group" aria-label="Speicher">${[["zendure", "Zendure"], ["eigen", "Anderer"]].map(([k, t]) => `<button class="${f.treiber === k ? "on" : ""}" aria-pressed="${f.treiber === k}" data-act="n2bttr" data-k="${k}">${t}</button>`).join("")}</span></div></div>${arten}
-      ${eigen ? "<h4>Verhalten</h4>" : ""}<div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("car", 28) || ""}</i><span><b>Akku nicht ins Auto entladen</b><small>${D && D.wallbox ? "Hält den Ladestand, solange die Wallbox lädt" : "Wirkt, sobald in Modul 8 eine Wallbox eingerichtet ist"}</small></span><button class="sw ${f.auto_sperre ? "on" : ""}" data-act="n2btsp" aria-pressed="${!!f.auto_sperre}" aria-label="Akku nicht ins Auto entladen"></button></div>${f.auto_sperre ? `<div class="kz btk2"><span><b>Netzladen, während das Auto lädt</b><small>Aus: Das Netzladen weicht dem Auto aus. An: Beides zugleich, das Netz liefert dann beide Leistungen</small></span><button class="sw ${f.auto_netz ? "on" : ""}" data-act="n2btan" aria-pressed="${!!f.auto_netz}" aria-label="Netzladen, während das Auto lädt"></button></div>` : ""}${eigen && f.auto_sperre && !(f.eigen.arten.halten || []).length ? `<p>Dafür braucht „Halten“ eine Zuordnung.</p>` : ""}</div>
-      <div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("grid", 28) || ""}</i><span><b>Netzladen</b><small>startet, wenn du es antippst oder wenn der Sparpilot es für lohnend hält</small></span></div><p>Laden mit ${sel("netz_w", eigen ? [500, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000] : [200, 400, 600, 800, 1000, 1200], "W")} bis ${sel("netz_ziel", [50, 60, 70, 80, 90, 100], "%")}. Spätestens nach acht Stunden ist Schluss.</p></div>
-      <div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("price", 28) || ""}</i><span><b>Sparpilot</b><small>nutzt Leistung und Ziel von oben</small></span></div><p>Aus dem Netz laden ab ${pz("vorteil", [2, 3, 5, 8, 10, 15], "ct", "Mindestvorteil")} Vorteil je kWh. Vom geladenen Strom kommen ${pz("wirk", [70, 75, 80, 85, 90], "%", "Wirkungsgrad")} wieder heraus.${eigen ? ` Dein Speicher gibt höchstens ${pz("raus_w", [800, 2000, 3000, 5000, 8000, 10000], "W", "Abgabeleistung")} ab.` : ""}</p></div>
-      ${this._btFormG(f, D)}${this._btFormM(f, D)}
-      <div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("battery", 28) || ""}</i><span><b>Modul eingeschaltet</b><small>Ausschalten stellt den Speicher zurück auf seine Automatik</small></span><button class="sw ${an ? "on" : ""}" data-act="n2btmod" aria-pressed="${!!an}" aria-label="Modul 13 ein- oder ausschalten"></button></div></div>
-      <h4>Werte aus dem Haus</h4>${this._n2MsRows("bt")}
-      ${eigen ? "" : info("Unter- und Obergrenze des Ladestands und die Sicherungsgruppe stellst du am Gerät in der Zendure-Integration ein. Modul 13 ändert sie nicht.")}${neu && D.cfg.steuern ? info("Beim Speichern geht die Steuerung aus. Prüfe die Einrichtung und schalte sie danach wieder ein.", "warn") : ""}${B.fehler ? info(esc(B.fehler), "rot") : ""}
-      <div slot="fuss" class="n2pef"><div class="n2pekn"><button class="n2pek" data-act="n2btzu">Abbrechen</button><button class="n2pek h" data-act="n2btsave" ${this._btBusy ? "disabled" : ""}>Speichern</button></div></div>`;
-  }
-  _btFormM(f, D) {
-    const M = f.melden, S = ((this._hass.services || {}).notify) || {}, L = [...new Set([...Object.keys(S).filter((n) => !["send_message", "reload", "persistent_notification", "notify"].includes(n)).sort().map((n) => `notify.${n}`), ...M.to])], nm = (n) => esc(n.replace(/^notify\.(mobile_app_)?/, "").replace(/_/g, " ")), wen = (D && D.an_wen) || [];
-    const z = (k, t, u) => `<div class="kz btk2"><span><b>${t}</b><small>${u}</small></span><button class="sw ${M[k] ? "on" : ""}" data-act="n2btml" data-k="${k}" aria-pressed="${!!M[k]}" aria-label="${t}"></button></div>`;
-    return `<div class="pnfr"><div class="kz"><i aria-hidden="true">${this._gx("bell", 28) || ic("bell", 24)}</i><span><b>Meldungen aufs Handy</b><small>${M.to.length ? `an ${M.to.map(nm).join(", ")}` : wen.length ? `an ${wen.map(nm).join(", ")}, wie im Hausplan oder in Modul 8` : "noch kein Handy gewählt"}</small></span></div>
-      ${z("an", "Störungen", "Steuerung pausiert, Speicher folgt nicht, Netzladen abgebrochen")}${z("fertig", "Netzladen beendet", "mit erreichtem Ladestand")}
-      ${L.length ? `<div class="btmw" role="group" aria-label="Empfänger">${L.map((n) => `<button class="${M.to.includes(n) ? "on" : ""}" aria-pressed="${M.to.includes(n)}" data-act="n2btmt" data-k="${esc(n)}">${nm(n)}</button>`).join("")}</div>` : `<p>In Home Assistant ist kein Meldedienst eingerichtet.</p>`}</div>`;
-  }
   _btZu() { const b = this.shadowRoot.querySelector("sw-blatt.n2btb"); this._btB = null; if (b) b.offen = false; }
   _btTun(act, daten = {}, dann) {
     if (this._btBusy) return Promise.resolve();
@@ -320,11 +316,17 @@
     return this._hass.callWS({ type: "fenster_heizung/batterie_act", act, daten }).then((r) => { if (r && r.cfg) this._btD = r; this._btBusy = false; if (dann) dann(); })
       .catch((e) => { const t = (e && e.message) || "Das hat nicht geklappt."; this._btBusy = false; if (this._btB) { this._btB.fehler = t; this._btNeu(); } else this._btFehler = t; }).finally(() => this._render());
   }
+  _btSichern() {
+    const f = this._btB.f, d = {}; ["auto_sperre", "auto_netz", "melden", "netz_w", "netz_ziel", "treiber", "eigen", "preis", "wissen", "reserve", "groesse", "kauf"].forEach((k) => { d[k] = f[k]; });
+    if (this._btD.ki && this._btD.ki.max) d.ki = f.ki;
+    this._btTun("einstellen", d, () => { this._btZu(); this._n2SaMeldung("Gespeichert"); });
+  }
   _n2BtAct(a, k) {
     const D = this._btD;
     if (a === "n2btzu") { this._btZu(); return true; }
     if (a === "n2btstd") { this._btStd = this._btStd === +k ? null : +k; this._render(); return true; }
     if (a.startsWith("n2bts_")) return this._btSAct(a.slice(6), k);
+    if (a === "n2btt") { this._btTab = k; this._render(); return true; }
     if (a === "n2btauf") { this._btAuf = !this._btAuf; this._render(); return true; }
     if (!this._admin() || !D) return true;
     if (a === "n2btmod") { this._btZu(); this._mdAct("mdtog", { dataset: { k: "bt" }, closest: () => null }); return true; }
@@ -344,13 +346,15 @@
       (A[m] = A[m] || []).push({ e: k, v }); this._btB.wahl = null; this._btNeu();
     }
     else if (a.startsWith("n2btk_")) this._btKiAct(a.slice(6), k, D);
-    else if (a === "n2btwi") this._btTun("einstellen", k === "reserve" ? { reserve: { ...D.cfg.reserve, an: !D.cfg.reserve.an } } : { wissen: { ...D.cfg.wissen, [k]: !D.cfg.wissen[k] } });
+    else if (a === "n2btze") { this._btB = { seite: k, f: JSON.parse(JSON.stringify(D.cfg)) }; this._btNeu(); }
+    else if (a === "n2btse" && this._btB) { const B = this._btB; B.seite = k; if (k === "ki" && !B.tab) B.tab = B.f.ki.weg === "abo" ? "abo" : "claude"; this._btNeu(); }
+    else if (a === "n2btwi" && this._btB) { const W = this._btB.f.wissen; W[k] = !W[k]; this._btNeu(); }
     else if (a === "n2btgr" && this._btB) { const g = this._btB.f.groesse; g.art = k; if (k === "selbst" && !g.kwh) g.kwh = (D.lage && (D.lage.cap || D.lage.cap_nenn)) || 2; this._btNeu(); }
     else if (a === "n2btre" && this._btB) { this._btB.f.reserve.an = !this._btB.f.reserve.an; this._btNeu(); }
     else if (a === "n2btan" && this._btB) { this._btB.f.auto_netz = !this._btB.f.auto_netz; this._btNeu(); }
     else if (a === "n2btml" && this._btB) { const M = this._btB.f.melden; M[k] = !M[k]; this._btNeu(); }
     else if (a === "n2btmt" && this._btB) { const M = this._btB.f.melden; M.to = M.to.includes(k) ? M.to.filter((x) => x !== k) : [...M.to, k].slice(0, 6); this._btNeu(); }
     else if (a === "n2btsp" && this._btB) { this._btB.f.auto_sperre = !this._btB.f.auto_sperre; this._btNeu(); }
-    else if (a === "n2btsave" && this._btB) { const f = this._btB.f; this._btTun("einstellen", { auto_sperre: f.auto_sperre, auto_netz: f.auto_netz, melden: f.melden, netz_w: f.netz_w, netz_ziel: f.netz_ziel, treiber: f.treiber, eigen: f.eigen, preis: f.preis, reserve: f.reserve, groesse: f.groesse, kauf: f.kauf }, () => { this._btZu(); this._n2SaMeldung("Gespeichert"); }); }
+    else if (a === "n2btsave" && this._btB) this._btSichern();
     return true;
   }

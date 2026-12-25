@@ -2,6 +2,25 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n21] - 2026-12-26
+
+Einundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 13 ist neu geordnet und misst, wie viel Strom beim Speichern verloren geht (v0.9.2).
+
+### Neu
+- **Modul 13 · Vier Reiter:** Jetzt, Plan, Sparbuch und KI statt einer langen Seite. „Jetzt“ zeigt, was der Akku gerade tut, was als Nächstes kommt und was heute gespart wurde
+- **Modul 13 · Verlust beim Speichern:** Wird aus den Werten deines Speichers gemessen, beim Zendure getrennt für Laden, Akku und Entladen. Danach rechnet der Sparpilot mit dem echten Wert. Von Hand einstellen geht weiterhin
+- **Modul 13 · So rechnet er damit:** Ein Beispiel mit deinen Strompreisen zeigt, ab welchem Preis sich Netzladen lohnt
+
+### Geändert
+- **Modul 13 · Einstellungen:** Eine kurze Übersicht nach Themen, jede Zeile nennt den Stand. Die Schalter aus „Was soll er berücksichtigen?“ stehen jetzt auch dort
+- **Modul 13 · Einrichtung:** Die Karte erscheint nur noch, wenn etwas fehlt. Sonst steht die Prüfung in den Einstellungen unter „Verbindung“
+- **Modul 13 · Plan:** Die Liste aller Abschnitte öffnet sich beim Antippen
+
+### Hinweise
+- Die Messung braucht etwa fünf volle Ladungen. Bis dahin gilt der eingestellte Wert, ab Werk 20 % Verlust. Hattest du ihn selbst geändert, bleibt deine Einstellung, bis du „Automatisch“ wählst
+- Der Tablet-Modus bleibt, wie er ist
+- Nur mit Sponsor Max. Update von 2027.1.1n20 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n20] - 2026-12-25
 
 Zwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Aus der Spar-Automatik wird der Sparpilot. Er rechnet mit Wetter und Strompreisen alle 15 Minuten, führt ein Sparbuch und lässt auf Wunsch eine KI planen (v0.9.1).

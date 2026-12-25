@@ -253,7 +253,7 @@ Eine neue Funktion hebt die Modulversion um 0.1 und setzt den Build auf 1. Eine 
 | 10 | Garten & Bewässerung | In Entwicklung 0.1 | Konzept mit Gartenplan |
 | 11 | **Rauch- & Sicherheitsmelder** | Stabil 1.0 | Haus-Szene, Alarm mit Stufen und „Verstanden“, Melder-Karten, Batterie-Prognose, Melder je Raum, Notfall-Blatt mit Fluchtweg, Wartung mit Jahresband, Abfahrt-Prüfung, Quellen-Wächter, Wochen-Selbsttest |
 | 12 | Pool & Sauna | In Entwicklung 0.1 | Konzept, Reiter „Jetzt“ |
-| 13 | Batteriespeicher | Beta 0.9.1 (neue Oberfläche) | Zendure oder anderer Speicher: Sparpilot nach Strompreis, Sonne und Wetter, Sparbuch, auf Wunsch Planung durch eine KI |
+| 13 | Batteriespeicher | Beta 0.9.2 (neue Oberfläche) | Zendure oder anderer Speicher: Sparpilot nach Strompreis, Sonne und Wetter, Sparbuch, auf Wunsch Planung durch eine KI |
 | 14 | **Dynamischer Stromtarif** | Stabil 1.0 | Tibber direkt oder Preis-Sensor, Viertelstunden heute und morgen, Preisband mit Woche, bestes Fenster je Gerät, Preisalarm, „Lohnt sich dein Tarif?“ |
 | 15 | Wartung & Erinnerungen | In Entwicklung 0.2 | Echte Termine (Schornsteinfeger, Filter, Wartung), auf Wunsch mit den Daten aus Modul 11 |
 | 16 | **Solar-Prognose** | Stabil 1.0 | Sonnenbogen, Prognose gegen Ertrag je Stunde, korrigierte Prognose, Eigene Prognose mit Open-Meteo, Anlagen einzeln, Sensoren für Automationen |

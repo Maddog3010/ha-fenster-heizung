@@ -13,6 +13,11 @@
       .finally(() => { S.busy = ""; if (this._mdActive() === "bt" || (this._tm2Shows && this._tm2Shows("bt"))) this._render(); });
     return S;
   }
+  /* Der laufende Monat, egal was im Sparbuch gerade aufgeschlagen ist */
+  _btSMonat() {
+    const S = this._btS || (this._btSLade(), this._btS), z = S.zeit, k = S.k.monat; S.zeit = "monat"; delete S.k.monat;
+    const d = this._btSLade().jetzt.d; S.zeit = z; if (k) S.k.monat = k; return d;
+  }
   _btSNenn(zeit, k, lang) {
     const d = new Date(`${k}${{ tag: "", monat: "-01", jahr: "-01-01" }[zeit]}T12:00:00`);
     return zeit === "jahr" ? k : d.toLocaleDateString("de-DE", zeit === "monat" ? { month: "long", year: "numeric" } : lang ? { weekday: "long", day: "numeric", month: "long" } : { weekday: "short", day: "numeric", month: "long" }).replace(".,", ",");

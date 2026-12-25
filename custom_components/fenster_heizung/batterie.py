@@ -328,7 +328,7 @@ class BatterieManager:
         ein = {
             "jetzt": jetzt, "preise": preise, "d": raster, "pv": pv, "last": last, "uhr": lambda t: t,
             "soc": max(0.0, min(100.0, soc)), "cap": cap, "min": max(d["min"] if d["min"] is not None else 10, self.reserve()), "ziel": self.cfg["netz_ziel"],
-            "lade": self.cfg["netz_w"] / 1000, "raus": d["raus"] or 0.8, "wirk": c["wirk"] / 100, "vorteil": c["vorteil"], "pvf": lambda s: faktor[s >= d0.timestamp() + 86400], "neg": w9["negativ"], "schonen": w9["schonen"],
+            "lade": self.cfg["netz_w"] / 1000, "raus": d["raus"] or 0.8, "wirk": self.wirk() / 100, "vorteil": c["vorteil"], "pvf": lambda s: faktor[s >= d0.timestamp() + 86400], "neg": w9["negativ"], "schonen": w9["schonen"],
             "ladepv": max(1.2, self.cfg["netz_w"] / 1000), "pvhalt": "pv" in kann, "weg": self.weg,
             "auto": (self.auto or {}).get("fenster") or [], "autohalt": self.cfg["auto_sperre"] and "halten" in kann, "autonetz": self.cfg["auto_netz"]}
         rest = {"t": jetzt, "fest": fest, "sonne": bool(pv), "gelernt": len(alle) >= 20}
@@ -344,6 +344,11 @@ class BatterieManager:
         if g["art"] == "selbst":
             return float(g["kwh"])
         return (self.wissen.groesse() if self.cfg["wissen"]["messen"] else None) or self.tr.daten()["cap"]
+
+    def wirk(self) -> int:
+        """Wie viel Prozent des geladenen Stroms wieder herauskommen: gemessen, sobald es feststeht, sonst wie eingestellt."""
+        c = self.cfg["preis"]
+        return (self.wissen.verluste.stand(self.cap())["wirk"] if c["wirk_art"] == "auto" else None) or c["wirk"]
 
     def _stuermisch(self) -> bool:
         k = self._mgr("kern")
@@ -392,7 +397,7 @@ class BatterieManager:
                          "last": round(sum({int(s // 3600): last[s] for s in S}.values()), 1) if len({int(s // 3600) for s in S}) >= 20 else None})
         mn = max(d["min"] if d["min"] is not None else 10, self.reserve())
         self._lage_tage = {"tage": tage, "temp_tage": lern[2], "temp_noetig": W.MIN_TEMP, "cap": round(cap, 2), "cap_nenn": d["cap"], "gemessen": self.wissen.groesse(), "messungen": len(self.wissen.mess), "min": round(mn), "nutzbar": round(cap * (100 - mn) / 100, 2),
-                           "reserve": self.reserve(), "sturm": bool(self.cfg["reserve"]["an"]) and self._stuermisch()}
+                           "wirk": self.wirk(), "verlust": self.wissen.verluste.stand(cap), "reserve": self.reserve(), "sturm": bool(self.cfg["reserve"]["an"]) and self._stuermisch()}
         return faktor
 
     # ---- für die KI
@@ -551,9 +556,10 @@ class BatterieManager:
         mn = max(d["min"] if d["min"] is not None else 10, self.reserve())
         self.buch.zaehlen(now, tag, v, w, {
             "ct": ct["strom"], "verg": ct["einspeisung"], "bezug": bezug, "haus": (raus or 0.0) - (rein or 0.0) if raus is not None or rein is not None else (entladen or 0.0) - (laden or 0.0), "direkt": sm("sonne") or 0.0,
-            "soc": lage["soc"], "cap": cap, "emin": (cap or 0) * mn / 100, "eziel": (cap or 0) * c["netz_ziel"] / 100, "raus": d["raus"] or 0.8, "lade": c["netz_w"] / 1000, "ladepv": max(1.2, c["netz_w"] / 1000), "wirk": c["preis"]["wirk"] / 100,
+            "soc": lage["soc"], "cap": cap, "emin": (cap or 0) * mn / 100, "eziel": (cap or 0) * c["netz_ziel"] / 100, "raus": d["raus"] or 0.8, "lade": c["netz_w"] / 1000, "ladepv": max(1.2, c["netz_w"] / 1000), "wirk": self.wirk() / 100,
             "gesperrt": self._grund == "auto_laedt", "modus": modus, "eingriff": "netz" if self.netz and self.netz.get("plan") else "halten" if self._grund == "preis" and not self.netz else "", "ohne_ki": jetzt if modus == "ki" else None})
         self.wissen.messen(now, lage["soc"], laden, entladen, d["cap"])
+        self.wissen.verluste.zaehlen(now, lage["soc"], laden, entladen, rein, raus, sm("sonne"), cap)
         if v != self._viertel:
             self._viertel = v
             k = self._mgr("kern")

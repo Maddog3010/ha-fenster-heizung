@@ -68,3 +68,65 @@ def test_groesse_messen():
 
 def test_sturm():
     assert W.sturm([{"art": "wind", "name": "Sturmböen", "stufe": 2}]) and not W.sturm([{"art": "wind", "stufe": 1}, {"art": "frost", "stufe": 3}]) and not W.sturm(None)
+
+
+def _runden(v, n, cap=5.76, lad=.93, akku=.95, ent=.92, ger=True, luecke=False, von=20.0, bis=80.0, t=1e9, sonne=0.0):
+    """n-mal von `von` auf `bis` Prozent laden und wieder entladen. Der Akku nimmt mehr auf, als er abgibt."""
+    soc, dt = von, 60
+    for _ in range(n):
+        for richtung in (1, -1):
+            while (soc < bis) if richtung > 0 else (soc > von):
+                t += dt
+                if richtung > 0:
+                    pack = 800 * lad if ger else 800 * lad * akku
+                    werte = (800 * lad if ger else 800, 0, 800 - sonne if ger else None, 0 if ger else None, sonne if ger else None)
+                    soc += (pack * akku if ger else pack) * dt / 3_600_000 / cap * 100
+                else:
+                    werte = (0, 600 if ger else 600 * ent, 0 if ger else None, 600 * ent if ger else None, 0 if ger else None)
+                    soc -= 600 * dt / 3_600_000 / cap * 100
+                if luecke and int(t / dt) % 97 == 0:
+                    t += 600
+                v.zaehlen(t, soc, *werte, cap)
+    return t
+
+
+def test_verlust_messen():
+    v = W.Verluste()
+    assert v.stand(5.76) == {"wirk": None, "laden": None, "akku": None, "entladen": None, "kwh": 0, "noetig": 28.8}
+    _runden(v, 6)
+    s = v.stand(5.76)
+    assert s["wirk"] is None and 18 < s["kwh"] < 24
+    _runden(v, 4, t=2e9)
+    s = v.stand(5.76)
+    assert abs(s["wirk"] - .93 * .95 * .92 * 100) <= 1 and (s["laden"], s["akku"], s["entladen"]) == (93, 95, 92)
+    u = W.Verluste()
+    u.laden(v.daten())
+    assert u.stand(5.76) == s
+    u.laden({"teile": [{"ein": "x"}, 5], "jetzt": None})
+    assert u.teile == []
+
+
+def test_verlust_mit_luecken_sonne_und_anderem_ladestand():
+    v = W.Verluste()
+    _runden(v, 12, luecke=True, sonne=300)
+    assert abs(v.stand(5.76)["wirk"] - 81) <= 1
+    v = W.Verluste()       # am Ende steht der Akku voll statt leer
+    t = _runden(v, 11)
+    soc = 20.0
+    while soc < 100:
+        t += 60
+        soc += 800 * .93 * .95 * 60 / 3_600_000 / 5.76 * 100
+        v.zaehlen(t, soc, 800 * .93, 0, 800, 0, 0, 5.76)
+    assert abs(v.stand(5.76)["wirk"] - 81) <= 1
+
+
+def test_verlust_anderer_speicher_und_unsinn():
+    v = W.Verluste()       # meldet nur Laden und Entladen
+    _runden(v, 12, ger=False)
+    s = v.stand(5.76)
+    assert abs(s["wirk"] - .93 * .95 * .92 * 100) <= 2 and s["laden"] is None
+    v = W.Verluste()       # gibt angeblich mehr ab, als er aufnimmt
+    _runden(v, 14, akku=1.2)
+    assert v.stand(5.76)["wirk"] is None and v.stand(5.76)["unklar"] is True
+    v.zaehlen(1, None, 5, 5, 5, 5, 5, 5)
+    v.zaehlen(2, 50, None, 5, 5, 5, 5, None)

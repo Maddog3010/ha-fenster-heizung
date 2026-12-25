@@ -4,6 +4,7 @@ Je Tag wird festgehalten, wie warm und wie trüb es war. Daraus entstehen zwei W
 - wie viel die Solaranlage bei klarem, wechselhaftem und trübem Himmel gegenüber der Prognose wirklich liefert
 - wie viel mehr Strom das Haus je Grad Kälte braucht
 Die Größe des Speichers wird beim Entladen gemessen: gelieferte Energie geteilt durch den Abfall des Ladestands.
+Der Verlust ergibt sich aus dem, was hinein- und wieder herausging, bei gleichem Ladestand (`Verluste`).
 """
 from __future__ import annotations
 
@@ -16,6 +17,8 @@ PV_SICHER = 0.8          # ohne Erfahrung: die Prognose verspricht oft etwas zu 
 MIN_KLASSE, MIN_ALLE, MIN_TEMP = 4, 5, 14
 HEIZGRENZE = 15.0
 MAX_TAGE = 120
+TEILE_MIN = 5         # so viele Akkufüllungen, bis der Verlust feststeht
+TEILE_MAX = 20        # ältere fallen heraus, so folgt der Wert dem Alter des Akkus und der Jahreszeit
 MESS_SOC, MESS_MIN, MESS_MAX = 30.0, 3, 20
 STURM = ("sturm", "orkan", "gewitter", "wind", "unwetter")
 
@@ -71,12 +74,77 @@ def sturm(warnungen: list[dict[str, Any]] | None) -> bool:
     return any(int(w.get("stufe") or 0) >= 2 and any(k in f"{w.get('art')} {w.get('name')}".lower() for k in STURM) for w in warnungen or [])
 
 
+class Verluste:
+    """Was beim Speichern verloren geht: beim Laden, im Akku und beim Entladen.
+
+    Je Abschnitt (eine Akkufüllung) stehen die Summen in kWh: ein = am Gerät hinein, an = im Akku angekommen, ab = aus dem Akku und den Modulen, raus = am Gerät hinaus,
+    voll und leer = alles, was der Akku aufnahm und abgab, soc = Änderung des Ladestands in kWh. Speicher, die nur Laden und Entladen melden, haben nur die letzten drei.
+    Lücken zählen nicht, auch nicht die Änderung des Ladestands darin."""
+
+    FELDER = ("ein", "an", "ab", "raus", "voll", "leer", "soc")
+
+    def __init__(self) -> None:
+        self.teile: list[dict[str, float]] = []
+        self._j = dict.fromkeys(self.FELDER, 0.0)
+        self._soc: float | None = None
+        self._ts = 0.0
+
+    def laden(self, d: Any) -> None:
+        d = d if isinstance(d, dict) else {}
+        ok = lambda x: isinstance(x, dict) and all(isinstance(x.get(f), (int, float)) for f in self.FELDER)  # noqa: E731
+        self.teile = [{f: float(x[f]) for f in self.FELDER} for x in d.get("teile") or [] if ok(x)][-TEILE_MAX:]
+        if ok(d.get("jetzt")):
+            self._j = {f: float(d["jetzt"][f]) for f in self.FELDER}
+
+    def daten(self) -> dict[str, Any]:
+        r = lambda x: {f: round(v, 4) for f, v in x.items()}  # noqa: E731
+        return {"teile": [r(x) for x in self.teile], "jetzt": r(self._j)}
+
+    def zaehlen(self, jetzt: float, soc: float | None, laden: float | None, entladen: float | None, rein: float | None, raus: float | None, sonne: float | None, cap: float | None) -> None:
+        """Eine Messung, Leistungen in W."""
+        dt, self._ts, vor, self._soc = jetzt - self._ts, jetzt, self._soc, soc
+        if soc is None or vor is None or laden is None or entladen is None or not cap or not 0 < dt <= 120:
+            return
+        f, j = dt / 3_600_000, self._j
+        j["voll"] += max(0.0, laden) * f
+        j["leer"] += max(0.0, entladen) * f
+        j["soc"] += (soc - vor) / 100 * cap
+        if rein is not None and raus is not None:
+            hinein, hinaus = rein + (sonne or 0.0) - raus, raus - rein
+            if laden > 20 and entladen <= 5 and hinein > 20:
+                j["ein"] += hinein * f
+                j["an"] += laden * f
+            elif entladen > 20 and laden <= 5 and hinaus > 20:
+                j["ab"] += (entladen + (sonne or 0.0)) * f
+                j["raus"] += hinaus * f
+        if j["voll"] >= cap:
+            self.teile = [*self.teile, j][-TEILE_MAX:]
+            self._j = dict.fromkeys(self.FELDER, 0.0)
+
+    def stand(self, cap: float | None) -> dict[str, Any]:
+        """{"wirk": Prozent oder None, "laden", "akku", "entladen": Prozent oder None, "kwh": bisher geladen, "noetig": kWh}"""
+        s = {f: sum(x[f] for x in [*self.teile, self._j]) for f in self.FELDER}
+        out: dict[str, Any] = {"wirk": None, "laden": None, "akku": None, "entladen": None, "kwh": round(s["voll"], 1), "noetig": round((cap or 0) * TEILE_MIN, 1)}
+        netto = s["voll"] - s["soc"]
+        if not cap or len(self.teile) < TEILE_MIN or netto <= 0:
+            return out
+        lad = s["an"] / s["ein"] if s["ein"] >= cap else 1.0       # ohne eigene Werte am Gerät steckt der Verlust schon in Laden und Entladen
+        ent = s["raus"] / s["ab"] if s["ab"] >= cap else 1.0
+        akku = s["leer"] / netto
+        ges = lad * akku * ent
+        if not 0.5 <= ges <= 0.99:                                  # das kann nicht stimmen: lieber der eingestellte Wert
+            return {**out, "unklar": True}
+        p = lambda x: round(min(1.0, x) * 100)  # noqa: E731
+        return {**out, "wirk": p(ges), **({"laden": p(lad), "akku": p(akku), "entladen": p(ent)} if s["ein"] >= cap and s["ab"] >= cap else {})}
+
+
 class Wissen:
     """Tageswerte und Messungen des Speichers."""
 
     def __init__(self) -> None:
         self.tage: dict[str, dict[str, Any]] = {}     # {"temp", "himmel", "kwh"}
         self.mess: list[float] = []                   # gemessene Größe in kWh
+        self.verluste = Verluste()
         self._t: dict[str, Any] = {}                  # laufender Tag
         self._lauf: tuple[float, float] | None = None  # (Ladestand am Anfang, gelieferte kWh)
         self._soc = 0.0
@@ -88,10 +156,11 @@ class Wissen:
             if isinstance(v, dict) and len(str(k)) == 10:
                 self.tage[k] = {x: v[x] for x in ("temp", "himmel", "kwh") if isinstance(v.get(x), (int, float))}
         self.mess = [float(x) for x in d.get("mess") or [] if isinstance(x, (int, float)) and x > 0][-MESS_MAX:]
+        self.verluste.laden(d.get("verlust"))
         self._t = d["lauf"] if isinstance(d.get("lauf"), dict) and {"tag", "t", "n", "w", "m"} <= set(d["lauf"]) else {}
 
     def daten(self) -> dict[str, Any]:
-        return {"tage": self.tage, "mess": [round(x, 3) for x in self.mess], "lauf": self._t}
+        return {"tage": self.tage, "mess": [round(x, 3) for x in self.mess], "lauf": self._t, "verlust": self.verluste.daten()}
 
     def wetter(self, tag: str, stunde: int, temp: float | None, bedingung: str | None, verbrauch: Any) -> None:
         """Etwa einmal je Viertelstunde. verbrauch(Tag) → kWh ohne Auto, erst wenn der Tag vorbei ist."""
