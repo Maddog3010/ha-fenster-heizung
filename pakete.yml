@@ -3087,9 +3087,9 @@ pakete:
     art: korrektur
     modul: alle
     kanal: next2
-    versionen: [2027.1.1n11, 2027.1.1n17]
+    versionen: [2027.1.1n11, 2027.1.1n17, 2027.1.1n19]
     commits:
-      next2: ["b5e55633", "27df4a3f"]
+      next2: ["b5e55633", "27df4a3f", "8cb401f0"]
     braucht: []
     ruhend: []
     risiko: gering
@@ -3151,9 +3151,9 @@ pakete:
     art: funktion
     modul: 6
     kanal: next2
-    versionen: [2027.1.1n16, 2027.1.1n18]
+    versionen: [2027.1.1n16, 2027.1.1n18, 2027.1.1n19]
     commits:
-      next2: ["28023eb0", "1e3c6a72"]
+      next2: ["28023eb0", "1e3c6a72", "7a953e5c"]
     braucht: []
     ruhend: []
     risiko: mittel
