@@ -3135,9 +3135,9 @@ pakete:
     art: funktion
     modul: 13
     kanal: next2
-    versionen: [2027.1.1n13]
+    versionen: [2027.1.1n13, 2027.1.1n14]
     commits:
-      next2: ["79e3dd00", "ee263fda", "45613ca0"]
+      next2: ["79e3dd00", "ee263fda", "45613ca0", "6ae52745"]
     braucht: []
     ruhend: []
     risiko: mittel
