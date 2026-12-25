@@ -35,6 +35,7 @@ Das Ergebnis ist byte-gleich zur bisherigen Einzeldatei (Zwischenschritt, ohne T
 | 02f-tablet-bilder-auto | Tablet-Bilder für Modul 8 (nur next, 2026.12.3n24): Scheiben und Szenen der Lademodi (TM2EV), Hilfen in 12d8. |
 | 02g-tablet-bilder-wetter-abrechnung | Tablet-Bilder für Modul 9 und 20 (nur next, 2026.12.3n25): Scheiben (TM2WA.disc), Warnkacheln (tile) und Spartenszenen (scn), Hilfen in 12da. |
 | 02h-tablet-bilder-lounge | Runde Bilder für die Sponsor-Lounge im Tablet-Modus (nur next, 2026.12.3n26), ergänzt TM2WA aus 02g. |
+| 02i-tablet-bilder-speicher | Tablet-Bilder für Modul 13 (nur next2, 2027.1.1n13): Scheiben und Szenen der Betriebsarten, ergänzt TM2EV aus 02f. |
 | 12fa-tablet-lounge | Sponsor-Lounge als Tablet-Modul (nur next, 2026.12.3n26): Kopfband, Reiterleiste, Seiten der Lounge mit runden Bildern. |
 | 03k2-stile-tablet-kacheln, 12d2b-tablet-kacheln | Tablet-Startseite Farb-Kacheln (nur next, 2026.12.3n19): Modulfarbe, Szene, Wert und Mini-Grafik je Kachel, Räume nach Temperatur (`_tm2TC`), Hinweise mit Restzeit; nur Tablet-Modus und neue Optik |
 | 05l-szenen-stile | Sponsor-Extra W7: Haus-Stile und Himmel-Themen für die Szenen in Modul 1 und 3 |

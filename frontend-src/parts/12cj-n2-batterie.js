@@ -2,7 +2,7 @@
      v0.5: Modul 13 steuert den Speicher (batterie.py), v0.6: über Treiber – Zendure oder ein selbst zugeordneter Speicher (batterie_treiber.py), v0.7: Plan nach Strompreis (batterie_plan.py) und Verlauf mit Ersparnis
      (batterie_verlauf.py). Kopf mit Lage-Satz und Bilanz, Hauptbild: Betriebsart
      und Speicher jetzt, Seitenspalte: Einrichtung mit Prüfung, „Heute entschieden“, „Verbunden mit“. Der Stand kommt über das Abo
-     „batterie“, der Verlauf über batterie_get. Im Tablet-Modus zeichnet _tm2Bt dieselben Bausteine ohne Scrollen. */
+     „batterie“, der Verlauf über batterie_get. Im Tablet-Modus zeichnet _tm2Bt mit den Bausteinen der Tablet-Module, Bilder in 02i. */
   static BT_M = { auto: ["sun", "Automatik", "Lädt bei Überschuss, entlädt nach Verbrauch"], pv: ["battery", "PV laden", "Lädt nur, entlädt nicht"], haus: ["house", "Haus aus Batterie", "Entlädt nur, lädt nicht aus Überschuss"], halten: ["shield", "Halten", "Kein Laden, kein Entladen am Hausnetz"], netz: ["grid", "Netzladen", "Lädt aus dem Netz bis zum Ziel"] };
   _btAbo() {
     const D = globalThis.swNext2 && globalThis.swNext2.daten; if (!D || this._btAb || !this._hass) return;
@@ -70,14 +70,14 @@
     return `<div class="btbi" role="img" aria-label="Strompreis und Ladestand für ${n} Stunden, Preis von ${num(Math.min(...cts), 0)} bis ${num(Math.max(...cts), 0)} Cent"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${bal}<path d="${l("ohne")}" class="o" vector-effect="non-scaling-stroke"/><path d="${l("soc")}" class="s" vector-effect="non-scaling-stroke"/></svg><div class="btla">${lab}</div></div>
       <div class="btle"><span class="netz">lädt aus dem Netz</span><span class="halten">hält</span><span class="a">Strompreis</span><span class="s">Ladestand</span><span class="o">ohne Plan</span></div>`;
   }
-  _btPlan(D, adm, max = 99) {
+  _btPlan(D, adm) {
     const st = D.cfg.preis.stufe, P = D.plan, seg = `<span class="rasg pnst" role="group" aria-label="Plan nach Strompreis">${[["aus", "aus"], ["zeigen", "zeigen"], ["steuern", "steuern"]].map(([k, t]) => `<button class="${st === k ? "on" : ""}" aria-pressed="${st === k}" data-act="n2btpr" data-k="${k}" ${adm && !this._btBusy ? "" : "disabled"}>${t}</button>`).join("")}</span>`;
     const hin = (t, k = "") => `<div class="n2peh" role="note"><b aria-hidden="true">i</b><span>${t}${k}</span></div>`;
     let h = "";
     if (st === "aus") h = `<p class="btp">Lädt den Akku in billigen Stunden aus dem Netz und spart ihn für teure auf. Fang mit „zeigen“ an und schau ein paar Tage zu.</p>`;
     else if (!P) h = D.plan_fehlt.length ? `<div class="n2peg">${D.plan_fehlt.map((t) => `<div class="n2per"><i class="nein" aria-hidden="true">✕</i><span><b>Es fehlt</b><small>${esc(t)}</small></span><em></em></div>`).join("")}</div>` : `<p class="btp">Der Plan wird gerechnet.</p>`;
     else {
-      const jetzt = Date.now() / 1000, B = P.bloecke.filter((b) => b.e > jetzt).slice(0, max);
+      const jetzt = Date.now() / 1000, B = P.bloecke.filter((b) => b.e > jetzt);
       h = `${this._btBild(P.kurve)}${B.length ? B.map((b) => `<div class="raz"><i aria-hidden="true">${this._gx(b.art === "netz" ? "grid" : "shield", 26) || ""}</i><span><b>${b.art === "netz" ? `Aus dem Netz laden bis ${b.soc} %` : "Halten"}</b><small>${b.s <= jetzt ? "jetzt" : this._pnUhr(b.s)} bis ${this._pnUhr(b.e)} Uhr${b.art === "halten" ? `, spart ${num(b.kwh, 1)} kWh für ${this._pnUhr(b.spaeter.s)} Uhr auf` : `, ${num(b.kwh, 1)} kWh`}</small></span><em>${num(b.ct, 0)} ct</em></div>`).join("") : `<p class="btp">Gerade lohnt sich kein Eingriff. Der Akku arbeitet in seiner Automatik.</p>`}
         <p class="btp mut">${P.spart >= 0.05 ? `Spart in diesem Zeitraum geschätzt ${num(P.spart, 2)} €. ` : ""}${P.gelernt ? "Gerechnet mit deinem üblichen Verbrauch" : "Dein Verbrauch wird noch gelernt, bis dahin zählen 400 W"}${P.sonne ? " und der Solar-Prognose." : ". Ohne Solar-Prognose aus Modul 16 rechnet der Plan ohne Sonne."}</p>`;
       if (D.plan_aus) h += hin("Der Plan greift bis Mitternacht nicht ein.", adm ? `<button class="n2pek" data-act="n2btpr" data-k="${st}">Wieder erlauben</button>` : "");
@@ -105,23 +105,144 @@
     const z = (t, w, u) => `<div><small>${t}</small><b>${w}</b><small>${u}</small></div>`;
     return `<div class="btvw">${z("Ersparnis", `${num(S.eur, 2)} €`, S.raus_ct != null ? `geliefert zu je ${num(S.raus_ct, 0)} ct` : "noch wenig geliefert")}${z("Ins Haus geliefert", `${num(S.raus, 1)} kWh`, S.zyklen != null ? `${num(S.zyklen, 1)} volle Ladungen` : "&nbsp;")}${z("Aus Sonne geladen", `${num(S.sonne, 1)} kWh`, S.wirk != null ? `Wirkungsgrad ${S.wirk} %` : "&nbsp;")}${z("Aus dem Netz geladen", `${num(S.netz, 1)} kWh`, S.netz_ct != null ? `zu je ${num(S.netz_ct, 0)} ct` : "&nbsp;")}</div>`;
   }
-  _btVerlauf(tm) {
-    const V = this._btVLade(), D = V.d, wrap = (h) => (tm ? `<div class="btvt">${h}</div>` : `<section class="card btve">${h}</section>`);
+  _btVerlauf() {
+    const V = this._btVLade(), D = V.d, wrap = (h) => `<section class="card btve">${h}</section>`;
     if (!D) return wrap(`${this._btVKopf(V)}<p class="btp">Der Verlauf wird geladen.</p>`);
     if (!D.seit) return wrap(`${this._btVKopf(V)}<p class="btp">Noch keine Werte. Gezählt wird ab jetzt, sobald der Speicher seine Leistung und das Haus die Netzleistung meldet.</p>`);
     const seit = new Date(`${D.seit}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
     return wrap(`${this._btVKopf(V)}${this._btVWerte(D.summe[V.z])}${this._btVBalken(V.z === "12" ? D.monate : V.z === "30" ? D.tage : D.tage.slice(-7), V.z === "12")}
-      <div class="btle"><span class="vs">Sonne geladen</span><span class="vn">Netz geladen</span><span class="vg">ins Haus geliefert</span></div>${tm ? "" : `<p class="btp mut">Gezählt seit ${seit}. Die Ersparnis rechnet mit dem Strompreis im jeweiligen Moment, abzüglich Netzladen und entgangener Einspeisevergütung. Anschaffung und Alterung sind nicht enthalten.</p>`}`);
+      <div class="btle"><span class="vs">Sonne geladen</span><span class="vn">Netz geladen</span><span class="vg">ins Haus geliefert</span></div><p class="btp mut">Gezählt seit ${seit}. Die Ersparnis rechnet mit dem Strompreis im jeweiligen Moment, abzüglich Netzladen und entgangener Einspeisevergütung. Anschaffung und Alterung sind nicht enthalten.</p>`);
   }
 
-  /* ---- Tablet-Modus: Jetzt, Preis-Plan, Verlauf */
+  /* ---- Tablet-Modus: Jetzt (Bild mit Haus, Speicher und Netz, vier Werte, Betriebsart), Preis-Plan und Verlauf. Bausteine wie in den anderen Tablet-Modulen. */
+  _tm2BtLage(D) {
+    const l = this._btSum(D, "laden"), e = this._btSum(D, "entladen"), lad = l > 5, ent = !lad && e > 5, n = this._enNow && this._enConfigured() ? this._enNow() : null;
+    return { soc: D.soc != null ? D.soc : this._soc(), lad, ent, akku: lad ? l : ent ? e : l == null && e == null ? null : 0, netz: D.p1.w, pv: n && n.pv != null ? n.pv : null, night: this._tm2Tod() === "night" };
+  }
   _tm2Bt() {
     this._btAbo(); const D = this._btD, t = this._tm2Tab("bt"), adm = this._admin(); if (!D) return this._tm2None("battery", "Der Speicher wird geladen …");
-    if (t === "hist") return `<div class="tm2bt">${this._btVerlauf(true)}</div>`;
-    if (t === "plan") return `<div class="tm2bt">${this._btPlan(D, adm, this._tm2Land() ? 3 : 5)}</div>`;
-    const soc = D.soc != null ? D.soc : this._soc(), l = this._btSum(D, "laden"), e = this._btSum(D, "entladen"), zp = D.p1.w, X = this.constructor.BT_M, art = D.an && !D.pause ? D.soll : D.ist, tl = (...a) => this._tm2Tile4(...a);
-    return `<div class="tm2bt"><div class="tm2csg" style="--c:${this._tm2Land() ? 4 : 2}">${tl("Ladestand", soc != null ? num(soc, 0) : "–", soc != null ? "%" : "", D.geraete.map((g) => esc(g.name)).join(", ") || "Speicher", "#34d399")}${tl("Akku", l > 5 ? num(l, 0) : e > 5 ? num(e, 0) : l == null && e == null ? "–" : "0", "W", l > 5 ? "lädt" : e > 5 ? "entlädt" : "ruht", l > 5 ? "#34d399" : "#60a5fa")}${tl("Netz", zp != null ? num(Math.abs(zp), 0) : "–", zp != null ? "W" : "", zp == null ? "Zähler fehlt" : zp < 0 ? "Einspeisung" : "Bezug", zp != null && zp < 0 ? "#34d399" : "#fbbf24")}${tl("Betriebsart", art ? X[art][1] : D.aus ? "Aus" : "–", "", !D.an ? "Steuerung aus" : D.pause ? "pausiert" : D.grund === "auto_laedt" ? "das Auto lädt" : D.grund === "preis" ? "nach Strompreis" : "von Modul 13", "#a78bfa")}</div>
-      <div class="bta">${this._btArten(D, adm)}</div><p class="btp">${esc(this._btFehler || this._btSatz(D, soc))}${D.pause && adm ? ` <button class="lnk" data-act="n2btweiter">Wieder übernehmen</button>` : ""}</p></div>`;
+    return `<div class="tm2bt">${t === "hist" ? this._tm2BtHist() : t === "plan" ? this._tm2BtPlan(D, adm) : this._tm2BtJetzt(D, adm)}</div>`;
+  }
+  _tm2BtJetzt(D, adm) {
+    const F = this._tm2BtLage(D), X = this.constructor.BT_M, zu = !adm || !D.an || !!D.pause || this._btBusy, wahl = D.netz && !D.netz.plan ? "netz" : D.cfg.modus, dsc = (k) => this._tm2EvDisc(k, 58), W = (v) => (v == null ? ["–", ""] : wfmt(Math.abs(v)).split(/\s/));
+    const art = D.an && !D.pause ? D.soll : D.ist, fehler = this._btFehler || D.fehler || (D.pause ? D.pause.text : "") || ((D.pruefung.find((x) => x.art === "fehler") || {}).t || "");
+    const grund = !D.an ? "am Speicher eingestellt" : D.pause ? "Steuerung pausiert" : D.grund === "auto_laedt" ? "das Auto lädt" : D.grund === "preis" ? "nach Strompreis" : "";
+    const bild = `<div class="tm2evsc${F.night ? " nt" : ""}"><div class="tm2ch tm2evpic" data-tm2ch="btsc"></div>
+      <div class="tm2evbadge"><b>${F.soc != null ? `${num(F.soc, 0)} %` : "Speicher"}</b><small>${art ? X[art][1] : D.aus ? "Aus" : "Steuerung aus"}${grund ? ` · ${grund}` : ""}</small><small class="d">${D.geraete.map((x) => esc(x.name)).join(", ") || esc(D.treiber.name)}${D.netz ? ` · lädt bis ${D.netz.ziel} %` : ""}</small></div>
+      ${fehler ? `<div class="tm2evw">${ic("alert", 18)}<span>${esc(fehler)}</span>${D.pause && adm ? `<button data-act="n2btweiter">Wieder übernehmen</button>` : ""}</div>` : ""}<div class="tm2evtr">${adm ? `<button class="tm2mini" data-act="tm2g" data-g="btxopen">${ic("lock", 16)}Speicher einstellen</button>` : ""}</div></div>`;
+    const st = D.cfg.preis.stufe, now = Date.now() / 1000, B = D.plan && st !== "aus" ? D.plan.bloecke.find((b) => b.e > now) : null;
+    const tiles = [
+      this._tm2Tile4("Akku", ...W(F.akku), F.akku == null ? "kein Wert" : F.lad ? "lädt" : F.ent ? "entlädt ins Haus" : "ruht", "#34d399", this._tm2Disc("akku", "#34d399", F.soc, 58)),
+      this._tm2Tile4("Netz", ...W(F.netz), F.netz == null ? "Zähler fehlt" : F.netz < 0 ? "Einspeisung" : "Bezug", F.netz != null && F.netz < 0 ? "#2dd4bf" : "#60a5fa", dsc("btmast")),
+      this._tm2Tile4("Solar", ...W(F.pv), F.pv == null ? "kein Sensor" : F.pv > 20 ? "vom Dach" : "keine Sonne", "#fbbf24", dsc("sun")),
+      this._tm2Tile4("Preis-Plan", st === "aus" ? "Aus" : B ? (B.art === "netz" ? "Netzladen" : "Halten") : "–", "", st === "aus" ? "nicht eingeschaltet" : B ? `${B.s <= now ? "jetzt" : `ab ${this._pnUhr(B.s)}`} bis ${this._pnUhr(B.e)} Uhr` : "kein Eingriff geplant", "#a78bfa", dsc("euro"))].join("");
+    const sub = { auto: "regelt sich selbst", pv: "nur Überschuss", haus: "entlädt nur", halten: "hält den Stand", netz: `bis ${D.cfg.netz_ziel} %` };
+    const modes = Object.entries(X).map(([k, [, n]]) => { const geht = D.moeglich.includes(k), an = D.an && !D.pause && wahl === k; return `<button class="btm${an ? " sel" : ""}" style="--k:${TM2EV.col[`bt${k}`]}" data-act="n2btm" data-k="${k}" aria-pressed="${an}" ${zu || !geht ? "disabled" : ""}>${this._tm2EvScn(`bt${k}`)}<b>${n}</b><small>${!geht && D.moeglich.length ? "nicht zugeordnet" : sub[k]}</small>${this._tm2EvDisc(`bt${k}`, 52)}</button>`; }).join("");
+    return `${bild}<div class="tm2sums">${tiles}</div><div class="tm2lbl">Was soll der Speicher tun?${!D.an ? "<em>Die Steuerung ist aus</em>" : ""}</div><div class="tm2evm fuenf">${modes}</div>`;
+  }
+  _tm2BtPlan(D, adm) {
+    const st = D.cfg.preis.stufe, P = st === "aus" ? null : D.plan, now = Date.now() / 1000, dsc = (k, n = 58) => this._tm2EvDisc(k, n);
+    const hin = D.plan_aus ? `Greift bis Mitternacht nicht ein.${adm ? ` <button class="tm2mini" data-act="n2btpr" data-k="${st}">Wieder erlauben</button>` : ""}` : st === "steuern" && !D.an ? "Zum Steuern muss die Steuerung eingeschaltet sein." : st === "steuern" && D.cfg.modus !== "auto" ? "Greift nur in der Betriebsart Automatik ein." : st === "zeigen" ? "Zeigt nur, was der Plan tun würde." : "";
+    const bar = `<div class="tm2bar bt"><div class="tm2seg" role="group" aria-label="Plan nach Strompreis">${[["aus", "Aus"], ["zeigen", "Nur zeigen"], ["steuern", "Steuern"]].map(([k, t]) => `<button class="${st === k ? "sel" : ""}" aria-pressed="${st === k}" data-act="n2btpr" data-k="${k}" ${adm && !this._btBusy ? "" : "disabled"}>${t}</button>`).join("")}</div><small>${hin}</small></div>`;
+    if (st === "aus") return `${bar}${this._tm2None("chart", "Der Preis-Plan ist aus.", "Er lädt den Akku in billigen Stunden aus dem Netz und spart ihn für teure auf. Fang mit „Nur zeigen“ an.")}`;
+    if (!P) return `${bar}${this._tm2None("chart", D.plan_fehlt.length ? "Für den Plan fehlt noch etwas." : "Der Plan wird gerechnet …", D.plan_fehlt.map(esc).join(" · "))}`;
+    const K = P.kurve, j = K.find((k) => k.s <= now && now < k.s + 3600) || K[0], B = P.bloecke.filter((b) => b.e > now), n = B[0], nz = B.filter((b) => b.art === "netz").reduce((a, b) => a + b.kwh, 0);
+    const tiles = [
+      this._tm2Tile4("Strompreis jetzt", num(j.ct, 1), "ct", `${num(Math.min(...K.map((k) => k.ct)), 0)} bis ${num(Math.max(...K.map((k) => k.ct)), 0)} ct im Plan`, "#60a5fa", dsc("kwh")),
+      this._tm2Tile4("Nächster Eingriff", n ? (n.art === "netz" ? "Netzladen" : "Halten") : "Keiner", "", n ? `${n.s <= now ? "läuft" : `ab ${this._pnUhr(n.s)}`} bis ${this._pnUhr(n.e)} Uhr` : "Automatik reicht", n ? TM2EV.col[`bt${n.art}`] : "#34d399", dsc(n ? `bt${n.art}` : "btauto")),
+      this._tm2Tile4("Aus dem Netz", num(nz, 1), "kWh", nz ? "zum günstigen Preis" : "nicht geplant", "#f97316", dsc("btnetz")),
+      this._tm2Tile4("Ersparnis", `${num(P.spart, 2)} €`, "", "geschätzt für den Plan", "#34d399", dsc("save"))].join("");
+    const land = this._tm2Land(), per = land ? (window.innerHeight < 760 ? 3 : 5) : 3, rows = B.slice(0, per).map((b) => `<div class="tm2btz">${dsc(`bt${b.art}`, 42)}<span><b>${b.art === "netz" ? `Laden bis ${b.soc} %` : "Halten"}</b><small>${b.s <= now ? "jetzt" : this._pnUhr(b.s)} bis ${this._pnUhr(b.e)} Uhr</small><small>${b.art === "halten" ? `${num(b.kwh, 1)} kWh für ${this._pnUhr(b.spaeter.s)} Uhr` : `${num(b.kwh, 1)} kWh aus dem Netz`}</small></span><em>${num(b.ct, 0)} ct</em></div>`).join("");
+    const leg = `<span class="tm2legend"><i style="background:#94a3b8"></i>Automatik <i style="background:#f97316"></i>Netzladen <i style="background:#a78bfa"></i>Halten <i class="l" style="color:#2dd4bf"></i>Ladestand <i class="d" style="color:#94a3b8"></i>ohne Plan</span>`;
+    return `${bar}<div class="tm2sums">${tiles}</div><div class="tm2stat"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}Preis und Akku</span>${leg}</div><div class="tm2ch" data-tm2ch="btpl"></div></div>
+      <div class="card tm2cc"><div class="tm2sh"><span>${ic("clock", 18)}Geplant</span>${B.length > per ? `<em>${per} von ${B.length}</em>` : ""}</div><div class="tm2btl">${rows || `<div class="mut tm2nox">Gerade lohnt sich kein Eingriff.</div>`}</div><p class="tm2btf">${P.gelernt ? "Gerechnet mit deinem üblichen Verbrauch" : "Verbrauch wird gelernt, bis dahin zählen 400 W"}${P.sonne ? " und der Solar-Prognose." : ", ohne Solar-Prognose."}</p></div></div>`;
+  }
+  _tm2BtHist() {
+    const V = this._btVLade(), D = V.d, dsc = (k) => this._tm2EvDisc(k, 58), da = D && D.seit;
+    const bar = `<div class="tm2bar bt"><div class="tm2seg" role="group" aria-label="Zeitraum">${[["7", "7 Tage"], ["30", "30 Tage"], ["12", "12 Monate"]].map(([k, t]) => `<button class="${V.z === k ? "sel" : ""}" aria-pressed="${V.z === k}" data-act="n2btvz" data-k="${k}">${t}</button>`).join("")}</div><small>${da ? `Gezählt seit ${new Date(`${D.seit}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}` : ""}</small></div>`;
+    if (!da) return `${bar}${this._tm2None("chart", D ? "Noch keine Werte." : "Der Verlauf wird geladen …", D ? "Gezählt wird, sobald Speicher und Haus ihre Leistung melden." : "")}`;
+    const S = D.summe[V.z], tiles = [
+      this._tm2Tile4("Ersparnis", `${num(S.eur, 2)} €`, "", S.raus_ct != null ? `geliefert zu je ${num(S.raus_ct, 0)} ct` : "noch wenig geliefert", "#a78bfa", dsc("save")),
+      this._tm2Tile4("Ins Haus geliefert", num(S.raus, 1), "kWh", S.zyklen != null ? `${num(S.zyklen, 1)} volle Ladungen` : "", "#34d399", dsc("bthome")),
+      this._tm2Tile4("Aus Sonne geladen", num(S.sonne, 1), "kWh", S.wirk != null ? `Wirkungsgrad ${S.wirk} %` : "", "#fbbf24", dsc("sun")),
+      this._tm2Tile4("Aus dem Netz", num(S.netz, 1), "kWh", S.netz_ct != null ? `zu je ${num(S.netz_ct, 0)} ct` : "nicht genutzt", "#60a5fa", dsc("btmast"))].join("");
+    return `${bar}<div class="tm2sums">${tiles}</div><div class="card tm2cc tm2dtb"><div class="tm2sh"><span>${ic("chart", 18)}${V.z === "12" ? "Je Monat" : "Je Tag"}</span><span class="tm2legend"><i style="background:#fbbf24"></i>Sonne geladen <i style="background:#60a5fa"></i>Netz geladen <i style="background:#34d399"></i>ins Haus geliefert</span></div><div class="tm2ch" data-tm2ch="bthi"></div></div>`;
+  }
+  _tm2BtDraw(kind, box, w, h) {
+    if (!this._btD) return;
+    if (kind === "btsc") box.innerHTML = this._tm2BtBild(w, h);
+    else if (kind === "btpl" && this._btD.plan) box.innerHTML = this._tm2BtPlanBild(this._btD.plan.kurve, w, h);
+    else if (kind === "bthi" && this._btV && this._btV.d) box.innerHTML = this._tm2BtHistBild(this._btV, w, h);
+  }
+  /* Bild: Netz auf dem Hügel, Speicher mit Füllstand, Haus mit Solardach. Die Leitungen laufen in Richtung des Stroms. */
+  _tm2BtBild(w, h) {
+    const F = this._tm2BtLage(this._btD), nt = F.night, H = Math.max(290, Math.round(760 * h / w)), W = Math.max(760, Math.round(H * w / h)), gy = H - 30, dx = W - 760 - Math.min(60, Math.max(0, (W - 760) / 3)), soc = F.soc != null ? Math.max(0, Math.min(100, F.soc)) : null;
+    const leit = (d, c, an, r) => `<path d="${d}" fill="none" stroke="#475569" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${an ? c : "#94a3b8"}" stroke-width="3" stroke-linecap="round" ${an ? `stroke-dasharray="10 8" class="evflow" ${r ? 'style="animation-direction:reverse"' : ""}` : 'opacity=".5"'}/>`;
+    const pill = (x, y, t, c) => { const b = t.length * 7.4 + 20; return `<g transform="translate(${x},${y})"><rect x="${-b / 2}" y="-12" width="${b}" height="24" rx="12" fill="rgba(9,17,27,.8)" stroke="${c}" stroke-width="1.4"/><text y="4.6" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${t}</text></g>`; };
+    const mx = 96, my = gy - 58, bx = 330 + dx, bw = 104, bh = 172, by = gy - bh, hx = 520 + dx, hw = 196, hy = gy - 122, iv = [hx + 14, gy - 92], cs = soc == null ? "#94a3b8" : soc < 15 ? "#f87171" : "#34d399";
+    const pan = [0, 1].map((r) => [0, 1, 2, 3, 4].map((c) => `<rect x="${c * 34 + 3}" y="${r * 30 + 3}" width="31" height="27" rx="1.5" fill="url(#bp§)" stroke="#9fb6d6" stroke-width=".7"/>`).join("")).join("");
+    const netz = F.netz != null && Math.abs(F.netz) > 5, nc = F.netz < 0 ? "#2dd4bf" : "#fb923c", fx = hx + 40, fy = hy - 98, seil = `M${mx + 34} ${my - 148} Q${(mx + fx) / 2} ${gy - 164} ${fx} ${fy}`, sx = mx + (bx - mx) * 0.56, sy = gy - 176;
+    const mast = `<g stroke="${nt ? "#94a3b8" : "#475569"}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(${mx},${my})"><path d="M-22 0 L-6 -176 H6 L22 0 M-38 -150 H38 M-28 -118 H28 M-19 -34 L14 -74 M19 -34 L-14 -74 M-14 -74 L10 -114 M14 -74 L-10 -114 M-19 -34 H19 M-14 -74 H14"/><path d="M-34 -150 v9 M34 -150 v3 M-25 -118 v9 M25 -118 v9" stroke-width="4.4"/></g>`;
+    const ein = Array.from({ length: 10 }, (_, k) => { const an = soc != null && soc > k * 10 + (k ? 0 : -1); return `<rect x="${bx + 16}" y="${gy - 28 - k * 10.2}" width="${bw - 32}" height="7.4" rx="2.4" fill="${an ? cs : "#cbd5e1"}" opacity="${an ? 1 : .55}"/>`; }).join("");
+    return `<svg class="tm2evsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Speicher${soc != null ? ` bei ${num(soc, 0)} Prozent` : ""}, ${F.lad ? "lädt" : F.ent ? "entlädt ins Haus" : "ruht"}">${this._tm2Uid(`<defs>
+      <linearGradient id="bs§" x1="0" y1="0" x2="0" y2="1">${nt ? '<stop offset="0" stop-color="#0b1530"/><stop offset="1" stop-color="#2c3a5e"/>' : '<stop offset="0" stop-color="#3f86d6"/><stop offset=".65" stop-color="#a9d3f3"/><stop offset="1" stop-color="#e6f3fb"/>'}</linearGradient>
+      <radialGradient id="bo§"><stop offset="0" stop-color="${nt ? "#e0e7ff" : "#fff7c2"}"/><stop offset=".4" stop-color="${nt ? "#c7d2fe" : "#fde68a"}" stop-opacity=".6"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="bp§" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d4a7a"/><stop offset=".5" stop-color="#1b3058"/><stop offset="1" stop-color="#365c94"/></linearGradient>
+      <linearGradient id="bw§" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${nt ? "#8d8679" : "#efe9df"}"/><stop offset="1" stop-color="${nt ? "#7a7366" : "#d9d1c4"}"/></linearGradient>
+      <linearGradient id="bk§" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8fafc"/><stop offset=".75" stop-color="#dfe6ee"/><stop offset="1" stop-color="#b6c2cf"/></linearGradient>
+      <filter id="bg§" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+      <rect width="${W}" height="${H}" fill="url(#bs§)"/><circle cx="${bx - 70}" cy="${Math.max(48, gy - 236)}" r="${nt ? 44 : 74}" fill="url(#bo§)"/><circle cx="${bx - 70}" cy="${Math.max(48, gy - 236)}" r="${nt ? 13 : 21}" fill="${nt ? "#e0e7ff" : "#fde047"}"/>
+      ${nt ? "" : `<g fill="#fff" opacity=".75"><ellipse cx="${hx - 60}" cy="${gy - 226}" rx="40" ry="8"/><ellipse cx="${hx - 44}" cy="${gy - 233}" rx="20" ry="9"/></g>`}
+      <path d="M0 ${my + 4} Q${mx} ${my - 12} ${mx + 150} ${my + 14} T${W} ${gy - 26} V${H} H0Z" fill="${nt ? "#1f3b34" : "#8fc39a"}"/>${mast}
+      <path d="M0 ${gy - 14} H${W} V${gy + 2} H0Z" fill="${nt ? "#1c4a37" : "#6fae7c"}"/><rect y="${gy}" width="${W}" height="${H - gy}" fill="${nt ? "#3b424d" : "#7a828e"}"/>
+      <path d="M${fx} ${hy - 60} V${fy - 6} M${fx - 7} ${fy} h14" stroke="#475569" stroke-width="4" stroke-linecap="round"/>${leit(seil, nc, netz, F.netz < 0)}
+      <path d="M${hx - 18} ${hy} L${hx + 22} ${hy - 72} H${hx + hw - 6} L${hx + hw + 34} ${hy}Z" fill="#7c3a2a"/><g transform="translate(${hx + 26},${hy - 68}) skewX(-29) scale(.94)" ><g transform="translate(0,0)">${pan}</g></g>
+      <rect x="${hx}" y="${hy}" width="${hw + 16}" height="${gy - hy}" fill="url(#bw§)"/><rect x="${hx - 20}" y="${hy - 3}" width="${hw + 56}" height="7" rx="2" fill="#5b2a1e"/>
+      <rect x="${hx + 84}" y="${hy + 26}" width="50" height="44" rx="3" fill="${nt ? "#fcd34d" : "#9cc7ea"}" stroke="#fff" stroke-width="5"/><path d="M${hx + 109} ${hy + 26} v44" stroke="#fff" stroke-width="3"/><path d="M${hx + 154} ${gy} V${hy + 32} h38 V${gy}Z" fill="#6b4a34" stroke="#fff" stroke-width="4"/><circle cx="${hx + 185}" cy="${hy + 78}" r="2.6" fill="#fcd34d"/>
+      ${leit(`M${iv[0] + 22} ${hy + 4} V${iv[1]}`, "#fde047", F.pv != null && F.pv > 20, true)}
+      ${leit(`M${bx + bw} ${iv[1] + 26} H${iv[0]}`, F.lad ? (F.pv != null && F.pv > 20 ? "#fde047" : "#fb923c") : "#4ade80", F.lad || F.ent, F.lad)}
+      <rect x="${iv[0]}" y="${iv[1]}" width="44" height="52" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/><rect x="${iv[0] + 7}" y="${iv[1] + 8}" width="30" height="14" rx="3" fill="#0f172a"/><circle cx="${iv[0] + 13}" cy="${iv[1] + 15}" r="2.6" fill="${F.lad || F.ent ? "#4ade80" : "#94a3b8"}"/><path d="M${iv[0] + 24} ${iv[1] + 27} l-7 10 h5 l-2 9 l8 -12 h-5Z" fill="#f59e0b"/>
+      <ellipse cx="${bx + bw / 2}" cy="${gy + 3}" rx="${bw / 2 + 12}" ry="6" fill="#000" opacity=".3"/>${F.lad || F.ent ? `<rect x="${bx - 2}" y="${by - 2}" width="${bw + 4}" height="${bh + 4}" rx="16" fill="${F.lad ? "#facc15" : "#22e06b"}" opacity=".5" filter="url(#bg§)"/>` : ""}
+      <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="url(#bk§)" stroke="#94a3b8" stroke-width="1.4"/><rect x="${bx + 12}" y="${by + 12}" width="${bw - 24}" height="30" rx="7" fill="#0f172a"/><text x="${bx + bw / 2}" y="${by + 32.5}" text-anchor="middle" font-size="16" font-weight="800" fill="${F.lad ? "#fde047" : "#4ade80"}">${F.akku ? wfmt(F.akku) : F.akku === 0 ? "ruht" : "–"}</text>${ein}
+      <path d="M${bx + 14} ${gy} v4 M${bx + bw - 14} ${gy} v4" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+      ${netz ? pill(sx, sy, `${wfmt(Math.abs(F.netz))} ${F.netz < 0 ? "ins Netz" : "vom Netz"}`, nc) : ""}${F.pv != null && F.pv > 20 ? pill(hx + 112, hy - 36, wfmt(F.pv), "#fde047") : ""}`)}</svg>`;
+  }
+  /* Oben der Strompreis je Stunde, darunter der Ladestand mit und ohne Plan */
+  _tm2BtPlanBild(K, w, h) {
+    const n = K.length, x0 = 40, x1 = w - 8, y0 = 24, yb = h - 22, ym = Math.round(y0 + (yb - y0) * 0.56), z0 = ym + 34, bw = (x1 - x0) / n, bar = Math.max(4, Math.min(40, bw * 0.68));
+    const hi = Math.max(1, ...K.map((k) => k.ct)), lo = Math.min(0, ...K.map((k) => k.ct)), step = enStep(hi - lo), top = Math.ceil(hi / step) * step, bot = Math.floor(lo / step) * step, Y = (v) => ym - (v - bot) / (top - bot) * (ym - y0), Z = (v) => yb - v / 100 * (yb - z0), X = (i) => x0 + (i + 0.5) * bw, F = { netz: "bn", halten: "bh" };
+    let g = `<defs>${[["ba", "#cbd5e1", "#64748b"], ["bn", "#fdba74", "#ea580c"], ["bh", "#c4b5fd", "#7c3aed"]].map(([k, a, b]) => `<linearGradient id="${k}§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join("")}<linearGradient id="bl§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".45"/><stop offset="1" stop-color="#2dd4bf" stop-opacity=".04"/></linearGradient></defs><text x="${x0 - 8}" y="11" class="tm2ax" text-anchor="end">ct</text><text x="${x0 - 8}" y="${z0 - 11}" class="tm2ax" text-anchor="end">%</text>`;
+    const li = (y, t) => `<line x1="${x0}" x2="${x1}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="tm2gl"/><text x="${x0 - 8}" y="${(y + 4).toFixed(1)}" class="tm2ax" text-anchor="end">${t}</text>`;
+    for (let v = bot; v <= top + 1e-9; v += step) g += li(Y(v), num(v, step < 1 ? 1 : 0));
+    for (const v of yb - z0 > 90 ? [0, 50, 100] : [0, 100]) g += li(Z(v), v);
+    const jede = Math.max(1, Math.ceil(30 / bw)), tief = Math.min(...K.map((k) => k.ct)), hoch = Math.max(...K.map((k) => k.ct));
+    K.forEach((k, i) => {
+      const a = Math.min(Y(k.ct), Y(0)), b = Math.max(3, Math.abs(Y(k.ct) - Y(0))), hr = new Date(k.s * 1000).getHours();
+      if (k.art) g += `<rect x="${(x0 + i * bw).toFixed(1)}" y="${z0}" width="${bw.toFixed(1)}" height="${(yb - z0).toFixed(1)}" fill="${k.art === "netz" ? "#f97316" : "#a78bfa"}" opacity=".14"/>`;
+      g += `<g><title>${this._pnUhr(k.s)} Uhr: ${num(k.ct, 1)} ct, Ladestand ${k.soc} %</title><rect x="${(X(i) - bar / 2).toFixed(1)}" y="${a.toFixed(1)}" width="${bar.toFixed(1)}" height="${b.toFixed(1)}" rx="4" fill="url(#${F[k.art] || "ba"}§)"/></g>`;
+      if (bw >= 24 || k.ct === tief || k.ct === hoch) g += `<text x="${X(i).toFixed(1)}" y="${(a - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">${num(k.ct, 0)}</text>`;
+      if (hr % jede === 0) g += `<text x="${X(i).toFixed(1)}" y="${h - 5}" class="tm2ax" text-anchor="middle">${hr}</text>`;
+    });
+    const l = (f) => K.map((k, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Z(k[f]).toFixed(1)}`).join(" "), jx = x0 + (Date.now() / 1000 - K[0].s) / 3600 * bw;
+    g += `<path d="${l("soc")} L${X(n - 1).toFixed(1)} ${yb} L${X(0).toFixed(1)} ${yb}Z" fill="url(#bl§)"/><path d="${l("ohne")}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/><path d="${l("soc")}" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linejoin="round"/>`;
+    if (jx >= x0 && jx < x1) g += `<line x1="${jx.toFixed(1)}" x2="${jx.toFixed(1)}" y1="${y0 - 8}" y2="${yb}" class="tm2dl"/><text x="${(jx + 5).toFixed(1)}" y="${y0 - 12}" class="tm2ax b">jetzt</text>`;
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Strompreis und Ladestand für ${n} Stunden">${this._tm2Uid(g)}</svg>`;
+  }
+  _tm2BtHistBild(V, w, h) {
+    const mon = V.z === "12", L = mon ? V.d.monate : V.z === "30" ? V.d.tage : V.d.tage.slice(-7), n = L.length, mx = Math.max(0.5, ...L.map((x) => Math.max(x.sonne + x.netz, x.raus))) * 1.12, step = mx > 4 ? enStep(mx) : mx > 2 ? 1 : 0.5, top = Math.ceil(mx / step) * step;
+    const x0 = 46, x1 = w - 8, y0 = 30, y1 = h - 24, bw = (x1 - x0) / n, bar = Math.max(3, Math.min(38, bw * 0.34)), Y = (v) => y1 - v / top * (y1 - y0), act = L.filter((x) => x.raus > 0.05), avg = act.reduce((a, x) => a + x.raus, 0) / (act.length || 1), best = Math.max(...L.map((x) => x.raus)), heute = new Date().toDateString();
+    let g = `<defs>${[["vs", "#fde68a", "#d97706"], ["vn", "#93c5fd", "#2563eb"], ["vg", "#86efac", "#059669"]].map(([k, a, b]) => `<linearGradient id="${k}§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join("")}</defs><text x="${x0 - 8}" y="${y0 - 14}" class="tm2ax" text-anchor="end">kWh</text>`;
+    for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${x0}" x2="${x1}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2gl"/><text x="${x0 - 8}" y="${(Y(v) + 4).toFixed(1)}" class="tm2ax" text-anchor="end">${num(v, step < 1 ? 1 : 0)}</text>`;
+    const jede = Math.max(1, Math.ceil(26 / bw));
+    L.forEach((x, i) => {
+      const d = new Date(`${x.k}${mon ? "-01" : ""}T12:00:00`), cx = x0 + (i + 0.5) * bw, r = (a, b, y, f) => (b - a > 0.01 ? `<rect x="${y.toFixed(1)}" y="${Y(b).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(2, Y(a) - Y(b)).toFixed(1)}" rx="${bar > 8 ? 5 : 2}" fill="url(#${f}§)"/>` : ""), t = !mon && d.toDateString() === heute, zahl = (v, y) => (bar >= 20 && v > 0.05 ? `<text x="${(y + bar / 2).toFixed(1)}" y="${(Y(v) - 6).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">${num(v, 1)}</text>` : "");
+      if (!mon && (d.getDay() === 0 || d.getDay() === 6)) g += `<rect x="${(x0 + i * bw).toFixed(1)}" y="${y0 - 6}" width="${bw.toFixed(1)}" height="${y1 - y0 + 6}" fill="currentColor" opacity=".06"/>`;
+      g += `<g><title>${esc(d.toLocaleDateString("de-DE", mon ? { month: "long", year: "numeric" } : { day: "numeric", month: "long" }))}: Sonne ${num(x.sonne, 1)} kWh, Netz ${num(x.netz, 1)} kWh, geliefert ${num(x.raus, 1)} kWh, ${num(x.eur, 2)} €</title>${r(0, x.sonne, cx - bar - 1, "vs")}${r(x.sonne, x.sonne + x.netz, cx - bar - 1, "vn")}${r(0, x.raus, cx + 1, "vg")}</g>${zahl(x.sonne + x.netz, cx - bar - 1)}${zahl(x.raus, cx + 1)}`;
+      if (x.raus === best && best > 0.05) g += `<path transform="translate(${(cx + 1 + bar / 2).toFixed(1)},${(Y(best) - (bar >= 20 ? 25 : 10)).toFixed(1)}) scale(.85)" d="M0 -8 L2.4 -2.4 L8 -2 L3.6 1.6 L5 7.4 L0 4.2 L-5 7.4 L-3.6 1.6 L-8 -2 L-2.4 -2.4Z" fill="#fde047" stroke="#a16207" stroke-width=".8"/>`;
+      if ((n - 1 - i) % jede === 0) g += `<text x="${cx.toFixed(1)}" y="${h - 6}" class="tm2ax" text-anchor="middle"${t ? ' font-weight="700" style="fill:#fbbf24"' : ""}>${mon ? d.toLocaleDateString("de-DE", { month: "short" }).replace(".", "") : n <= 7 ? `${d.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "")} ${d.getDate()}.` : `${d.getDate()}.`}</text>`;
+    });
+    if (act.length > 1) g += `<line x1="${x0}" x2="${x1}" y1="${Y(avg).toFixed(1)}" y2="${Y(avg).toFixed(1)}" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="6 4"/><rect x="${x1 - 142}" y="${y0 - 26}" width="140" height="18" rx="9" fill="#4c1d95"/><text x="${x1 - 72}" y="${y0 - 13}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ddd6fe">Ø ${num(avg, 1)} kWh geliefert</text>`;
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Geladen und geliefert in Kilowattstunden">${this._tm2Uid(g)}</svg>`;
   }
   _tm2BtStatus() { const D = this._btD; if (!D) return "Wird geladen"; const f = D.pruefung.find((x) => x.art === "fehler"); return D.fehler || (D.pause ? "Steuerung pausiert" : !D.an ? "Steuerung aus" : f ? f.t : `Betriebsart ${this.constructor.BT_M[D.soll][1]}`); }
 

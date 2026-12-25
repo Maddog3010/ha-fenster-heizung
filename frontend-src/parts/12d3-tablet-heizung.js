@@ -108,6 +108,7 @@
       else if (kind === "gsfc") box.innerHTML = this._tm2GsForecast(box.dataset.id, w, h);
       else if (kind === "evsc") this._tm2EvDraw(box, w, h);
       else if (kind === "evplan") this._tm2EvPlanChart(box, w, h);
+      else if (kind.startsWith("bt")) this._tm2BtDraw(kind, box, w, h);
       else if (kind === "evst") this._tm2EvStatChart(box, w, h);
       else if (kind === "dt") this._tm2DtChart(box, w, h);
       else if (kind === "dtck") this._tm2DtCkChart(box, w, h);

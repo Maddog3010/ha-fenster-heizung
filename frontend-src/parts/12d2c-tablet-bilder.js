@@ -98,6 +98,11 @@
       const d = this._evData(), N = this._evNow(d), w = (N.sn && N.sn.want) || {};
       if (N.soc != null) out.push(mk("Ladestand", `${d.est ? "≈ " : ""}${num(N.soc, 0)} %`));
       if (this._wbOn()) { out.push(mk("Modus", N.c.enabled ? N.modeN : "Aus")); if (w.surplus_w != null) out.push(mk("Überschuss", `${num(Math.max(0, w.surplus_w) / 1000, 1)} kW`)); }
+    } else if (v === "bt" && this._btD) {
+      const F = this._tm2BtLage(this._btD);
+      if (F.soc != null) out.push(mk("Akku", `${num(F.soc, 0)} %`));
+      if (F.akku) out.push(mk(F.lad ? "Lädt" : "Entlädt", wfmt(F.akku)));
+      if (F.netz != null) out.push(mk(F.netz < 0 ? "Einspeisung" : "Netz", wfmt(Math.abs(F.netz))));
     } else if (v === "wx" && this._tm2WxReady()) {
       const X = this._tm2WxSit(), d = X.d, nx = X.soon[0];
       if (d.o.t != null) out.push(mk("Jetzt", `${num(d.o.t, 1)} °C`));

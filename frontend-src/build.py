@@ -98,7 +98,7 @@ def next2() -> None:
 # Dateien in parts/; der Name der gebauten Datei steht als SW_LAZY in panel.js.
 LAZY_DIR = OUT.parent / "lazy"
 LAZY = {
-    "tablet": ["02c-", "02d-", "02e-", "02f-", "02g-", "02h-", "03k-", "03k2-", "03l-", "03l2-"],
+    "tablet": ["02c-", "02d-", "02e-", "02f-", "02g-", "02h-", "02i-", "03k-", "03k2-", "03l-", "03l2-"],
 }
 
 

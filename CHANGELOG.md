@@ -13,7 +13,7 @@ Dreizehnte Vorabversion der neuen Oberfläche für Sponsor Max: Modul 13 steuert
 - **Modul 13 · Plan nach Strompreis:** Lädt in billigen Stunden aus dem Netz und hält den Akku für teure zurück. Stufen aus, zeigen und steuern, ab Werk aus
 - **Modul 13 · Verlauf:** Geladen aus Sonne und Netz, ins Haus geliefert und Ersparnis für 7 Tage, 30 Tage und 12 Monate. Gezählt wird ab diesem Update
 - **Modul 13 · Akku nicht ins Auto entladen:** Solange die Wallbox aus Modul 8 lädt, hält der Speicher seinen Ladestand. Abschaltbar und für eine Ladung zurücknehmbar
-- **Modul 13 · Tablet-Modus:** Reiter Jetzt, Preis-Plan und Verlauf statt der bisherigen Vorschau
+- **Modul 13 · Tablet-Modus:** Reiter Jetzt, Preis-Plan und Verlauf in der Optik der anderen Tablet-Module, mit Bild von Haus, Speicher und Netz und Knopf „Speicher einstellen“ (mit PIN, wenn gesetzt)
 
 ### Für Entwickler
 - Modul 13 hat Treiber (`batterie_treiber.py`): `zendure` und `eigen`. Neue Speicher kommen als eigene Klasse dazu

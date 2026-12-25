@@ -769,4 +769,15 @@ input.tm2lisl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;backgro
 .tm2rail .tmdk.nk>svg:not(.tm2dsc){color:#fff}
 .tm2rail .tmgear{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,color-mix(in srgb,#a78bfa 30%,transparent),color-mix(in srgb,#2dd4bf 18%,transparent));border:1px solid color-mix(in srgb,#a78bfa 40%,var(--line))}
 .tm2rail .blogo{border-radius:15px;box-shadow:0 4px 14px rgba(251,146,60,.28)}
+/* Modul 13 Batteriespeicher */
+.tm2h[data-v="bt"]{background:radial-gradient(circle at 86% 10%,rgba(255,255,255,.3),transparent 40%),linear-gradient(135deg,#065f46,#34d399)!important;color:#fff}
+.tm2h[data-v="bt"] .tmht b,.tm2h[data-v="bt"] .tmht span,.tm2h[data-v="bt"] .tmclk,.tm2h[data-v="bt"] .tmclk small{color:#fff}
+.tm2bt{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}.tm2bt .card{margin:0}.tm2bt .tm2sh>span:first-child{white-space:nowrap}
+.tm2evm.fuenf{grid-template-columns:repeat(5,minmax(0,1fr))}.tm2.port .tm2evm.fuenf{grid-template-columns:repeat(6,minmax(0,1fr))}.tm2.port .tm2evm.fuenf button{grid-column:span 2}.tm2.port .tm2evm.fuenf button:nth-child(n+4){grid-column:span 3}
+.tm2bt .tm2evw button{min-height:36px;margin-left:6px;padding:0 14px;border:1px solid rgba(255,255,255,.4);border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.tm2bar.bt{justify-content:space-between}.tm2bar.bt>small{color:var(--mut);font-size:.86rem;text-align:right}
+.tm2btl{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}.tm2btz{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.tm2btz b,.tm2btz small{display:block}.tm2btz small{color:var(--mut);font-size:.8rem}.tm2btz em{font-style:normal;font-weight:700}
+.tm2btf{flex:none;margin:auto 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--mut);font-size:.8rem;line-height:1.4}
+.tm2.port .tm2bt .tm2stat{grid-template-rows:minmax(0,1fr) auto}
+.tm2legend i.l{height:0!important;border-top:3px solid;border-radius:0!important}.tm2legend i.d{height:0!important;border-top:2px dashed;border-radius:0!important}
 `;

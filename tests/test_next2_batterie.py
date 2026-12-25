@@ -247,7 +247,7 @@ def test_verlauf_wird_geholt_und_leer(seite):
 
 
 @pytest.mark.parametrize("g", ["fire", "ipad"])
-@pytest.mark.parametrize(("t", "sel"), [("now", ".tm2bt .btm"), ("plan", ".tm2bt .btbi"), ("hist", ".tm2bt .btvb")])
+@pytest.mark.parametrize(("t", "sel"), [("now", ".tm2bt .btm"), ("plan", ".tm2bt [data-tm2ch=btpl] svg"), ("hist", ".tm2bt [data-tm2ch=bthi] svg")])
 def test_tablet_modus(seite, g, t, sel):
     pg = seite(plan(), g)
     pg.evaluate(SETZE_V, verlauf())
@@ -257,3 +257,19 @@ def test_tablet_modus(seite, g, t, sel):
     r = pg.evaluate("() => { const n = el.shadowRoot.querySelector('.tm2bt'); return [n.scrollHeight - n.clientHeight, n.scrollWidth - n.clientWidth]; }")
     assert r[0] <= 2 and r[1] <= 2, r                                             # ohne Scrollen auf eine Seite
     assert "Entwicklung" not in " ".join(_t(pg, ".tmbody"))
+
+
+def test_tablet_optik_und_bedienung(seite):
+    """Gleiche Bausteine wie die anderen Tablet-Module: Kopfband mit Werten, Szene, Summenkacheln, Kacheln der Betriebsart."""
+    pg = seite(stand(), "fire")
+    pg.evaluate("() => { el._tmOn = () => true; el._tmView = 'bt'; el._tm2Tab = () => 'now'; el._render(); }")
+    pg.wait_for_timeout(400)
+    assert _t(pg, ".tm2h .tm2hc i") == ["Akku64 %", "Entlädt360 W", "Netz35 W"]
+    assert len(_t(pg, ".tm2bt .tm2sum")) == 4 and "64 %" in _t(pg, ".tm2bt .tm2evbadge")[0]
+    assert "360 W" in _t(pg, ".tm2bt [data-tm2ch=btsc] svg")[0]
+    assert len(_t(pg, ".tm2bt .btm svg")) == 10 and "Automatik" in _t(pg, ".tm2bt .btm.sel")[0]
+    _klick(pg, '.tm2bt .btm[data-k="haus"]')
+    assert _acts(pg) == [["modus", {"modus": "haus"}]]
+    _klick(pg, '.tm2bt [data-g="btxopen"]')
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("() => { const b = el.shadowRoot.querySelector('sw-blatt.n2btb'); return b && b.offen; }")
