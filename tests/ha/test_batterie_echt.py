@@ -767,22 +767,43 @@ async def test_claude_abo_ueber_werkzeuge(KI):
     await KI.tun("einstellen", {"ki": {"an": "plant", "weg": "abo"}})
     api = await llm.async_get_api(KI.hass, "sparpilot", ctx())
     assert [t.name for t in api.tools] == ["sparpilot_daten", "sparpilot_plan"]
-    d = await api.async_call_tool(llm.ToolInput("sparpilot_daten", {}))
+
+    async def ruf(x):
+        r = await api.async_call_tool(x)
+        return r.data if hasattr(llm, "ToolResult") else r
+    d = await ruf(llm.ToolInput("sparpilot_daten", {}))
     assert "sparpilot_plan" in d["auftrag"] and KI.fragen == []
-    r = await api.async_call_tool(llm.ToolInput("sparpilot_plan", {"bloecke": [{"art": "quatsch", "von": "x", "bis": "y"}]}))
+    r = await ruf(llm.ToolInput("sparpilot_plan", {"bloecke": [{"art": "quatsch", "von": "x", "bis": "y"}]}))
     assert not r["angenommen"] and r["fehler"] and KI.netz
-    r = await api.async_call_tool(llm.ToolInput("sparpilot_plan", {"bloecke": [], "satz": "Heute lieber nichts kaufen."}))
+    r = await ruf(llm.ToolInput("sparpilot_plan", {"bloecke": [], "satz": "Heute lieber nichts kaufen."}))
     await KI.hass.async_block_till_done()
     assert r["angenommen"] and r["gilt"] and KI.netz is None and KI.snapshot()["ki"]["plan"]["wer"] == "Claude"
     await KI.hass.auth.async_create_user("Erster")    # der erste ist immer Administrator
     u = await KI.hass.auth.async_create_user("Gast")
     api = await llm.async_get_api(KI.hass, "sparpilot", ctx(Context(user_id=u.id)))
-    assert "Administrator" in (await api.async_call_tool(llm.ToolInput("sparpilot_plan", {"bloecke": []})))["fehler"]
+    assert "Administrator" in (await ruf(llm.ToolInput("sparpilot_plan", {"bloecke": []})))["fehler"]
     z = KI.snapshot()["ki"]["zugang"]
-    assert not z["server"] and not z["mehr"]
+    assert not z["server"] and not z["mehr"] and z["bereit"] and z["besucht"]
     await KI.tun("einstellen", {"ki": {"an": "aus", "weg": "abo"}})
     with pytest.raises(HomeAssistantError):
         await llm.async_get_api(KI.hass, "sparpilot", ctx())
+
+
+async def test_neue_werkzeug_klassen(KI, monkeypatch):
+    """Neuere Home-Assistant-Versionen wollen ToolResult und ToolAnnotations (Nachbau, die Testhilfe hinkt hinterher)."""
+    import importlib
+    from types import SimpleNamespace as NS
+    from homeassistant.helpers import llm
+    from custom_components.fenster_heizung import batterie_ki_werkzeug as W
+    with monkeypatch.context() as m:
+        m.setattr(llm, "ToolResult", lambda **k: NS(**k), raising=False)
+        m.setattr(llm, "ToolAnnotations", lambda **k: NS(**k), raising=False)
+        importlib.reload(W)
+        assert W.DatenTool.annotations.read_only and not W.PlanTool.annotations.read_only and not W.PlanTool.annotations.destructive
+        assert W.PlanTool.integration == D and W.DatenTool.title
+        r = await W.DatenTool(KI.ki).async_call(KI.hass, llm.ToolInput("sparpilot_daten", {}), None)
+        assert r.data["fehler"] and r.error is False
+    importlib.reload(W)
 
 
 async def test_echte_mcp_schnittstelle(KI):

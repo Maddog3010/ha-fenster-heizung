@@ -404,6 +404,10 @@ class BatterieManager:
     def bewerten(self, arten: dict[int, str]) -> dict[str, Any]:
         return P.bewerten(self.plan_ein or {}, arten)
 
+    def ki_da(self) -> None:
+        """Claude war zum ersten Mal da: Einrichtung in der Oberfläche abhaken."""
+        self.hass.async_create_task(self._takt())
+
     def ki_fertig(self) -> None:
         """Die KI hat geantwortet: Zeitleiste neu rechnen und gleich anwenden."""
         self._plan_ts = 0.0

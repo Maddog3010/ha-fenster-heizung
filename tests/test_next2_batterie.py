@@ -472,13 +472,35 @@ def test_ki_einrichten(seite, g):
     assert "OpenAI" in " ".join(_t(pg, "sw-blatt.n2btb .btsn"))
     _klick(pg, 'sw-blatt.n2btb [data-act="n2btk_tab"][data-k="abo"]')
     x = " ".join(_t(pg, "sw-blatt.n2btb .btsn"))
-    assert "Model Context Protocol" in x or "Speichern" in x
+    assert "Model Context Protocol" in x or "Einschalten" in x
     assert "sparpilot_plan" in x
     _klick(pg, 'sw-blatt.n2btb [data-act="n2btk_wi"][data-k="zuhause"]')
     assert pg.evaluate("() => { const b = el.shadowRoot.querySelector('sw-blatt.n2btb'); return [...b.querySelectorAll('.btsn')].every((n) => n.scrollWidth <= n.clientWidth + 2); }")
     _klick(pg, 'sw-blatt.n2btb [data-act="n2btk_save"]')
     k = _acts(pg)[-1][1]["ki"]
     assert k["weg"] == "abo" and k["wissen"]["zuhause"] is True and k["wissen"]["kalender"] is False
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_claude_zugang_einschalten(seite, g):
+    """Die Adresse gibt es erst, wenn der Zugang wirklich angeboten wird. Sonst scheitert Claude nach der Anmeldung."""
+    Z = {"url": "https://ha.test.ts.net", "adresse": "https://ha.test.ts.net/api/mcp/sparpilot", "server": True, "frei": True, "mehr": False, "bereit": False, "besucht": None}
+    text = lambda pg: " ".join(_t(pg, "sw-blatt.n2btb .btsn") + _t(pg, "sw-blatt.n2btb .n2peh"))  # noqa: E731
+    auf = lambda S: (lambda pg: (_klick(pg, '#main [data-act="n2btk_blatt"]'), pg)[1])(seite(S, g, tab="ki"))  # noqa: E731
+    S = plan("plan", ki=ki(max=True, zugang=Z))
+    pg = auf(S)
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btk_tab"][data-k="abo"]')
+    assert "/api/mcp/sparpilot" not in text(pg) and "erscheint, sobald" in text(pg)
+    _klick(pg, 'sw-blatt.n2btb [data-act="n2btk_frei"]')
+    k = _acts(pg)[-1][1]["ki"]
+    assert k["weg"] == "abo" and k["an"] == "vorschlag" and pg.evaluate("() => !!el.shadowRoot.querySelector('sw-blatt.n2btb')")
+    S = plan("plan", ki=ki(max=True, zugang={**Z, "bereit": True}))
+    S["cfg"]["ki"] = {**S["cfg"]["ki"], "an": "vorschlag", "weg": "abo"}
+    pg = auf(S)
+    assert "/api/mcp/sparpilot" in text(pg) and "Administrator" in text(pg) and "Server antwortet nicht" in text(pg)
+    S["ki"]["zugang"]["besucht"] = 1798269484
+    pg = auf(S)
+    assert "Verbunden. Claude war zuletzt" in text(pg) and "Server antwortet nicht" not in text(pg)
 
 
 def test_groesse_reserve_und_kaufpreis_einstellen(seite):

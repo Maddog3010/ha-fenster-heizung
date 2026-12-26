@@ -2,6 +2,24 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n24] - 2026-12-26
+
+Vierundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Claude lässt sich in Modul 13 leichter mit dem Sparpiloten verbinden.
+
+### Neu
+- **Modul 13 · Zugang für Claude einschalten:** geht im KI-Fenster mit einem Tipp. Die KI steht danach auf „Vorschlagen“, du entscheidest über jeden Plan
+- **Modul 13 · Verbunden:** Der Schritt „In Claude als Connector hinzufügen“ wird grün und zeigt, wann Claude zuletzt da war
+
+### Behoben
+- **Modul 13 · Claude meldete nach der Anmeldung „Server antwortet nicht“:** Die Adresse für Claude war auch zu sehen, wenn der Zugang aus war. Jetzt erscheint sie erst, wenn er an ist. Dazu steht dort, dass du dich als Administrator anmelden musst
+
+### Geändert
+- **Modul 13 · Geplante Aufgabe:** Schritt 4 beschreibt jetzt, wo du sie in Claude anlegst
+- **Modul 13 · Claude-Zugang:** an die neue Werkzeug-Schnittstelle von Home Assistant 2026.12 angepasst, ältere Versionen gehen weiter
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n23 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n23] - 2026-12-26
 
 Dreiundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Dein Haus in Modul 6 lässt sich genauer nachbauen, mit Terrassenüberdachung, Balkonen, bodentiefen Fenstern und Maßen in Zentimetern (v0.9).

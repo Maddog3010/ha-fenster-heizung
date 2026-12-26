@@ -46,6 +46,7 @@ class KiPlaner:
         self._sperre = 0.0
         self._anlass = ""
         self._werkzeug: Any = None
+        self.besucht = 0.0                             # wann ein KI-Programm zuletzt über den Zugang da war
         self._aufgabe: asyncio.Task[Any] | None = None
 
     # ---- Speichern
@@ -305,6 +306,11 @@ class KiPlaner:
             self._werkzeug()
             self._werkzeug = None
 
+    def besuch(self) -> None:
+        neu, self.besucht = self.besucht == 0.0, time.time()
+        if neu:
+            self.m.ki_da()
+
     def zugang(self) -> dict[str, Any]:
         """Was für den Weg „abo“ eingerichtet ist: Adresse von außen und was Claude darüber noch sehen könnte."""
         from homeassistant.helpers.network import NoURLAvailableError, get_url  # noqa: PLC0415
@@ -322,7 +328,7 @@ class KiPlaner:
             einzeln = any(getattr(x, "canonical", "").startswith("/api/mcp/{") for x in self.hass.http.app.router.resources())
         except Exception:  # noqa: BLE001
             einzeln = False
-        return {"url": url, "adresse": f"{url}/api/mcp" + (f"/{API_ID}" if einzeln else "") if url else "", "server": bool(E), "frei": API_ID in A or einzeln, "mehr": not einzeln and any(a != API_ID for a in A)}
+        return {"url": url, "adresse": f"{url}/api/mcp" + (f"/{API_ID}" if einzeln else "") if url else "", "server": bool(E), "frei": API_ID in A or einzeln, "bereit": self._werkzeug is not None, "besucht": self.besucht or None, "mehr": not einzeln and any(a != API_ID for a in A)}
 
     # ---- Oberfläche
     def stand(self) -> dict[str, Any]:
@@ -330,4 +336,4 @@ class KiPlaner:
         max_ = self.erlaubt()
         return {"max": max_, "quellen": self.quellen() if max_ else [], "ent": self._ent() if max_ else "", "name": self._name() if max_ else "", "laeuft": self.laeuft, "fehler": self.fehler, "heute": self._gezaehlt(),
                 "plan": z(self.plan), "vorschlag": z(self.vorschlag), "notizen": self._notizen_frisch(), "gilt": bool(self.m.plan and self.m.plan.get("ki")),
-                "zugang": self.zugang() if max_ and self.cfg["weg"] == "abo" else None}
+                "zugang": self.zugang() if max_ else None}
