@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n22] - 2026-12-26
+
+Zweiundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Die Seite springt auf iPad und iPhone nicht mehr von allein nach oben.
+
+### Behoben
+- **Alle Module · Seite sprang am iPad und iPhone von allein nach oben:** Kamen neue Werte, war die Seite für einen winzigen Moment zu kurz, und Safari schob sie hoch. Am weitesten in Modul 8 (Statistik) und Modul 11, am iPhone ganz unten in fast jedem Modul. Jetzt bleibt sie stehen, bis der neue Inhalt vollständig da ist
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n21 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n21] - 2026-12-26
 
 Einundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 13 ist neu geordnet und misst, wie viel Strom beim Speichern verloren geht (v0.9.2).

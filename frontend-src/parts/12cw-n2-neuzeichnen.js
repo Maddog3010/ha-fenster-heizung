@@ -65,7 +65,7 @@
         geklickt hat – dann soll ein Neuzeichnen Eingaben bewusst zurücksetzen dürfen (Abbrechen, Verwerfen).
      2. Seitenposition halten: Beim Neuaufbau sind die Lit-Bausteine (<sw-modulseite> …) einen Augenblick leer. Die Seite wurde
         dadurch kurz niedrig, Safari schob sie nach oben, und das Zurückscrollen kam zu früh. Jetzt behält #main seine Höhe, bis
-        die Bausteine gezeichnet sind; danach geht es an die alte Stelle zurück. */
+        die Bausteine gezeichnet sind und der Inhalt bis zur alten Stelle reicht; danach geht es dorthin zurück. */
   _n2Gleich(box) {
     if (!box || box.__swGleich) return;
     const d = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML"), self = this;
@@ -85,11 +85,24 @@
   _n2Hand() { return performance.now() - (this._n2HandT || -1e9) < 800; }
   _n2Halt(main, sc, sy) {
     const tok = (this._n2HaltN = (this._n2HaltN || 0) + 1);
+    /* Kommt ein Neuaufbau, während noch gehalten wird, läuft dieselbe Frist weiter. Sonst bliebe die alte Höhe bei vielen neuen Werten stehen. Nach einem Seitenwechsel gilt auch dabei keine alte Stelle. */
+    const lief = this._n2HaltLauf || (this._n2HaltLauf = { t: performance.now(), ohne: !(sy > 0) }); if (lief.ohne) sy = 0;
     const y0 = sc ? sc.scrollTop : 0, faehrt = this._scFaehrt();
     const lit = [...main.querySelectorAll("*")].filter((n) => n.localName.includes("-") && n.updateComplete && !n.hasUpdated);
+    const hoehe = parseFloat(main.style.minHeight) || 0, t0 = lief.t, zeit = this._n2Hand() ? 400 : 1500;
+    /* Wie hoch ist der Inhalt ohne die gehaltene Höhe? An den Kindern gemessen, damit dafür nichts freigegeben werden muss: Safari schiebt die Seite sonst sofort hoch. */
+    const inhalt = () => { const o = main.getBoundingClientRect().top; return [...main.children].reduce((h, n) => Math.max(h, n.getBoundingClientRect().bottom - o), 0) + (parseFloat(getComputedStyle(main).paddingBottom) || 0); };
+    /* Reicht der Inhalt bis zur gemerkten Stelle? Unter ihm bleibt nur, was außerhalb von #main steht. */
+    const reicht = () => !sc || !(sy > 0) || inhalt() >= Math.min(hoehe, Math.max(sy, sc.scrollTop) + sc.clientHeight - (sc.scrollHeight - main.offsetHeight)) - 1;
     const los = () => {
-      if (this._n2HaltN !== tok) return; stelle();
-      main.style.minHeight = "";
+      if (this._n2HaltN !== tok) return;
+      if (reicht()) { frei(); return; }
+      /* Der Inhalt ist noch zu kurz: Das Kartenmosaik misst erst richtig, wenn die Bausteine stehen, der Kopf wächst ein, zwei Bilder später. Solange bleibt die Höhe. */
+      try { this._msn(); } catch (_) { /* egal */ }
+      if (reicht() || performance.now() - t0 > zeit) frei(); else requestAnimationFrame(los);
+    };
+    const frei = () => {
+      this._n2HaltLauf = null; stelle(); main.style.minHeight = "";
       if (sc && sy > 0) this._scMerk(sc, this._mdActive(), sy);   /* erst jetzt zeigt sich, ob die Seite zu kurz ist: Stelle merken */
       /* Bausteine in Bausteinen (Kopf, Kacheln) zeichnen ein, zwei Bilder später. Darf der Browser die Seite in dieser Zeit schon wieder selbst festhalten, hält er sich an etwas, das noch wächst, und schiebt sie um genau dieses Stück. */
       let n = 3; const ruhe = () => { if (this._n2HaltN !== tok) return; if (--n) { requestAnimationFrame(ruhe); return; } const z = this._scZiel; if (!z) stelle(); main.style.overflowAnchor = ""; }; requestAnimationFrame(ruhe);

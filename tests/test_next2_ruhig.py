@@ -195,7 +195,31 @@ def test_spaet_wachsender_kopf_schiebt_die_seite_nicht(browser_liste):
         el._n2HandT = performance.now(); el._renderJetzt(); el._n2HandT = -1e9;
         const oben = document.createElement('div'), unten = document.createElement('div'); unten.style.height = '85px'; main.prepend(oben); main.append(unten);
         while (main.style.minHeight) await bild();                                  /* Höhe ist gerade freigegeben */
-        await bild(); oben.style.height = '85px'; unten.style.height = '0'; await new Promise((r) => setTimeout(r, 200)); O.push([scrollY, main.style.overflowAnchor]);
+        await bild(); oben.style.height = '85px'; unten.style.height = '0'; await new Promise((r) => setTimeout(r, 200)); for (let i = 0; i < 20 && main.style.overflowAnchor; i++) await new Promise((r) => setTimeout(r, 50)); O.push([scrollY, main.style.overflowAnchor]);
       } return O; }""")
     assert r == [[900, ""]] * 5, r
+    ctx.close()
+
+
+def test_wirklich_kuerzere_seite_gibt_die_hoehe_wieder_frei(browser_liste):
+    ctx, pg, fehler = U.neue_seite(_chromium(browser_liste), "ipad")
+    M.einrichten(pg)
+    U.zeige(pg, "ww")
+    r = pg.evaluate("""async () => { const main = el.shadowRoot.getElementById('main'); window.scrollTo(0, 1e6); await new Promise((r) => setTimeout(r, 200));
+      const alt = main.offsetHeight, f = el._render0; el._render0 = function () { f.call(this); main.innerHTML = '<div style="height:900px"></div>'; };
+      el._n2HandT = -1e9; el._renderJetzt(); await new Promise((r) => setTimeout(r, 2200)); return [alt, main.offsetHeight, main.style.minHeight]; }""")
+    assert r[0] > 1500 and r[1] < 1100 and r[2] == "", r
+    ctx.close()
+
+
+def test_hoehe_bleibt_bei_vielen_neuen_werten_nicht_haengen(browser_liste):
+    """Modul gewechselt oder Inhalt kürzer, und alle 150 ms kommt ein neuer Wert: Nach der Frist ist die alte Höhe weg."""
+    ctx, pg, fehler = U.neue_seite(_chromium(browser_liste), "ipad")
+    M.einrichten(pg)
+    U.zeige(pg, "ww")
+    r = pg.evaluate("""async () => { const main = el.shadowRoot.getElementById('main'), W = (n) => new Promise((r) => setTimeout(r, n)); window.scrollTo(0, 1e6); await W(200);
+      const alt = main.offsetHeight, f = el._render0, dann = async () => { let frei = 0; for (let i = 0; i < 16; i++) { el._n2HandT = -1e9; el._renderJetzt(); await W(150); if (!main.style.minHeight) frei++; } return frei; };
+      el._render0 = function () { f.call(this); main.innerHTML = `<div style="height:900px">${Math.random()}</div>`; }; const a = await dann(), h = main.offsetHeight; el._render0 = f;
+      el._mdActiveSet('ww'); el._render(); await W(400); window.scrollTo(0, 1e6); await W(200); el._mdActiveSet('mk'); const b = await dann(); return [alt, h, a, b, main.offsetHeight]; }""")
+    assert r[1] < 1100 and r[2] > 0 and r[3] > 10 and r[4] < r[0] - 500, r
     ctx.close()
