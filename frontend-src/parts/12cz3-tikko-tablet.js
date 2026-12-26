@@ -4,12 +4,33 @@
      Alles läuft über das Backend (tikko.py): der Zugangsschlüssel bleibt im Home Assistant, PIN, Rechte und Abmeldezeit prüft Tikko.
      Desktop und Handy zeigen nichts davon; die Einrichtung steht in Einstellungen → Familie · Tikko (immer da). */
   _tkS() {
-    return this._tk || (this._tk = { cfg: null, cfgTs: 0, stand: null, standTs: 0, standErr: "", sess: null, ansicht: "wahl", pin: "", err: "", info: "", busy: false, tab: "nach", liste: null, fehler: "", bis: 0, wahlBis: 0, badge: 0, wahlId: 0 });
+    return this._tk || (this._tk = { cfg: null, cfgTs: 0, stand: null, standTs: 0, standErr: "", sess: null, ansicht: "wahl", pin: "", err: "", info: "", busy: false, tab: "nach", liste: null, fehler: "", bis: 0, wahlBis: 0, badge: 0, wahlId: 0, bild: {}, bildFrage: new Set(), bildWarte: new Set() });
   }
   _tkShown() { const T = this._tkS(); return !!(this._tmOn && this._tmOn() && T.cfg && T.cfg.verbunden && T.cfg.an); }
   _tkDauer(rolle) { const c = this._tkS().cfg || {}; return ((rolle === "eltern" ? c.eltern_s : c.kind_s) || (rolle === "eltern" ? 60 : 45)) * 1000; }
   _tkBadge() { const T = this._tkS(); return T.sess ? (T.sess.zaehler | 0) : T.cfg && T.cfg.zaehler && T.stand ? (T.stand.offen | 0) : 0; }
-  _tkEmoji(id) { try { return /^[0-9a-f-]{4,24}$/.test(id || "") ? String.fromCodePoint(...id.split("-").map((h) => parseInt(h, 16))) : "🐾"; } catch (_) { return "🐾"; } }
+  _tkEmoji(id) {
+    if (!/^[0-9a-f-]{4,24}$/.test(id || "")) return "🐾";
+    const T = this._tkS(), u = T.bild[id];
+    if (u) return `<img class="tkb" src="${u}" alt="" draggable="false">`;   /* 3D-Symbol aus Tikko, kommt über das Backend */
+    if (!T.cfg || T.cfg.bilder3d !== false) this._tkBildFrage(id);
+    try { return String.fromCodePoint(...id.split("-").map((h) => parseInt(h, 16))); } catch (_) { return "🐾"; }
+  }
+  _tkBildFrage(id) {
+    const T = this._tkS(); if (T.bildFrage.has(id) || T.bildWarte.has(id)) return;
+    T.bildWarte.add(id); clearTimeout(T.bildUhr); T.bildUhr = setTimeout(() => this._tkBilderHolen(), 80);
+  }
+  async _tkBilderHolen() {
+    const T = this._tkS(); if (!this._hass || T.bildBusy || !T.bildWarte.size) return;
+    const codes = [...T.bildWarte].slice(0, 24); codes.forEach((c) => { T.bildWarte.delete(c); T.bildFrage.add(c); });
+    T.bildBusy = true;
+    const r = await this._hass.callWS({ type: "fenster_heizung/tikko_bild", codes }).catch(() => null);
+    T.bildBusy = false;
+    const b = r && r.bilder ? r.bilder : {}, neu = Object.keys(b).filter((c) => typeof b[c] === "string" && b[c].startsWith("data:image/webp;base64,"));
+    neu.forEach((c) => { T.bild[c] = b[c]; });
+    if (neu.length && this._tkShown() && this._tmV() === "tk") this._render();
+    if (T.bildWarte.size) T.bildUhr = setTimeout(() => this._tkBilderHolen(), 80);
+  }
   _tkFarbe(c) { return /^#[0-9a-fA-F]{6}$/.test(c || "") ? c : "#64748b"; }
   _tkVor(ts) {
     const m = Math.max(0, Math.round((Date.now() / 1000 - (ts || 0)) / 60));
@@ -196,7 +217,7 @@
       <div id="tkmsg" class="tkmsg" role="status">${esc(T.setMsg || "")}</div></div>`;
     return `${card(`<div class="sxrow stinfo st3r">${this._stIco("tablet")}<span class="sxt"><b>Tikko am Wandtablet ${status}</b><small>${c.verbunden ? "Das Tikko-Symbol erscheint im Tablet-Modus unter „Mehr“. Auf Rechner und Handy bleibt alles wie es ist." : "Nach dem Verbinden erscheint im Tablet-Modus ein Tikko-Symbol. Kinder erledigen dort ihre Aufgaben, Eltern schauen mit PIN nach und haken ab."}</small></span></div>${adm ? "" : `<div class="sxrow stinfo st3r"><span class="sxt"><b>Nur für Administratoren</b><small>Tikko einrichten dürfen nur Administratoren von Home Assistant.</small></span></div>`}`)}
       ${card(feld, "Verbindung")}
-      ${c.verbunden ? card(`${sw("tksetan", !!c.an, "Im Tablet-Modus anzeigen", "Ausgeschaltet verschwindet das Symbol, die Verbindung bleibt")}${sw("tksetzaehler", !!c.zaehler, "Zähler auch ohne Anmeldung zeigen", "Gelber Zähler am Symbol: wie viele Aufgaben in der Familie offen sind, ohne Namen")}
+      ${c.verbunden ? card(`${sw("tksetan", !!c.an, "Im Tablet-Modus anzeigen", "Ausgeschaltet verschwindet das Symbol, die Verbindung bleibt")}${sw("tksetzaehler", !!c.zaehler, "Zähler auch ohne Anmeldung zeigen", "Gelber Zähler am Symbol: wie viele Aufgaben in der Familie offen sind, ohne Namen")}${sw("tksetbild", c.bilder3d !== false, "3D-Symbole aus Tikko zeigen", "Dieselben bunten Symbole wie in Tikko (ab Tikko 3.3). Ausgeschaltet zeigt das Tablet die Emojis des Geräts")}
         <div class="sxrow stinfo st3r"><span class="sxt"><b>Abmelden nach</b><small>Kinder, ohne Antippen</small></span>${sek("tksetkind", [30, 45, 60, 90], c.kind_s)}</div>
         <div class="sxrow stinfo st3r"><span class="sxt"><b>Abmelden nach</b><small>Eltern, ohne Antippen</small></span>${sek("tksetelt", [45, 60, 90, 120], c.eltern_s)}</div>`, "Anzeige") : ""}`;
   }
@@ -217,6 +238,6 @@
       T.trennen = false; if (await setze({ trennen: true })) { T.setMsg = "Getrennt. Der Schlüssel ist gelöscht."; this._tkEnde(""); this._render(); } return;
     }
     const c = T.cfg || {}, k = b && b.dataset ? +b.dataset.k : 0;
-    const patch = a === "tksetan" ? { an: !c.an } : a === "tksetzaehler" ? { zaehler: !c.zaehler } : a === "tksetkind" ? { kind_s: k } : a === "tksetelt" ? { eltern_s: k } : null;
+    const patch = a === "tksetan" ? { an: !c.an } : a === "tksetzaehler" ? { zaehler: !c.zaehler } : a === "tksetbild" ? { bilder3d: c.bilder3d === false } : a === "tksetkind" ? { kind_s: k } : a === "tksetelt" ? { eltern_s: k } : null;
     if (patch && (await setze(patch))) this._render();
   }

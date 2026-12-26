@@ -6,7 +6,9 @@ Das Tablet fragt über diese Datei; Tikko prüft PIN, Rechte und Abmeldezeit sel
 from __future__ import annotations
 
 import asyncio
+import base64
 import logging
+import time
 from typing import Any
 
 import aiohttp
@@ -15,10 +17,13 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
-from .tikko_logic import TikkoFehler, clean_cfg, clean_do, connected, default_cfg, error_text, public, version_ok
+from .tikko_logic import TikkoFehler, clean_cfg, clean_codes, clean_do, connected, default_cfg, error_text, public, version_ok
 
 _LOGGER = logging.getLogger(__name__)
 TIMEOUT_S = 8
+BILD_MAX_BYTES = 80_000     # ein 3D-Symbol ist ca. 5 bis 10 KB
+BILD_CACHE_MAX = 500
+BILD_NEIN_S = 600           # fehlt ein Bild (alte Tikko-Version), wird erst nach zehn Minuten wieder gefragt
 
 
 class TikkoManager:
@@ -26,6 +31,7 @@ class TikkoManager:
         self.hass = hass
         self._store = Store(hass, 1, f"{DOMAIN}_tikko")   # bewusst kein SafeStore: enthält den Schlüssel
         self.cfg = default_cfg()
+        self._bild: dict[str, tuple[str | None, float]] = {}   # Code -> (Data-URL oder None, Zeitpunkt)
 
     async def async_start(self) -> None:
         try:
@@ -42,9 +48,10 @@ class TikkoManager:
     def set(self, raw: dict[str, Any]) -> dict[str, Any]:
         if isinstance(raw, dict) and raw.get("trennen") is True:
             self.cfg = {**default_cfg(), "an": self.cfg.get("an", True), "zaehler": self.cfg.get("zaehler", True),
-                        "kind_s": self.cfg.get("kind_s", 45), "eltern_s": self.cfg.get("eltern_s", 60)}
+                        "bilder3d": self.cfg.get("bilder3d", True), "kind_s": self.cfg.get("kind_s", 45), "eltern_s": self.cfg.get("eltern_s", 60)}
         else:
             self.cfg = clean_cfg(raw, self.cfg)
+        self._bild.clear()   # andere Adresse, andere Bilder
         self._save()
         return self.public()
 
@@ -89,3 +96,37 @@ class TikkoManager:
         except TikkoFehler as e:
             return {"ok": False, "msg": str(e), "code": 400}
         return await self._post(self.cfg, body)
+
+    async def bilder(self, codes: Any) -> dict[str, str]:
+        """Die 3D-Symbole aus Tikko (ab Version 3.3) als Data-URL, damit das Tablet sie ohne eigene Verbindung zu Tikko zeigen kann.
+
+        Die Bilder sind öffentlich in Tikko; der Schlüssel wird dafür nicht gebraucht. Fehlendes bleibt einfach weg, das Tablet zeigt dann das Emoji.
+        """
+        cfg = self.cfg
+        if not (connected(cfg) and cfg.get("an") and cfg.get("bilder3d", True) is not False):
+            return {}
+        out: dict[str, str] = {}
+        jetzt = time.monotonic()
+        for c in clean_codes(codes):
+            hit = self._bild.get(c)
+            if hit is not None and (hit[0] is not None or jetzt - hit[1] < BILD_NEIN_S):
+                if hit[0] is not None:
+                    out[c] = hit[0]
+                continue
+            url = None
+            try:
+                async with async_get_clientsession(self.hass).get(
+                    f"{cfg['url']}/img/g/{c}.webp", timeout=aiohttp.ClientTimeout(total=TIMEOUT_S), allow_redirects=False,
+                ) as r:
+                    if r.status == 200 and r.headers.get("Content-Type", "").startswith("image/webp"):
+                        b = await r.content.read(BILD_MAX_BYTES + 1)
+                        if 0 < len(b) <= BILD_MAX_BYTES and b[:4] == b"RIFF":
+                            url = "data:image/webp;base64," + base64.b64encode(b).decode("ascii")
+            except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
+                pass
+            if len(self._bild) >= BILD_CACHE_MAX:
+                self._bild.clear()
+            self._bild[c] = (url, jetzt)
+            if url is not None:
+                out[c] = url
+        return out

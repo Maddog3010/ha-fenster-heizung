@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n27] - 2026-12-26
+
+Siebenundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Das Wandtablet zeigt die 3D-Symbole aus Tikko.
+
+### Neu
+- **Tablet-Modus · Tikko:** Gesichter und Aufgaben-Symbole erscheinen als 3D-Bilder aus Tikko statt als Emojis des Geräts. Das sieht auf jedem Tablet gleich aus, auch auf älteren
+- **Einstellungen · Familie · Tikko:** Neuer Schalter „3D-Symbole aus Tikko zeigen“. Ist er aus, bleiben die Emojis des Geräts
+- Die Bilder holt Home Assistant bei Tikko, prüft sie (nur kleine WebP-Bilder) und merkt sie sich. Fehlt ein Bild oder ist Tikko nicht erreichbar, bleibt das Emoji stehen
+
+### Hinweise
+- Braucht Tikko ab Version 3.3.0, mit älterem Tikko bleiben die Emojis. Nur mit Sponsor Max. Update von 2027.1.1n26 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n26] - 2026-12-26
 
 Sechsundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Korrektur für die Einrichtung von Tikko.

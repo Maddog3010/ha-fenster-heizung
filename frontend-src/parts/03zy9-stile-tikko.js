@@ -27,7 +27,7 @@ const CSS_TK = `
 .tkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .tkk{padding:14px;border-radius:22px;border:1px solid color-mix(in srgb,var(--primary-text-color) 18%,transparent);background:color-mix(in srgb,var(--primary-text-color) 9%,transparent);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .tkk b{font-size:1.12rem;line-height:1.2}.tkk.frei{border-style:dashed}
-.tkem{font-size:2.6rem;line-height:1}.tkz .tkem{font-size:2rem}
+.tkem{font-size:2.6rem;line-height:1}.tkb{display:block;width:1em;height:1em;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}.tkz .tkem{font-size:2rem}
 .tkwarte{display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,#f5a524 20%,transparent)}
 .tkst{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}
 .tkstp{display:inline-flex;gap:5px;align-items:center;min-height:38px;padding:0 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--primary-text-color) 22%,transparent);background:transparent;color:inherit;font:inherit;font-size:.88rem;cursor:pointer}

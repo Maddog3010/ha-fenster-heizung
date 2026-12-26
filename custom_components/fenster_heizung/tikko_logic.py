@@ -11,6 +11,8 @@ from typing import Any
 URL_RE = re.compile(r"^https?://[A-Za-z0-9.\-\[\]]+(:\d{1,5})?$")
 KEY_RE = re.compile(r"^tk_[A-Za-z0-9_-]{20,80}$")
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{10,100}$")
+CODE_RE = re.compile(r"^[0-9a-f]{4,6}(-[0-9a-f]{1,6}){0,6}$")   # Symbol-Code wie in Tikko: 1f527, 1f468-200d-1f9b0
+BILD_MAX_STUECK = 24
 KIND_S = (15, 600)
 ELTERN_S = (15, 600)
 ACTIONS = ("stand", "anmelden", "liste", "aktion", "abmelden")
@@ -23,7 +25,7 @@ class TikkoFehler(Exception):
 
 
 def default_cfg() -> dict[str, Any]:
-    return {"url": "", "key": "", "an": True, "zaehler": True, "kind_s": 45, "eltern_s": 60}
+    return {"url": "", "key": "", "an": True, "zaehler": True, "bilder3d": True, "kind_s": 45, "eltern_s": 60}
 
 
 def _int(v: Any, lo: int, hi: int, default: int) -> int:
@@ -52,6 +54,8 @@ def clean_cfg(raw: Any, old: dict[str, Any] | None = None) -> dict[str, Any]:
         out["an"] = raw["an"] is True
     if "zaehler" in raw:
         out["zaehler"] = raw["zaehler"] is True
+    if "bilder3d" in raw:
+        out["bilder3d"] = raw["bilder3d"] is True
     if "kind_s" in raw:
         out["kind_s"] = _int(raw["kind_s"], *KIND_S, base["kind_s"])
     if "eltern_s" in raw:
@@ -65,7 +69,7 @@ def connected(cfg: dict[str, Any]) -> bool:
 
 def public(cfg: dict[str, Any]) -> dict[str, Any]:
     """Was der Browser sehen darf. Der Schlüssel ist nie dabei."""
-    return {"verbunden": connected(cfg), "url": cfg.get("url", ""), "an": bool(cfg.get("an")), "zaehler": bool(cfg.get("zaehler")),
+    return {"verbunden": connected(cfg), "url": cfg.get("url", ""), "an": bool(cfg.get("an")), "zaehler": bool(cfg.get("zaehler")), "bilder3d": cfg.get("bilder3d", True) is not False,
             "kind_s": cfg.get("kind_s", 45), "eltern_s": cfg.get("eltern_s", 60)}
 
 
@@ -116,6 +120,19 @@ def clean_do(tun: Any, d: Any, cfg: dict[str, Any]) -> dict[str, Any]:
         out["schritt"], out["ok"] = d["schritt"], d.get("ok") is True
     if d["aktion"] == "nochmal" and isinstance(d.get("text"), str):
         out["text"] = d["text"].strip()[:500]
+    return out
+
+
+def clean_codes(raw: Any) -> list[str]:
+    """Symbol-Codes, nach denen das Tablet fragt: nur gültige, ohne Doppelte, höchstens BILD_MAX_STUECK."""
+    if not isinstance(raw, list):
+        return []
+    out: list[str] = []
+    for c in raw:
+        if isinstance(c, str) and CODE_RE.fullmatch(c) and c not in out:
+            out.append(c)
+        if len(out) >= BILD_MAX_STUECK:
+            break
     return out
 
 

@@ -3742,6 +3742,14 @@ async def ws_tikko_do(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], await m.do(msg["tun"], msg.get("d")) if m is not None else {"ok": False, "msg": "Nicht bereit", "code": 0})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/tikko_bild", vol.Required("codes"): list})
+@websocket_api.async_response
+async def ws_tikko_bild(hass: HomeAssistant, connection, msg: dict) -> None:
+    """3D-Symbole für das Tikko-Tablet (Data-URLs). Tikko selbst bleibt hinter dem Backend."""
+    m = hass.data.get(DOMAIN, {}).get("tikko")
+    connection.send_result(msg["id"], {"bilder": await m.bilder(msg["codes"]) if m is not None else {}})
+
+
 def async_register_api(hass: HomeAssistant) -> None:
     for command in (
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_raumregeln_get, ws_raumregeln_set, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
@@ -3754,7 +3762,7 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
         ws_garten_get, ws_garten_save, ws_garten_reset, ws_n2_user_get, ws_n2_user_set,
         ws_protokoll_get, ws_protokoll_zurueck, ws_protokoll_immer, ws_saetze_get, ws_saetze_set, ws_saetze_zurueck, ws_regeln_get, ws_profil_get, ws_profil_set, ws_hausplan_get, ws_hausplan_act, ws_batterie_get, ws_batterie_act, ws_beschattung_get, ws_beschattung_act,
-        ws_tikko_get, ws_tikko_set, ws_tikko_test, ws_tikko_do,
+        ws_tikko_get, ws_tikko_set, ws_tikko_test, ws_tikko_do, ws_tikko_bild,
         ws_meldungen_get, ws_meldungen_act, ws_ergebnisse_get, ws_ergebnisse_act, ws_koennen_get, ws_koennen_act, ws_waerme_get,
     ):
         websocket_api.async_register_command(hass, command)

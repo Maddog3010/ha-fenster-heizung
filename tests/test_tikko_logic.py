@@ -85,3 +85,19 @@ def test_fehlertexte():
     assert "Schlüssel" in T.error_text(401, {"fehler": "Der Schlüssel stimmt nicht."})
     assert T.error_text(403, {"fehler": "Die PIN stimmt nicht."}) == "Die PIN stimmt nicht."
     assert T.error_text(500, None) == "Tikko hat nicht richtig geantwortet."
+
+
+def test_bilder3d_einstellung():
+    assert T.default_cfg()["bilder3d"] is True and T.public(T.default_cfg())["bilder3d"] is True
+    assert T.clean_cfg({"bilder3d": False}, None)["bilder3d"] is False
+    assert T.clean_cfg({"bilder3d": "nein"}, {"bilder3d": True})["bilder3d"] is False, "nur ein echtes True schaltet ein"
+    assert T.clean_cfg({"an": True}, {"bilder3d": False})["bilder3d"] is False, "andere Felder lassen die Wahl stehen"
+    assert T.public({"url": "http://x:1", "key": "tk_" + "a" * 30})["bilder3d"] is True, "alte Einstellungen ohne das Feld zeigen 3D"
+    assert "key" not in T.public({"url": "u", "key": "geheim"})
+
+
+def test_symbolcodes_vom_tablet():
+    assert T.clean_codes(["1f527", "1f527", "1f468-200d-1f9b0", "2699-fe0f"]) == ["1f527", "1f468-200d-1f9b0", "2699-fe0f"]
+    assert T.clean_codes(["../x", "1F527", "", "1f527/../..", 5, None, "zz", "1f5271f5271f527"]) == [], "nur Codes wie in Tikko"
+    assert T.clean_codes("1f527") == [] and T.clean_codes(None) == [] and T.clean_codes({"a": 1}) == []
+    assert len(T.clean_codes([f"{0x1f300 + i:x}" for i in range(100)])) == T.BILD_MAX_STUECK
