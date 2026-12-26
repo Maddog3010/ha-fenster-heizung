@@ -3151,14 +3151,14 @@ pakete:
     art: funktion
     modul: 6
     kanal: next2
-    versionen: [2027.1.1n16, 2027.1.1n18, 2027.1.1n19]
+    versionen: [2027.1.1n16, 2027.1.1n18, 2027.1.1n19, 2027.1.1n23]
     commits:
-      next2: ["28023eb0", "1e3c6a72", "7a953e5c"]
+      next2: ["28023eb0", "1e3c6a72", "7a953e5c", "62d76453"]
     braucht: []
     ruhend: []
     risiko: mittel
     ab_werk: aus
-    getestet: 2026-12-25
+    getestet: 2026-12-26
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt Modul 6 ein Entwurf, der nichts fährt."
