@@ -561,6 +561,26 @@ def test_stand_kommt_an(seite, art, warte):
         assert len(_t(pg, "#main .btm")) == 6
 
 
+@pytest.mark.parametrize("weg", ["speicher", "abo"])
+def test_plan_einer_aelteren_version_stuerzt_nicht_ab(seite, weg):
+    """Fehler 931a14e93aab: Bis 2027.1.1n14 hatte der Plan keine „phasen“. Er kommt aus dem Zwischenspeicher des Browsers
+    oder von Home Assistant, solange es nach dem Update noch nicht neu gestartet ist."""
+    alt = stand(plan={"t": 1797670000, "bloecke": [], "spart": 0.4, "kurve": [{"s": 1797670800, "ct": 28.0, "soc": 60, "ohne": 60, "art": ""}]})
+    alt["cfg"] = {**alt["cfg"], "modus": "plan"}
+    pg = seite(stand())
+    F: list[str] = []
+    pg.on("pageerror", lambda e: F.append(str(e)))
+    pg.evaluate("() => { window.__err = []; el._errSend = (p) => window.__err.push(p.where + ': ' + p.msg); }")
+    mock = ABO if weg == "abo" else ABO.replace("sessionStorage.removeItem('sw-n2-abo-batterie');", "sessionStorage.setItem('sw-n2-abo-batterie', JSON.stringify(S)); { const D = swNext2.daten; D.abos.delete('batterie'); }")
+    assert mock != ABO or weg == "abo"
+    pg.evaluate(mock, [alt, weg])
+    pg.wait_for_timeout(700)
+    pg.evaluate("() => el._btKurz()")
+    assert not F and pg.evaluate("() => window.__err") == []
+    if weg == "abo":
+        assert len(_t(pg, "#main .btm")) == 6
+
+
 @pytest.mark.parametrize(("E", "w", "soll"), [
     ({"bmode": "two", "ent": {"bat": "", "bchg": "sensor.rein", "bdis": "sensor.raus"}}, [30, 0], "lädt 30 W"),
     ({"bmode": "two", "ent": {"bat": "", "bchg": "sensor.rein", "bdis": "sensor.raus"}}, [0, 360], "entlädt 360 W"),

@@ -724,7 +724,7 @@ async def ws_log_undo(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], {**r, "haus": _haus_snapshot(hass), "layout": hass.data[DOMAIN].get("layout"), **_general_snapshot(hass), **_modules_snapshot(hass)})
 
 
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/protokoll_get", vol.Optional("modul", default=""): vol.In(["", "fh", "ww", "ev", "hp"]), vol.Optional("vor"): int})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/protokoll_get", vol.Optional("modul", default=""): vol.In(["", "fh", "ww", "ev", "gs", "bt", "rb", "pn", "hp"]), vol.Optional("vor"): int})
 @callback
 def ws_protokoll_get(hass: HomeAssistant, connection, msg: dict) -> None:
     """next2 N7: Verlauf der Entscheidungen (30 Tage, 100 je Seite). Lesen dürfen alle."""

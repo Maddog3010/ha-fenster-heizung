@@ -120,6 +120,26 @@ def test_abo_nachlauf_und_zwischenspeicher(browser):
     ctx.close()
 
 
+@pytest.mark.parametrize("alt", ["ohne", "andere"])
+def test_zwischenspeicher_einer_anderen_version_gilt_nicht(browser, alt):
+    """Fehler 931a14e93aab: Nach dem Update zeichnete die neue Seite mit dem gemerkten Stand der alten Version."""
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate("(d) => window.__abo.senden(d)", BINS)
+    assert pg.evaluate("() => JSON.parse(sessionStorage.getItem('sw-n2-abo-muell')).v")
+    pg.evaluate("([d, a]) => sessionStorage.setItem('sw-n2-abo-muell', JSON.stringify(a === 'ohne' ? d : { v: '2026.12.1', wert: d }))", [BINS, alt])
+    pg.reload()
+    pg.add_script_tag(path=str(U.PANEL))
+    pg.evaluate(MOCK, None)
+    pg.evaluate("(h) => { document.body.innerHTML = h; }", SEITE)
+    pg.wait_for_timeout(100)
+    assert _texte(pg)[0].startswith("laedt|")
+    pg.evaluate("(d) => window.__abo.senden(d)", BINS)
+    pg.wait_for_timeout(50)
+    assert _texte(pg)[0] == "normal|Gelbe Tonne|morgen"
+    assert not fehler, fehler
+    ctx.close()
+
+
 def test_altes_backend_ohne_abo_fragt_einmal(browser):
     ctx, pg, fehler = _seite(browser, "unknown_command")
     pg.wait_for_timeout(100)

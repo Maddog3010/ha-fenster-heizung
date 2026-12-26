@@ -7,6 +7,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import pathlib
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -117,6 +118,18 @@ def test_rechte_und_schnittstelle():
     i = api.index("def ws_protokoll_get")
     assert "require_admin" not in api[api.rindex("\n\n\n", 0, i):i]
     assert "ws_protokoll_get, ws_protokoll_zurueck" in api
+
+
+def test_verlauf_laesst_jedes_modul_zu_das_schreibt_oder_einen_filter_hat():
+    """Fehler 210c21730b0c: „Verlauf“ in Modul 13 schickte „bt“, die Schnittstelle kannte nur fh, ww, ev und hp."""
+    api = (BE / "api.py").read_text(encoding="utf-8")
+    erlaubt = set(re.findall(r'"(\w*)"', re.search(r'protokoll_get", vol\.Optional\("modul", default=""\): vol\.In\(\[(.*?)\]\)', api).group(1)))
+    js = "\n".join(f.read_text(encoding="utf-8") for f in sorted((ROOT / "frontend-src" / "parts").glob("1*.js")))
+    filter_ = set(re.findall(r"(\w+): \[", re.search(r"static N2PE = \{(.*?)\};", js).group(1)))
+    karten = set(re.findall(r'_n2PeModul\("(\w+)"\)', js))
+    schreibt = {m for f in BE.rglob("*.py") for m in re.findall(r'\bprotokoll\((?:self\.)?hass, "(\w+)"', f.read_text(encoding="utf-8"))}
+    assert {"bt", "gs", "rb"} <= filter_ and "bt" in schreibt
+    assert not (filter_ | karten | schreibt) - erlaubt, sorted((filter_ | karten | schreibt) - erlaubt)
 
 
 def test_schaltende_module_schreiben_ins_protokoll():

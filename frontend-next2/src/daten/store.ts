@@ -35,6 +35,9 @@ export interface AboStand<T = unknown> {
 const ERSATZ: Record<string, string> = { muell: "fenster_heizung/mu_get" };
 const SPEICHER = "sw-n2-abo-";
 const MAX_SPEICHER = 200_000;
+/** Version der Oberfläche (parts/02b-releases.js). Ein gemerkter Stand gilt nur für die Version, die ihn geschrieben hat: Nach einem Update kann er anders aufgebaut sein. */
+declare const FE_VER: string | undefined;
+const VERSION = typeof FE_VER === "string" ? FE_VER : "";
 const NACHLAUF = 5_000;   // ms: Abo bleibt nach dem letzten Zuhörer noch kurz bestehen (schneller Seitenwechsel)
 
 function gleich(a: Zustand | undefined, b: Zustand | undefined): boolean {
@@ -165,12 +168,12 @@ export class Daten {
   }
 
   private lies(modul: string): unknown {
-    try { const s = sessionStorage.getItem(SPEICHER + modul); return s ? JSON.parse(s) : undefined; } catch { return undefined; }
+    try { const s = sessionStorage.getItem(SPEICHER + modul); if (!s) return undefined; const g = JSON.parse(s) as { v?: string; wert?: unknown } | null; return g && g.v === VERSION ? g.wert : undefined; } catch { return undefined; }
   }
 
   private schreib(modul: string, wert: unknown): void {
     try {
-      const s = JSON.stringify(wert);
+      const s = JSON.stringify({ v: VERSION, wert });
       if (s.length <= MAX_SPEICHER) sessionStorage.setItem(SPEICHER + modul, s); else sessionStorage.removeItem(SPEICHER + modul);
     } catch { /* Speicher voll oder gesperrt: dann eben ohne */ }
   }

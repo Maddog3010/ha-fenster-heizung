@@ -9,14 +9,16 @@
   static BT_Z = (art) => (["halten", "auto", "ruht"].includes(art) ? "wartet" : art);   /* im Diagramm gibt es nur vier Zustände */
   _btAbo() {
     const D = globalThis.swNext2 && globalThis.swNext2.daten; if (!D || this._btAb || !this._hass) return;
-    const nimm = () => { const w = D.stand("batterie").wert; if (w && w.cfg) this._btD = w; };
+    const nimm = () => { const w = D.stand("batterie").wert; if (w && w.cfg) this._btD = this._btGilt(w); };
     this._btAb = D.abo("batterie", () => { nimm(); if (this._btB) this._btNeu(); if (!this._modal && ["bt", "st"].includes(this._mdActive()) && !this._stOpen) this._render(); });
     nimm(); if (!this._btD) setTimeout(() => this._btHol(), 5000);
   }
+  /* Bis zum Neustart nach einem Update antwortet noch die alte Version. Ein Plan ohne Zeitleiste (vor 2027.1.1n15) zählt dann als „noch keiner“. */
+  _btGilt(w) { return w.plan && !(Array.isArray(w.plan.phasen) && Array.isArray(w.plan.kurve)) ? { ...w, plan: null } : w; }
   /* Kommt über das Abo nichts, direkt fragen. Antwortet auch das nicht, steht der Grund da statt ewig „wird geladen“. */
   _btHol() {
     if (this._btD || !this._hass) return;
-    this._hass.callWS({ type: "fenster_heizung/batterie_get" }).then((r) => { if (r && r.cfg) { this._btD = r; this._btStumm = false; } else this._btStumm = true; }).catch(() => { this._btStumm = true; })
+    this._hass.callWS({ type: "fenster_heizung/batterie_get" }).then((r) => { if (r && r.cfg) { this._btD = this._btGilt(r); this._btStumm = false; } else this._btStumm = true; }).catch(() => { this._btStumm = true; })
       .finally(() => { if (!this._btD) setTimeout(() => this._btHol(), 30000); if (!this._modal && !this._stOpen && (this._mdActive() === "bt" || (this._tm2Shows && this._tm2Shows("bt")))) this._render(); });
   }
   _btWart() { return this._btStumm ? "Die Steuerung antwortet nicht. Starte Home Assistant neu." : "Die Steuerung wird geladen."; }

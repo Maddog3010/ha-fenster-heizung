@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n28] - 2026-12-26
+
+Achtundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Korrektur für zwei Fehler aus dem Fehlerprotokoll.
+
+### Behoben
+- **Modul 13, 4 und 6 · Verlauf:** Der Verlauf der Entscheidungen ließ sich für Akku, Geräte und Rollläden nicht öffnen (Fehler-ID 210c21730b0c)
+- **Modul 13 · nach einem Update:** Die Seite konnte beim ersten Öffnen abstürzen, weil sie noch den gemerkten Plan der alten Version las (Fehler-ID 931a14e93aab)
+- **Alle Module · nach einem Update:** Gemerkte Werte einer anderen Version werden nicht mehr verwendet. Die Seite wartet kurz auf den aktuellen Stand
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n27 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n27] - 2026-12-26
 
 Siebenundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Das Wandtablet zeigt die 3D-Symbole aus Tikko.
