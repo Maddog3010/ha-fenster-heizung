@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n29   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n30   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3210,3 +3210,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleiben unter Darstellung viele Schalter ohne Wirkung, die Tablet-Einstellungen ohne Gestaltung, und Lichterkette und Adventskalender fehlen auf „Heute“."
+  - id: n2-tarif-tags
+    name: "Einstellungen Stromtarif und Tags & Karten neu: Sticker direkt am Handy beschreiben, Tags aus Home Assistant übernehmen, richtiger Preis mit EPEX Spot Total Price, gemeinsame Ruhezeit auch für Preisalarme"
+    art: funktion
+    modul: 14
+    kanal: next2
+    versionen: [2027.1.1n30]
+    commits:
+      next2: ["a38a30dc"]
+    braucht: [n2-darstellung]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-26
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt rechnet Modul 14 mit EPEX Spot Total Price die Aufschläge doppelt, und bei Tags & Karten werden Änderungen ohne Speichern übernommen."
