@@ -3169,7 +3169,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n25]
     commits:
-      next2: ["XXXXXXXX"]
+      next2: ["fb4340fa"]
     braucht: []
     ruhend: []
     risiko: gering
