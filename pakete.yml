@@ -3087,14 +3087,14 @@ pakete:
     art: korrektur
     modul: alle
     kanal: next2
-    versionen: [2027.1.1n11, 2027.1.1n17, 2027.1.1n19]
+    versionen: [2027.1.1n11, 2027.1.1n17, 2027.1.1n19, 2027.1.1n22]
     commits:
-      next2: ["b5e55633", "27df4a3f", "8cb401f0"]
+      next2: ["b5e55633", "27df4a3f", "8cb401f0", "576f663a"]
     braucht: []
     ruhend: []
     risiko: gering
     ab_werk: an
-    getestet: 2026-12-25
+    getestet: 2026-12-26
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt eine kurz niedrigere Seite weiter oben hängen, und Kartentexte sind teils klein und grau."
