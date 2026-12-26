@@ -2,6 +2,30 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n23] - 2026-12-26
+
+Dreiundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Dein Haus in Modul 6 lässt sich genauer nachbauen, mit Terrassenüberdachung, Balkonen, bodentiefen Fenstern und Maßen in Zentimetern (v0.9).
+
+### Neu
+- **Modul 6 · Terrassenüberdachung:** Breite, Tiefe und Höhe stellst du ein, das Dach ist aus Glas oder geschlossen
+- **Modul 6 · Aufdach- und Unterdach-Markise:** liegen auf oder unter der Überdachung und fahren im Bild mit
+- **Modul 6 · Senkrechtmarkise:** vorn, links oder rechts an der Überdachung oder vor einem Fenster. An der Seite rechnet Modul 6 mit der Himmelsrichtung dieser Seite
+- **Modul 6 · Bis zu sechs Markisen:** vorher waren es drei
+- **Modul 6 · Bodentiefe Fenster:** auf Wunsch mit französischem Balkon, aus Stäben oder Glas
+- **Modul 6 · Balkon:** Breite, Tiefe und Geländer stellst du ein. Er passt an jede obere Etage und in den Giebel
+- **Modul 6 · Im Dach:** Fenster können in einer Gaube sitzen. In den Giebel passen jetzt auch breite Fenster und Türen
+- **Modul 6 · Eigene Maße:** Breite, Höhe, Abstand von links und Höhe über dem Boden trägst du in Zentimetern ein
+- **Modul 6 · Verschieben:** Fenster lassen sich jetzt auch nach oben und unten ziehen. Sie rasten an den Kanten der anderen ein. Die Pfeile gehen in Schritten von 1, 10 oder 50 cm
+- **Modul 6 · Kopieren:** setzt dasselbe Teil mit seinen Maßen noch einmal daneben
+
+### Geändert
+- **Modul 6 · Haus einrichten:** Wandlängen gehen auf 10 cm genau, vorher auf 50 cm. Das Dach ist so hoch gezeichnet wie im 3D-Bild
+- **Modul 6 · Markise:** kann auch an einer oberen Etage hängen, etwa über dem Balkon
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n22 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+- Ein bereits eingerichtetes Haus bleibt, wie es ist.
+
 ## [2027.1.1n22] - 2026-12-26
 
 Zweiundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Die Seite springt auf iPad und iPhone nicht mehr von allein nach oben.

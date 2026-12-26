@@ -435,3 +435,18 @@ async def test_mondbahn_fuer_den_ort(A):
     await A.haus.h.config.async_update(latitude=-33.9, longitude=151.2)
     n = A.snapshot()["mond"]
     assert n["breite"] == -33.9 and n["bahn"] != m["bahn"]
+
+
+async def test_senkrechtmarkise_an_der_ueberdachung(A):  # noqa: F811
+    await mprobe(A)
+    t = lambda i, art, **k: {"id": i, "art": art, "w": "S", "et": 0, "x": 50, "e": "", **k}  # noqa: E731
+    H = {"dach": "sattel", "first": "OW", "etagen": 1, "breit": 11, "tief": 9, "teile": [t("d", "ueberdachung", b=5, ti=3), t("m", "markise", e=MA, typ="senk", an="d", wo="links")]}
+    await A.tun("einstellen", {"haus": H})
+    m = A.snapshot()["markisen"][0]
+    assert (m["typ"], m["seite"], m["sonne"], m["stufe"]) == ("senk", "W", False, "schuetzen")               # am Vormittag scheint keine Sonne nach Westen
+    await A.tun("einstellen", {"markisen": [{**A.cfg["markisen"][0], "seite": "N", "typ": ""}]})
+    assert (A.cfg["markisen"][0]["typ"], A.cfg["markisen"][0]["seite"]) == ("senk", "W")
+    await raus(A)
+    A.we.wind(45)
+    await A.haus.vor(minutes=2)
+    assert pos(A) == 0                                                                                       # der Windschutz gilt für jede Bauart

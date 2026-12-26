@@ -244,7 +244,7 @@ def test_markise_weitere_bremsen():
 def test_markise_einstellungen():
     assert MK.sauber({"e": "light.x"}) is None and MK.sauber({"e": "cover.m", "stufe": "beschatten"})["stufe"] == "knoepfe"      # ohne Fahrprobe nur Knöpfe
     assert MK.sauber({"e": "cover.m", "klasse": "3", "grenze": 60})["grenze"] == 49 and MK.sauber({"e": "cover.m", "klasse": "eigen", "grenze": 99})["grenze"] == 60
-    assert len(MK.liste([{"e": f"cover.m{i}"} for i in range(5)])) == 3 and MK.nennt_boeen("sensor.ws90_gust") and MK.nennt_boeen("Böen") and not MK.nennt_boeen("sensor.windgeschwindigkeit")
+    assert len(MK.liste([{"e": f"cover.m{i}"} for i in range(9)])) == 6 and MK.nennt_boeen("sensor.ws90_gust") and MK.nennt_boeen("Böen") and not MK.nennt_boeen("sensor.windgeschwindigkeit")
     assert not MK.lauf_stand(1, 14, 2)["fertig"] and MK.lauf_stand(1, 14, 3)["fertig"] and not MK.lauf_stand(0, 99, 99)["fertig"]
 
 
@@ -267,6 +267,40 @@ def test_haus_prueft_alles():
     assert [(t["id"], t["e"]) for t in T] == [("a", "cover.a"), ("b", ""), ("c", ""), ("d", "cover.m"), ("h", "")] and T[3]["b"] == 7       # jeder Antrieb nur einmal, Markise nur an Markise
     assert [t["et"] for t in s(_teil("a", et=9), _teil("b", "breit", et=9), _teil("c", "haustuer", et=1), _teil("d", "markise", et=1))] == [2, 1, 0, 1]
     assert s(_teil("a", et=9), dach="flach")[0]["et"] == 1 and len(s(*[_teil(f"t{i}") for i in range(80)])) == 60
+
+
+def test_haus_bodentief_balkon_gaube_und_masse():
+    LA = [{"e": "cover.a"}]
+    s = lambda *T, **k: FA.sauber(_haus(*T, **k), LA, [])["teile"]  # noqa: E731
+    a, b, c = s(_teil("a", "bodentief", et=1, x=33.333, e="cover.a", b=1.234, h=99, y=-3, fb=True, gel="glas"), _teil("b", "balkon", et=0, e="cover.a", ti=9), _teil("c", h="x", y=float("nan"), fb=True, gaube=True))
+    assert (a["x"], a["b"], a["h"], a["y"], a["fb"], a["gel"], a["e"]) == (33.33, 1.23, 6, 0, True, "glas", "cover.a")
+    assert (b["et"], b["ti"], b["b"], b["e"]) == (1, 4, 3, "") and not {"h", "y", "fb", "gaube"} & set(c)
+    assert [t["et"] for t in s(_teil("a", "bodentief", et=2), _teil("b", "bodentief", et=2, gaube=True), _teil("c", "bodentief", w="W", et=2), _teil("d", "balkon", w="W", et=2), _teil("e", "balkon", et=2))] == [1, 2, 2, 2, 1]
+    assert s(_teil("a", "balkon"), etagen=1) == [] and len(s(_teil("a", "balkon", w="W"), etagen=1)) == 1 and s(_teil("a", "balkon", w="W"), etagen=1, dach="flach") == []
+
+
+def test_ueberdachung_mit_markisen():
+    MA = [{"e": f"cover.m{i}"} for i in range(6)]
+    s = lambda *T, **k: FA.sauber(_haus(*T, **k), [], MA)["teile"]  # noqa: E731
+    m = lambda i, typ, e="", **k: _teil(i, "markise", e=e, typ=typ, **k)  # noqa: E731
+    T = s(m("a", "auf", "cover.m0", an="d", w="N"), _teil("d", "ueberdachung", et=1, ti=99, h=9, dicht=True), m("b", "unter", an="d"), m("c", "senk", "cover.m1", an="d", wo="links"), m("e", "senk", an="d", wo="links"), m("f", "senk", an="d", wo="x"),
+          m("g", "auf"), m("h", "senk", b=0.1, h=2.5, y=0.2), m("i", "senk", an="weg"))
+    assert [t["id"] for t in T] == ["a", "d", "c", "f", "g", "h"]                                 # je Platz ein Tuch, ohne Überdachung fällt es weg
+    a, d, c, f, g, h = T
+    assert (a["w"], a["typ"], a["an"], a["e"]) == ("S", "auf", "d", "cover.m0") and (d["et"], d["ti"], d["h"], d["dicht"]) == (0, 6, 3.5, True)
+    assert (c["wo"], f["wo"]) == ("links", "vorn") and "typ" not in g and (h["b"], h["h"], h["y"]) == (0.5, 2.5, 0.2)
+
+
+@pytest.mark.parametrize("w,links,rechts", [("S", "W", "O"), ("W", "N", "S"), ("N", "O", "W"), ("O", "S", "N")])
+def test_senkrecht_an_der_seite_zeigt_zur_nachbarwand(w, links, rechts):
+    for sch in (False, True):
+        teile = [_teil("d", "ueberdachung", w=w), *[_teil(f"m{i}", "markise", w=w, e=f"cover.m{i}", typ="senk", an="d", wo=o) for i, o in enumerate(("links", "rechts", "vorn"))]]
+        c = L.sauber({"markisen": [{"e": f"cover.m{i}"} for i in range(3)], "haus": _haus(*teile, schraeg=sch)})
+        FA.haus_gilt(c)
+        assert [m["seite"] for m in c["markisen"]] == [FA.richtung(x, sch) for x in (links, rechts, w)] and {m["typ"] for m in c["markisen"]} == {"senk"}
+        c["markisen"][0] |= {"seite": "N", "typ": "auf"}                                           # in den Einstellungen verstellt: Der Platz am Haus gewinnt
+        FA.seite_gilt(c)
+        assert (c["markisen"][0]["seite"], c["markisen"][0]["typ"]) == (FA.richtung(links, sch), "senk") and all(t["w"] == w for t in c["haus"]["teile"])
 
 
 def test_platz_bestimmt_die_richtung_und_umgekehrt():

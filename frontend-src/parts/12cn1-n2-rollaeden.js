@@ -58,7 +58,7 @@
     const L = D.laeden, W = D.wetter, feh = L.filter((x) => x.fehler), un = L.filter((x) => x.zu >= 97).length, tl = L.filter((x) => x.zu > 3 && x.zu < 97).length, so = L.filter((x) => x.sonne).length, fa = L.filter((x) => x.faehrt != null).length;
     const mk = this._mkL(D), mr = mk.find((m) => m.fehler) || mk.find((m) => m.gruende.length && (m.pos == null || m.pos > 3) && (m.stufe === "knoepfe" || !m.da));
     if (mr) return [`${mr.name} braucht Hilfe`, mr.fehler || `${mr.gruende[0].text}. Fahr sie jetzt ein.`];
-    if (!L.length && mk.length) return [`${mk[0].name} ist ${this._mkSt(mk[0].pos)}`, this._mkSatz(mk[0]) || "Rollläden kannst du in den Einstellungen dazunehmen."];
+    if (!L.length && mk.length) return [`${mk[0].name} ist ${this._mkSt(mk[0].pos, mk[0])}`, this._mkSatz(mk[0]) || "Rollläden kannst du in den Einstellungen dazunehmen."];
     if (!L.length) return ["Noch kein Rollladen ausgewählt", "Wähl aus, welche Rollläden aus Home Assistant dieses Modul fahren darf."];
     if (feh.length) return [`${feh[0].name} braucht Hilfe`, feh[0].fehler];
     if (D.hitze && D.hitze.rauch) return ["Rauchalarm", "Die Rollläden sind als Fluchtweg oben."];
@@ -209,7 +209,7 @@
       b.addEventListener("sw-schliessen", () => { this._rbB = null; });
       b.addEventListener("change", (ev) => {
         const d = ev.target.dataset || {}, C = this._rbB, v = ev.target.value; if (!C) return; if (d.rbhf || d.rbhs) { this._rbhFeld(d, v); return; } const x = C.f.laeden.find((y) => y.e === C.e);
-        if (d.rbm) { const m = C.f.markisen.find((y) => y.e === C.e); if (m) { const G = { grenze: [15, 60, 28], warm: [5, 30, 18], weit: [30, 100, 100] }[d.rbm]; m[d.rbm] = G ? Math.max(G[0], Math.min(G[1], Math.round(+v || G[2]))) : v; if (d.rbm === "klasse") this._rbNeu(); } } else if (d.rbg) C.f[d.rbg] = d.rbg === "schatten" ? +v : v; else if (d.rbw) C.f.weg[d.rbw] = +v; else if (d.rbx && x) x[d.rbx] = d.rbx === "zeit" ? Math.max(0, Math.min(180, Math.round(+v || 0))) : d.rbx === "wind" ? (+v > 0 ? Math.max(20, Math.min(90, Math.round(+v))) : 0) : v;
+        if (d.rbm) { const m = C.f.markisen.find((y) => y.e === C.e); if (m) { const G = { grenze: [15, 60, 28], warm: [5, 30, 18], weit: [30, 100, 100] }[d.rbm]; m[d.rbm] = G ? Math.max(G[0], Math.min(G[1], Math.round(+v || G[2]))) : v; if (d.rbm === "klasse" || d.rbm === "typ") this._rbNeu(); } } else if (d.rbg) C.f[d.rbg] = d.rbg === "schatten" ? +v : v; else if (d.rbw) C.f.weg[d.rbw] = +v; else if (d.rbx && x) x[d.rbx] = d.rbx === "zeit" ? Math.max(0, Math.min(180, Math.round(+v || 0))) : d.rbx === "wind" ? (+v > 0 ? Math.max(20, Math.min(90, Math.round(+v))) : 0) : v;
       });
     }
     const X = this[`_rbBl${B.art[0].toUpperCase()}${B.art.slice(1)}`](B); b.titel = X[0];

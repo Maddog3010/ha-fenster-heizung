@@ -680,7 +680,7 @@ def test_haus_fenster_setzen_und_aendern(seite):
     g = next(t for t in _haus(pg)["teile"] if t["e"] == "cover.gast")
     assert g["w"] == "O" and g["et"] == 0 and g["art"] == "fenster" and "Noch ohne Platz" not in " ".join(_t(pg, ".n2rbb"))
     _wahl(pg, '[data-rbhs="et"]', "2")
-    _klick(pg, '[data-act="n2rbxm"][data-k="1"]')
+    _klick(pg, '[data-act="n2rbxm"][data-k="re"]')
     assert _teil(pg, g["id"])["et"] == 2 and _teil(pg, g["id"])["x"] > g["x"]
     _wahl(pg, '[data-rbhs="art"]', "haustuer")                                                                                 # eine Haustür steht unten und hat keinen Rollladen
     assert _teil(pg, g["id"])["et"] == 0 and _teil(pg, g["id"])["e"] == ""
@@ -699,11 +699,137 @@ def test_haus_fenster_ziehen_ohne_ueberlappen(seite):
     pg.mouse.move(b[0] + 0.47 * 12 * 40 * b[2], b[1], steps=6)                                                                  # genau auf das Büro
     pg.mouse.up()
     t, o = _teil(pg, "k3"), _teil(pg, "k4")
-    assert t["et"] == 1 and t["x"] > 45 and abs(t["x"] - o["x"]) / 100 * 12 >= 1.3 + 0.27 and pg.evaluate("() => el._rbB.ht") == "k3"
+    assert t["et"] == 1 and t["x"] > 45 and abs(t["x"] - o["x"]) / 100 * 12 >= 1.3 + 0.04 and pg.evaluate("() => el._rbB.ht") == "k3"
     pg.mouse.move(*pg.evaluate("() => { const r = el.shadowRoot.querySelector('g[data-t=k4] rect:nth-of-type(2)').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }"))
     pg.mouse.down()
     pg.mouse.up()
     assert pg.evaluate("() => el._rbB.ht") == "k4"                                                                             # nur getippt, nicht verschoben
+
+
+GROSS = [teil("b1", "tuer", "S", 1, 30), {**teil("b2", "bodentief", "S", 1, 62, "kueche"), "fb": True}, {**teil("b3", "bodentief", "S", 1, 80), "fb": True, "gel": "glas"}, {**teil("b4", "balkon", "S", 1, 30, "", 3.4), "ti": 1.6},
+         {**teil("b5", "fenster", "S", 0, 20.04, "", 0.9), "h": 1.1, "y": 1.05}, {**teil("b6", "bodentief", "S", 2, 30, "buero"), "gaube": True}, teil("b7", "bodentief", "W", 2, 50), {**teil("b8", "balkon", "W", 2, 50, "", 3), "ti": 1.2}, teil("b9", "klein", "S", 2, 70), teil("ba", "markise", "S", 1, 30, "markise", 3)]
+
+
+def test_bodentief_balkon_und_eigene_masse(seite):
+    from test_beschattung_logic import FA
+    S = mit_haus(teile=GROSS)
+    c = S["cfg"]
+    assert FA.sauber(c["haus"], c["laeden"], c["markisen"]) == c["haus"]                                                       # das Backend lässt alles stehen
+    pg = seite(S)
+    assert pg.evaluate("() => el._rbHaus().teile.filter((t) => !el._rbhPasst(el._rbHaus(), t)).map((t) => t.id)") == []
+    pg.evaluate("() => { el._rbhAuf('b2'); }")
+    assert pg.evaluate("() => { const H = el._rbB.f.haus; return el._rbhRichten(H) === '' && H.teile.length; }") == len(GROSS)
+    _wahl(pg, '[data-rbhs="davor"]', "glas")
+    assert _teil(pg, "b2")["gel"] == "glas"
+    _wahl(pg, '[data-rbhs="davor"]', "")
+    assert "fb" not in _teil(pg, "b2") and "gel" not in _teil(pg, "b2")
+    pg.evaluate("() => el._rbhAuf('b5')")
+    for k, v in (("l", "123"), ("b", "87"), ("y", "93"), ("h", "141")):
+        _wahl(pg, f'[data-rbhs="{k}"]', v)
+    t = _teil(pg, "b5")
+    assert (t["b"], t["y"], t["h"]) == (0.87, 0.93, 1.41) and abs(t["x"] / 100 * 12 - (1.23 + 0.435)) < 0.002
+    _wahl(pg, '[data-rbhs="h"]', "500")                                                                                        # ragte über die Traufe
+    assert _teil(pg, "b5")["h"] == 1.41 and "passt es nicht" in " ".join(_t(pg, ".n2rbb .n2peh.rot"))
+    _klick(pg, '[data-act="n2rbxt"][data-k="0.01"]')
+    for k in ("re", "re", "h"):
+        _klick(pg, f'[data-act="n2rbxm"][data-k="{k}"]')
+    n = _teil(pg, "b5")
+    assert abs((n["x"] - t["x"]) / 100 * 12 - 0.02) < 0.002 and n["y"] == 0.94
+    h = _haus(pg)
+    assert FA.sauber(h, c["laeden"], c["markisen"])["teile"][4]["y"] == 0.94
+    _klick(pg, '[data-act="n2rbxk"]')
+    k = _haus(pg)["teile"][-1]
+    assert (k["b"], k["h"], k["e"]) == (0.87, 1.41, "") and k["id"] != "b5"
+
+
+@pytest.mark.parametrize("k", [{}, {"first": "NS"}, {"dach": "walm"}, {"dach": "pult"}, {"dach": "pult", "first": "NS"}, {"dach": "flach"}, {"etagen": 1}, {"etagen": 1, "dach": "flach"}])
+def test_neue_teile_passen_ueberall_oder_sagen_warum(seite, k):
+    from test_beschattung_logic import FA
+    S = mit_haus(teile=[], **k)
+    pg = seite(S)
+    pg.evaluate("() => el._rbhAuf()")
+    for w in "SW":
+        _klick(pg, f'[data-act="n2rbxw"][data-k="{w}"]')
+        for a in ("bodentief", "franz", "tuer", "balkon", "klein"):
+            v = len(_haus(pg)["teile"])
+            pg.evaluate("() => { el._rbB.ht = ''; }")
+            _klick(pg, f'[data-act="n2rbxn"][data-k="{a}"]')
+            assert len(_haus(pg)["teile"]) == v + 1 or _t(pg, ".n2rbb .n2peh.rot"), (w, a)
+            if len(_haus(pg)["teile"]) > v:
+                oben = pg.evaluate("() => { const H = el._rbB.f.haus, t = H.teile.find((x) => x.id === el._rbB.ht), q = el._rbhEt(H, t); return q; }")
+                for e in range(oben[0], oben[1] + 1):
+                    if oben[1] > oben[0]:
+                        _wahl(pg, '[data-rbhs="et"]', str(e))
+    H = _haus(pg)
+    assert FA.sauber(H, S["cfg"]["laeden"], S["cfg"]["markisen"])["teile"] == H["teile"]
+    assert pg.evaluate("() => el._rbB.f.haus.teile.every((t) => el._rbhPasst(el._rbB.f.haus, t))")
+
+
+def test_ueberdachung_mit_markisen_einrichten(seite):
+    from test_beschattung_logic import FA
+    S = mit_haus(teile=[teil("k1", "schiebe", "S", 0, 40, "terrasse"), teil("k3", "fenster", "S", 1, 40, "kueche")])
+    pg = seite(S)
+    pg.evaluate("() => el._rbhAuf('k1')")
+    _klick(pg, '[data-act="n2rbxn"][data-k="ueberdachung"]')
+    d = _haus(pg)["teile"][-1]
+    assert (d["art"], d["et"], d["ti"]) == ("ueberdachung", 0, 3) and abs(d["x"] - 40) < 1
+    for k in ("auf|dach", "senk|vorn", "senk|links"):
+        pg.evaluate("(i) => { el._rbB.ht = i; el._rbNeu(); }", d["id"])
+        _klick(pg, f'[data-act="n2rbxa"][data-k="{d["id"]}|{k}"]')
+    assert [(t.get("typ"), t.get("wo")) for t in _haus(pg)["teile"][-3:]] == [("auf", None), ("senk", "vorn"), ("senk", "links")]
+    assert [b.split("+ ")[1] for b in _t(pg, '[data-act="n2rbxa"]')] == ["Senkrecht, rechts"]                                   # nur was noch frei ist
+    _wahl(pg, '[data-rbhs="e"]', "cover.markise")
+    _wahl(pg, '[data-rbhs="typ"]', f"senk|{d['id']}|rechts")
+    H = _haus(pg)
+    assert H["teile"][-1]["wo"] == "rechts" and H["teile"][-1]["e"] == "cover.markise"
+    assert FA.sauber(H, S["cfg"]["laeden"], S["cfg"]["markisen"]) == H
+    _wahl(pg, '[data-rbhs="typ"]', "")                                                                                         # wieder eine Gelenkarm-Markise
+    assert not {"typ", "an", "wo"} & set(_haus(pg)["teile"][-1])
+    _wahl(pg, '[data-rbhs="typ"]', f"unter|{d['id']}")
+    assert _t(pg, ".n2rbb .n2peh.rot")                                                                                         # oben ist schon die Aufdach-Markise
+    pg.evaluate("(i) => { el._rbB.ht = i; el._rbNeu(); }", d["id"])
+    _wahl(pg, '[data-rbhs="w"]', "W")
+    assert {t["w"] for t in _haus(pg)["teile"] if t.get("an")} == {"W"}                                                        # was daran hängt, zieht mit um
+    _klick(pg, '[data-act="n2rbxd"]')
+    assert not any(t.get("an") for t in _haus(pg)["teile"])
+    pg.evaluate("() => { el._rbB.hw = 'S'; el._rbB.ht = 'k3'; el._rbNeu(); }")
+    _klick(pg, '[data-act="n2rbxn"][data-k="senk"]')
+    t = _haus(pg)["teile"][-1]
+    assert (t["typ"], t["et"], t["b"], t["x"]) == ("senk", 1, 1.5, 40)                                                         # genau vor das gewählte Fenster
+    H = _haus(pg)
+    assert FA.sauber(H, S["cfg"]["laeden"], S["cfg"]["markisen"]) == H and pg.evaluate("() => el._rbB.f.haus.teile.every((t) => el._rbhPasst(el._rbB.f.haus, t))")
+
+
+@pytest.mark.parametrize("typ,wort", [("auf", "draußen"), ("unter", "draußen"), ("senk", "unten")])
+def test_markisen_bauart_auf_karte_und_am_haus(seite, typ, wort):
+    S = mit_haus(teile=[{**teil("d", "ueberdachung", "S", 0, 50, "", 5), "ti": 3}, {**teil("m", "markise", "S", 0, 50, "markise", 3.5), "typ": typ, "an": "d", **({"wo": "links"} if typ == "senk" else {})}])
+    S["markisen"][0]["typ"] = S["cfg"]["markisen"][0]["typ"] = typ
+    pg = seite(S)
+    assert wort in " ".join(_t(pg, ".mkk"))
+    pg.wait_for_function("() => !!el.shadowRoot.querySelector('[data-rbsz] sw-fassade canvas')", timeout=8000)
+    pg.evaluate("() => el._mkOeffne('cover.markise')")
+    t = " ".join(_t(pg, ".n2rbb"))
+    assert "Haus einrichten" in t and ("Bestimmt der Platz" in t) and not pg.evaluate("() => !!el.shadowRoot.querySelector('[data-rbm=\"typ\"], [data-rbm=\"seite\"]')")
+    assert "NaN" not in pg.evaluate("() => el.shadowRoot.querySelector('.mkk').innerHTML")
+
+
+def test_ziehen_hoch_und_einrasten(seite):
+    pg = seite(mit_haus())
+    pg.evaluate("() => el._rbhAuf('k3')")
+    pg.wait_for_timeout(400)
+    z = "([dx, dy]) => { const H = el._rbB.f.haus, t = H.teile.find((x) => x.id === 'k3'), Z = el._rbhZug(H, t, dx, dy, 0.1), R = el._rbhR(H, Z.t); return [R.l, R.u, Z.t.et, Z.x.length, Z.y.length]; }"
+    a = pg.evaluate(z, [0, 0.52])
+    assert a[2] == 1 and abs(a[1] - (2.75 + 1.35)) < 0.03                                                                      # höher auf derselben Etage
+    b = pg.evaluate(z, [0, 0.07])
+    assert abs(b[1] - 3.6) < 0.001 and b[4] == 1                                                                               # rastet auf der Höhe des Nachbarn ein
+    assert pg.evaluate(z, [0, -2.75])[2] == 0
+    r = pg.evaluate("() => { const r = el.shadowRoot.querySelector('g[data-t=k3] rect:nth-of-type(2)').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }")
+    pg.mouse.move(*r)
+    pg.mouse.down()
+    pg.mouse.move(r[0] + 25, r[1] - 12, steps=5)
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('[data-rbhl] text').length") == 2                                 # Maße laufen beim Ziehen mit
+    pg.mouse.up()
+    assert _teil(pg, "k3")["y"] > 0.85 and _teil(pg, "k3")["x"] > 25
 
 
 def test_haus_kleiner_nennt_was_wegfaellt(seite):

@@ -10,7 +10,8 @@ from typing import Any
 
 KLASSEN = {"0": 20, "1": 28, "2": 38, "3": 49, "?": 28}      # Windwiderstandsklasse nach DIN EN 13561, höchste Geschwindigkeit in km/h
 STUFEN = ("knoepfe", "schuetzen", "beschatten")
-MAX = 3
+MAX = 6                                                       # Überdachung mit Tuch oben und drei Seiten, dazu zwei weitere
+TYPEN = ("", "auf", "unter", "senk")                          # Gelenkarm, auf oder unter der Überdachung, senkrecht
 VORLAUF, OHNE_WINDMESSER, GEWITTER = 1800, 3600, 3600        # so früh vor Wind und Gewitter fährt sie ein, in Sekunden
 BLIND_S = 1800                                                # so lange darf jeder Wetterwert fehlen
 FROST = 3
@@ -37,7 +38,7 @@ def sauber(x: Any) -> dict[str, Any] | None:
         return None
     k = x.get("klasse") if x.get("klasse") in (*KLASSEN, "eigen") else "?"
     raus = x.get("raus") if x.get("raus") in ("open", "close") else ""
-    return {"e": x["e"], "name": str(x.get("name") or "").strip()[:40], "raus": raus, "um": bool(x.get("um")), "klasse": k, "grenze": _zahl(x.get("grenze"), 15, 60, 28) if k == "eigen" else KLASSEN[k],
+    return {"e": x["e"], "name": str(x.get("name") or "").strip()[:40], "typ": x.get("typ") if x.get("typ") in TYPEN else "", "raus": raus, "um": bool(x.get("um")), "klasse": k, "grenze": _zahl(x.get("grenze"), 15, 60, 28) if k == "eigen" else KLASSEN[k],
             "stufe": x.get("stufe") if x.get("stufe") in STUFEN and raus else "knoepfe", "regen": x.get("regen") is not False, "gewitter": x.get("gewitter") is not False, "abend": x.get("abend") is not False,
             "seite": x.get("seite") if x.get("seite") in RICHTUNGEN else "", "warm": _zahl(x.get("warm"), 5, 30, 18), "weit": _zahl(x.get("weit"), 30, 100, 100), "lauf": _zahl(x.get("lauf"), 0, 2**40, 0)}
 

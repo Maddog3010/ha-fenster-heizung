@@ -367,10 +367,10 @@ Die Aufteilung ist eine Näherung aus Messwerten im 20-Sekunden-Takt. Die Startz
 Fährt Rollläden, Jalousien und Markisen aus Home Assistant. Ab Werk ist jede Automatik aus.
 
 - **Fahrprobe:** Du siehst einmal zu, danach kennt das Modul die Richtung. Ohne Probe fährt nichts.
-- **Dein Haus in 3D:** Dach, Etagen und Fenster stellst du ein, dann fährst du jeden Rollladen durch Antippen am Haus. Tags läuft die Sonne, nachts der Mond in seiner aktuellen Phase, beides für deinen Ort gerechnet.
+- **Dein Haus in 3D:** Dach, Etagen, Fenster, Balkone, Gauben und Terrassenüberdachung stellst du auf den Zentimeter ein, dann fährst du jeden Rollladen durch Antippen am Haus. Tags läuft die Sonne, nachts der Mond in seiner aktuellen Phase, beides für deinen Ort gerechnet.
 - **Vier Regeln** mit den Stufen aus, zeigen und steuern: Hitze draußen halten, morgens und abends, Sonnenwärme nutzen, im Urlaub bewohnt wirken.
 - **Schutz:** Eine offene Tür schließt nie von selbst. Bei Frost nach Nässe fährt nichts von selbst. Außenjalousien haben eine eigene Windgrenze.
-- **Markise:** fährt vor Wind und Gewitter ein, bei Regen und am Abend. Von selbst ausfahren geht mit eigenem Windmesser und nach einem Probelauf von 14 Tagen. Ohne Home Assistant, Funk oder Strom fährt sie nicht ein, dafür braucht es einen Windwächter am Antrieb.
+- **Markise:** Gelenkarm, Aufdach, Unterdach oder senkrecht, bis zu sechs. Sie fährt vor Wind und Gewitter ein, bei Regen und am Abend. Von selbst ausfahren geht mit eigenem Windmesser und nach einem Probelauf von 14 Tagen. Ohne Home Assistant, Funk oder Strom fährt sie nicht ein, dafür braucht es einen Windwächter am Antrieb.
 - **Warum?** nennt zu jeder Fahrt den Grund und nimmt sie zurück.
 - Anleitung: [Anleitung_Modul6_Rolllaeden.pdf](docs/Anleitung_Modul6_Rolllaeden.pdf)
 

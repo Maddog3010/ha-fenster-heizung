@@ -3,11 +3,18 @@
   static MK_KL = [["?", "unbekannt (28)"], ["0", "0 (20 km/h)"], ["1", "1 (28 km/h)"], ["2", "2 (38 km/h)"], ["3", "3 (49 km/h)"], ["eigen", "eigener Wert"]];
   static MK_ST = [["knoepfe", "Nur Knöpfe"], ["schuetzen", "Schützen"], ["beschatten", "Beschatten"]];
   _mkL(D) { return (D && D.markisen) || []; }
-  _mkSt(p) { return p == null ? "unbekannt" : p <= 3 ? "drin" : p >= 97 ? "draußen" : `${p} % draußen`; }
+  static MK_TYP = [["", "Gelenkarm, an der Wand"], ["auf", "Aufdach"], ["unter", "Unterdach"], ["senk", "Senkrecht"]];
+  _mkSt(p, m) { return m && m.typ === "senk" ? (p == null ? "unbekannt" : p <= 3 ? "oben" : p >= 97 ? "unten" : `${p} % unten`) : p == null ? "unbekannt" : p <= 3 ? "drin" : p >= 97 ? "draußen" : `${p} % draußen`; }
   /* Terrasse von der Seite: Das Tuch wächst mit der Stellung, darunter liegt der Schatten */
   _mkBild(m) {
+    if (m.typ) {
+      const p = Math.max(0, Math.min(100, m.pos || 0)) / 100, senk = m.typ === "senk", X = (t) => 74 + 138 * t, Y = (t) => 40 + 18 * t, dy = m.typ === "auf" ? -7 : 5, n = 7, tuch = senk ? Array.from({ length: 8 }, (_, i) => `<rect x="${(66 + i * 17.25).toFixed(1)}" y="37" width="17.3" height="${(p * 88).toFixed(1)}" fill="${i % 2 ? "#ccfbf1" : "#0f766e"}" fill-opacity=".9"/>`).join("") : Array.from({ length: n }, (_, i) => `<path d="M${X(p * i / n).toFixed(1)} ${(Y(p * i / n) + dy).toFixed(1)}L${X(p * (i + 1) / n).toFixed(1)} ${(Y(p * (i + 1) / n) + dy).toFixed(1)}v5L${X(p * i / n).toFixed(1)} ${(Y(p * i / n) + dy + 5).toFixed(1)}z" fill="${i % 2 ? "#fff7ed" : "#ea580c"}"/>`).join("");
+      const kopf = `<svg class="mkb" viewBox="0 0 270 150" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(`${m.name}: ${this._mkSt(m.pos, m)}`)}"><rect width="270" height="150" class="hi"/>${m.sonne ? `<circle cx="240" cy="24" r="13" fill="#fbbf24"/>` : ""}<rect y="126" width="270" height="24" class="bo"/>`, sitz = `<g class="mo"><path d="M116 108h40M136 108v18M126 126h20"/><path d="M98 100v14h12M110 114v12M98 114v12M174 100v14h-12M162 114v12M174 114v12"/></g>`;
+      return senk ? `${kopf}${sitz}<path d="M60 126V34M210 126V34" stroke="#475569" stroke-width="7"/>${tuch}<rect x="54" y="26" width="162" height="12" rx="2" fill="#475569"/><rect x="64" y="${(35 + p * 88).toFixed(1)}" width="142" height="5" rx="2" fill="#94a3b8"/></svg>`
+        : `${kopf}<rect width="74" height="126" class="wa"/><rect width="74" height="22" class="da"/><rect x="26" y="56" width="34" height="70" rx="2" class="gl"/><path d="M43 56v70" class="ra"/>${p > 0.03 ? `<path d="M74 126h${(p * 142).toFixed(0)}v24H74z" fill="#0b1420" opacity=".22"/>` : ""}<path d="M74 41L212 59" stroke="#475569" stroke-width="4"/><path d="M209 126V58" stroke="#475569" stroke-width="7"/>${tuch}${sitz}</svg>`;
+    }
     const p = Math.max(0, Math.min(100, m.pos || 0)) / 100, w = 10 + p * 122, x = 74, y = 40, h = y + 6 + p * 26, n = 6, st = Array.from({ length: n }, (_, i) => `<path d="M${(x + w * i / n).toFixed(1)} ${(y + (h - y) * i / n).toFixed(1)}L${(x + w * (i + 1) / n).toFixed(1)} ${(y + (h - y) * (i + 1) / n).toFixed(1)}v7l${(-w / n).toFixed(1)} ${(-(h - y) / n).toFixed(1)}z" fill="${i % 2 ? "#fff7ed" : "#ea580c"}"/>`).join("");
-    return `<svg class="mkb" viewBox="0 0 270 150" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(`${m.name}: ${this._mkSt(m.pos)}`)}"><rect width="270" height="150" class="hi"/>${m.sonne ? `<circle cx="236" cy="28" r="13" fill="#fbbf24"/>` : ""}<rect y="126" width="270" height="24" class="bo"/><rect width="74" height="126" class="wa"/><rect x="0" y="0" width="74" height="22" class="da"/><rect x="26" y="56" width="34" height="70" rx="2" class="gl"/><path d="M43 56v70" class="ra"/>
+    return `<svg class="mkb" viewBox="0 0 270 150" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(`${m.name}: ${this._mkSt(m.pos, m)}`)}"><rect width="270" height="150" class="hi"/>${m.sonne ? `<circle cx="236" cy="28" r="13" fill="#fbbf24"/>` : ""}<rect y="126" width="270" height="24" class="bo"/><rect width="74" height="126" class="wa"/><rect x="0" y="0" width="74" height="22" class="da"/><rect x="26" y="56" width="34" height="70" rx="2" class="gl"/><path d="M43 56v70" class="ra"/>
       ${p > 0.03 ? `<path d="M${x} 126h${(w * 1.05).toFixed(0)}v24H${x}z" fill="#0b1420" opacity=".22"/><path d="M${x} ${y + 26}L${(x + w - 4).toFixed(1)} ${(h + 4).toFixed(1)}" stroke="#64748b" stroke-width="2.5"/>` : ""}${st}<rect x="${x - 4}" y="${y - 7}" width="14" height="15" rx="4" fill="#94a3b8"/><rect x="${(x + w - 3).toFixed(1)}" y="${(h - 1).toFixed(1)}" width="6" height="11" rx="2" fill="#94a3b8"/>
       <g class="mo"><path d="M150 108h40M170 108v18M160 126h20" /><path d="M132 100v14h12M144 114v12M132 114v12M208 100v14h-12M196 114v12M208 114v12"/></g></svg>`;
   }
@@ -31,7 +38,7 @@
   }
   _mkKarte(m, D) {
     const c = this._mkChip(m), adm = this._admin(), E = this._rbE && this._rbE.e === m.e ? this._rbE : null, W = (D.mwetter || {}).wind, w = m.heute.length ? m.heute[m.heute.length - 1] : null;
-    return `<div class="rbf mkk">${this._mkBild(m)}<div class="mkt"><div class="rbz"><b>${esc(m.name)}</b><b>${m.da ? this._mkSt(m.pos) : "–"}</b></div><small>${esc(this._mkSatz(m))}</small>
+    return `<div class="rbf mkk">${this._mkBild(m)}<div class="mkt"><div class="rbz"><b>${esc(m.name)}</b><b>${m.da ? this._mkSt(m.pos, m) : "–"}</b></div><small>${esc(this._mkSatz(m))}</small>
       <div class="rbcs"><span class="rbc ${c[0]}"><i aria-hidden="true"></i>${c[1]}</span>${W ? `<span class="rbc">Wind ${W.wert} <span>von ${m.grenze} km/h</span></span>` : `<span class="rbc warnung"><i aria-hidden="true"></i>kein Windwert</span>`}</div>
       ${m.raus || !adm ? this._mkKnoepfe(m) : `<div class="rbks mk"><button class="rbk on" style="grid-column:1/-1" data-act="n2rbmp" data-k="${esc(m.e)}">Fahrprobe starten</button></div>`}
       ${E ? this._rbHin(esc(E.text), E.trotz ? "warn" : "rot", E.trotz ? `<button class="n2pek" data-act="n2rbt">Trotzdem ausfahren</button>` : "") : ""}
@@ -52,12 +59,12 @@
   /* Einstellungen einer Markise */
   _rbBlMk(B) {
     const x = B.f.markisen.find((y) => y.e === B.e), i = this._rbInfo(B.e), fe = (t, u, r) => `<div class="rbf2"><span>${t}${u ? `<small>${u}</small>` : ""}</span>${r}</div>`, sw = (k, t) => `<button class="sw ${x[k] !== false ? "on" : ""}" data-act="n2rbmks" data-k="${k}" aria-pressed="${x[k] !== false}" aria-label="${t}"></button>`;
-    const zahl = (k, lo, hi, t) => `<input type="number" min="${lo}" max="${hi}" data-rbm="${k}" value="${x[k]}" inputmode="numeric" aria-label="${t}">`, W = this._rbD.mwetter || {};
+    const zahl = (k, lo, hi, t) => `<input type="number" min="${lo}" max="${hi}" data-rbm="${k}" value="${x[k]}" inputmode="numeric" aria-label="${t}">`, W = this._rbD.mwetter || {}, tl = this._rbD.cfg.haus && this._rbD.cfg.haus.teile.find((y) => y.e === B.e), ri = this.constructor.RB_RI.find((y) => y[0] === x.seite);
     return [x.name || i.name, `<h4>Schutz</h4><div class="pnfr">${fe("Windwiderstandsklasse", "steht auf dem Typenschild oder in der Anleitung", this._rbAusw(this.constructor.MK_KL, x.klasse, `data-rbm="klasse"`, "Windwiderstandsklasse"))}
       ${x.klasse === "eigen" ? fe("Fährt ein ab, in km/h", "nie höher, als der Hersteller erlaubt", zahl("grenze", 15, 60, "Windgrenze in km/h")) : ""}
-      ${fe("Bei Regen einfahren", "", sw("regen", "Bei Regen einfahren"))}${fe("Vor Gewitter einfahren", "eine Stunde vorher", sw("gewitter", "Vor Gewitter einfahren"))}${fe("Bei Sonnenuntergang einfahren", "", sw("abend", "Bei Sonnenuntergang einfahren"))}</div>
+      ${fe("Bei Regen einfahren", x.typ === "unter" ? "Unter dem Dach bleibt das Tuch meist trocken. Dann kannst du das ausschalten" : "", sw("regen", "Bei Regen einfahren"))}${fe("Vor Gewitter einfahren", "eine Stunde vorher", sw("gewitter", "Vor Gewitter einfahren"))}${fe("Bei Sonnenuntergang einfahren", "", sw("abend", "Bei Sonnenuntergang einfahren"))}</div>
       ${!W.eigen ? this._rbHin("In Modul 9 ist kein Windmesser gewählt. Dann schützt nur die Vorhersage, und einzelne Böen bemerkt niemand.", "warn") : W.geschaetzt ? this._rbHin("Dein Sensor meldet nur den mittleren Wind. Modul 6 rechnet für Böen die Hälfte dazu. Besser ist ein Sensor für Böen.") : ""}
-      <h4>Schatten</h4><div class="pnfr">${fe("Wohin zeigt die Terrasse?", "", this._rbAusw([["", "bitte wählen"], ...this.constructor.RB_RI], x.seite, `data-rbm="seite"`, "Wohin zeigt die Terrasse?"))}
+      <h4>Schatten</h4><div class="pnfr">${tl ? fe("Bauart", "Ändern unter „Haus einrichten“", `<b>${this._rbhNam(tl)}${tl.wo ? `, ${tl.wo}` : ""}</b>`) : fe("Bauart", "", this._rbAusw(this.constructor.MK_TYP, x.typ || "", `data-rbm="typ"`, "Bauart"))}${tl && tl.an ? fe("Zeigt nach", "Bestimmt der Platz an der Überdachung", `<b>${ri ? ri[1] : ""}</b>`) : fe(x.typ === "senk" ? "Wohin zeigt sie?" : "Wohin zeigt die Terrasse?", "", this._rbAusw([["", "bitte wählen"], ...this.constructor.RB_RI], x.seite, `data-rbm="seite"`, "Wohin zeigt die Terrasse?"))}
       ${fe("Ausfahren ab, in °C", "nur bei „Beschatten“", zahl("warm", 5, 30, "Ausfahren ab Grad"))}${i.stellung ? fe("So weit ausfahren, in %", "", zahl("weit", 30, 100, "So weit ausfahren")) : ""}</div>
       <div class="pnfr">${fe("Name", "", `<input type="text" data-rbm="name" value="${esc(x.name)}" maxlength="40" placeholder="${esc(i.name)}" aria-label="Name">`)}
       ${fe("Fahrprobe", x.raus ? "Gemacht" : "Fehlt noch", `<button class="pillbtn" data-act="n2rbmp" data-k="${esc(x.e)}">${x.raus ? "Wiederholen" : "Starten"}</button>`)}</div>`,
@@ -65,7 +72,7 @@
   }
   _rbBlMprobe(B) {
     const i = this._rbInfo(B.e), p = B.p, zu = B.was === "close";
-    return [`Fahrprobe: ${i.name}`, !p ? `<p class="n2pes">${zu ? "Dann stand sie wohl schon am Anschlag. Jetzt fährt sie kurz in die andere Richtung." : "Die Markise fährt gleich ein kurzes Stück. Räum vorher alles weg, was im Weg steht, und sieh hin."}</p>${this._mkBild({ name: i.name, pos: 45, sonne: true })}<div class="n2pea"><button data-act="n2rbmpl" ${this._rbBusy ? "disabled" : ""}>${this._rbBusy ? "Sie fährt …" : "Kurz anfahren"}</button></div>`
+    return [`Fahrprobe: ${i.name}`, !p ? `<p class="n2pes">${zu ? "Dann stand sie wohl schon am Anschlag. Jetzt fährt sie kurz in die andere Richtung." : "Die Markise fährt gleich ein kurzes Stück. Räum vorher alles weg, was im Weg steht, und sieh hin."}</p>${this._mkBild({ name: i.name, pos: 45, sonne: true, typ: (B.f.markisen.find((y) => y.e === B.e) || {}).typ })}<div class="n2pea"><button data-act="n2rbmpl" ${this._rbBusy ? "disabled" : ""}>${this._rbBusy ? "Sie fährt …" : "Kurz anfahren"}</button></div>`
       : `<p class="n2pes">Was hast du gesehen?${p.haelt ? "" : " Dieser Antrieb kann nicht anhalten, er fährt ganz durch."}</p><div class="n2pea"><button data-act="n2rbmpa" data-k="raus">Sie fuhr aus</button><button data-act="n2rbmpa" data-k="rein">Sie fuhr ein</button><button data-act="n2rbmpa" data-k="nichts">Es ist nichts passiert</button></div>`, `<button class="n2pek" data-act="n2rbzu">Später</button>`];
   }
   _mkOeffne(e, art = "mk") { if (!this._rbB) this._rbOeffne(); const B = this._rbB; if (!B) return; Object.assign(B, { art, e, p: null, was: "open", fehler: "" }); this._rbNeu(); }
@@ -82,7 +89,7 @@
     if (a === "n2rbmp") { if (B) this._rbSichern().then((r) => { if (r && this._rbB === B) this._mkOeffne(k, "mprobe"); }); else this._mkOeffne(k, "mprobe"); return true; }
     if (!B) return true;
     if (a === "n2rbmks") { const x = B.f.markisen.find((y) => y.e === B.e); x[k] = x[k] === false; this._rbNeu(); }
-    else if (a === "n2rbmw") { const i = B.f.markisen.findIndex((x) => x.e === k); if (i >= 0) B.f.markisen.splice(i, 1); else if (B.f.markisen.length >= 3) B.fehler = "Mehr als drei Markisen gehen nicht."; else B.f.markisen.push({ e: k, name: "", klasse: "?", regen: true, gewitter: true, abend: true, seite: "", warm: 18, weit: 100, stufe: "knoepfe", raus: "" }); this._rbNeu(); }
+    else if (a === "n2rbmw") { const i = B.f.markisen.findIndex((x) => x.e === k); if (i >= 0) B.f.markisen.splice(i, 1); else if (B.f.markisen.length >= 6) B.fehler = "Mehr als sechs Markisen gehen nicht."; else B.f.markisen.push({ e: k, name: "", typ: "", klasse: "?", regen: true, gewitter: true, abend: true, seite: "", warm: 18, weit: 100, stufe: "knoepfe", raus: "" }); this._rbNeu(); }
     else if (a === "n2rbmpl") this._rbTun("markise_probe", { e: B.e, was: B.was || "open" }).then((r) => { if (r && this._rbB === B) { B.p = r.ergebnis; this._rbNeu(); } });
     else if (a === "n2rbmpa") this._rbTun("markise_probe_antwort", { e: B.e, sah: k }).then((r) => {
       if (!r || this._rbB !== B) return; const E = r.ergebnis || {}; B.f = JSON.parse(JSON.stringify(r.stand.cfg)); B.p = null;
@@ -94,7 +101,7 @@
   /* Tablet: nur einfahren und stoppen. Ausfahren soll niemand, der die Terrasse nicht sieht. */
   _tm2Mk(D) {
     const M = this._mkL(D), m = M.find((x) => x.faehrt || x.pos == null || x.pos > 3) || M[0]; if (!m) return ""; const c = this._mkChip(m), drin = m.pos != null && m.pos <= 3 && !m.faehrt;
-    return `<div class="mkr"><span><b>${esc(m.name)}</b><small>${esc(m.faehrt ? this._mkSatz(m) : `${this._mkSt(m.pos)}, ${c[1]}`)}</small></span>${m.faehrt && m.halt ? `<button class="rbk halt" data-act="n2rbmst" data-k="${esc(m.e)}">Stopp</button>` : `<button class="rbk" data-act="n2rbmf" data-k="${esc(m.e)}|0" ${!m.da || !m.raus || drin || this._rbBusy === m.e ? "disabled" : ""}>Einfahren</button>`}</div>`;
+    return `<div class="mkr"><span><b>${esc(m.name)}</b><small>${esc(m.faehrt ? this._mkSatz(m) : `${this._mkSt(m.pos, m)}, ${c[1]}`)}</small></span>${m.faehrt && m.halt ? `<button class="rbk halt" data-act="n2rbmst" data-k="${esc(m.e)}">Stopp</button>` : `<button class="rbk" data-act="n2rbmf" data-k="${esc(m.e)}|0" ${!m.da || !m.raus || drin || this._rbBusy === m.e ? "disabled" : ""}>Einfahren</button>`}</div>`;
   }
   /* Suche: Befehle für Rollläden und Markise */
   _rbBefehle(B, C, sym) {
@@ -112,5 +119,5 @@
     }
     const M = this._mkL(D).filter((m) => m.raus && m.da);
     if (M.length) C.push({ id: "rb_markise", modul: "rb", symbol: sym("shutter", "blinds"), knopf: "Einfahren", beispiel: "Markise einfahren", passt: (t) => { const n = nm(t); return n.includes("markise") && ["ein", "rein", "zu"].some((w) => W(n).includes(` ${w}`)) ? {} : null; },
-      titel: () => "Markise einfahren", vorschau: async () => ({ zeilen: M.map((m) => [m.name, this._mkSt(m.pos)]) }), aus: async () => { for (const m of M) await tun("markise_fahren", { e: m.e, ziel: 0 }); return "Markise fährt ein"; } });
+      titel: () => "Markise einfahren", vorschau: async () => ({ zeilen: M.map((m) => [m.name, this._mkSt(m.pos, m)]) }), aus: async () => { for (const m of M) await tun("markise_fahren", { e: m.e, ziel: 0 }); return "Markise fährt ein"; } });
   }

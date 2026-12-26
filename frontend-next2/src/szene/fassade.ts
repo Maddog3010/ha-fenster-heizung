@@ -8,8 +8,8 @@ import {
 import { define } from "../define";
 
 type Seite = "O" | "S" | "W" | "N";
-/** Ein Fenster, eine Tür oder eine Markise. Maße in Metern, x = Mitte in Prozent der Wand, von außen gesehen. */
-export interface Teil { id: string; art: string; w: Seite; et: number; x: number; b: number; h: number; y: number; name: string; zu: number | null; lad: boolean; an: boolean; offen: boolean }
+/** Ein Fenster, eine Tür, ein Balkon oder eine Markise, fertig ausgerechnet in _rbhR. Meter: c = Mitte ab Wandmitte, von außen gesehen, u = Unterkante über dem Erdboden. */
+export interface Teil { id: string; art: string; w: Seite; b: number; h: number; c: number; u: number; ort: "wand" | "giebel" | "dach" | "gaube"; boden: boolean; fb: boolean; glas: boolean; ti: number; typ: string; wo: string; vorn: number; dicht: boolean; name: string; zu: number | null; lad: boolean; an: boolean; offen: boolean }
 export interface Bau { dach: string; first: string; etagen: number; breit: number; tief: number; schraeg: boolean; wand: string; ziegel: string }
 export interface Lage { bogen: number[][]; t: number; seite: Seite; haus: Bau; teile: Teil[]; pv: boolean; hell: boolean; weg: number; namen: Record<Seite, string>; nah?: boolean; nacht?: boolean; mond?: { bahn: number[][]; breite: number } | null }
 
@@ -104,20 +104,24 @@ export class SwFassade extends HTMLElement {
     }
     if (B.dach === "sattel" || B.dach === "walm") this.stein(new BoxGeometry(0.65, 1.7, 0.65), this.mat(hell ? 0xa8776a : 0x6d5650), [-L * 0.2, fh - 0.05, -T * 0.14], D);
     // Fenster, Türen, Markisen je Wand; die Etage über der letzten liegt im Dach
-    const slat = streifen(["#f3f6f9", "#d9e0e7", "#c4cdd7", "#8f9aa7"], 1), dachFelder: Partial<Record<Seite, boolean>> = {};
+    const slat = streifen(["#f3f6f9", "#d9e0e7", "#c4cdd7", "#8f9aa7"], 1), dachFelder: Partial<Record<Seite, number>> = {};
     (["O", "S", "W", "N"] as Seite[]).forEach((s) => {
       const laengs = s === "S" || s === "N", W = laengs ? LX : LZ, vor = (laengs ? LZ : LX) / 2, G = new Group(); G.rotation.y = (180 - AZ[s]) * RAD; H.add(G);
       /* Zeigt diese Wand auf eine Schräge? Beim Pultdach nur die Wand an der tiefen Seite. */
-      const schraege = B.dach === "walm" || (B.dach === "sattel" && laengs !== ns) || (B.dach === "pult" && s === (ns ? "O" : "S")), span = laengs ? LZ : LX;
-      const lauf = B.dach === "pult" ? span : span / 2, w = Math.atan2(fh, lauf), sl = Math.hypot(lauf, fh); let F: Group | null = null;
+      const schraege = B.dach === "walm" || (B.dach === "sattel" && laengs !== ns) || (B.dach === "pult" && s === (ns ? "O" : "S"));
+      const lauf = B.dach === "pult" ? T : laengs !== ns ? T / 2 : Math.min(L, T) / 2, w = Math.atan2(fh, lauf), sl = Math.hypot(lauf, fh); let F: Group | null = null;
       if (schraege) { F = new Group(); F.position.set(0, wh, vor); F.rotation.x = w - Math.PI / 2; G.add(F); }
       const klick = new Mesh(new PlaneGeometry(W, wh), new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); klick.position.set(0, wh / 2, vor + 0.02); klick.userData = { s }; G.add(klick); this.ziele.push(klick);
       l.teile.filter((t) => t.w === s).forEach((t) => {
-        const da = t.et >= B.etagen, frei = Math.max(0, W - t.b - 0.3); let px = (t.x / 100 - 0.5) * W; px = Math.max(-frei / 2, Math.min(frei / 2, px));
-        if (da && F) { dachFelder[s] = true; const q = Math.max(0, W / 2 - (B.dach === "walm" ? (sl * 0.55 * lauf) / sl : 0) - t.b / 2 - 0.3); this.teil(F, t, Math.max(-q, Math.min(q, px)), sl * 0.42, 0.2, rahmen, slat, hell); }
-        else if (da) { const q = Math.max(0, W * 0.16); this.teil(G, t, B.dach === "pult" ? px : Math.max(-q, Math.min(q, px)), wh + Math.min(1.1, fh * 0.36), vor, rahmen, slat, hell); }
-        else if (t.art === "markise") this.markise(G, t, px, vor, hell, dunkel);
-        else this.teil(G, t, px, t.et * EB + t.y + t.h / 2, vor, rahmen, slat, hell);
+        if (t.art === "ueberdachung") { this.ueberdachung(G, t, vor, hell, !!l.nah); return; }
+        if (t.typ) { this.tuch(G, t, vor, hell); return; }
+        if (t.art === "markise") { this.markise(G, t, t.c, vor, hell, dunkel); return; } if (t.art === "balkon") { this.balkon(G, t, vor, hell, !!l.nah); return; }
+        if (F && (t.ort === "dach" || t.ort === "gaube")) dachFelder[s] = Math.max(dachFelder[s] || 0, (t.u - wh) / Math.sin(w) + (t.ort === "dach" ? t.h : (t.h + 0.5) / Math.sin(w)));
+        if (t.ort === "dach" && F) this.teil(F, t, t.c, (t.u - wh) / Math.sin(w) + t.h / 2, 0.2, rahmen, slat, hell);
+        else if (t.ort === "gaube") {
+          const z0 = vor - (t.u - wh) / Math.tan(w) + 0.12, hoch = t.h + 0.55, tief = Math.min(lauf - 0.2, hoch / Math.tan(w)); this.stein(new BoxGeometry(t.b + 0.7, hoch, tief), wand, [t.c, t.u - 0.3 + hoch / 2, z0 - tief / 2], G);
+          const d = this.stein(new BoxGeometry(t.b + 1.1, 0.14, tief + 0.35), dach, [t.c, t.u + hoch - 0.25, z0 - tief / 2 + 0.17], G); d.rotation.x = 0.05; this.teil(G, t, t.c, t.u + t.h / 2, z0, rahmen, slat, hell);
+        } else this.teil(G, t, t.c, t.u + t.h / 2, vor, rahmen, slat, hell);
       });
     });
     slat.dispose();
@@ -139,20 +143,68 @@ export class SwFassade extends HTMLElement {
     } else {
       const gm = this.mat(hell ? 0x8fbde0 : 0x35536f, { emissive: 0x000000 }); this.glas.push(gm); this.stein(new PlaneGeometry(fw, hh), gm, [0, 0, 0.105], K, false);
       const n = t.b > 1.9 ? 2 : t.b > 1 ? 2 : 1; for (let i = 1; i < n; i++) this.stein(new BoxGeometry(0.09, hh, 0.05), rahmen, [-fw / 2 + (fw * i) / n, 0, 0.115], K, false);
-      if (t.h < 2) this.stein(new BoxGeometry(fw + 0.36, 0.08, 0.3), rahmen, [0, -hh / 2 - 0.12, 0.12], K);
+      if (!t.boden) this.stein(new BoxGeometry(fw + 0.36, 0.08, 0.3), rahmen, [0, -hh / 2 - 0.12, 0.12], K);
       if (t.lad) {
         const zu = Math.max(0, Math.min(100, t.zu ?? 0)) / 100; this.stein(new BoxGeometry(fw + 0.2, 0.24, 0.26), rahmen, [0, hh / 2 + 0.14, 0.11], K);
         if (zu > 0.02) { const x = slat.clone(); x.repeat.set(1, Math.max(1, Math.round(hh * zu * 8))); x.needsUpdate = true; this.stein(new BoxGeometry(fw, hh * zu, 0.07), new MeshLambertMaterial({ map: x }), [0, hh / 2 - (hh * zu) / 2, 0.15], K); }
       }
     }
+    if (t.fb) this.gelaender(K, t, fw + 0.24, 0.95, [0, -hh / 2 + 0.02, 0.32], hell);
     this.ziel3(K, t, fw, hh, 0.35);
   }
+  /** Geländer aus Stäben oder Glas, Mitte unten bei p. Fenster dahinter bleiben antippbar. */
+  private gelaender(K: Object3D, t: Teil, b: number, h: number, p: [number, number, number], hell: boolean, quer = 0) {
+    const g = new Group(); g.position.set(...p); g.rotation.y = quer; K.add(g); const m = t.an && t.art === "balkon" ? new MeshBasicMaterial({ color: 0x14b8a6 }) : this.mat(hell ? 0x475569 : 0x94a3b8), da = (x: Mesh) => { x.userData = { s: t.w }; };
+    da(this.stein(new BoxGeometry(b, 0.06, 0.07), m, [0, h, 0], g)); if (t.glas) { da(this.stein(new BoxGeometry(b, h - 0.12, 0.03), this.mat(hell ? 0xcfe8f2 : 0x7fa3b8, { transparent: true, opacity: 0.45 }), [0, h / 2, 0], g, false)); return; }
+    da(this.stein(new BoxGeometry(b, 0.05, 0.05), m, [0, 0.08, 0], g)); const n = Math.max(2, Math.round(b / 0.15)); for (let i = 0; i <= n; i++) da(this.stein(new BoxGeometry(0.028, h - 0.06, 0.028), m, [-b / 2 + (b * i) / n, h / 2, 0], g));
+  }
+  private balkon(G: Object3D, t: Teil, vor: number, hell: boolean, nah: boolean) {
+    const K = new Group(); K.position.set(t.c, t.u, vor); G.add(K); this.stein(new BoxGeometry(t.b, 0.18, t.ti), this.mat(hell ? 0xcfd3d8 : 0x7b8491), [0, -0.05, t.ti / 2], K);
+    this.gelaender(K, t, t.b - 0.06, 1, [0, 0.04, t.ti - 0.05], hell); for (const s of [-1, 1]) this.gelaender(K, t, t.ti - 0.08, 1, [s * (t.b / 2 - 0.04), 0.04, t.ti / 2], hell, Math.PI / 2);
+    if (!nah) return; const q = new Mesh(new PlaneGeometry(t.b, 1.1), new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); q.position.set(0, 0.5, t.ti); q.userData = { id: t.id, s: t.w }; K.add(q); this.ziele.push(q);
+  }
   private markise(G: Object3D, t: Teil, px: number, vor: number, hell: boolean, dunkel: Material) {
-    const K = new Group(); K.position.set(px, 2.55, vor); G.add(K); const raus = 0.15 + (2.7 * Math.max(0, Math.min(100, t.zu ?? 0))) / 100, x = streifen(["#ea580c", "#fff7ed"], 1, true); x.repeat.set(Math.max(2, Math.round(t.b * 1.7)), 1);
+    const K = new Group(); K.position.set(px, t.u + 0.25, vor); G.add(K); const raus = 0.15 + (2.7 * Math.max(0, Math.min(100, t.zu ?? 0))) / 100, x = streifen(["#ea580c", "#fff7ed"], 1, true); x.repeat.set(Math.max(2, Math.round(t.b * 1.7)), 1);
     this.stein(new BoxGeometry(t.b + 0.1, 0.24, 0.26), t.an ? new MeshBasicMaterial({ color: 0x2dd4bf }) : dunkel, [0, 0.05, 0.13], K);
     const T = new Group(); T.position.z = 0.2; T.rotation.x = 0.22; K.add(T); this.stein(new BoxGeometry(t.b, 0.05, raus), new MeshLambertMaterial({ map: x }), [0, 0, raus / 2], T); this.stein(new BoxGeometry(t.b + 0.04, 0.2, 0.07), dunkel, [0, -0.06, raus], T);
     if (raus > 0.6) { for (const s of [-1, 1]) this.stein(new BoxGeometry(0.06, 0.06, raus * 0.96), dunkel, [s * t.b * 0.36, -0.16, raus / 2], T); }
-    const m = this.mat(hell ? 0x8a6a4c : 0x6f5945), I = new Group(); I.position.set(0, -2.45, 1.7); K.add(I); this.stein(new BoxGeometry(1.3, 0.07, 0.75), m, [0, 0.74, 0], I); for (const a of [-0.55, 0.55]) this.stein(new BoxGeometry(0.08, 0.74, 0.5), m, [a, 0.37, 0], I); for (const a of [-1.05, 1.05]) { this.stein(new BoxGeometry(0.45, 0.42, 0.5), m, [a, 0.21, 0], I); this.stein(new BoxGeometry(0.07, 0.55, 0.5), m, [a + Math.sign(a) * 0.2, 0.6, 0], I); }
+    if (t.u > 2.75) { this.markiseZiel(K, T, t, raus); return; }   // oben auf dem Balkon ohne Tisch
+    this.moebel(K, -2.45, 1.7, hell);
+    this.markiseZiel(K, T, t, raus);
+  }
+  private moebel(K: Object3D, y: number, z: number, hell: boolean) {
+    const m = this.mat(hell ? 0x8a6a4c : 0x6f5945), I = new Group(); I.position.set(0, y, z); K.add(I); this.stein(new BoxGeometry(1.3, 0.07, 0.75), m, [0, 0.74, 0], I); for (const a of [-0.55, 0.55]) this.stein(new BoxGeometry(0.08, 0.74, 0.5), m, [a, 0.37, 0], I); for (const a of [-1.05, 1.05]) { this.stein(new BoxGeometry(0.45, 0.42, 0.5), m, [a, 0.21, 0], I); this.stein(new BoxGeometry(0.07, 0.55, 0.5), m, [a + Math.sign(a) * 0.2, 0.6, 0], I); }
+  }
+  /** Was durchsichtig sein soll für den Finger: Fenster dahinter bleiben antippbar */
+  private durch(x: Mesh, s: Seite) { x.userData = { s }; return x; }
+  /** Terrassenüberdachung: Pfosten, Balken, Sparren und ein Dach aus Glas oder geschlossen */
+  private ueberdachung(G: Object3D, t: Teil, vor: number, hell: boolean, nah: boolean) {
+    const K = new Group(); K.position.set(t.c, 0, vor); G.add(K); const m = t.an ? new MeshBasicMaterial({ color: 0x14b8a6 }) : this.mat(hell ? 0x4b5563 : 0x8794a6), b = t.b, d = t.ti, w = Math.atan2(t.h - t.vorn, d), sl = Math.hypot(d, t.h - t.vorn), st = (g: BufferGeometry, p: [number, number, number], zu: Object3D = K) => this.durch(this.stein(g, m, p, zu), t.w);
+    this.stein(new BoxGeometry(b + 0.4, 0.07, d + 0.3), this.mat(hell ? 0xc9bfae : 0x565b63), [0, 0.045, d / 2 + 0.1], K, false);
+    for (const x of b > 4.5 ? [-1, 0, 1] : [-1, 1]) st(new BoxGeometry(0.12, t.vorn - 0.1, 0.12), [x * (b / 2 - 0.06), (t.vorn - 0.1) / 2, d - 0.06]);
+    st(new BoxGeometry(b, 0.16, 0.14), [0, t.vorn - 0.1, d - 0.06]); st(new BoxGeometry(b, 0.14, 0.08), [0, t.h - 0.06, 0.04]);
+    const D = new Group(); D.position.y = t.h; D.rotation.x = w; K.add(D); const n = Math.max(2, Math.round(b / 0.95)); for (let i = 0; i <= n; i++) st(new BoxGeometry(0.06, 0.08, sl), [-(b - 0.06) / 2 + ((b - 0.06) * i) / n, -0.03, sl / 2], D);
+    const g = t.dicht ? this.mat(hell ? 0x8b929c : 0x5d6673) : this.mat(hell ? 0xcfe8f2 : 0x86a9bf, { transparent: true, opacity: 0.32, depthWrite: false }); this.durch(this.stein(new BoxGeometry(b, 0.03, sl), g, [0, 0.03, sl / 2], D, t.dicht), t.w);
+    this.moebel(K, 0.08, Math.min(d - 0.7, d * 0.55), hell);
+    if (!nah) return; const q = new Mesh(new PlaneGeometry(b, 0.5), new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); q.position.set(0, t.vorn - 0.05, d + 0.02); q.userData = { id: t.id, s: t.w }; K.add(q); this.ziele.push(q);
+  }
+  /** Tuch auf, unter oder an der Überdachung, oder senkrecht vor der Wand. 0 = eingefahren, 100 = ganz draußen oder unten */
+  private tuch(G: Object3D, t: Teil, vor: number, hell: boolean) {
+    const p = Math.max(0, Math.min(100, t.zu ?? 0)) / 100, senk = t.typ === "senk", kasten = t.an ? new MeshBasicMaterial({ color: 0x2dd4bf }) : this.mat(hell ? 0x64748b : 0x9aa7b8), x = streifen(senk ? ["#0f766e", "#ccfbf1"] : ["#ea580c", "#fff7ed"], 1, true), K = new Group(); G.add(K);
+    const frei = (b: number, h: number, zu: Object3D) => { const q = new Mesh(new PlaneGeometry(b, h), new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: DoubleSide })); q.userData = { id: t.id, s: t.w }; zu.add(q); this.ziele.push(q); return q; };
+    const schild = (y: number, z: number) => { if (t.name) this.schild.push({ el: this.text(t.name, `f${t.an ? " an" : ""}`), p: new Vector3(), an: K, lokal: new Vector3(0, y, z), s: t.w }); };
+    if (!senk) {
+      K.position.set(t.c, t.h, vor); const w = Math.atan2(t.h - t.vorn, t.ti), sl = Math.hypot(t.ti, t.h - t.vorn) - 0.15, hoch = t.typ === "auf" ? 0.15 : -0.14, D = new Group(); D.rotation.x = w; D.position.y = hoch; K.add(D); const b = t.b - (t.typ === "auf" ? 0.1 : 0.2), l = Math.max(0.12, sl * p);
+      this.durch(this.stein(new BoxGeometry(b, 0.18, 0.2), kasten, [0, 0.02, 0.14], D), t.w); x.repeat.set(Math.max(2, Math.round(b * 1.7)), 1); this.durch(this.stein(new BoxGeometry(b - 0.06, 0.03, l), new MeshLambertMaterial({ map: x }), [0, 0, l / 2 + 0.1], D), t.w); this.durch(this.stein(new BoxGeometry(b, 0.07, 0.07), kasten, [0, 0, l + 0.1], D), t.w);
+      const q = frei(b, l + 0.3, D); q.rotation.x = -Math.PI / 2; q.position.set(0, 0.1, l / 2 + 0.1); schild(-0.1, l * 0.75); return;
+    }
+    const wand = !t.wo, seite = t.wo === "links" || t.wo === "rechts", oben = wand ? t.h : t.vorn - 0.18, b = seite ? t.ti - 0.24 : wand ? t.b : t.b - 0.24, h = Math.max(0.05, (wand ? t.h : oben - 0.08) * p);
+    if (wand) K.position.set(t.c, t.u, vor + 0.24); else if (seite) { K.position.set(t.c + (t.wo === "links" ? -1 : 1) * (t.b / 2 - 0.06), 0, vor + t.ti / 2); K.rotation.y = t.wo === "links" ? -Math.PI / 2 : Math.PI / 2; } else K.position.set(t.c, 0, vor + t.ti - 0.03);
+    x.repeat.set(Math.max(2, Math.round(b * 1.7)), 1); this.durch(this.stein(new BoxGeometry(b + 0.06, 0.16, 0.18), kasten, [0, oben - 0.02, 0.02], K), t.w); this.durch(this.stein(new BoxGeometry(b, h, 0.03), new MeshLambertMaterial({ map: x, transparent: true, opacity: 0.92 }), [0, oben - h / 2, 0.02], K), t.w); this.durch(this.stein(new BoxGeometry(b, 0.06, 0.07), kasten, [0, oben - h, 0.02], K), t.w);
+    if (wand) for (const s of [-1, 1]) this.durch(this.stein(new BoxGeometry(0.05, t.h, 0.07), kasten, [s * (b / 2 + 0.01), t.h / 2, 0], K), t.w);
+    const q = frei(b + 0.1, h + 0.3, K); q.position.set(0, oben - h / 2, 0.08); schild(Math.max(oben - h - 0.3, wand ? -0.42 : 0.2), 0.3);
+  }
+  private markiseZiel(K: Group, T: Group, t: Teil, raus: number) {
     const q = new Mesh(new PlaneGeometry(t.b + 0.3, raus + 0.7), new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: DoubleSide })); q.rotation.x = -Math.PI / 2; q.position.set(0, 0.1, raus / 2); q.userData = { id: t.id, s: t.w }; T.add(q); this.ziele.push(q);
     this.ziel3(K, t, t.b, 0.5, 0.2, raus);
   }
@@ -161,13 +213,13 @@ export class SwFassade extends HTMLElement {
     const q = new Mesh(new PlaneGeometry(b + mehr, h + mehr), new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); q.position.z = 0.32; q.userData = { id: t.id, s: t.w }; K.add(q); this.ziele.push(q);
     if (t.name) this.schild.push({ el: this.text(t.name, `f${t.an ? " an" : ""}${t.offen ? " rbof" : ""}`), p: new Vector3(), an: K, lokal: new Vector3(0, vor ? -0.75 : -h / 2 - 0.42, 0.4 + vor), s: t.w });
   }
-  private solar(l: Lage, D: Group, L: number, T: number, fh: number, belegt: Partial<Record<Seite, boolean>>, ns: boolean) {
+  private solar(l: Lage, D: Group, L: number, T: number, fh: number, belegt: Partial<Record<Seite, number>>, ns: boolean) {
     const m = this.mat(l.hell ? 0x27446f : 0x1b2f50, { emissive: 0x0a1526 }), B = l.haus, pb = 1.1, ph = 1.7;
     if (B.dach === "flach") { for (let r = 0; r < Math.min(3, Math.floor((T - 1.5) / 2.2)); r++) for (let c = 0; c < Math.floor((L - 1.6) / 1.2); c++) { const p = this.stein(new BoxGeometry(pb, 0.05, 1.3), m, [-((Math.floor((L - 1.6) / 1.2) - 1) * 1.2) / 2 + c * 1.2, 0.68, -T / 2 + 1.6 + r * 2.2], D); p.rotation.x = 0.35; } return; }
     /* Auf die Schräge, die der Sonne am nächsten liegt. Im Dachgruppen-System liegt vorn (+z) Süden, bei First Nord-Süd Osten. */
     const vorn = B.dach === "pult" || !ns, lauf = B.dach === "pult" ? T : T / 2, w = Math.atan2(fh, lauf), sl = Math.hypot(lauf, fh), F = new Group(), s: Seite = ns ? (vorn ? "O" : "W") : "S";
     F.position.set(0, 0, vorn ? T / 2 : -T / 2); if (!vorn) F.rotation.y = Math.PI; const I = new Group(); I.rotation.x = w - Math.PI / 2; F.add(I); D.add(F);
-    const unten = belegt[s] ? sl * 0.42 + 1 : 0.45, reihen = Math.min(3, Math.floor((sl - unten - 0.35) / (ph + 0.06)));
+    const unten = belegt[s] ? belegt[s]! + 0.35 : 0.45, reihen = Math.min(3, Math.floor((sl - unten - 0.35) / (ph + 0.06)));
     for (let r = 0; r < reihen; r++) { const y = unten + ph / 2 + r * (ph + 0.06), W = L - 1.2 - (B.dach === "walm" ? 2 * (y + ph / 2) * (lauf / sl) : 0), n = Math.max(0, Math.floor(W / (pb + 0.05))); for (let c = 0; c < n; c++) this.stein(new BoxGeometry(pb, ph, 0.06), m, [(c - (n - 1) / 2) * (pb + 0.05), y, 0.24], I, false); }
   }
 
