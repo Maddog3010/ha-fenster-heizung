@@ -3167,9 +3167,9 @@ pakete:
     art: funktion
     modul: 0
     kanal: next2
-    versionen: [2027.1.1n25]
+    versionen: [2027.1.1n25, 2027.1.1n26]
     commits:
-      next2: ["fb4340fa"]
+      next2: ["fb4340fa", "XXXXXXXX"]
     braucht: []
     ruhend: []
     risiko: gering

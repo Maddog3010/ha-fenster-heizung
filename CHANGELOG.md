@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n26] - 2026-12-26
+
+Sechsundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Korrektur für die Einrichtung von Tikko.
+
+### Behoben
+- **Einstellungen · Familie · Tikko:** Adresse und Schlüssel verschwanden wieder, sobald die Seite im Hintergrund neu aufgebaut wurde. Eingaben und Cursor bleiben jetzt erhalten
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n25 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n25] - 2026-12-27
 
 Fünfundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Die Familie erledigt ihre Aufgaben aus Tikko am Wandtablet.

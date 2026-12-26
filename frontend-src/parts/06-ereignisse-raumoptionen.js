@@ -97,6 +97,7 @@
     const hhov = (e) => { const c = e.target.closest && e.target.closest(".hchart"); if (!c || !this._hrGeo) return; const bb = c.getBoundingClientRect(), g = this._hrGeo; this._hrHover(Math.min(1439, Math.max(0, Math.round((((e.clientX - bb.left) / bb.width) * g.W - g.L) / g.iw * 1440)))); };
     sr.addEventListener("pointermove", hhov); sr.addEventListener("pointerdown", hhov);
     sr.addEventListener("input", (e) => this._onInput(e.target));
+    sr.addEventListener("input", (e) => { const t = e.target; if (t && (t.id === "tkurl" || t.id === "tkkey")) { const D = this._tkS().draft || (this._tkS().draft = {}); D[t.id] = t.value; } });   /* Tikko: Eingabe geht beim Neuaufbau der Seite nicht verloren */
     sr.addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; const g = e.target && e.target.closest && e.target.closest("g[data-act], [role=\"button\"][data-act]:not(button)"); if (!g || (e.target !== g && e.target.closest("button,a,input,select,textarea"))) return; e.preventDefault(); try { this._act(g.dataset.act, g); } catch (err) { console.error("fenster_heizung", g.dataset.act, err); } });
     sr.addEventListener("pointerdown", (e) => { this._lpt = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
     sr.addEventListener("pointerdown", (e) => { const g = e.target.closest("[data-handle]"); if (g) this._dragStart(e, g); });

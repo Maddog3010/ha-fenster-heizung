@@ -189,8 +189,8 @@
     const sw = (act, on, t, sub) => `<button class="sxrow st3r tksw" role="switch" aria-checked="${on}" data-act="${act}" ${adm ? "" : "disabled"}><span class="sxt"><b>${t}</b><small>${sub}</small></span><span class="tktog${on ? " an" : ""}" aria-hidden="true"></span></button>`;
     const sek = (act, werte, cur) => `<span class="tkseg">${werte.map((v) => `<button class="${cur === v ? "sel" : ""}" data-act="${act}" data-k="${v}" ${adm ? "" : "disabled"}>${v} s</button>`).join("")}</span>`;
     const status = c.verbunden ? `<em class="sxc ok">Verbunden</em>` : `<em class="sxc off">Nicht eingerichtet</em>`;
-    const feld = `<div class="tkfeld"><label for="tkurl">Adresse von Tikko</label><input id="tkurl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://192.168.2.232:8080" value="${esc(c.url || "")}" ${adm ? "" : "disabled"}>
-      <label for="tkkey">Schlüssel</label><input id="tkkey" type="password" autocomplete="off" spellcheck="false" placeholder="${c.verbunden ? "gespeichert · leer lassen zum Behalten" : "tk_ … aus Tikko einfügen"}" ${adm ? "" : "disabled"}>
+    const feld = `<div class="tkfeld"><label for="tkurl">Adresse von Tikko</label><input id="tkurl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://192.168.2.232:8080" value="${esc(T.draft && T.draft.tkurl != null ? T.draft.tkurl : c.url || "")}" ${adm ? "" : "disabled"}>
+      <label for="tkkey">Schlüssel</label><input id="tkkey" type="password" autocomplete="off" spellcheck="false" placeholder="${c.verbunden ? "gespeichert · leer lassen zum Behalten" : "tk_ … aus Tikko einfügen"}" ${adm ? "" : "disabled"} value="${esc((T.draft && T.draft.tkkey) || "")}">
       <small>Den Schlüssel erzeugst du in Tikko unter Einstellungen → Tickets aus Home Assistant. Er bleibt im Home Assistant und geht nie an ein Tablet oder Handy.</small>
       <div class="tkbtns"><button class="btn2 pri" data-act="tksetsave" ${adm ? "" : "disabled"}>${c.verbunden ? "Speichern und testen" : "Verbinden und testen"}</button>${c.verbunden ? `<button class="btn2" data-act="tksettest" ${adm ? "" : "disabled"}>Nur testen</button><button class="btn2 ${T.trennen ? "warn" : ""}" data-act="tksetcut" ${adm ? "" : "disabled"}>${T.trennen ? "Wirklich trennen?" : "Verbindung trennen"}</button>` : ""}</div>
       <div id="tkmsg" class="tkmsg" role="status">${esc(T.setMsg || "")}</div></div>`;
@@ -209,7 +209,7 @@
       msg("Tikko wird gefragt …"); T.trennen = false;
       const t = await this._hass.callWS({ type: "fenster_heizung/tikko_test", ...(cfg ? { cfg } : {}) }).catch(() => ({ ok: false, msg: "Home Assistant antwortet nicht." }));
       if (!t.ok) { msg(t.msg || "Tikko antwortet nicht.", false); return; }
-      if (cfg && !(await setze(cfg))) return;
+      if (cfg && !(await setze(cfg))) return; if (cfg) T.draft = null;
       T.setMsg = `Verbunden mit Tikko ${t.version} · ${t.personen} ${t.personen === 1 ? "Person" : "Personen"}.`; this._render(); this._tkLoadStand(); return;
     }
     if (a === "tksetcut") {

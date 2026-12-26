@@ -214,11 +214,13 @@
     if (!this._stLogTs || Date.now() - this._stLogTs > 30000) { this._stLogTs = Date.now(); this._stLogLoad(); }
     this._mwLoad();
     const ae = sr.activeElement, foc = ae && ae.dataset && ae.dataset.f === "stq" ? [ae.selectionStart, ae.selectionEnd] : null;
+    const tkf = ae && (ae.id === "tkurl" || ae.id === "tkkey") ? [ae.id, ae.selectionStart, ae.selectionEnd] : null;   /* Tikko-Felder: Fokus und Cursor überstehen den Neuaufbau */
     sr.getElementById("main").innerHTML = `
       <div class="bar${this._narrow ? " nar" : ""}">${this._narrow ? `<button class="ib0" data-act="menu" aria-label="Menü">${ic("menu", 24)}</button>` : ""}
         <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>Einstellungen</b><span><em class="tag">Alle Bereiche an einem Ort</em>${this._verTag()}</span></div></div>
         <button class="pillbtn pri" data-act="mdstx">${ic("check", 16)}<span class="bl">Fertig</span></button></div>
       <div class="wrap"><div class="sxw stw">${!A || area === "ov" ? this._stHero(wide) : ""}${body}</div></div>`;
+    if (tkf) { const e = sr.getElementById(tkf[0]); if (e) { try { e.focus({ preventScroll: true }); e.setSelectionRange(tkf[1], tkf[2]); } catch (_) {} } }
     if (EMB) this._stPageFill();
     if (foc) { const i = sr.querySelector('[data-f="stq"]'); if (i) { i.focus(); try { i.setSelectionRange(foc[0], foc[1]); } catch (_) { /* Suchfeld */ } } }
   }
