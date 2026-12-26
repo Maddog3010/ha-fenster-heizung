@@ -402,15 +402,6 @@ def test_ruhe_nur_wichtiges(browser):
     ctx.close()
 
 
-def test_ruhe_sponsor_karte_nur_lebendig(browser):
-    ctx, pg, fehler = _seite(browser)
-    pg.evaluate("() => { el._spnS = () => ({ active: false, prefs: {}, tier: 'none' }); }")
-    assert pg.evaluate("() => el._spnCard()") == ""
-    _ruhe(pg, "lebendig")
-    assert pg.evaluate("() => typeof el._spnCard()") == "string"
-    ctx.close()
-
-
 # ---------------------------------------------------------------- N2.6 Suche
 SUCHE = "el.shadowRoot.querySelector('sw-suche')"
 MESSWERK = """() => { el._mwD = { ready: true, mods: { 3: 'Energie-Übersicht', 13: 'Batteriespeicher' }, stats: { sensors: 1 },

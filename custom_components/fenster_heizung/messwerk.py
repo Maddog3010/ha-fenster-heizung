@@ -257,9 +257,6 @@ class Messwerk:
         for k, v in ((layout.get("li") or {}).get("scenes") or {}).items():
             if isinstance(v, str) and EID.match(v):
                 add(f"li.{k}", f"Szene „{ {'night': 'Gute Nacht', 'arrive': 'Ankommen', 'cozy': 'Gemütlich'}.get(k, k)}“", "alltag", "", v, [(18, "Szenenknopf")], "Modul 18 · Einstellungen", "mod:li")
-        al = (layout.get("start") or {}).get("alarm")
-        if isinstance(al, str) and EID.match(al):
-            add("start.alarm", "Alarmanlage", "sicher", "", al, [(0, "Startseite: Alarm-Bubble")], "Startseite · Einstellungen", "hz")
         # Modul 4 Geräte
         wm = store.get("wasser")
         if wm is not None:

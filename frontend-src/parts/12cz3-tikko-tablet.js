@@ -205,7 +205,7 @@
   /* ---------- Einstellungen → Familie · Tikko (immer da, am Rechner, Handy und Tablet) ---------- */
   _tkSeite(card, row, lv) {
     const T = this._tkS(), adm = this._admin();
-    if (!T.cfg && !T.cfgBusy) this._tkLoadCfg().then(() => { if (this._stOpen) this._render(); });
+    if (!T.cfg && !T.cfgBusy && Date.now() - (T.cfgTs || 0) > 60000) this._tkLoadCfg().then(() => { if (this._stOpen) this._render(); });
     const c = T.cfg || { verbunden: false, an: true, zaehler: true, kind_s: 45, eltern_s: 60, url: "" };
     const sw = (act, on, t, sub) => `<button class="sxrow st3r tksw" role="switch" aria-checked="${on}" data-act="${act}" ${adm ? "" : "disabled"}><span class="sxt"><b>${t}</b><small>${sub}</small></span><span class="tktog${on ? " an" : ""}" aria-hidden="true"></span></button>`;
     const sek = (act, werte, cur) => `<span class="tkseg">${werte.map((v) => `<button class="${cur === v ? "sel" : ""}" data-act="${act}" data-k="${v}" ${adm ? "" : "disabled"}>${v} s</button>`).join("")}</span>`;

@@ -49,12 +49,12 @@
     }
     return t.text || "";
   }
-  /* Schneefall: höchstens 26 Flocken, nur CSS, aus bei „Bewegung reduzieren“ und ohne Animationen */
+  /* Schneefall, nur CSS. Ohne Bewegung (Aus, Ruhig, „Bewegung reduzieren“) stehen die Flocken still. */
   _saiSnow() {
-    const s = this._sai(), n = { leicht: 26, mittel: 40, stark: 60 }[this._advEff().schnee]; if (!s.vis || !s.mv || !n) return "";
+    const s = this._sai(), n = { leicht: 26, mittel: 40, stark: 60 }[this._advEff().schnee]; if (!s.vis || !n) return "";
     let seed = 7; const R = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-    const t0 = (Date.now() / 1000) % 14;
-    return `<div class="saiS" aria-hidden="true">${Array.from({ length: n }, () => `<i style="left:${(R() * 100).toFixed(1)}%;--s:${(2 + R() * 3.5).toFixed(1)}px;--d:${(7 + R() * 7).toFixed(1)}s;--w:${(R() * 40 - 20).toFixed(0)}px;animation-delay:-${(R() * 14 + t0).toFixed(1)}s"></i>`).join("")}</div>`;
+    const t0 = s.mv ? (Date.now() / 1000) % 14 : 0;
+    return `<div class="saiS${s.mv ? "" : " still"}" aria-hidden="true">${Array.from({ length: n }, () => `<i style="left:${(R() * 100).toFixed(1)}%;--s:${(2 + R() * 3.5).toFixed(1)}px;--d:${(7 + R() * 7).toFixed(1)}s;--w:${(R() * 40 - 20).toFixed(0)}px;animation-delay:-${(R() * 14 + t0).toFixed(1)}s"></i>`).join("")}</div>`;
   }
   /* Karte auf der Startseite: A = Raster, B = Kranz kompakt */
   _advBanner() {
@@ -66,18 +66,18 @@
     if (d.danke) return `<div class="advDanke"><span><b>Danke fürs Ausprobieren!</b> Der Sponsor-Tag ist vorbei. Deine Einstellungen sind gespeichert und kommen zurück, sobald du Sponsor wirst.</span><span class="advDb"><button class="btn2 pri" data-act="spnopen">Sponsor werden</button><button class="btn2" data-act="advxdanke">OK</button></span></div>`;
     return "";
   }
-  _advCard() {
+  /* Inhalt der Karte „Adventskalender“ auf „Heute“ */
+  _advInhalt() {
     if (!this._advOn()) return "";
-    const d = this._advD, c = this._advEff(), h = this._advToday(), rb = (d.tueren || []).some((t) => t.st === "rueckblick");
-    const head = `<h2>${ic("tree", 18)}Adventskalender<span class="hzrt">${d.offen} von 24 geöffnet</span></h2>${this._advBanner()}`;
-    if (c.variante === "C") return `<div class="card advC">${head}${this._advStars()}</div>`;
-    if (c.variante === "D") return `<div class="card advC">${head}${this._advDorf()}</div>`;
+    const d = this._advD, c = this._advEff(), h = this._advToday(), rb = (d.tueren || []).some((t) => t.st === "rueckblick"), kopf = this._advBanner();
+    if (c.variante === "C") return kopf + this._advStars();
+    if (c.variante === "D") return kopf + this._advDorf();
     if (c.variante === "B") {
-      const s = this._sai();
-      return `<div class="card advC advB">${head}<div class="advBk">${this._saiKranz(s.kz, 120)}<div><b>${h ? `Türchen ${h.tag} wartet` : rb ? "Zum Nachlesen" : "Alle Türchen offen"}</b><small>${esc(this._saiText(s))}</small>
-        <div class="advBb">${h ? `<button class="door2 today" data-act="advxopen" data-k="${h.tag}">${h.tag}</button>` : ""}<button class="btn2" data-act="advxkal">Alle 24</button></div></div></div></div>`;
+      const s = this._saiState(this._saiNow());
+      return `${kopf}<div class="advBk">${this._saiKranz(s.kz, 120)}<div><b>${h ? `Türchen ${h.tag} wartet` : rb ? "Zum Nachlesen" : "Alle Türchen offen"}</b><small>${esc(this._saiText(s))}</small>
+        <div class="advBb">${h ? `<button class="door2 today" data-act="advxopen" data-k="${h.tag}">${h.tag}</button>` : ""}<button class="btn2" data-act="advxkal">Alle 24</button></div></div></div>`;
     }
-    return `<div class="card advC">${head}${this._advGrid(false)}</div>`;
+    return kopf + this._advGrid(false);
   }
   _advGrid(peek) {
     const d = this._advD, T = {}; (d.tueren || []).forEach((t) => { T[t.tag] = t; });
@@ -173,31 +173,6 @@
     this._hass.callWS({ type: "fenster_heizung/advent_set", cfg }).then((r) => { this._advD = r; this._render(); this._renderModal(); })
       .catch(() => this._toast("Einstellung konnte nicht gespeichert werden"));
   }
-  /* Abschnitt in Darstellung → Weihnachts-Theme */
-  _advLook() {
-    if (!this._advD) return "";
-    const c = this._advCfg(), d = this._advD, N = Object.keys((this._hass.services || {}).notify || {}).filter((k) => k !== "persistent_notification" && k !== "send_message").sort();
-    const t = this._advTier(), sp = t === "sponsor" || t === "max", mx = t === "max";
-    const seg = (k, opts) => `<div class="seg" style="margin:4px 0 8px">${opts.map(([v, l]) => `<button class="${c[k] === v ? "sel" : ""}" data-act="advxset" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`;
-    const times = []; for (let h = 5; h <= 21; h++) for (const mm of ["00", "30"]) times.push(`${String(h).padStart(2, "0")}:${mm}`);
-    return `<div class="lsec">${ic("schedule", 15)}Adventskalender</div>
-      <div class="mut sm">Darstellung auf der Startseite</div>${seg("variante", [["A", "Raster"], ["B", "Kranz"], ["C", `Sterne${sp ? "" : " 🔒"}`], ["D", `Dorf${mx ? "" : " 🔒"}`]])}
-      ${(c.variante === "C" && !sp) || (c.variante === "D" && !mx) ? `<div class="mut sm" style="margin:-4px 0 8px">Gewählt, aber ${c.variante === "C" ? "Sponsor" : "Sponsor Max"} nötig – bis dahin siehst du das Raster.</div>` : ""}
-      <div class="mut sm">Farben der Lichterkette</div>${seg("farbset", [["klassisch", "Klassisch"], ["eis", `Eis-Blau${sp ? "" : " 🔒"}`], ["gold", `Gold${sp ? "" : " 🔒"}`]])}
-      <div class="mut sm">Stand</div>${seg("stand", [["gemeinsam", "Gemeinsam"], ["benutzer", "Pro Benutzer"]])}
-      <div class="mut sm">Schneefall in den Kopfkarten</div>${seg("schnee", [["aus", "Aus"], ["leicht", "Leicht"], ["mittel", `Mittel${sp ? "" : " 🔒"}`], ["stark", `Stark${sp ? "" : " 🔒"}`]])}
-      <div class="ltog"><span>Benachrichtigung „Türchen ist da“</span><button class="sw ${c.notify.on ? "on" : ""}" data-act="advxnot" aria-pressed="${c.notify.on}" aria-label="Benachrichtigung"></button></div>
-      ${c.notify.on ? `<div class="saiRow"><select data-f="advnzeit">${times.map((t) => `<option ${t === c.notify.zeit ? "selected" : ""}>${t}</option>`).join("")}</select>
-        <select data-f="advndienst"><option value="">Gerät wählen …</option>${N.map((k) => `<option value="notify.${esc(k)}" ${c.notify.dienst === "notify." + k ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></div>
-        ${!c.notify.dienst ? `<div class="mut sm">Wähle ein Gerät (Companion-App), sonst kommt keine Mitteilung.</div>` : ""}` : ""}
-      ${c.notify.on && c.notify.dienst ? `<div class="ltog"><span>Kerzen-Erinnerung an Adventssonntagen<br><small class="mut">wenn alle das Haus verlassen (Modul 11)</small></span><button class="sw ${c.kerzen ? "on" : ""}" data-act="advxkerz" aria-pressed="${c.kerzen}" aria-label="Kerzen-Erinnerung"></button></div>` : ""}
-      <div class="mut sm" style="margin-top:6px">Tagesschlüssel eingeben</div>
-      <div class="saiRow"><input data-f="advkey" placeholder="SW26-1206-SPON-…" style="width:220px;text-transform:uppercase"><button class="btn2" data-act="advxkeyin">Einlösen</button></div>
-      ${d.dev ? `<div class="saiDev"><div class="hd"><span>${ic("flask", 15)} Kalender testen</span><span class="tag">Entwickler</span></div>
-        <div class="saiRow"><button class="btn2" data-act="advxpeek">Alle Türchen ansehen</button><button class="btn2" data-act="advxreset">Kalender zurücksetzen</button><button class="btn2" data-act="advxsign">Tages-Codes signieren</button></div>
-        <div class="mut sm">Echte Tagesschlüssel siehst du als Entwickler nur mit „Entwickler-Zugang zum Testen aus“ (Sponsor-Lounge). Testschlüssel: SW26-XMAS-SPON-T7K4-Q9M2 · SW26-XMAS-SMAX-T3R8-D5VX</div>
-        <div class="mut sm">Mit „Datum simulieren“ geöffnete Türchen werden nicht gespeichert und sind nach der Simulation wieder zu.</div></div>` : ""}`;
-  }
   _advInput(t) {
     if (!t.dataset) return false;
     const c = this._advCfg();
@@ -215,7 +190,7 @@
     else if (a === "advxkey") this._advKey(k);
     else if (a === "advxkeyin") { const i = this.shadowRoot.querySelector('[data-f="advkey"]'); if (i && i.value.trim()) this._advKey(i.value.trim()); }
     else if (a === "advxdanke") this._hass.callWS({ type: "fenster_heizung/advent_key", act: "danke" }).then((r) => { this._advD = r.kal; this._render(); }).catch(() => {});
-    else if (a === "advxbon") { this._advSave({ [k]: b.dataset.v }); this._toast("Ausprobiert – zurückstellen unter Darstellung → Weihnachts-Theme"); }
+    else if (a === "advxbon") { this._advSave({ [k]: b.dataset.v }); this._toast("Ausprobiert – zurückstellen unter Darstellung › Weihnachten"); }
     else if (a === "advxkerz") this._advSave({ kerzen: !this._advCfg().kerzen });
     else if (a === "advxsign") this._hass.callWS({ type: "fenster_heizung/advent_sign" }).then((r) => { this._modal = { type: "advent", codes: r }; this._renderModal(); }).catch(() => this._toast("Nur mit Entwickler-Zugang"));
     else if (a === "advxcopy") { const ta = this.shadowRoot.querySelector(".advCode"); if (ta) { ta.select(); try { navigator.clipboard.writeText(ta.value).then(() => this._toast("Kopiert"), () => { document.execCommand("copy"); this._toast("Kopiert"); }); } catch (_) { document.execCommand("copy"); this._toast("Kopiert"); } } }

@@ -2,6 +2,43 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n29] - 2026-12-26
+
+Neunundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Einstellungen › Darstellung samt Tablet-Modus neu, jede Einstellung wirkt wieder.
+
+### Neu
+- **Einstellungen · Tablet-Modus:** neue Seite mit einem Bild des Tablets, dem Zustand auf einen Blick und fünf Reitern
+- **Tablet-Modus · Module:** eine Liste statt zwei. Je Modul „Leiste“, „Mehr“ oder „Aus“
+- **Darstellung · drei neue Seiten in der Glas-Optik:** „Farben & Bewegung“ (bisher „Darstellung“), „Weihnachten“ (bisher „Weihnachts-Theme“) und „Startseite „Heute““
+- **Startseite „Heute“:** Karten direkt in den Einstellungen ein- und ausblenden, eigene Schnellaktionen (bis zu 8) statt der festen vier, allgemeine Schwelle für leere Batterien (5, 10, 15 oder 20 %)
+- **Adventskalender als Karte auf „Heute“:** Raster, Kranz, Sterne oder Dorf, verschiebbar und ausblendbar
+
+### Geändert
+- **Darstellung** ist sortiert nach „Für alle“, „Nur für dich“ und „Nur dieses Gerät“. Die Raumkarten schaltest du direkt dort um
+- **Tablet-Modus · HA-App (Android):** Gerät auswählen statt den Dienst einzutippen
+- **Start-Link** für Fully Kiosk und Kiosk Satellite führt auf die Startseite statt in die Einstellungen
+- **Akzentfarbe** gilt jetzt auch für Tasten, Reiter und die neuen Bausteine. Bisher blieben die Tasten grün
+- **Bewegung:** eine Einstellung für alles (Hausfluss, Wetter vor dem Haus, Lichterkette) und eine für das Wand-Tablet. Regen, Schnee und Wind vor dem Haus bewegen sich nur bei „Voll“
+- **Weihnachten:** Die Werkzeuge zum Testen stehen auf einer eigenen Unterseite
+- **Tablet-Modus:** „Kacheln wählen“ steht jetzt dort, wenn „Start“ die Module zeigt
+
+### Behoben
+- Die Einstellungen zum Tablet-Modus erschienen ohne Gestaltung, solange das Gerät nicht im Tablet-Modus war
+- **Abgleich zwischen deinen Geräten:** Nach einem Fehler beim Öffnen versucht es das Panel jetzt von selbst wieder
+- **Modul 3:** Der gewählte Zeitraum gilt jetzt auf allen deinen Geräten, wie bei Modul 4
+- Lichterkette und Schneefall fehlten auf „Heute“ und in der Übersicht am Wand-Tablet
+- Im Modus „Ruhig“ stand in den Einstellungen „Startet am 01.12.“, obwohl Weihnachten gerade lief
+- „Kacheln wählen“ und die Schnellaktionen gingen beim Speichern verloren
+- Die Einstellungen konnten einfrieren, wenn Home Assistant auf die Tikko-Abfrage nicht antwortete
+
+### Entfernt
+- „Jetzt abgleichen“ (die Taste erscheint nur noch bei einem Fehler) und die Zeile „Zeitraum Modul 3 und 4“, dort ließ sich nichts einstellen
+- Ohne Wirkung in der neuen Oberfläche: Banner wie bisher, Kachelgröße, eigene Bewegung der Startseite, Vorlagen, Bubbles samt Lab, Anordnung zurücksetzen, Weihnachtliche Raum-Symbole, Alarmanlage schalten. Der Hinweis „Alarm ausgelöst“ bleibt
+- „Nur Akzente“ bei Weihnachten. Wer das gewählt hatte, bekommt „Automatisch“. Ohne Blinken geht es mit Bewegung „Aus“
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n28 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n28] - 2026-12-26
 
 Achtundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Korrektur für zwei Fehler aus dem Fehlerprotokoll.

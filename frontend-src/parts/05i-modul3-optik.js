@@ -54,5 +54,5 @@
     return `<span class="chip enpr m3pr" title="Heute ${num(lo, 1)} bis ${num(hi, 1)} ct, Durchschnitt ${num(avg, 1)} ct">${ic("bolt", 16)}Strom jetzt ${num(cur, 1)} ct <b class="m3rel" style="background:${rel[1]}">${rel[0]}</b><span class="m3sc"><i style="left:${pos.toFixed(0)}%"></i></span></span>`;
   }
   _m3Look() {
-    return `${this._m3ScLook()}${this._m3PigLook()}${`<div class="lsec">${ic("sun", 15)}Bewegung</div>${this._animLook()}`}`;
+    return `${this._m3ScLook()}${this._m3PigLook()}`;
   }

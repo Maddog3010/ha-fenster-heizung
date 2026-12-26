@@ -9,10 +9,10 @@ PANEL = ROOT / "custom_components" / "fenster_heizung" / "frontend" / "panel.js"
 
 def test_bausteine_und_einbindung():
     neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
-    for fn in ("_s2On()", "_s2Chip(", "_s2Kz(", "_s2Kopf(", "_s2Energie("):
+    for fn in ("_s2On()", "_s2Chip(", "_s2Kz(", "_s2Kopf("):
         assert fn in neu
     start = (PARTS / "12c-start.js").read_text(encoding="utf-8")
-    assert "this._s2Kopf(hints)" in start and "this._s2Energie()" in start
+    assert "_hzPage() { return this._n2Heute(); }" in start   # n28: die alte Startseite ist entfernt, es gibt nur noch „Heute“
     assert 'a === "hzv2"' not in start and 'a === "hzlook"' not in start   # N6.2a: Schalter „Klassisch“ und „wie bisher“ entfernt
 
 
@@ -20,11 +20,6 @@ def test_nur_in_next_und_ohne_bubbles():
     neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
     assert "vnext(" not in neu   # N6.2a: gilt in jeder Version, nicht nur in Next
     assert "_s2On() { return true; }" in neu   # Schnittstelle für die Addons
-
-
-def test_e_auto_zeile_nur_mit_modul_8():
-    neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
-    assert "this._mdState().on.ev ? this._evStartK() : null" in neu
 
 
 def test_css_nutzt_theme_variablen_und_zwei_spalten():
@@ -42,7 +37,7 @@ def test_anpassen_schlanker_in_neu():
 
 def test_tablet_nutzt_neuen_kopf():
     tab = (PARTS / "12d2-tablet-geruest.js").read_text(encoding="utf-8")
-    assert "this._s2Kopf(vis, true)" in tab and "this._tm2Bubbles()" not in tab
+    assert "this._s2Kopf(vis)" in tab and "this._tm2Bubbles()" not in tab
     neu = (PARTS / "12c6-start-neu.js").read_text(encoding="utf-8")
     assert '"tmgo" : "hzgo"' in neu  # im Tablet-Modus öffnen die Kennzahlen über die Tablet-Navigation
 
@@ -67,18 +62,12 @@ def test_gemeinsames_modulbanner_im_neuen_stil():
     assert "return this._s2Hero(" in ban and "_s2On" not in ban
 
 
-def test_weihnachtsdesign_an_neuen_koepfen():
+def test_weihnachtsdesign_am_tablet_kopf():
+    """n28: Schmuck gibt es auf „Heute“, am Haus-Puls und am Kopf der Modulkacheln; Modulseiten bleiben ohne."""
     sai = (PARTS / "12z3-saison.js").read_text(encoding="utf-8")
-    assert 'querySelectorAll("#main .s2kopf, #main .card.s2mu")' in sai
-    assert 'h.classList.contains("s2mod") || h.classList.contains("s2mu") ? "" : S' in sai  # Schnee nur auf der Startseite
-    css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
-    assert ".s2kopf.saiB" in css and ".s2kopf .chip.saiC" in css
-
-
-def test_weihnachten_auch_am_modul_17_banner():
-    sai = (PARTS / "12z3-saison.js").read_text(encoding="utf-8")
-    assert '#main .card.s2mu' in sai and ':scope > .s2mh' in sai
-    assert ".s2mu.saiB" in (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
+    assert 'querySelectorAll("#main .s2tk")' in sai
+    assert "this._saiSchmuck()" in (PARTS / "12c7-n2-heute.js").read_text(encoding="utf-8")
+    assert "this._saiSchmuck(20)" in (PARTS / "12d2d-tablet-wand.js").read_text(encoding="utf-8")
 
 
 def test_kopfleiste_next_plakette_nur_in_next():
@@ -161,11 +150,9 @@ def test_kopf_look_j_bildstreifen():
 
 def test_kopf_regeln_fuer_advent_preis_und_labs():
     """Fehler aus dem Alltagstest von n26: doppelter Advent-Chip in Modul 1, verzerrter Preis-Chip in Modul 3, Labs-Karte über dem Kopf."""
-    sai = (PARTS / "12z3-saison.js").read_text(encoding="utf-8")
     css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")
     shell = (PARTS / "13-modul2-warmwasser-modul3-energie.js").read_text(encoding="utf-8")
-    assert 'if (!K || h.querySelector(".saiC")) return;' in sai  # Kranz-Chip nicht doppelt einsetzen
     assert ".s2pills span.m3pr .m3sc{padding:0;border:0" in css and ".s2pills span.m3pr{padding-bottom:" in css  # Preisskala wie im alten Kopf
     assert 'wr.querySelector(":scope > .hero.mh, :scope > .s2kopf")' in shell  # der Kopf steht vor Labs-Karten und Hinweisen
     panel = PANEL.read_text(encoding="utf-8")
-    assert ':scope > .s2kopf")' in panel and "h.querySelector(\".saiC\")" in panel
+    assert ':scope > .s2kopf")' in panel

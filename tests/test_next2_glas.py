@@ -226,6 +226,8 @@ def test_bewegung_nur_wenn_lebendig(seite, zustand, kl):
     pg.evaluate("() => el._render()")
     f = "(k) => getComputedStyle(el.shadowRoot.querySelector('.n2hero .gwx.' + k)).animationName"
     pg.evaluate("() => el._n2RuheSetze('lebendig')")
+    assert pg.evaluate(f, kl) == "none", "Bewegung „Dezent“ (Standard): Wetter steht still"
+    pg.evaluate("() => { el._cfg.layout.rk = { anim: 'voll' }; el._render(); }")
     assert pg.evaluate(f, kl).startswith("gw")
     pg.evaluate("() => el._n2RuheSetze('ruhig')")
     assert pg.evaluate(f, kl) == "none"

@@ -9,14 +9,16 @@
     const n = this._tmC().night || {}; if (!n.on || n.from === n.to) return false;
     const hm = this._tmHm(); return n.from < n.to ? hm >= n.from && hm < n.to : hm >= n.from || hm < n.to;
   }
-  /* Kleine Vorschau: so sieht das Tablet mit diesen Einstellungen aus */
+  /* Kleines Bild des Tablets: Leiste, Startseite und Ausrichtung wie eingestellt */
   _tmxPreview(c) {
-    const items = this._tmItems(), land = window.innerWidth >= window.innerHeight;
-    const rail = ([items[0], ...this._tm2Rail(items)]);
-    const icons = rail.map((x) => `<i class="${x.id === this._tmHome() ? "on" : ""}">${ic(x.icon, 13)}</i>`).join("") + `<i>${ic("grid", 13)}</i>`;
-    const home = items.find((x) => x.id === this._tmHome()) || items[0];
-    const body = `<div class="tmxpb"><b>${esc(home.id === "st" ? "Start" : this._tm2Name ? this._tm2Name(home) : home.name)}</b><span></span><span></span><span class="w"></span></div>`;
-    return `<div class="tmxpv ${land ? "land" : "port"} ${"nw"}${c.size !== "auto" ? " big" : ""}" aria-hidden="true">${(land) ? `<div class="tmxpr">${icons}</div>${body}` : `${body}<div class="tmxpd">${icons}</div>`}</div>`;
+    const items = this._tmItems(), L = this._mdList(), land = window.innerWidth >= window.innerHeight, home = this._tmHome();
+    const bild = (x, s) => (x.id === "lg" || x.id === "mx" ? this._gx(x.id === "mx" ? "crown" : "star", s) || ic(x.icon, s) : this._mrDisc(L.find((m) => m.id === x.id) || x, s));
+    const leiste = `<div class="l"><span class="${home === "st" ? "a" : ""}">${this._gx("house", 15)}</span>${this._tm2Rail(items).map((x) => `<span class="${home === x.id ? "a" : ""}">${bild(x, 17)}</span>`).join("")}<span>${this._gx("modules", 14)}</span></div>`;
+    const kacheln = home === "st" && !this._tm2WandAn(), seite = items.find((x) => x.id === home);
+    const mitte = home !== "st" && seite ? `<div class="m k1"><div>${bild(seite, 44)}</div></div>`
+      : kacheln ? `<div class="m k">${items.filter((x) => x.id !== "st").slice(0, 6).map((x) => `<div>${bild(x, 26)}</div>`).join("")}</div>`
+      : `<div class="m"><div class="u">${this._tmHm()}</div><div class="h" style="background-image:url(${this._glasBild("haus-tag")})"></div><div class="z" style="--z:#7c6a58"></div><div class="z" style="--z:#5a7a72"></div><div class="z" style="--z:#6b6480"></div></div>`;
+    return `<div class="tmb1${land ? "" : " hoch"}" aria-hidden="true"><div>${land ? leiste + mitte : mitte + leiste}</div></div>`;
   }
   _tmxState(ent, onWord, offWord) {
     const s = ent && this._hass.states[ent]; if (!s) return ["", "–"];
@@ -24,76 +26,79 @@
     return [on ? "on" : "off", `${on ? onWord : offWord}${ago ? ` · ${ago}` : ""}`];
   }
   _tmSetHtml() {
-    const m = this._modal, inT = m.type === "tmset", me = this._tmMe(), c = this._tmC(), kd = this._tmKind(), mode = this._tmMode(), adm = this._admin(), lock = this._tmLocked(), st = this._hass.states;
+    const inT = this._modal.type === "tmset", me = this._tmMe(), c = this._tmC(), adm = this._admin(), lock = this._tmLocked(), st = this._hass.states;
     const mods = this._mdList().filter((x) => x.id !== "st"), items = this._tmItems();
-    const tabs = [["dev", "Tablet"], ["show", "Anzeige"], ["mods", "Module"], ["disp", "Display"], ...(!inT && adm ? [["adm", "Verwalten"]] : [])];
-    const tab = tabs.some((t) => t[0] === this._tmxTab) ? this._tmxTab : "dev";
-    const dis = lock ? " disabled" : "";
-    const seg = (act, cur, opts) => `<div class="tmxseg" role="group">${opts.map(([k, t]) => `<button class="${String(cur) === String(k) ? "sel" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${String(cur) === String(k)}"${dis}>${t}</button>`).join("")}</div>`;
-    const sw = (act, on, label) => `<button class="sw ${on ? "on" : ""}" data-act="${act}" aria-pressed="${!!on}" aria-label="${esc(label)}"${dis}></button>`;
-    const mxsw = (k) => `<button class="sw ${this._mxTab()[k] ? "on" : ""}" data-act="tmmxopt" data-k="${k}" aria-pressed="${!!this._mxTab()[k]}" aria-label="Max-Cockpit"${dis}></button>`;
-    const row = (icon, t, s, ctl, wide) => `<div class="tmxr${wide ? " wide" : ""}"><span class="tmxri">${ic(icon, 20)}</span><span class="tmxrt"><b>${t}</b>${s ? `<small>${s}</small>` : ""}</span><span class="tmxrc">${ctl}</span></div>`;
-    const card = (t, inner) => `<div class="tmxc">${t ? `<div class="tmxct">${t}</div>` : ""}${inner}</div>`;
-    /* Kopf */
-    const ms = this._tmxState(c.motion, "Bewegung", "ruhig"), ds = c.screen && st[c.screen] ? (st[c.screen].state === "on" ? "an" : "aus") : "";
-    const chip = (ok, icon, t) => `<span class="tmxchip ${ok ? "ok" : ""}">${ic(icon, 14)}${t}</span>`;
-    const chips = [inT ? chip(true, "tablet", "Tablet-Modus an") : chip(mode !== "off", "tablet", mode === "on" ? "Immer an" : mode === "auto" ? "Automatisch" : "Tablet-Modus aus"),
-      chip(me.has_pin, "lock", me.has_pin ? "PIN gesetzt" : "ohne PIN"), chip(!!c.screen || !!c.notify, "lamp", c.screen ? `Display ${ds || "verbunden"}` : c.notify ? "HA-App weckt" : "kein Display-Schalter"),
-      chip(!!c.motion, "eye", c.motion ? ms[1] : "kein Bewegungsmelder"), ...(c.night && c.night.on ? [chip(true, "moon", `Nachtruhe ${c.night.from}–${c.night.to}`)] : [])].join("");
-    const head = `<div class="tmxh">${this._tmxPreview(c)}<div class="tmxhi"><b>${esc(me.name)}</b><small>${esc(kd.label)} · ${window.innerWidth} × ${window.innerHeight}</small><div class="tmxchips">${chips}</div></div></div>`;
-    const lockBox = lock ? `<div class="tmxlock">${ic("lock", 18)}<span><b>Geschützt mit PIN</b><small>Ansehen geht, Ändern erst nach der PIN.</small></span><button class="btn2 pri" data-act="tmunl">${ic("lock", 16)}Entsperren</button></div>` : "";
+    const tabs = [["dev", "Gerät"], ["show", "Anzeige"], ["mods", "Module"], ["disp", "Display"], ...(!inT && adm ? [["adm", "Alle Tablets"]] : [])];
+    const tab = tabs.some((t) => t[0] === this._tmxTab) ? this._tmxTab : "dev", dis = lock ? " disabled" : "";
+    const zu = (h) => (lock ? h.replace(/<(button|input|select)(?=[ >])/g, "<$1 disabled") : h);   /* gesperrt: ansehen ja, ändern nein */
+    const seg = (name, act, w, O) => this._dsSeg(name, act, w, O), sw = (act, an, name, k = "") => this._dsSw(name, act, k, an), Z = (t, u, r) => this._dsZeile(t, u, r);
+    const kopf = (g, f, t, u, r) => this._dsKopf(g, f, t, "", u, r), K = (x) => this._dsKarte(x), btn = (act, t, extra = "", pri = "") => `<button class="btn2 ${pri}" data-act="${act}" ${extra}>${t}</button>`;
+    const pille = (an, t) => `<span class="dsp1 ${an ? "" : "n"}">${t}</span>`, feld = (x) => `<span class="dss">${x}</span>`;
+    const disp = c.screen ? (st[c.screen] ? `Display ${st[c.screen].state === "on" ? "an" : "aus"}` : "Display-Schalter fehlt") : c.notify ? "HA-App weckt" : "Display nicht verbunden";
+    const hero = `<section class="card stcard dsk tmbh">${this._tmxPreview(c)}<div class="r"><h3>${esc(me.name)} ${this._dsLv("dev")}</h3><p>${esc(this._tmKind().label)} · ${window.innerWidth} × ${window.innerHeight}</p>
+      <div class="cs">${inT ? pille(1, "Tablet-Modus an") : ""}${pille(me.has_pin, me.has_pin ? "Mit PIN" : "Ohne PIN")}${pille(c.notify || (c.screen && st[c.screen]), disp)}${c.night && c.night.on ? pille(this._tmNight(), `Nachts dunkler ${c.night.from}–${c.night.to}`) : ""}</div>
+      ${inT ? "" : zu(seg("Tablet-Modus", "tmmode", this._tmMode(), [["off", "Aus"], ["auto", "Automatisch"], ["on", "Immer an"]])) + `<p class="h">Ersetzt auf diesem Gerät die normale Ansicht. Automatisch: Touchgeräte ab 600 px Breite.</p>`}</div></section>`;
+    const sperre = lock ? K(kopf("shield", "#fbbf24", "Geschützt mit PIN", "Ansehen geht, Ändern erst nach der PIN", btn("tmunl", "Entsperren", "", "pri"))) : "";
     let body = "";
     if (tab === "dev") {
-      const opts = items.map((x) => `<option value="${x.id}"${this._tmHome() === x.id ? " selected" : ""}>${esc(x.id === "st" ? "Start" : this._tm2Name ? this._tm2Name(x) : x.name)}</option>`).join("");
-      body = card("", (inT ? "" : row("tablet", "Tablet-Modus", "Ersetzt die normale Ansicht. Automatisch: auf Touchgeräten ab 600 px Breite.", seg("tmmode", mode, [["off", "Aus"], ["auto", "Automatisch"], ["on", "Immer an"]]), true))
-        + row("pencil", "Name", "Damit du die Tablets auseinanderhältst", `<input class="osel tmxin" data-f="tmname" value="${esc(me.name)}" maxlength="24" aria-label="Name"${dis}>`)
-        + row("lock", "PIN", me.has_pin ? "6 Stellen · schützt die Einstellungen und Schalten mit Folgen" : "Ohne PIN kann jeder am Tablet alles ändern", lock ? "" : `<button class="btn2 ${me.has_pin ? "" : "pri"}" data-act="tmchg">${ic("lock", 16)}${me.has_pin ? "PIN ändern" : "PIN festlegen"}</button>`))
-        + card("Startseite", row("home", "Startseite", "Öffnet beim Start und nach „Zurück nach“", `<select class="osel tmxin" data-f="tmsel" data-k="home" aria-label="Startseite"${dis}>${opts}</select>`)
-        + (this._n2H && this._n2H() ? row("grid", "„Start“ zeigt", "Übersicht: Uhr, Haus-Puls, Heute im Haus und Räume. Module: Kacheln zum Blättern.", seg("tm2wds", c.start === "auto" ? (this._tm2WandAn() ? "wand" : "tiles") : c.start, [["wand", "Übersicht"], ["tiles", "Module"]])) : "")
-        + row("clock", "Zurück zur Startseite nach", "Ohne Berührung", seg("tmih", c.idle_home, [[0, "Aus"], [2, "2 Min."], [5, "5 Min."], [15, "15 Min."]]), true))
-        + (inT ? card("Jetzt", `<div class="tmxbtns"><button class="btn2" data-act="tmsleepnow">${ic("moon", 18)}Ruhemodus jetzt</button><button class="btn2" data-act="tmreload">${ic("refresh", 18)}Seite neu laden</button><button class="btn2" data-act="tmend"${dis}>${ic("close", 18)}Tablet-Modus beenden</button></div>`)
-          : card("Start-Link", `<small class="tmxhint">Für Fully Kiosk (Start-URL) oder Kiosk Satellite: Dann startet das Tablet immer im Tablet-Modus.</small><div class="tmurl"><code>${esc(this._tmUrlStr())}</code><button class="ibtn" data-act="tmcopy" aria-label="Kopieren">${ic("copy", 18)}</button></div>`));
+      const opts = items.map((x) => `<option value="${x.id}"${this._tmHome() === x.id ? " selected" : ""}>${esc(x.id === "st" ? "Start" : this._tm2Name(x))}</option>`).join(""), wand = this._tm2WandAn();
+      body = zu(K(kopf("tablet", "#60a5fa", "Dieses Tablet")
+          + Z("Name", "Damit du die Tablets auseinanderhältst", feld(`<input data-f="tmname" value="${esc(me.name)}" maxlength="24" aria-label="Name">`))
+          + Z("PIN", me.has_pin ? "6 Stellen · schützt die Einstellungen und Schalten mit Folgen" : "Ohne PIN kann jeder am Tablet alles ändern", btn("tmchg", me.has_pin ? "PIN ändern" : "PIN festlegen", "", me.has_pin ? "" : "pri")))
+        + K(kopf("house", "#34d399", "Startseite")
+          + Z("Öffnet zuerst", "Auch nach der Zeit ohne Berührung", feld(`<select data-f="tmsel" data-k="home" aria-label="Startseite">${opts}</select>`))
+          + Z("„Start“ zeigt", "Übersicht: Uhr, Haus und Räume. Module: Kacheln zum Blättern", seg("Start zeigt", "tm2wds", wand ? "wand" : "tiles", [["wand", "Übersicht"], ["tiles", "Module"]]))
+          + (adm && !wand ? Z("Modulkacheln", "Welche Kacheln „Start“ zeigt. Gilt für alle Tablets", btn("hztiles", "Kacheln wählen")) : "")
+          + Z("Zurück zur Startseite nach", "Ohne Berührung", seg("Zurück zur Startseite nach", "tmih", c.idle_home, [[0, "Aus"], [2, "2 Min."], [5, "5 Min."], [15, "15 Min."]]))))
+        + (inT ? K(kopf("bolt", "#facc15", "Jetzt") + `<div class="dsb tmbj">${btn("tmsleepnow", "Ruhemodus jetzt")}${btn("tmreload", "Seite neu laden")}${zu(btn("tmend", "Tablet-Modus beenden"))}</div>`)
+          : K(kopf("plug", "#2dd4bf", "Immer im Tablet-Modus starten", "Diesen Link als Startseite in Fully Kiosk oder Kiosk Satellite eintragen") + `<div class="tmbl"><code>${esc(this._tmUrlStr())}</code>${btn("tmcopy", "Kopieren")}</div>`));
     } else if (tab === "show") {
-      const rests = [["auto", "Auto"], ["clock", "Uhr"], ...[["en", "Energie"], ["ef", "Hausfluss"]].filter(([k]) => mods.some((x) => x.id === k) && (k !== "ef" || this._efxSp()))];
-      const n = c.night || {}, wx = mods.some((x) => x.id === "wx");
-      body = card("Aufbau", `${row("eye", "Größe", "Bedienelemente und Schrift", seg("tmsz", c.size, [["auto", "Auto"], ["large", "Groß"], ["xl", "Sehr groß"]]))}`)
-        + card("Ruhemodus", row("moon", "Ruhemodus nach", "Ruhebild statt Inhalt. Berühren oder Bewegung weckt auf.", seg("tmsl", c.sleep, [[0, "Aus"], [5, "5 Min."], [15, "15 Min."], [30, "30 Min."]]), true)
-          + ((row("image", "Ruhebild", "Auto: Haus nach Wetter mit Uhr, bei offener Energie oder Hausfluss deren Wandanzeige", seg("tm2rest", c.rest, rests), true)))
-          + (wx && true ? row("cloud", "Wetter-Szene bei einer Warnung", "Zeigt die Lage statt des Ruhebilds, solange eine Wetterwarnung läuft", sw("tmrestwx", c.rest_wx !== false, "Wetter-Szene bei Warnung")) : "")
-          + row("bell", "Warnungen wecken auf", "Zum Beispiel ein Alarm oder ein Unwetter", sw("tmww", c.wake_warn, "Warnungen wecken auf")))
-        + (this._mxOk() ? card("Max-Cockpit", row("crown", "Im Dock", "Eigener Punkt nach „Start“, das letzte Modul rutscht nach „Mehr“", mxsw("dock")) + row("home", "Kachel auf der Startseite", "Die Zusammenfassung als Kachel", mxsw("tile"))) : "")
-        + card("Nachtruhe", row("moon", "Nachts dunkler", "Ruhebild gedimmt, Display-Licht (Kiosk Satellite) mit weniger Helligkeit", sw("tmnight", n.on, "Nachtruhe"))
-          + (n.on ? `<div class="tmxnight"><label>von <input type="time" class="osel" data-f="tmnf" value="${esc(n.from || "22:00")}"${dis}></label><label>bis <input type="time" class="osel" data-f="tmnt" value="${esc(n.to || "06:00")}"${dis}></label>${seg("tmnbri", n.bri, [[10, "10 %"], [20, "20 %"], [30, "30 %"], [50, "50 %"]])}</div><small class="tmxhint">${this._tmNight() ? "Gerade ist Nachtruhe." : "Gerade ist keine Nachtruhe."} Die Helligkeit gilt nur für einen Display-Schalter als Licht.</small>` : ""));
+      const haus = `linear-gradient(90deg,rgba(10,14,20,.75),transparent),url(${this._glasBild("haus-tag")})`, uhr = this._tmHm();
+      const R = [["auto", "Haus nach Wetter", `<i style="background-image:${haus}">${uhr}</i>`], ["clock", "Nur Uhr", `<i>${uhr}</i>`], ...[["en", "Energie", `<i>${this._gx("bolt", 42)}</i>`], ["ef", "Hausfluss", `<i>${this._gx("house", 42)}</i>`]].filter(([k]) => mods.some((x) => x.id === k) && (k !== "ef" || this._efxSp()))];
+      const n = c.night || {};
+      body = zu(K(kopf("palette", "#c084fc", "Größe") + Z("Schrift und Tasten", "Auto richtet sich nach dem Display", seg("Größe", "tmsz", c.size, [["auto", "Auto"], ["large", "Groß"], ["xl", "Sehr groß"]])))
+        + K(kopf("moon", "#818cf8", "Ruhemodus", "Ruhebild statt Inhalt. Berühren oder Bewegung weckt auf")
+          + Z("Beginnt nach", "Ohne Berührung", seg("Ruhemodus nach", "tmsl", c.sleep, [[0, "Aus"], [5, "5 Min."], [15, "15 Min."], [30, "30 Min."]]))
+          + `<div class="tmbr" role="group" aria-label="Ruhebild">${R.map(([k, t, b]) => `<button class="${c.rest === k ? "on" : ""}" aria-pressed="${c.rest === k}" data-act="tm2rest" data-k="${k}">${b}${t}</button>`).join("")}</div>`
+          + (c.rest === "auto" ? Z("", "Ist gerade Energie oder Hausfluss offen, bleibt deren Wandanzeige stehen") : "")
+          + (mods.some((x) => x.id === "wx") ? Z("Wetter-Szene bei einer Warnung", "Zeigt die Lage, solange die Warnung läuft", sw("tmrestwx", c.rest_wx !== false, "Wetter-Szene bei einer Warnung")) : "")
+          + Z("Warnungen wecken auf", "Zum Beispiel ein Alarm oder ein Unwetter", sw("tmww", c.wake_warn, "Warnungen wecken auf")))
+        + K(kopf("lamp", "#facc15", "Nachts dunkler", n.on ? "" : "Dunkleres Ruhebild und weniger Licht am Display", sw("tmnight", n.on, "Nachts dunkler"))
+          + (n.on ? Z("Zeit", this._tmNight() ? "Gerade ist Nachtruhe" : "Gerade ist keine Nachtruhe", feld(`<input type="time" data-f="tmnf" value="${esc(n.from || "22:00")}" aria-label="von"><input type="time" data-f="tmnt" value="${esc(n.to || "06:00")}" aria-label="bis">`))
+            + Z("Helligkeit", "Nur, wenn das Display in Home Assistant ein Licht ist", seg("Helligkeit", "tmnbri", n.bri, [[10, "10 %"], [20, "20 %"], [30, "30 %"], [50, "50 %"]])) : "")));
     } else if (tab === "mods") {
-      const rail = this._tm2Rail(items).map((x) => x.id), own = (c.rail || []).length > 0, hid = c.dock_hide || [];
-      const chipR = (x) => { const i = rail.indexOf(x.id); return `<button class="tmxm ${i >= 0 ? "sel" : ""}" data-act="tm2rail" data-k="${x.id}" aria-pressed="${i >= 0}"${dis}>${i >= 0 ? `<em>${i + 1}</em>` : ic(x.icon, 16)}${esc(this._tm2Name(x))}</button>`; };
-      body = ((card("Leiste", `<small class="tmxhint">Start, bis zu vier Module und „Mehr“. Die Zahl zeigt den Platz. ${own ? "" : "Gerade automatisch: Modul 1–4."}</small><div class="tmxms">${items.filter((x) => x.id !== "st").map(chipR).join("")}</div>${own ? `<div class="tmxbtns"><button class="btn2" data-act="tmrailreset"${dis}>${ic("refresh", 16)}Automatisch</button></div>` : ""}`)))
-        + card("Musik · Modul 23", row("music", "Musik im Tablet", this._mdState().on.mk ? "An · nur im Tablet-Modus sichtbar, nicht in der normalen Ansicht" : "Aus · in Entwicklung (v0.1)", adm ? sw("tmmk", this._mdState().on.mk, "Musik im Tablet") : `<small class="tmxhint">nur Administratoren</small>`, true)
-          + (adm && this._mdState().on.mk ? `<div class="tmxbtns"><button class="btn2" data-act="tmmkbe"${dis}>${ic("sliders", 16)}Musik-Backend öffnen</button></div>` : ""))
-        + card("Module anzeigen", `<small class="tmxhint">${"Abgewählte Module erscheinen weder in der Leiste noch unter „Mehr“."}</small><div class="tmxms">${mods.map((x) => `<button class="tmxm ${hid.includes(x.id) ? "" : "sel"}" data-act="tmdock" data-k="${x.id}" aria-pressed="${!hid.includes(x.id)}"${dis}>${ic(x.icon, 16)}${esc(x.short || x.name)}</button>`).join("")}</div>${hid.length ? `<div class="tmxbtns"><button class="btn2" data-act="tmdockall"${dis}>${ic("eye", 16)}Alle zeigen (${hid.length} aus)</button></div>` : ""}`);
+      const rail = this._tm2Rail(items), ids = rail.map((x) => x.id), hid = c.dock_hide || [], own = (c.rail || []).length > 0, mk = this._mdState().on.mk;
+      const bild = (x, s) => (x.id === "lg" || x.id === "mx" ? this._gx(x.id === "mx" ? "crown" : "star", s) : this._mrDisc(x, s));
+      body = zu(K(kopf("modules", "#fb923c", "Leiste", "Start, bis zu vier Module und „Mehr“")
+          + `<div class="tmbd"><div class="f">${this._gx("house", 34)}Start</div>${rail.map((x) => `<div>${bild(x, 34)}${esc(this._tm2Name(x))}</div>`).join("")}<div class="f">${this._gx("modules", 34)}Mehr</div></div>
+          <div class="tmbm">${mods.map((x) => { const o = hid.includes(x.id) ? "aus" : ids.includes(x.id) ? "leiste" : "mehr"; return `<div class="${o === "aus" ? "off" : ""}"><span>${this._mrDisc(x, 30)}</span><b>${esc(this._tm2Name(x))}</b>${this._dsSeg(esc(this._tm2Name(x)), "tmort", o, [["leiste", "Leiste"], ["mehr", "Mehr"], ["aus", "Aus"]], x.id)}</div>`; }).join("")}</div>`
+          + (own || hid.length ? Z("", "Eigene Auswahl", btn("tmrailreset", "Automatisch")) : Z("", "Gerade automatisch: Modul 1 bis 4, alle Module sichtbar")))
+        + (this._mxOk() ? K(kopf("crown", "#fbbf24", "Max-Cockpit") + Z("In der Leiste", "Eigener Punkt nach „Start“. Das letzte Modul rutscht nach „Mehr“", sw("tmmxopt", this._mxTab().dock, "Max-Cockpit in der Leiste", "dock")) + Z("Als Kachel auf „Start“", "Die Zusammenfassung, wenn „Start“ die Module zeigt", sw("tmmxopt", this._mxTab().tile, "Max-Cockpit als Kachel", "tile"))) : "")
+        + K(this._dsKopf("music", "#c084fc", "Musik", "all", `Modul 23, in Entwicklung. Nur im Tablet-Modus sichtbar${adm ? "" : ". Ändern können das nur Administratoren"}`, adm ? sw("tmmk", mk, "Musik im Tablet") : pille(mk, mk ? "An" : "Aus")) + (adm && mk ? Z("Musik einrichten", "Boxen und Quellen", btn("tmmkbe", "Öffnen")) : "")));
     } else if (tab === "disp") {
-      const motions = Object.keys(st).filter((e) => e.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes((st[e].attributes || {}).device_class)), sws = this._tmScreens(c.screen);
-      const moAll = motions.length ? motions : Object.keys(st).filter((e) => e.startsWith("binary_sensor."));
-      const live = (s, t) => `<span class="tmxlive ${s}"><i></i>${esc(t)}</span>`;
-      const ds2 = c.screen ? (st[c.screen] ? ["" + (st[c.screen].state === "on" ? "on" : "off"), `Display ${st[c.screen].state === "on" ? "an" : "aus"}`] : ["bad", "Schalter fehlt in Home Assistant"]) : ["", "nicht gewählt"];
-      body = `<div class="tmxdisp">${card("Bewegungsmelder", `${live(c.motion ? ms[0] : "", c.motion ? ms[1] : "nicht gewählt")}${lock ? "" : this._wzSel(moAll, c.motion, "tmsel", 'data-k="motion"', "– keiner –")}<small class="tmxhint">Home Assistant überwacht ihn, auch bei dunklem Display. Bewegung schaltet das Display an.</small>`)}
-        ${card("Display-Schalter", `${live(ds2[0], ds2[1])}${lock ? "" : this._wzSel(sws, c.screen, "tmsel", 'data-k="screen"', "– keiner –", /screen|display|bildschirm/i)}<small class="tmxhint">Fully Kiosk: Schalter „Screen“ · Kiosk Satellite: Licht „Screen“</small>${c.screen || c.notify ? `<div class="tmxbtns"><button class="btn2" data-act="tmtest"${dis}>${ic("play", 16)}Display testen</button></div>` : ""}`)}</div>`
-        + card("", row("clock", "Display ausschalten nach", "Ohne Bewegung · nur mit Display-Schalter", seg("tmoff", c.off_after, [[0, "Nie"], [10, "10 Min."], [30, "30 Min."]]), true)
-          + row("bell", "HA-App (Android)", "Benachrichtigungsdienst, z. B. mobile_app_tablet. Schaltet nur ein.", `<input class="osel tmxin" data-f="tmnot" value="${esc(c.notify)}" placeholder="mobile_app_…" aria-label="Benachrichtigungsdienst"${dis}>`));
+      const alle = Object.keys(st).filter((e) => e.startsWith("binary_sensor.")), mot = alle.filter((e) => ["motion", "occupancy", "presence"].includes((st[e].attributes || {}).device_class)), ms = this._tmxState(c.motion, "Bewegung", "ruhig");
+      const dienste = [...new Set([...Object.keys((this._hass.services || {}).notify || {}).filter((x) => x.startsWith("mobile_app_")).sort(), ...(c.notify ? [c.notify] : [])])];
+      const wahl = (list, w, k, leer, re) => (lock ? pille(0, w ? esc((st[w] && st[w].attributes.friendly_name) || w) : "Keiner") : `<div class="tmbw">${this._wzSel(list, w, "tmsel", `data-k="${k}"`, leer, re)}</div>`);
+      body = K(kopf("tablet", "#60a5fa", "Display", "Home Assistant schaltet das Display des Tablets", c.screen ? pille(st[c.screen] && st[c.screen].state === "on", st[c.screen] ? (st[c.screen].state === "on" ? "An" : "Aus") : "Fehlt in Home Assistant") : "")
+          + Z("Schalter", "Fully Kiosk: Schalter „Screen“. Kiosk Satellite: Licht „Screen“", wahl(this._tmScreens(c.screen), c.screen, "screen", "– keiner –", /screen|display|bildschirm/i))
+          + zu(Z("Ausschalten nach", "Ohne Bewegung. Braucht Schalter und Bewegungsmelder", seg("Display ausschalten nach", "tmoff", c.off_after, [[0, "Nie"], [10, "10 Min."], [30, "30 Min."]]))
+          + Z("Android ohne Kiosk-App", "Die HA-App kann das Display nur einschalten", feld(`<select data-f="tmsel" data-k="notify" aria-label="HA-App (Android)"><option value="">Keine</option>${dienste.map((d) => `<option value="${esc(d)}"${d === c.notify ? " selected" : ""}>${esc(d.replace(/^mobile_app_/, "").replace(/_/g, " "))}</option>`).join("")}</select>`))
+          + (c.screen || c.notify ? Z("Jetzt ausprobieren", c.screen ? "Geht kurz aus und nach 3 Sekunden wieder an" : "Die HA-App bekommt den Befehl zum Einschalten", btn("tmtest", "Display testen")) : "")))
+        + K(kopf("people", "#34d399", "Bewegungsmelder", "Bewegung schaltet das Display an und beendet das Ruhebild", c.motion ? pille(ms[0] === "on", ms[0] ? ms[1] : "Fehlt in Home Assistant") : "")
+          + Z("Sensor", "Wird auch bei dunklem Display überwacht", wahl(mot.length ? mot : alle, c.motion, "motion", "– keiner –")));
     } else {
       const T = (this._tm && this._tm.tablets) || [];
-      body = card(`Tablets <em>${T.length}</em>`, T.length ? T.map((t) => `<div class="tmxt"><span class="tmxri">${ic("tablet", 20)}</span><span class="tmxrt"><b>${esc(t.name)}${t.id === me.id ? " · dieses" : ""}</b><small>${t.kind === "fully" ? "Fully Kiosk" : t.kind === "app" ? "HA-App" : "Browser"} · ${esc(t.size || "")} · ${t.has_pin ? "mit PIN" : "ohne PIN"} · zuletzt ${t.seen ? this._hzSince(new Date(t.seen * 1000).toISOString()) : "–"}</small></span><span class="tmxrc">${t.has_pin ? `<button class="btn2" data-act="tmreset" data-id="${esc(t.id)}">PIN zurücksetzen</button>` : ""}${t.id === me.id ? "" : `<button class="btn2" data-act="tmdel" data-id="${esc(t.id)}">Entfernen</button>`}</span></div>`).join("") : `<small class="tmxhint">Noch kein Tablet angemeldet.</small>`)
-        + (this._mqOn && this._mqOn("tb") ? card(`<span class="lggd">★</span> Wand-Tablet-Extras`, row("sliders", "Raum, Nacht, Schnellaktionen, Alarm", "Sponsor Max · gilt für dieses Tablet", `<button class="btn2" data-act="mqxset" data-k="tb">Einstellen</button>`)) : "");
+      body = K(kopf("tablet", "#60a5fa", "Alle Tablets", "Nur für Administratoren") + (T.length ? T.map((t) => Z(`${esc(t.name)}${t.id === me.id ? " · dieses" : ""}`, `${t.kind === "fully" ? "Fully Kiosk" : t.kind === "app" ? "HA-App" : "Browser"} · ${esc(t.size || "")} · ${t.has_pin ? "mit PIN" : "ohne PIN"} · zuletzt ${t.seen ? this._hzSince(new Date(t.seen * 1000).toISOString()) : "–"}`,
+          t.has_pin || t.id !== me.id ? feld(`${t.has_pin ? btn("tmreset", "PIN zurücksetzen", `data-id="${esc(t.id)}"`) : ""}${t.id === me.id ? "" : btn("tmdel", "Entfernen", `data-id="${esc(t.id)}"`)}`) : "")).join("") : Z("", "Noch kein Tablet angemeldet")))
+        + (this._mqOn && this._mqOn("tb") ? K(this._dsNav("crown", "#fbbf24", "Wand-Tablet-Extras", "Raum, Nacht, Schnellaktionen, Alarm · Sponsor Max · für dieses Tablet", "mqxset", "tb")) : "");
     }
-    const bar = `<div class="tmxtabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${tab === k ? "sel" : ""}" aria-selected="${tab === k}" data-act="tmxtab" data-k="${k}">${t}</button>`).join("")}</div>`;
-    const foot = inT ? `<button class="btn2 pri" data-act="tmdone">${ic("check", 16)}Fertig</button>` : `<button class="btn2" data-act="close">Schließen</button><button class="btn2 pri" data-act="tmstart"${dis}>${ic("tablet", 16)}Tablet-Modus jetzt starten</button>`;
-    return `<div class="ov" data-act="${inT ? "tmdone" : "close"}"></div><div class="sheet wide tmx" role="dialog" aria-modal="true" aria-label="Tablet-Modus">
-      <div class="sh"><div><b>Tablet-Modus</b><span>Gilt nur für dieses Gerät</span></div><button class="ibtn" data-act="${inT ? "tmdone" : "close"}" aria-label="Schließen">${ic("close", 20)}</button></div>
-      ${head}${lockBox}${bar}<div class="tmxbody">${body}</div><div class="tmxfoot">${foot}</div></div>`;
+    const bar = `<div class="tmbt1" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${tab === k ? "sel" : ""}" aria-selected="${tab === k}" data-act="tmxtab" data-k="${k}">${t}</button>`).join("")}</div>`;
+    const fuss = inT ? btn("tmdone", "Fertig", "", "pri") : btn("tmstart", "Tablet-Modus jetzt starten", dis, "pri");
+    return this._dsBlatt("Tablet-Modus", `${hero}${sperre}${bar}<div class="tmbk">${body}</div><div class="tmbf">${fuss}</div>`, inT ? "tmdone" : "close");
   }
   _tmxAct(a, b) {
     const k = b.dataset.k, c = this._tmC();
-    if (a === "tmxtab") { this._tmxTab = k; this._renderModal(); const sh = this.shadowRoot.querySelector(".sheet"); if (sh) sh.scrollTop = 0; return true; }
+    if (a === "tmxtab") { this._tmxTab = k; this._renderModal(); const sh = this.shadowRoot.querySelector("#modal .sheet"); if (sh) sh.scrollTop = 0; return true; }
     if (a === "tmreload") { location.reload(); return true; }
     if (a === "tmsleepnow") { this._modal = null; this._renderModal(); this._tmSleep = true; this._tmGuard = Date.now() + 700; this._render(); return true; }
     if (this._tmLocked()) return false;
@@ -101,8 +106,17 @@
     if (a === "tmrestwx") { this._tmSave({ rest_wx: c.rest_wx === false }); return true; }
     if (a === "tmnight") { this._tmSave({ night: { ...(c.night || {}), on: !(c.night && c.night.on) } }); return true; }
     if (a === "tmnbri") { this._tmSave({ night: { ...(c.night || {}), bri: +k } }); return true; }
-    if (a === "tmrailreset") { this._tmSave({ rail: [] }); return true; }
-    if (a === "tmdockall") { this._tmSave({ dock_hide: [] }); return true; }
+    if (a === "tmrailreset") { this._tmSave({ rail: [], dock_hide: [] }); return true; }
+    if (a === "tmort") {   /* Modul in der Leiste, unter „Mehr“ oder aus */
+      const v = b.dataset.v, alle = this._tm2Rail(this._tmItems()).map((x) => x.id), fest = alle.filter((x) => x === "lg" || x === "mx").length, cur = alle.filter((x) => x !== "lg" && x !== "mx"), hid = (c.dock_hide || []).filter((x) => x !== k), rest = cur.filter((x) => x !== k);
+      if (v === "leiste") {
+        if (cur.includes(k)) return true;
+        if (cur.length >= 4 - fest) { this._toast(fest ? `Neben Lounge und Cockpit ${4 - fest === 1 ? "passt ein Modul" : `passen ${4 - fest} Module`} in die Leiste. Erst eines auf „Mehr“ stellen.` : "In die Leiste passen vier Module. Erst eines auf „Mehr“ stellen."); return true; }
+        this._tmSave({ rail: [...cur, k], dock_hide: hid }); return true;
+      }
+      if (cur.includes(k) && !rest.length) { this._toast("Mindestens ein Modul bleibt in der Leiste."); return true; }
+      this._tmSave({ dock_hide: v === "aus" ? [...hid, k] : hid, ...(cur.includes(k) ? { rail: rest } : {}) }); return true;
+    }
     if (a === "tmmk") {   /* Modul 23 · Musik: global an/aus (Administratoren), Musik-Backend erscheint dann in der Seitenleiste */
       const s = this._mdState(); s.on.mk = !s.on.mk; this._mdSave(); this._renderModal(); this._render();
       this._toast(s.on.mk ? "Musik ist an – das Musik-Backend steht gleich in der Seitenleiste" : "Musik ist aus");

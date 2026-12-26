@@ -18,7 +18,7 @@
     const satz = D && D.bereit && !D.stopp && D.satz ? D.satz : P && P.satz ? P.satz : "";
     let W = ""; try { const n = this._enNow(); if (n) W = [["pvRoof", wfmt(n.pv), "sonne", "Sonne"], ["house", wfmt(n.house), "info", "Haus"], ...(n.hasBat && n.soc != null ? [["battery", `${Math.round(n.soc)} %`, "gut", "Akku"]] : [])].map(([g, v, c, l]) => `<span style="--c:var(--sw-${c})">${this._gx(g, 34, { lvl: n.soc, on: true })}<b>${v}</b><small>${l}</small></span>`).join(""); } catch (_) { /* Energie nicht eingerichtet */ }
     let bild = ""; try { bild = this._glasHaus(); } catch (_) { /* kein Bild */ }
-    return `<section class="tmwdk tmwdp" aria-label="Haus-Puls">${bild ? `<div class="bi" aria-hidden="true" style="background-image:url(${bild})">${this._glasFall()}</div>` : ""}<div class="tx"><div><span class="tmwdc" style="--c:var(--sw-${col})"><i></i>${chip}</span></div>
+    return `<section class="tmwdk tmwdp" aria-label="Haus-Puls">${this._saiSchmuck(20)}${bild ? `<div class="bi" aria-hidden="true" style="background-image:url(${bild})">${this._glasFall()}</div>` : ""}<div class="tx"><div><span class="tmwdc" style="--c:var(--sw-${col})"><i></i>${chip}</span></div>
       <h1>${D && D.stopp ? "Not-Aus ist an" : L.n ? this._hzGreet().split(" · ")[0] : "Alles läuft nach Plan"}</h1>${satz ? `<p>${esc(satz)}</p>` : ""}${W ? `<div class="we">${W}</div>` : ""}</div></section>`;
   }
   _tm2WdHeute(n) {

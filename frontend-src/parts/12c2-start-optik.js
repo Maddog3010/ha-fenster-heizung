@@ -1,8 +1,7 @@
   /* ================= Startseite · Neue Optik Stufe 1 (Konzept_Startseite_Neue-Optik) =================
      Zustandsfarben wie Modul 1 (Türkis gut, Blau Info, Orange aktiv, Bernstein Hinweis, Rot Warnung, Violett Nacht, Grau aus),
      HD-Symbole an den Kacheln, Gesamt-Ampel als Text oben, runde Bubbles mit Ring in Zustandsfarbe.
-     Einstellungen in layout.start: amp = false → einfache Kopfzeile. Die Optik „wie bisher“ ist mit N6.2a entfernt. */
-  _hzAmpOn() { return this._hzHead() !== "simple"; }
+     Die Optik „wie bisher“ ist mit N6.2a entfernt. */
   /* Zustand aus den bisherigen Klassen: bad → Warnung, wa → Hinweis, in → Info, mut → aus */
   _hzZ(c) { return { bad: "warn", wa: "hint", in: "info", mut: "off", act: "act", ok: "ok", night: "night" }[c] || "ok"; }
   static HZ_HD = { fh: "radiator", ww: "boiler", en: "pvRoof", gs: "plug", lu: "fan", rb: "shutter", wp: "heatpump", ev: "car", wx: "weather", ga: "garden", sf: "smoke", pl: "pool", bt: "battery", dt: "price", wa: "wrench", sp: "forecast", ef: "flow", ra: "flat", pn: "schedule", be: "report", mk: "music", mu: "bin", li: "lamp" };
@@ -47,10 +46,4 @@
     if (warn.length) return { z: "warn", t: strip(warn[0].t).replace(/^Warnung: /, "Warnung: "), s: [...warn.slice(1), ...hint].slice(0, 2).map((h) => strip(h.t)).join(" · ") || strip(warn[0].s), n: warn.length + hint.length, info: info.length };
     if (hint.length) return { z: "hint", t: hint.length === 1 ? "1 Hinweis" : `${hint.length} Hinweise`, s: hint.slice(0, 2).map((h) => strip(h.t)).join(" · "), n: hint.length, info: info.length };
     return { z: "ok", t: "Alles in Ordnung", s: info.length ? info.slice(0, 2).map((h) => strip(h.t)).join(" · ") : "Keine offenen Hinweise.", n: 0, info: info.length };
-  }
-  _hzLookRows(c, sw, chip) {
-    return `<div class="lsec" style="margin-top:12px">${ic("palette", 15)}Darstellung</div>
-      ${`<div class="vrow"><span>Kachelgröße<small class="mut" style="display:block">S: nur die Zahl. M: Zahl mit Ring oder Mini-Verlauf. L: mit großem Verlauf der letzten 24 Stunden.</small></span><span class="gschs">${chip("hzksize", "s", "S", this._hzKs() === "s")}${chip("hzksize", "m", "M", this._hzKs() === "m")}${chip("hzksize", "l", "L", this._hzKs() === "l")}</span></div>`}
-      ${this._hzLook4(chip)}
-      `;
   }

@@ -3,9 +3,7 @@
          PV glänzt bei Überschuss, Schnee auf dem Dach bei Frost, Rauch bei Heizung, Fenster offen, Auto aus Modul 8.
          Darüber Begrüßung, Gesamt-Ampel, Chips und eine Tageszeile. Haus-Stile und Himmel-Themen (Sponsor-Extra) wie in Modul 1.
      D · Wetter als Szene mit Tagen und Frost-Vorhersage, Personen mit Zustandsring und Ankunft, Alarm mit Halten + Bestätigen.
-     F · Tablet: Ampel groß, Ruhebild mit Szene.
-     Einstellung layout.start.head = "scene" | "text" | "simple" (bisher amp: false → simple). */
-  _hzHead() { const l = (this._cfg && this._cfg.layout && this._cfg.layout.start) || {};  return ["scene", "text", "simple"].includes(l.head) ? l.head : l.amp === false ? "simple" : "scene"; }
+     F · Tablet: Ampel groß, Ruhebild mit Szene. */
   /* ---------- A · Szene ---------- */
   _hzScSvg(o = {}) {
     const st = this._hass.states, sky = this._hsSky(), u = "hz" + (this.constructor._gxN = ((this.constructor._gxN || 0) + 1) % 1e6) + "_", q = (n) => u + n;
@@ -55,17 +53,6 @@
     if (car) d += `<svg x="314" y="118" width="40" height="40" viewBox="0 0 64 64">${this._gxLib().L.car.f((n) => q("c" + n), {})}</svg>${chg ? `<path d="M322 131 l-4 6 h3 l-2 6 l6 -8 h-3 l2 -4z" fill="#fde047" stroke="#a16207" stroke-width=".5"/>` : ""}`;
     return `<svg viewBox="${o.vb || "0 0 360 200"}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Haus-Szene" class="hzsc">${d}</svg>`;
   }
-  /* ---------- D1 · Wetter ---------- */
-  _hzFcDay(wid) {
-    const d = this._hzFcDD; if (d && d.id === wid && Date.now() - d.ts < 1800000) return d.list;
-    if (this._hzFcDBusy || !this._hass) return d && d.id === wid ? d.list : [];
-    this._hzFcDBusy = true;
-    this._hass.callWS({ type: "call_service", domain: "weather", service: "get_forecasts", service_data: { type: "daily" }, target: { entity_id: wid }, return_response: true })
-      .then((r) => { const f = r && r.response && r.response[wid] && r.response[wid].forecast; this._hzFcDD = { id: wid, ts: Date.now(), list: Array.isArray(f) ? f : [] }; })
-      .catch(() => { this._hzFcDD = { id: wid, ts: Date.now(), list: [] }; })
-      .finally(() => { this._hzFcDBusy = false; if (this._mdActive() === "st" && !this._dragging && !this._modal) this._render(); });
-    return d && d.id === wid ? d.list : [];
-  }
   /* Frost in den nächsten 14 Stunden laut Stundenvorhersage (nur wenn es jetzt noch nicht friert) */
   _hzFrostFc() {
     const wid = this._hzWxId(), o = this._out(); if (!wid || o.t == null || o.t <= 0) return null;
@@ -73,64 +60,7 @@
     if (!c) return null; const mn = Math.min(...f.map((x) => Number(x.temperature)).filter(isFinite));
     return { at: new Date(c.datetime), min: mn };
   }
-  _hzWetterN() {
-    const wid = this._hzWxId(); if (!wid) return "";
-    const w = this._hass.states[wid], a = w.attributes || {}, o = this._out(), k = WX[w.state] || ["cloud", w.state || ""], Wn = this._hzWarnX().filter((h) => h.mod === "wx"), ff = this._hzFrostFc();
-    const days = this._hzFcDay(wid).slice(0, 4), wd = (s) => new Date(s).toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
-    const bits = [a.humidity != null ? `${num(a.humidity, 0)} % Luftfeuchte` : "", a.wind_speed != null ? `Wind ${num(a.wind_speed, 0)} ${a.wind_speed_unit || "km/h"}` : ""].filter(Boolean).join(" · ");
-    const warn = Wn.length ? `<div class="hzwn z-warn">${this._gx("weather", 30, { frost: !!Wn[0].frost })}<div><b>${Wn[0].t}</b><small>${Wn[0].s || ""}</small></div></div>`
-      : ff ? `<div class="hzwn z-hint">${this._gx("weather", 30, { frost: true })}<div><b>Frost heute Nacht</b><small>ab ${ff.at.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} · bis ${num(ff.min, 0)} °C · Vorhersage</small></div></div>` : "";
-    let wl = "";
-    if (this._labOn("wl")) { const { rh, wind, wet } = this._wlNow(w); const lvl = wet || (rh != null && rh > 85) || (o.t != null && o.t < 3) ? 2 : (rh != null && rh > 75) || (wind != null && wind < this._labV("wl_wind")) ? 1 : 0; wl = `<div class="hzwl">${this._labPill("Wäsche-Wetter")}<span>${["heute draußen trocknen", "draußen geht, aber langsam", "heute drinnen trocknen"][lvl]}</span></div>`; }
-    return `<div class="card hzwx2 ${Wn.length ? "z-warn" : ff ? "z-hint" : "z-ok"}"><h2>${ic("cloud", 18)}Wetter<span class="hzrt">${esc(a.friendly_name || wid)}</span></h2>
-      <div class="hzwb"><div class="hzws" aria-hidden="true">${this._hzScSvg({ vb: "0 0 360 120", sky: true })}</div><div class="hzwv"><b>${o.t != null ? num(o.t, 1) : "–"}<small> °C</small></b><span>${esc(k[1])}${bits ? ` · ${bits}` : ""}</span></div></div>
-      ${warn}${days.length ? `<div class="hzwd">${days.map((x, i) => `<div><small>${i === 0 ? "Heute" : wd(x.datetime)}</small>${ic((WX[x.condition] || ["cloud"])[0], 22)}<b>${x.temperature != null ? num(x.temperature, 0) + "°" : "–"}</b><em>${x.templow != null ? num(x.templow, 0) + "°" : ""}</em></div>`).join("")}</div>` : ""}${wl}</div>`;
-  }
   /* ---------- D2 · Personen ---------- */
-  /* Ankunft schätzen: Entfernung über die Zeit, nur wenn sie kleiner wird */
-  _hzEta(p) {
-    const M = this._hzPD || (this._hzPD = {}), now = Date.now(), a = (M[p.id] = (M[p.id] || []).filter((x) => now - x.t < 900000));
-    if (p.dist == null || p.home) { M[p.id] = []; return null; }
-    if (!a.length || Math.abs(a[a.length - 1].d - p.dist) > 5) a.push({ t: now, d: p.dist });
-    if (a.length < 2) return null; const f = a[0], l = a[a.length - 1], dt = (l.t - f.t) / 60000, dd = f.d - l.d;
-    if (dt < 1 || dd < 150) return null; const v = dd / dt, m = Math.round(l.d / v);
-    return m > 0 && m < 90 ? m : null;
-  }
-  _hzPersonenN() {
-    const P = this._ortPersons().filter((p) => p.count); if (!P.length) return "";
-    const st = this._hass.states, nh = P.filter((p) => p.home).length, dist = (d) => (d >= 1000 ? `${num(d / 1000, d < 10000 ? 1 : 0)} km` : `${num(d, 0)} m`);
-    let soon = null;
-    const rows = P.map((p) => {
-      const s = st[p.id] || {}, pic = (s.attributes || {}).entity_picture, eta = this._hzEta(p), z = p.unavailable ? "off" : p.home ? "ok" : "info";
-      if (eta != null && eta <= 20 && (!soon || eta < soon.eta)) soon = { n: p.name, eta };
-      const since = s.last_changed ? new Date(s.last_changed).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
-      const sub = p.unavailable ? "Kein Standort" : p.home ? `zu Hause${since ? ` seit ${since}` : ""}` : `${p.dist != null ? dist(p.dist) : p.state && p.state !== "not_home" ? esc(p.state) : "unterwegs"}${eta != null ? ` · kommt in ~${eta} Min.` : ""}`;
-      return `<div class="hzpr z-${z}"><span class="hzpa" style="--c:${p.col};${pic ? `background-image:url('${esc(pic)}');` : ""}">${pic ? "" : esc(p.name.slice(0, 1).toUpperCase())}</span><div class="hzrx"><b>${esc(p.name)}</b><small>${sub}</small></div><em class="hzpp">${p.unavailable ? "?" : p.home ? "zu Hause" : "unterwegs"}</em></div>`;
-    }).join("");
-    const pre = soon ? `<div class="hzps">${this._gx("person", 28)}<div><b>${esc(soon.n)} kommt gleich</b><small>in etwa ${soon.eta} Minuten${this._labOn("vh") ? " · Heizung wird vorbereitet (Smart Vorheizen)" : ""}</small></div></div>` : "";
-    return `<div class="card"><h2>${ic("users", 18)}Personen<span class="hzrt">${nh} von ${P.length} zu Hause</span></h2>${pre}<div class="hzpl">${rows}</div><div class="hzpk"><span class="z-ok"><i></i>zu Hause</span><span class="z-info"><i></i>unterwegs</span></div></div>`;
-  }
-  /* ---------- D3 · Alarm: Halten, dann Bestätigen ---------- */
-  _hzAlarmN() {
-    const e = this._hzAlarmEnt(); if (!e) return ""; const s = this._hass.states[e], c = this._hzCfg(), ctl = c.ctl && this._admin(), [txt, cl] = this._hzAlarmTxt(s.state);
-    const z = cl === "bad" ? "warn" : cl === "wa" ? "hint" : s.state === "disarmed" ? "off" : "ok", since = s.last_changed ? new Date(s.last_changed).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
-    const head = s.state === "disarmed" ? "Alarm ist aus" : s.state === "triggered" ? "Alarm ausgelöst" : `Alarm: ${txt}`;
-    const hold = (k, t, ico) => `<button class="hzhold" data-hold="${k}" aria-label="${t} – gedrückt halten">${ic(ico, 18)}<span>${t}</span><i aria-hidden="true"></i></button>`;
-    const btns = !ctl ? "" : s.state === "disarmed" ? `${hold("away", "Abwesend", "door")}${hold("home", "Zu Hause", "home")}` : hold("disarm", "Unscharf schalten", "shield");
-    return `<div class="card hzal2 z-${z}"><h2>${ic("shield", 18)}Alarm<span class="hzrt">${esc(this._wzName(e))}</span></h2>
-      <div class="hzam2">${this._gx("shield", 52, { k: z === "warn" ? "bad" : z === "off" ? "off" : "ok" })}<div><b>${esc(head)}</b><small>${ctl ? `Seit ${since} Uhr` : "Schalten ist ab Werk aus"}</small></div></div>
-      ${btns ? `<div class="hzhl">${s.state === "disarmed" ? "Scharfschalten" : "Unscharf schalten"}<small>Gedrückt halten, dann bestätigen</small></div><div class="hzhb">${btns}</div>` : ""}</div>`;
-  }
-  _hzHoldBind() {
-    if (this._hzHoldOn || !this.shadowRoot) return; this._hzHoldOn = true;
-    const sr = this.shadowRoot, stop = () => { if (this._hzHoldT) { clearTimeout(this._hzHoldT); this._hzHoldT = null; } sr.querySelectorAll(".hzhold.on").forEach((b) => b.classList.remove("on")); };
-    sr.addEventListener("pointerdown", (ev) => {
-      const b = ev.target.closest && ev.target.closest(".hzhold"); if (!b) return; stop(); b.classList.add("on");
-      this._hzHoldT = setTimeout(() => { this._hzHoldT = null; b.classList.remove("on"); this._hzAct("hzalarm", { dataset: { k: b.dataset.hold } }); }, 1200);
-    });
-    ["pointerup", "pointercancel", "pointerleave"].forEach((t) => sr.addEventListener(t, stop, true));
-    sr.addEventListener("keydown", (ev) => { const b = ev.target.closest && ev.target.closest(".hzhold"); if (b && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); this._hzAct("hzalarm", { dataset: { k: b.dataset.hold } }); } });
-  }
   _hzTmSleep() {
     const L = this._hzLevel(this._hzVis(this._hzHints()));
     return `<div class="tmsc" aria-hidden="true" data-hzan="${this._hzAnim()}">${this._hzScSvg()}</div><div class="tmsa z-${L.z}"><i></i>${esc(L.t)}</div>`;

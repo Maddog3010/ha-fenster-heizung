@@ -187,7 +187,7 @@ Die vollständige Liste steht im [CHANGELOG](https://github.com/Maddog3010/ha-fe
 |---|---|
 | 🏠 **Modul 0 · Haus & Grundriss (neu, Beta)** | Baukasten mit Türen und Fenstern, Treppen, Möbeln, Außenbereich, Haustechnik und Notfall-Punkten, Sonnenlicht und Ebene „Jetzt“ mit echten Werten |
 | 💡 **Modul 18 · Licht & Lampen (Addon)** | Lichtkarte im Grundriss, Räume leuchten in der echten Lampenfarbe, Regeln (Bewegung, Alle weg, Alarm, Abends) |
-| 🎄 **Weihnachts-Theme & Adventskalender** | Automatisch vom 1. bis 27. Dezember in allen Modulen, mit Countdown bis Heiligabend und Tagesinhalten |
+| 🎄 **Weihnachten & Adventskalender** | Automatisch vom 1. bis 27. Dezember auf „Heute“ und am Wandtablet: Lichterkette, Schnee und Kalender, mit Countdown bis Heiligabend und Tagesinhalten |
 | ⚡ **Modul 1 · Elektroheizer 2.0** | Einrichten in vier Schritten mit Gerätevorschlägen, Leistung messen und Testlauf |
 | 🚗 **Modul 8 · Stabil 1.0** | Laden mit Sonne und nach Preis, Planung bis zur Abfahrt, Ladestatistik mit Nachweis, Gastfahrzeug, Schutz vor überfahrenem Ladelimit |
 | 🔥 **Modul 11 · Stabil 1.0** | Alarm mit Stufen und „Verstanden“, Grundriss mit Ausgängen, Diagnose und Wartung |
@@ -619,7 +619,6 @@ Labs sind neue Funktionen, die schon arbeiten, aber noch nicht überall erprobt 
 | Autarkie-Prognose | 3 | Anzeige | Wie viel des Tagesverbrauchs heute aus Solar kommt |
 | Spartipp der Woche | 3 | Anzeige | Gerät mit dem größten Netzbezug und die beste Sonnenzeit |
 | Lernfaktor für die Prognose | 16 | Anzeige | Gelernte Abweichung und korrigierte Prognose |
-| Start-Bubbles | Start | Anzeige | Bis zu acht runde Kurzinfos auf der Startseite |
 
 Lüftungszeitpunkt, Vorheizen, Duschzeiten, Legionellenschutz nach Sonne und Wäsche-Wetter sind seit 2027.1.1 fest in den Modulen 1, 2 und 9.
 

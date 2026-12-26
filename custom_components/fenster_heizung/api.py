@@ -300,40 +300,20 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
             out["li"] = lc2
     start = raw.get("start")
     if isinstance(start, dict):
-        sc2: dict[str, Any] = {k: start[k] for k in ("on", "greet", "ctl", "amp") if isinstance(start.get(k), bool)}
+        sc2: dict[str, Any] = {k: start[k] for k in ("on", "greet", "qa") if isinstance(start.get(k), bool)}
         if start.get("open") in ("start", "last"):
             sc2["open"] = start["open"]
-        if start.get("look") in ("new", "classic"):
-            sc2["look"] = start["look"]
-        if start.get("ksize") in ("s", "m", "l"):
-            sc2["ksize"] = start["ksize"]
-        if start.get("v2") in ("neu", "classic"):  # next: neue Startseite oder klassische
-            sc2["v2"] = start["v2"]
-        for key in ("order", "hidden"):
-            v = start.get(key)
-            if isinstance(v, list):
-                sc2[key] = [x for x in dict.fromkeys(v) if isinstance(x, str) and x in ST_BLOCKS]
-        al = start.get("alarm")
-        if isinstance(al, str) and (al == "" or re.match(r"^alarm_control_panel\.[a-z0-9_]+$", al)):
-            sc2["alarm"] = al
+        if start.get("bat") in (5, 10, 15, 20) and not isinstance(start["bat"], bool):  # leere Batterien melden ab … Prozent
+            sc2["bat"] = int(start["bat"])
+        tiles = start.get("tiles")  # Modulkacheln am Wandtablet: Reihenfolge und ausgeblendete
+        if isinstance(tiles, dict):
+            sc2["tiles"] = {key: [x[:40] for x in dict.fromkeys(tiles[key]) if isinstance(x, str) and x][:60] for key in ("order", "hidden") if isinstance(tiles.get(key), list)}
         off = start.get("batoff")  # Akku-Hinweise, die abgeschaltet wurden
         if isinstance(off, list):
             sc2["batoff"] = list(dict.fromkeys(x for x in off if isinstance(x, str) and BAT_ENT.match(x)))[:200]
         thr = start.get("batthr")  # eigene Schwelle je Akku in Prozent (sonst 15 %)
         if isinstance(thr, dict):
             sc2["batthr"] = {k: int(v) for k, v in list(thr.items())[:200] if isinstance(k, str) and BAT_ENT.match(k) and isinstance(v, (int, float)) and not isinstance(v, bool) and 1 <= v <= 50}
-        bub = start.get("bub")
-        if isinstance(bub, dict):
-            bc: dict[str, Any] = {}
-            ids = bub.get("ids")
-            if isinstance(ids, list):
-                bc["ids"] = [x for x in dict.fromkeys(ids) if isinstance(x, str) and x in ST_BUBBLES][:8]
-            if isinstance(bub.get("warn"), bool):
-                bc["warn"] = bub["warn"]
-            if bub.get("tap") in ("block", "module"):
-                bc["tap"] = bub["tap"]
-            if bc:
-                sc2["bub"] = bc
         if sc2:
             out["start"] = sc2
     labs = raw.get("labs")
@@ -353,9 +333,7 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 MU_BLOCKS = {"tonnen", "next", "cal", "rem", "hint", "cost"}
-ST_BLOCKS = {"zuhause", "wetter", "personen", "hinweise", "alarm", "energie", "muell", "hausfluss"}
-ST_BUBBLES = {"wetter", "personen", "alarm", "solar", "batterie", "auto", "fenster", "muell", "warmwasser", "preis", "hinweise"}
-LAB_IDS = {"lx", "ae", "wl", "st", "vh", "dz", "ld", "mm", "sb", "li", "ga"}  # tg (Tags & Karten) seit 2026.11.1b16, lf (Lernfaktor, jetzt Modul 16) seit 2026.11.3b8 und lk (Ladeziel nach Kalender, jetzt Modul 8) seit 2026.11.3b22 fest eingebaut
+LAB_IDS = {"lx", "ae", "wl", "st", "vh", "dz", "ld", "mm", "li", "ga"}  # tg (Tags & Karten) seit 2026.11.1b16, lf (Lernfaktor, jetzt Modul 16) seit 2026.11.3b8 und lk (Ladeziel nach Kalender, jetzt Modul 8) seit 2026.11.3b22 fest eingebaut
 LAB_NUM = {"lx_diff", "ae_cons", "ae_share", "wl_wind", "vh_dk", "vh_max", "dz_days", "dz_lead", "ld_wait", "ld_min", "lk_hi", "lk_dur"}
 
 

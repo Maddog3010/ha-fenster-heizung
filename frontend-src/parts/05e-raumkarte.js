@@ -1,17 +1,18 @@
   /* ================= Modul 1 · Raumkarte 2.0 (Konzept „Neue Optik“, Teil B, D und G3) =================
      Bild oben, Zahl in der Mitte, Rest im Menü „⋯“. Raumbilder als Vektorgrafik (7 Raumtypen + Messraum),
      der Zustand ist als Licht, Fenster und Heizkörper im Bild zu sehen. Eigene Fotos haben Vorrang.
-     Einstellungen: layout.rk = { old: Raumkarten wie bisher, anim: aus | dezent | voll }, layout.rtype = { Raum-ID: Raumtyp }.
+     Einstellungen: layout.rk = { anim, tanim: aus | dezent | voll }, layout.rtype = { Raum-ID: Raumtyp }.
      Gegen Flackern (K4): Das Raumbild trägt data-kk (Raum, Typ, Zustand, Tag/Nacht). Ändert sich nur die Temperatur,
      bleibt das alte Bild im DOM stehen (siehe _render), Bewegungen laufen ohne Sprung weiter. */
   static RK_TYPES = [["wohnen", "Wohnzimmer"], ["schlafen", "Schlafzimmer"], ["bad", "Bad"], ["kind", "Kinderzimmer"], ["kueche", "Küche"], ["buero", "Büro"], ["flur", "Flur / Ankleide"], ["esszimmer", "Esszimmer"], ["wintergarten", "Wintergarten"], ["hwr", "Keller / Hauswirtschaft"], ["werkstatt", "Werkstatt / Hobby"], ["fitness", "Fitness"], ["dachboden", "Dachboden"], ["garage", "Garage"], ["carport", "Carport / Außen"]];
   static RK_COL = { heizt: "#fb923c", ok: "#2dd4bf", offen: "#60a5fa", gekippt: "#60a5fa", pause: "#f59e0b", nacht: "#a78bfa", hoff: "#94a3b8", aus: "#94a3b8" };
   /* Animationen: eine Einstellung für alle Module (Aus · Dezent · Voll); im Tablet-Modus eigene Stufe, Standard „Aus“ */
   _rkCfg() { const k = this._cfg.layout.rk || {}, A = ["aus", "dezent", "voll"], norm = A.includes(k.anim) ? k.anim : "dezent", tab = A.includes(k.tanim) ? k.tanim : "aus", tm = !!(this._tmOn && this._tmOn()); return { anim: tm ? tab : norm, norm, tab, tm }; }
+  /* Zwei Zeilen „Bewegung“ für die Einstellungen des Hausflusses (dieselben Werte wie unter Darstellung › Farben & Bewegung) */
   _animLook() {
     const c = this._rkCfg(), seg = (cur, act) => `<div class="seg oseg">${[["aus", "Aus"], ["dezent", "Dezent"], ["voll", "Voll"]].map(([k, l]) => `<button class="${cur === k ? "sel" : ""}" data-act="${act}" data-k="${k}">${l}</button>`).join("")}</div>`;
-    return `<div class="ltog rkan"><span>Animationen<small class="mut" style="display:block">Gilt für alle Module: Raumbilder, Szenen, Energiefluss. „Bewegung reduzieren“ am Gerät wird immer beachtet. Nicht sichtbare Bilder halten an.</small></span>${seg(c.norm, "rkanim")}</div>
-      <div class="ltog rkan"><span>Animationen im Tablet-Modus<small class="mut" style="display:block">Für Wand-Tablets. Standard: Aus.</small></span>${seg(c.tab, "rktanim")}</div>`;
+    return `<div class="ltog rkan"><span>Bewegung<small class="mut" style="display:block">Gilt für alles, wie unter Darstellung › Farben &amp; Bewegung.</small></span>${seg(c.norm, "rkanim")}</div>
+      <div class="ltog rkan"><span>Bewegung am Wand-Tablet<small class="mut" style="display:block">Ab Werk aus.</small></span>${seg(c.tab, "rktanim")}</div>`;
   }
   _rkTypeAuto(r) {
     const n = String(r.name || "").toLowerCase();
@@ -299,11 +300,6 @@
       <button class="${!cur ? "sel" : ""}" data-act="rktype" data-k=""><span class="rk2art sm">${this._rkArt(auto, s)}</span><b>Automatisch</b><small>${esc(this._rkTypeName(auto))}</small></button>
       ${this.constructor.RK_TYPES.map(([k, n]) => `<button class="${cur === k ? "sel" : ""}" data-act="rktype" data-k="${k}"><span class="rk2art sm">${this._rkArt(k, s)}</span><b>${n}</b></button>`).join("")}</div>
       <div class="mut sm" style="margin:0 0 8px">Der Raumtyp wird aus dem Namen vorgeschlagen. Ein eigenes Foto (unten) hat Vorrang vor dem Raumbild.</div>`;
-  }
-  /* Darstellung: Raumkarten */
-  _rkLook() {
-    return `<div class="lsec">${ic("grid", 15)}Animationen</div>
-      ${this._animLook()}`;
   }
   /* ---------- Elektroheizer und Luftentfeuchter (Raumkarte 2.0) ----------
      Auf der Karte je Gerät eine Kachel mit HD-Bild, Zustand und Balken (Stufen bzw. Tank). Antippen öffnet das Gerät

@@ -32,7 +32,6 @@ SIZES = ("auto", "large", "xl")
 IDLE_HOME = (0, 2, 5, 15)
 SLEEP = (0, 5, 15, 30)
 OFF_AFTER = (0, 10, 30)
-LOOKS = ("new", "classic")
 RESTS = ("auto", "clock", "en", "ef")
 HM_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 HOME_RE = re.compile(r"^[a-z0-9_]{1,16}$")
@@ -48,7 +47,7 @@ def default_cfg() -> dict[str, Any]:
     return {
         "size": "auto", "idle_home": 2, "sleep": 15, "wake_warn": True,
         "motion": "", "screen": "", "notify": "", "off_after": 0, "dock_hide": [],
-        "look": "new", "rail": [], "rest": "auto", "start": "auto",
+        "rail": [], "rest": "auto", "start": "auto",
         # 2026.11.5b13: Startseite, Wetter-Szene bei Warnung, Nachtruhe (Ruhebild dunkler, Display-Licht gedimmt)
         "home": "st", "rest_wx": True, "night": dict(NIGHT_DEF),
     }
@@ -82,7 +81,6 @@ def clean_cfg(raw: Any) -> dict[str, Any]:
         "notify": notify if isinstance(notify, str) and SVC_RE.match(notify) else "",
         "off_after": _pick(raw.get("off_after"), OFF_AFTER, d["off_after"]),
         "dock_hide": list(dict.fromkeys(hide)),
-        "look": _pick(raw.get("look"), LOOKS, d["look"]),
         "rail": list(dict.fromkeys(rail))[:4],
         "rest": _pick(raw.get("rest"), RESTS, d["rest"]),
         "start": _pick(raw.get("start"), ("auto", "wand", "tiles"), d["start"]),   # N13b: „Start“ zeigt Übersicht oder Modulkacheln

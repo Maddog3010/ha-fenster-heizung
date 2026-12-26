@@ -1,6 +1,6 @@
   /* Alle Stile in der Reihenfolge der Teile; Nachladepakete (Tablet) fehlen, bis sie geladen sind */
   _cssAlles() {
-    return `${swLazyDa("methoden") ? "" : CSS_KERN}${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_S2}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${typeof CSS_N2H !== "undefined" ? CSS_N2H : ""}${CSS_MQX}${CSS_RAEUME}${CSS_HAUSPLAN}${CSS_BATTERIE}${CSS_ROLLLADEN}${CSS_MARKISE}${CSS_RBHAUS}${CSS_BERICHT}${CSS_KOENNEN}${CSS_FH}${CSS_FC}${typeof CSS_TM2 !== "undefined" ? CSS_TM2 : ""}${typeof CSS_TM2M !== "undefined" ? CSS_TM2M : ""}${typeof CSS_TMWD !== "undefined" ? CSS_TMWD : ""}${typeof CSS_TM2K !== "undefined" ? CSS_TM2K : ""}${CSS_KD}${CSS_MR}${CSS_LG8}${CSS_AW}${CSS_GA2}${CSS_SPO}${CSS_TK}${(globalThis.swNext2 && globalThis.swNext2.tokensCss) || ""}:host([n2leiste]) #main .mrf,:host([n2leiste]) #main .bar .spnb,:host([n2leiste]) #main .bar .mrlab,:host([n2leiste]) #main .bar .mrsto,:host([n2leiste]) #main .bar .mrall,:host([n2leiste]) #main .bar [data-act="mdst"],:host([n2leiste]) #main .bar .mtab.labt,:host([n2leiste]) #main .bar .mtab.sto,:host([n2leiste]) #main [data-act="mdroff"],:host([n2leiste]) #main .bar{display:none!important}:host([n2leiste]) #main{padding-top:14px}:host([n2ruhe=ruhig]) .saiS{display:none!important}:host([n2ruhe=ruhig]) .saiL i{animation:none!important}:host([n2ruhe=wichtig]){--sw-thema-zeit-schnell:0ms;--sw-thema-zeit-normal:0ms;--sw-thema-zeit-ruhig:0ms}:host([n2ruhe=wichtig]) *,:host([n2ruhe=wichtig]) *::before,:host([n2ruhe=wichtig]) *::after{animation:none!important;transition:none!important}${CSS_GLAS}`;
+    return `${swLazyDa("methoden") ? "" : CSS_KERN}${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_S2}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${typeof CSS_N2H !== "undefined" ? CSS_N2H : ""}${CSS_MQX}${CSS_RAEUME}${CSS_HAUSPLAN}${CSS_BATTERIE}${CSS_ROLLLADEN}${CSS_MARKISE}${CSS_RBHAUS}${CSS_BERICHT}${CSS_KOENNEN}${CSS_FH}${CSS_FC}${typeof CSS_TM2 !== "undefined" ? CSS_TM2 : ""}${typeof CSS_TM2M !== "undefined" ? CSS_TM2M : ""}${typeof CSS_TMWD !== "undefined" ? CSS_TMWD : ""}${typeof CSS_TM2K !== "undefined" ? CSS_TM2K : ""}${CSS_KD}${CSS_MR}${CSS_LG8}${CSS_AW}${CSS_GA2}${CSS_SPO}${CSS_TK}${CSS_DS}${(globalThis.swNext2 && globalThis.swNext2.tokensCss) || ""}:host([n2leiste]) #main .mrf,:host([n2leiste]) #main .bar .spnb,:host([n2leiste]) #main .bar .mrlab,:host([n2leiste]) #main .bar .mrsto,:host([n2leiste]) #main .bar .mrall,:host([n2leiste]) #main .bar [data-act="mdst"],:host([n2leiste]) #main .bar .mtab.labt,:host([n2leiste]) #main .bar .mtab.sto,:host([n2leiste]) #main [data-act="mdroff"],:host([n2leiste]) #main .bar{display:none!important}:host([n2leiste]) #main{padding-top:14px}:host([n2ruhe=ruhig]) .saiS{display:none!important}:host([n2ruhe=ruhig]) .saiL i{animation:none!important}:host([n2ruhe=wichtig]){--sw-thema-zeit-schnell:0ms;--sw-thema-zeit-normal:0ms;--sw-thema-zeit-ruhig:0ms}:host([n2ruhe=wichtig]) *,:host([n2ruhe=wichtig]) *::before,:host([n2ruhe=wichtig]) *::after{animation:none!important;transition:none!important}${CSS_GLAS}`;
   }
   /* true: Das Tablet-Paket wird gerade geladen, der Aufbau folgt danach von selbst */
   _lazyWarte() {
@@ -154,7 +154,6 @@
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("lix") && this._lixChange && this._lixChange(t)) return;
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("efx") && this._efxChange(t)) return;
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("tgx") && this._tgxChange(t)) return;
-      if (t.dataset && t.dataset.f && t.dataset.f.startsWith("hz") && this._hzChange(t)) return;
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("tm") && this._tmChange(t)) return;
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("spx") && this._spChange(t)) return;
       if (t.dataset && t.dataset.f && t.dataset.f.startsWith("sfx") && this._sfxChange(t)) return;
@@ -201,7 +200,6 @@
     else if (a === "pkpick") { const meta = (this._pkReg || {})[b.dataset.pid]; this._pkId = null; if (meta) { const t = { dataset: { ...meta }, value: b.dataset.v, tagName: "SELECT" }; this._onInput(t); this._onChange(t); } this._renderModal(); }
     else if (a.startsWith("md") || a.startsWith("ww") || a.startsWith("en") || (a.startsWith("gs") && a !== "gsum") || a.startsWith("ev")) this._mdAct(a, b);
     else if (a.startsWith("saix")) this._saiAct(a, b);
-    else if (a.startsWith("sbx")) this._sbAct(a, b);
     else if (a.startsWith("advx")) this._advAct(a, b);
     else if (a.startsWith("msx")) this._msAct(a, b);
     else if (a.startsWith("lfx")) this._lfAct(a, b);
@@ -314,7 +312,7 @@
     else if (a === "myblk") { const x = this._my(), id = b.dataset.id; x.hb = x.hb.includes(id) ? x.hb.filter((i) => i !== id) : [...x.hb, id]; x.on = true; this._mySet(x); this._render(); this._renderModal(); }
     else if (a === "mymv") { const x = this._my(), ids = this._collect(true).map((r) => r.id), cur = x.order.length ? [...x.order.filter((i) => ids.includes(i)), ...ids.filter((i) => !x.order.includes(i))] : ids, i = cur.indexOf(b.dataset.id), j = i + Number(b.dataset.d); if (i >= 0 && j >= 0 && j < cur.length) { [cur[i], cur[j]] = [cur[j], cur[i]]; x.order = cur; x.on = true; this._mySet(x); this._render(); this._renderModal(); } }
     else if (a === "myreset") { this._mySet({ on: false, hidden: [], order: [], hb: [] }); this._render(); this._renderModal(); }
-    else if (a === "look") { this._modal = { type: "look" }; this._renderModal(); }
+    else if (a === "look") this._dsAuf("look");
     else if (a === "lacc") { this._cfg.layout.accent = b.dataset.k || ""; this._saveLayout(); this._render(); this._renderModal(); }
     else if (a === "hup") { this._heroTarget = b.dataset.k; const inp = this.shadowRoot.querySelector("[data-f=hfile]"); if (inp) inp.click(); }
     else if (a === "rcol") { const c = { ...(this._cfg.layout.colors || {}) }; if (b.dataset.k) c[m.id] = b.dataset.k; else delete c[m.id]; this._cfg.layout.colors = c; this._saveLayout(); this._render(); this._renderModal(); }

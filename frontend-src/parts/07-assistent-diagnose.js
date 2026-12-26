@@ -405,7 +405,7 @@
   static ST_EMB = { fh: ["Fenster & Heizung", "flame", "#fb923c", "md"], wwset: ["Warmwasser & Zirkulation", "boiler", "#38bdf8", "md"], enset: ["Energie-Übersicht", "pvRoof", "#facc15", "md"],
     gsset: ["Gerätestrom", "plug", "#2dd4bf", "md"], muset: ["Müllabfuhr", "bin", "#84cc16", "md"], evset: ["Elektroauto & Wallbox", "car", "#22d3ee", "md"], wxset: ["Wetter & Warnungen", "weather", "#818cf8", "md"],
     tfset: ["Dynamischer Stromtarif", "price", "#fbbf24", "md"], sfset: ["Rauch- & Sicherheitsmelder", "shield", "#94a3b8", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
-    efxmgr: ["Hausfluss", "house", "#34d399", "md"], look: ["Darstellung", "palette", "#c084fc", "lk"], hzset: ["Startseite", "house", "#34d399", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"] };
+    efxmgr: ["Hausfluss", "house", "#34d399", "md"], look: ["Farben & Bewegung", "palette", "#c084fc", "lk"], sai: ["Weihnachten", "tanne", "#34d399", "lk"], hzset: ["Startseite „Heute“", "house", "#4da3ff", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"] };
   _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && this.constructor.ST_EMB[m.type]); }
   _renderModal() { if (this._weg) return; return this._mlMit(() => this._renderModalJetzt()); }
   _renderModalJetzt() {
@@ -446,7 +446,7 @@
     if (m.type === "tm2x") { box.innerHTML = m.k === "gs" ? this._tm2GsModal(m) : m.k === "ev" ? this._tm2EvModal() : m.k === "sp" ? this._tm2SpModal(m) : this._tm2EnModal(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (String(m.type).startsWith("tm2s6")) { box.innerHTML = this._tm2S6Modal(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "tm2ww" || m.type === "tm2prob") { box.innerHTML = this._tm2WwModal(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
-    if (m.type === "sai") { box.innerHTML = this._saiModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (m.type === "sai") { box.innerHTML = this._dsWeihnacht(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "lfset") { box.innerHTML = this._lfSetModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "lfloc") { box.innerHTML = this._lfLocModal(); return; }
     if (m.type === "lflist") { box.innerHTML = this._lfListModal(); return; }
@@ -476,7 +476,7 @@
     if (["lgbrief", "lgposter", "lgex", "lgerf", "lgerfintro", "lgrgjoin", "lgrgname", "lgrgdata", "lgrgleave", "lgkeys", "lgmond"].includes(m.type)) { box.innerHTML = this._lgModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["spndlg", "spnadm", "spngh"].includes(m.type)) { box.innerHTML = this._spnModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["tmpin", "tmset", "tmnorm", "tmmore"].includes(m.type)) { box.innerHTML = this._tmModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
-    if (["hzset", "hzbub", "hzpin", "hzlater", "hztiles", "hzqaok", "hzqm", "hzqaset"].includes(m.type)) { box.innerHTML = this._hzModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (["hzset", "hzlater", "hztiles", "hzqaok", "hzqaset"].includes(m.type)) { box.innerHTML = this._hzModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["efxmgr", "efxedit", "efxgrp", "efxha", "efxdet"].includes(m.type)) { box.innerHTML = this._efxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["tgxmgr", "tgxedit", "tgxfb"].includes(m.type)) { box.innerHTML = this._tgxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (String(m.type).startsWith("lix") && this._lixModal) { box.innerHTML = this._lixModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -561,16 +561,7 @@
         <div class="sh"><div><b>Heizer-Bericht</b><span>alle Räume · letzte 7 Tage</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
         ${this._hrAllBody()}</div>`;
     } else if (m.type === "look") {
-      const S = this._hass.states, a = this._acc(), w = this._wxCfg(), nm = (k) => S[k].attributes.friendly_name || k;
-      const wl = Object.keys(S).filter((k) => k.startsWith("weather.")), sl = Object.keys(S).filter((k) => k.startsWith("sensor.") && (S[k].attributes.device_class === "temperature" || /°[CF]/.test(S[k].attributes.unit_of_measurement || "")));
-      box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
-        <div class="sh"><div><b>Darstellung</b><span>gilt für alle Nutzer</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-        <div class="lsec">${ic("palette", 15)}Akzentfarbe</div>
-        <div class="swatches">${ACCENTS.map((c) => `<button class="sw2 ${a === c ? "sel" : ""}" style="background:${c}" data-act="lacc" data-k="${c}" aria-label="${c}"></button>`).join("")}<label class="cpick"><input type="color" data-f="lacc" value="${a}">Eigene</label></div>
-        ${this._rkLook()}${this._sbLook ? this._sbLook() : ""}${this._saiLink ? this._saiLink() : ""}
-        <div class="lsec">${ic("sun", 15)}Wetter</div>
-        <div class="hslk">${this._hsLink("wx", `Wetter ${w.entity ? esc(this._wzName(w.entity)) : "automatisch"}${w.outdoor ? " · Außentemperatur " + esc(this._wzName(w.outdoor)) : ""}`)}</div>
-        <div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
+      box.innerHTML = this._dsFarben();
     } else if (m.type === "rep") {
       box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
         <div class="sh"><div><b>Bericht</b><span>${esc(r.name)} · ${m.day.split("-").reverse().join(".")}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
@@ -678,7 +669,7 @@
     d.t = best; if (!best) return;
     const r = best.getBoundingClientRect(), cols = getComputedStyle(d.container).gridTemplateColumns.split(" ").length;
     const sameRow = Math.abs(r.top + r.height / 2 - d.y) < r.height / 2;
-    d.after = (d.group === "room" || d.group === "mublk" || d.group === "hzblk" || d.group === "mpblk" || d.group === "gsdv") && cols > 1 && sameRow ? d.x > r.left + r.width / 2 : d.y > r.top + r.height / 2;
+    d.after = (d.group === "room" || d.group === "mublk" || d.group === "mpblk" || d.group === "gsdv") && cols > 1 && sameRow ? d.x > r.left + r.width / 2 : d.y > r.top + r.height / 2;
     best.classList.add(d.after ? "drop-after" : "drop-before");
   }
   _dragEnd(commit) {
@@ -693,7 +684,6 @@
         const all = this._collect().map((r) => r.id), slots = all.map((id, i) => (ids.includes(id) ? i : -1)).filter((i) => i >= 0);
         slots.forEach((pos, k) => (all[pos] = ids[k])); this._cfg.layout.rooms = all;
       } else if (d.group === "mublk") this._cfg.layout.mu = { ...(this._cfg.layout.mu || {}), order: ids };
-      else if (d.group === "hzblk") { const h = this._hzCfg(); this._cfg.layout.start = { ...(this._cfg.layout.start || {}), order: [...ids, ...h.order.filter((x) => !ids.includes(x))] }; }
       else if (d.group === "mpblk") { const m = d.container.dataset.m, c = this._mpCfg(m); this._cfg.layout.mp = { ...(this._cfg.layout.mp || {}), [m]: { ...((this._cfg.layout.mp || {})[m] || {}), order: [...ids, ...c.order.filter((x) => !ids.includes(x))] } }; }
       else if (d.group === "gsdv") { const c = this._mpCfg("gs"); this._cfg.layout.mp = { ...(this._cfg.layout.mp || {}), gs: { ...((this._cfg.layout.mp || {}).gs || {}), dev: [...ids, ...c.dev.filter((x) => !ids.includes(x))] } }; }
       this._saveLayout();

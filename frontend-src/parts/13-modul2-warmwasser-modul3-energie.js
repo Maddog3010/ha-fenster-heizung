@@ -285,7 +285,7 @@
     const pumpOn = this._wwIsOn(E.pump), rv = this._wwV(E.ret), legD = this._wwLegDays(), pvNow = this._pvNow(), srcMin = this._wwMinutesOn(E.src || E.rod), pumpMin = this._wwMinutesOn(E.pump);
     const circH = (W.circ[today] || []).reduce((a, x) => a + Math.max(0, wwTm(x.to) - wwTm(x.from)), 0) / 60;
     const probs = this._wwProblems(), hasGen = !!(E.src || E.rod), hasPump = !!E.pump;
-    let sbo = this._sbOn && this._sbOn(), hero = `<div class="card hero mh a-ww wwh${sbo ? " sbx" : ""}">
+    let sbo = true, hero = `<div class="card hero mh a-ww wwh${sbo ? " sbx" : ""}">
       <div class="wwl1"><div class="lbl">${ic("drop", 16)}Warmwasser oben im Speicher</div>
       <div class="big">${t.top != null ? num(t.top, 1) : "–"}<small>°C</small></div><div class="sub">Soll ${num(want, 0)} °C · ${W.size} Liter</div></div>
       ${sbo ? this._sbArt("ww", this._sbWw(t, { want, pump: pumpOn, heat: !!W.boost || (hasGen && this._wwIsOn(E.src || E.rod)), pv: !!(W.pv.on && pvNow != null && pvNow > 50) })) : this._modLogo("ww")}

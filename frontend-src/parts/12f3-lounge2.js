@@ -93,14 +93,6 @@
     const n = this._mxA && this._mxA.heat ? this._lgMxOpenN() : null, W = this._mxW && this._mxW.cfg;
     return mxSummary(n, W ? W.on !== false : null, this._ver || "");
   }
-  _mxTileHtml() {
-    if (this._mxLoad) this._mxLoad();
-    const n = this._lgMxOpenN(), sz = this._hzKs ? this._hzKs() : "m", sum = this._mxSum();
-    
-    return `<button class="hzk z-${n ? "hint" : "ok"} sz-${sz}" lang="de" data-act="lgxmxopen" aria-label="Max-Cockpit: ${esc(sum)}"><i class="hzdot" aria-hidden="true"></i>
-      <div class="hzkh"><span class="hzki">${this._gx("crown", sz === "s" ? 26 : 32, { on: true })}</span><span class="hzkn"><b>Max-Cockpit</b><small>Sponsor Max${n ? ` · ${n} neu` : ""}</small></span></div>
-      <div class="hzks">${esc(sum)}</div></button>`;
-  }
   _mxTabSet(o) { try { swLS.setItem("fh_mxtab", JSON.stringify({ ...this._mxTab(), ...o })); } catch (_) { /* egal */ } }
   _mxTabOn() { return this._mxTab().on && (this._lgMax() || this._spnS().state === "dev"); }
   _mxTabHtml() {

@@ -104,15 +104,9 @@
     if (!x) return "";
     return `<div class="m3ss" data-kk="${esc("m3s|" + x.key)}" data-ks="1" data-an="${this._rkCfg().anim}">${x.svg}</div>`;
   }
-  /* Startseite: Mini-Szene ohne Werte in „Energie jetzt“ */
-  _m3ScMini(n) {
-    if (!this._m3Sc().on) return "";
-    const x = this._m3ScSvg(n, { tags: false, tap: false, vb: "0 40 360 130" }); if (!x || !x.V.live) return "";
-    return `<div class="m3ss m3mini" data-kk="${esc("m3m|" + x.key)}" data-ks="1" data-an="${this._rkCfg().anim}">${x.svg}</div>`;
-  }
   _m3ScLook() {
     
     const c = this._m3Sc(), sw = (on, act, t, s) => `<div class="vrow"><span>${t}<small class="mut" style="display:block">${s}</small></span><button class="sw ${on ? "on" : ""}" data-act="${act}" aria-pressed="${on}" aria-label="${t}"></button></div>`;
-    return sw(c.on, "m3scene", "Energie-Szene im Banner", "Dein Haus mit Solar, Batterie, Netz und Auto statt Modul-Logo. Aus: Banner wie bisher.") +
+    return sw(c.on, "m3scene", "Energie-Szene im Banner", "Dein Haus mit Solar, Batterie, Netz und Auto statt Modul-Logo.") +
       (c.on ? this._hsxLook() + sw(c.tags, "m3tags", "Werte an den Geräten", "Leistung direkt an Solar, Netz, Balkon, Batterie und Auto (am Handy immer ohne).") + (this._m3Has("ev") ? sw(c.car, "m3car", "Auto zeigen", "Auto und Wallbox aus Modul 8 in Szene und Energiefluss.") : "") : "");
   }

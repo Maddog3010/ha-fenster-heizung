@@ -21,7 +21,7 @@ MOCK = """(remote) => {
     if (m.type === 'fenster_heizung/n2_user_set') { window.__calls.push(m); const v = Object.assign({}, window.__remote || {}, m.set || {}); (m.remove || []).forEach((k) => delete v[k]); window.__remote = v; return Promise.resolve({ v, t: 1766200100, neu: false }); }
     return alt(m);
   };
-  el._usB = false; el._usInfo = null; el._usBusy = false;
+  clearTimeout(el._usW); el._usN = 0; el._usB = false; el._usInfo = null; el._usBusy = false;
 }"""
 
 
@@ -82,6 +82,34 @@ def test_karte_in_den_einstellungen(browser):
     ctx, pg, _ = _seite(browser, {"fh_view": "detail"})
     pg.evaluate("() => { el._stOpen = true; el._stA = 'lk'; el._render(); }")
     pg.wait_for_timeout(700)
-    assert "Deine Einstellungen" in pg.evaluate("() => el.shadowRoot.getElementById('main').innerText")
+    assert "Abgeglichen" in pg.evaluate("() => el.shadowRoot.getElementById('main').innerText")
+    assert not pg.evaluate("() => !!el.shadowRoot.querySelector('[data-act=usnow]')"), "die Taste gibt es nur bei einem Fehler"
+    ctx.close()
+
+
+def test_abgleich_versucht_es_nach_einem_fehler_von_selbst(browser):
+    """Bis n28 blieb „nicht erreichbar“ stehen, bis jemand auf „Jetzt abgleichen“ tippte."""
+    ctx, pg, _ = U.neue_seite(browser, "imac")
+    pg.evaluate(MOCK, {"fh_view": "compact"})
+    pg.evaluate("""() => { const o = el._hass.callWS; let n = 0; window.__n = () => n;
+      el._hass.callWS = (m) => { if (m.type.endsWith('n2_user_get') && ++n === 1) return Promise.reject(new Error('weg')); return o(m); };
+      el._stOpen = true; el._stA = 'lk'; el._usStart(); }""")
+    pg.wait_for_timeout(700)
+    assert pg.evaluate("() => el._usInfo.st") == "offline"
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('[data-act=usnow]')")
+    pg.wait_for_timeout(5500)
+    assert pg.evaluate("() => [el._usInfo.st, window.__n(), localStorage.getItem('fh_view')]") == ["abgeglichen", 2, "compact"]
+    assert not pg.evaluate("() => !!el.shadowRoot.querySelector('[data-act=usnow]')")
+    ctx.close()
+
+
+def test_zeitraum_von_modul_3_und_4_kommt_mit(browser):
+    ctx, pg, _ = U.neue_seite(browser, "imac")
+    pg.evaluate(MOCK, {"fh_energy": '{"range":"month","ring":"now","cmp":"off"}', "fh_gs_range": "week"})
+    pg.evaluate("() => { el._enState(); el._gsRg = 'day'; el._usStart(); }")
+    pg.wait_for_timeout(700)
+    assert pg.evaluate("() => { const E = el._enState(); return [E.range, E.ring, E.cmp, el._gsRg || localStorage.getItem('fh_gs_range')]; }") == ["month", "now", "off", "week"]
+    pg.evaluate("() => { window.__calls = []; el._act('enrange', { dataset: { k: 'year' } }); }")
+    pg.wait_for_timeout(1800)
+    assert any("year" in (c.get("set") or {}).get("fh_energy", "") for c in pg.evaluate("() => window.__calls"))
     ctx.close()

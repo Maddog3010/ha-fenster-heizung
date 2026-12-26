@@ -130,7 +130,7 @@
     const tiles = mods.length ? `<div class="tm2grid" style="--c:${cols};--r:${rows}">${mods.slice(pt.from, pt.to).map((x) => this._tm2Tile(x)).join("")}</div>` : `<div class="card empty">Keine Kacheln ausgewählt.</div>`;
     const hints = vis.length ? vis.slice(ph.from, ph.to).map((h) => this._tm2Hint(h)).join("") + ((ph.pages < 2) && vis.length < cap.h ? this._tm2SunCard(vis) : "") : `<div class="tm2ok">${this._gx("shield", 56, { k: "ok" })}<b>Keine offenen Hinweise</b></div>`;
     const later = hid ? `<button class="tm2later" data-act="hzlaterclr">${ic("clock", 16)}${hid} auf später · wieder zeigen</button>` : "";
-    return this._hzWrap(`${strip || ((this._s2Kopf(vis, true)))}${qa}<div class="tm2low${vis.length ? "" : " nohint"}">
+    return this._hzWrap(`${strip || ((this._s2Kopf(vis)))}${qa}<div class="tm2low${vis.length ? "" : " nohint"}">
       <section class="tm2col" data-sw="tiles">${tiles}${this._tm2Pager("tiles", pt, "Module")}</section>
       <section class="tm2side" data-sw="hints" style="--h:${cap.h}"><div class="tm2hl">${hints}</div>${later}${this._tm2Pager("hints", ph, "")}</section></div>`);
   }
@@ -195,11 +195,5 @@
     if (a === "tm2ww") { this._modal = { type: "tm2ww", kind: k }; this._renderModal(); return true; }
     /* Ändern erst nach der PIN: data-g ist die eigentliche Aktion */
     if (a === "tm2g") { const d = { ...b.dataset }, g = d.g; this._tm2Guard(() => (g === "tm2ww" ? this._tm2Act(g, { dataset: d }) : this._act(g, { dataset: d }))); return true; }
-    if (a === "tm2rail") {
-      const cur = this._tm2Rail(this._tmItems()).map((x) => x.id), next = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
-      if (next.length > 4) { this._toast("In die Leiste passen vier Module. Erst eines abwählen."); return true; }
-      if (!next.length) { this._toast("Mindestens ein Modul bleibt in der Leiste."); return true; }
-      this._tmSave({ rail: next }); return true;
-    }
     return false;
   }

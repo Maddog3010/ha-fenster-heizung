@@ -72,8 +72,8 @@
     const o = this._out(); if (!o.w) return ""; const a = this._glasWetter();
     return `<sw-karte slot="seite" titel="Vor der Tür"><div class="gwbild" aria-hidden="true" style="background-image:url(${this._glasHaus(a)})">${this._glasFall(a)}</div><div class="gwtx"><span>${a === "liegt" ? "Es liegt Schnee" : esc((WX[o.w] || ["", this.constructor.GLAS_WXN[a]])[1])}</span>${o.t != null ? `<b>${num(o.t, 1)} °C</b>` : ""}</div></sw-karte>`;
   }
-  _glasKarte(card, lv) {
-    const w = this._glasWahl(), O = [["auto", "Automatisch"], ["klar", "Klar"], ["dicht", "Dicht"]];
-    return card(`<div class="sxrow stinfo st3r">${this._stIco("palette")}<span class="sxt"><b>Durchsicht der Karten ${lv("dev")}</b><small>${w === "auto" ? (this._glasDicht() ? "Dieses Gerät zeigt dichte Karten, damit es flüssig bleibt." : "Dieses Gerät zeigt klares Glas.") : w === "klar" ? "Immer klares Glas. Auf schwachen Tablets kann es ruckeln." : "Karten ohne Durchsicht, am schnellsten und am besten lesbar."}</small></span></div>
-      <div class="seg" role="group" aria-label="Durchsicht der Karten" style="margin:0 14px 14px">${O.map(([k, t]) => `<button class="${w === k ? "sel" : ""}" aria-pressed="${w === k}" data-act="n2glas" data-k="${k}">${t}</button>`).join("")}</div>`);
+  _glasZeile() {
+    const w = this._glasWahl();
+    return this._dsKopf("window", "#38bdf8", "Durchsicht der Karten", "", w === "auto" ? (this._glasDicht() ? "Automatisch: gerade dicht, damit es flüssig bleibt" : "Automatisch: gerade klares Glas") : w === "klar" ? "Immer klares Glas. Auf schwachen Tablets kann es ruckeln" : "Ohne Durchsicht, am schnellsten und am besten lesbar",
+      this._dsSeg("Durchsicht der Karten", "n2glas", w, [["auto", "Automatisch"], ["klar", "Klar"], ["dicht", "Dicht"]]));
   }

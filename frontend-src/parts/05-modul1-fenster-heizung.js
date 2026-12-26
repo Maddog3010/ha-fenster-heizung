@@ -490,7 +490,21 @@
       ${adm ? `<button class="lnk" data-act="airsetup" data-id="${esc(r.id)}">${ic("drop", 15)}Luftfeuchte-Sensor wählen für genaue Warnung</button>` : ""}`;
   }
   _acc() { const a = this._cfg.layout.accent; return HEX.test(a || "") ? a : DEF_ACC; }
-  _applyLook() { let a = this._acc(); if (this.hasAttribute("hell") && /^#[0-9a-f]{6}$/i.test(a)) { const n = parseInt(a.slice(1), 16), f = Math.min(1, 72 / Math.max(1, 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255))); a = "#" + [n >> 16, (n >> 8) & 255, n & 255].map((x) => Math.round(x * f).toString(16).padStart(2, "0")).join(""); }   /* helles Glas: Akzent dunkler, damit Schrift lesbar bleibt */ this.style.setProperty("--teal", a); this.style.setProperty("--on-acc", onColor(a)); }
+  _applyLook() {
+    const roh = this._acc(), hell = this.hasAttribute("hell"), F = this._akzentFarben(roh, hell), st = this.style;
+    st.setProperty("--teal", F.akzent); st.setProperty("--on-acc", onColor(F.akzent));
+    /* Eigene Akzentfarbe gilt auch für die Bausteine der neuen Oberfläche; bei Türkis bleiben die Standardwerte (und ein Home-Assistant-Thema) */
+    const T = { akzent: F.akzent, "auf-akzent": onColor(F.akzent), "glas-haupt": `linear-gradient(${F.h1},${F.h2})`, "glas-haupt-rand": F.h2, "glas-haupt-schatten": "0 5px 12px rgba(0,0,0,.28), inset 0 1.5px 0 rgba(255,255,255,.4)" };
+    for (const [k, v] of Object.entries(T)) { if (roh === DEF_ACC) st.removeProperty(`--sw-thema-${k}`); else st.setProperty(`--sw-thema-${k}`, v); }
+  }
+  /* Akzent für Schrift und Linien (im Hellen abgedunkelt) und Verlauf für Haupttasten, dunkel genug für weiße Schrift (Kontrast ab 4,5) */
+  _akzentFarben(hex, hell) {
+    const n = parseInt(hex.slice(1), 16), C = [n >> 16, (n >> 8) & 255, n & 255], lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]), mal = (f) => C.map((x) => Math.round(x * f)), h = (c) => "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("");
+    const bis = (k) => { let f = 1; while (f > 0.05 && 1.05 / (lum(mal(f)) + 0.05) < k) f -= 0.02; return f; };
+    const a = bis(4.6);
+    return { akzent: hell ? h(mal(bis(6.6))) : hex, h1: h(mal(a)), h2: h(mal(a * 0.78)) };
+  }
   _wxCfg() { const w = this._cfg.layout.wx || {}; return { on: w.on !== false, entity: w.entity || "", outdoor: w.outdoor || "" }; }
   _saveGen() {
     this._hass.callWS({ type: "fenster_heizung/set_general", general: this._gen }).then((r) => {
@@ -550,8 +564,6 @@
     if (f === "rfile") { this._photoPick(t); return true; }
     if (f === "lacc" && HEX.test(t.value)) L.accent = t.value;
     else if (f === "rcolc" && m && HEX.test(t.value)) L.colors = { ...(L.colors || {}), [m.id]: t.value };
-    else if (f === "lwxe") L.wx = { ...(L.wx || {}), entity: t.value };
-    else if (f === "lwxo") L.wx = { ...(L.wx || {}), outdoor: t.value };
     else return false;
     this._saveLayout(); this._render(); this._renderModal(); return true;
   }
@@ -637,7 +649,7 @@
     const mainEl = sr0 && sr0.getElementById("main"), halt = sy > 0 && mainEl ? mainEl.offsetHeight : 0;   /* N6.7: Höhe halten, bis die Lit-Bausteine gezeichnet sind */
     if (halt) { mainEl.style.minHeight = halt + "px"; mainEl.style.overflowAnchor = "none"; }   /* solange nicht vom Browser verschieben lassen: Dann war jede Bewegung der Nutzer */
     const at = this._animSave(kk);  /* Stand der laufenden Bewegung (Flüsse, Wolken …), sonst beginnt sie bei jedem neuen Wert von vorn */
-    try { this._render0(); this._fundApply(sr0); try { this._kdApply(sr0); } catch (_) { /* Kopf-Szene vor dem Zurückscrollen, sonst ändert sie danach die Höhe und die Seite wandert (2026.12.2n54) */ } this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._nxKopfKurz) this._nxKopfKurz(sr0); if (this._saiDeco) this._saiDeco(sr0); this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
+    try { this._render0(); this._fundApply(sr0); try { this._kdApply(sr0); } catch (_) { /* Kopf-Szene vor dem Zurückscrollen, sonst ändert sie danach die Höhe und die Seite wandert (2026.12.2n54) */ } this._kontaktLeiste(); if (sr0) { sr0.querySelectorAll("img[data-keep]").forEach((i) => { const o = keep[i.getAttribute("src")]; if (o && o !== i) i.replaceWith(o); }); sr0.querySelectorAll("#main [data-kk]").forEach((n) => { const o = kk[n.dataset.kk]; if (o && o !== n && !n.contains(o) && (!n.hasAttribute("data-ks") || this._kkSync(o, n))) n.replaceWith(o); }); this._animLoad(at); this._visObs(); if (this._nxKopfKurz) this._nxKopfKurz(sr0); if (this._saiDeco) this._saiDeco(sr0); { const bw = this._rkCfg().anim; if (this.getAttribute("bewegung") !== bw) this.setAttribute("bewegung", bw); } this._msn(); if (this._hzAnimRun) this._hzAnimRun(); } } catch (err) { console.error("fenster_heizung render", err); try { this._errJs(err, "Neuaufbau"); } catch (_) { /* nie stören */ } if (this._toast && Date.now() - (this._errT || 0) > 4000) { this._errT = Date.now(); this._toast("Anzeigefehler: " + (err && err.message || err)); } return; }
     this._dkApply(sr0 && sr0.getElementById("main"));  /* aufgeklappte Bereiche vor dem Zurückscrollen öffnen, sonst ist die Seite dafür noch zu kurz */
     if (scL.length && sr0) { const mn = sr0.getElementById("main"); if (this._scKey && this._scKey.split("|")[0] === id) this._scZurueck(mn, scL); }
     { const k = id + "|" + (this._efT || "") + "|" + (this._efPr ? this._efPr.range : ""); this._scGleich = k === this._scKey; if (sc && sy > 0 && k === this._scKey) { try { if (Math.abs(sc.scrollTop - sy) > 2) { sc.scrollTop = Math.min(sy, Math.max(0, sc.scrollHeight - sc.clientHeight)); this._scEigen = sc.scrollTop; } this._scMerk(sc, id, sy); } catch (_) { /* egal */ } } this._scKey = k; }  /* gleiche Seite: alte Position zurück */

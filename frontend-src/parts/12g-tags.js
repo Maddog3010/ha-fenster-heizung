@@ -2,13 +2,16 @@
      hier stehen nur Anzeige und Bedienung. Es gibt keine freien Dienstaufrufe, nur die feste Liste des Backends. */
   _tgxLoad(force) {
     if (!this._hass || this._tgxBusy) return;
-    if (!force && this._tgxD && Date.now() - this._tgxTs < 20000) return;
-    this._tgxBusy = true;
+    if (!force && Date.now() - Math.max((this._tgxD && this._tgxTs) || 0, this._tgxF || 0) < 20000) return;   /* auch nach einem Fehler erst später wieder */
+    this._tgxBusy = true; this._tgxF = Date.now();
     this._hass.callWS({ type: "fenster_heizung/tg_get" }).then((r) => { this._tgxD = r; this._tgxTs = Date.now(); }).catch(() => {})
       .finally(() => { this._tgxBusy = false; this._tgxRefresh(); });
   }
   _tgxIs() { const m = this._modal; return !!(m && ["tgxmgr", "tgxedit", "tgxfb"].includes(m.type)); }
-  _tgxRefresh() { if (this._tgxIs() && this._modal.type === "tgxmgr") { this._renderModal(); this._tgxPoll(); } else if (this._modal && this._modal.type === "lfset" && this._modal.tab === "ort") this._renderModal(); }
+  _tgxRefresh() { if (this._tgxIs() && this._modal.type === "tgxmgr") { this._renderModal(); this._tgxPoll(); } else if (this._modal && this._modal.type === "lfset" && this._modal.tab === "ort") this._renderModal();
+    else if (this._modal && ["hzset", "hzqaset"].includes(this._modal.type)) this._renderModal();
+    else if (!this._modal && !this._stOpen && this._mdActive() === "st" && this._hzQa0 !== this._hzQa().length) { this._hzQa0 = this._hzQa().length; this._render(); }   /* „Heute“: eigene Schnellaktionen sind da */
+  }
   _tgxPoll() {
     clearTimeout(this._tgxT);
     const D = this._tgxD;

@@ -291,16 +291,6 @@
     if (m.view === "new") r.querySelectorAll(".supf").forEach((el) => { (m.f = m.f || {})[el.dataset.k] = el.value; });
     else { const ta = r.querySelector(".supta"); if (ta) this._supDraft = ta.value; }
   }
-  /* Einmaliger Hinweis auf der Startseite: Der Support ist jetzt ein Ticket-System. Weg, sobald er ausgeblendet oder der Support geöffnet wurde. */
-  _tkInfoCard() {
-    if (!this._admin() || this._edit) return "";
-    const S = this._supS();
-    if (!S.ready || (S.tickets || []).length) return "";
-    try { if (swLS.getItem("fh_tk_info")) return ""; } catch (_) { /* egal */ }
-    return `<div class="tkc"><div class="tkch"><span class="tkci">${ic("chat", 22)}</span><b>Neu: Support per Ticket</b><button class="ibtn" data-act="suptkhide" aria-label="Ausblenden">${ic("close", 18)}</button></div>
-      <p>Du musst nicht mehr lange tippen: Tippe an, worum es geht, und schreib nur noch ein paar Worte dazu. Die Antwort kommt in dein Ticket, den Verlauf siehst du jederzeit.</p>
-      <div class="tkcs">${[["frage", "Frage stellen"], ["fehler", "Fehler melden"], ["wunsch", "Wunsch senden"]].map(([k, t]) => `<button class="tkcb" data-act="supnewx" data-k="${k}"><span>${ic(this._supCat(k)[1], 18)}</span>${t}</button>`).join("")}</div></div>`;
-  }
   /* Karte in der Sponsor-Lounge bzw. im Sponsor-Bereich (für alle) */
   _supCard(mx) {
     const S = this._supS(), n = (S.tickets || []).filter((t) => t.status !== "geloest").length;

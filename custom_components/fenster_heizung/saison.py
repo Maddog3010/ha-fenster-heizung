@@ -4,7 +4,7 @@ Die Weihnachtszeit läuft jedes Jahr vom 01.12. 00:00 bis 27.12. 23:59 (Zeitzone
   advent (1.–23.12.), heiligabend (24.12.), feiertage (25.–26.12.), ausklang (27.12.), sonst aus.
 Die Adventssonntage werden jedes Jahr neu berechnet (4. Advent = letzter Sonntag vor dem 25.12., 2028 also der 24.12.).
 
-Einstellung „Saison-Theme“ (für alle Nutzer): auto (nach Datum), an (immer), aus (nie), akzente (nach Datum, ohne Bewegung).
+Einstellung „Saison-Theme“ (für alle Nutzer): auto (nach Datum), an (immer), aus (nie). Ohne Blinken: Darstellung › Farben & Bewegung.
 Die Entitäten folgen immer dem echten Datum. „Datum simulieren“ (nur mit Entwickler-Zugang) verschiebt nur das Theme im
 Dashboard – Heizpläne, Statistiken, Automationen und die Entitäten bleiben bei der echten Zeit. Die Simulation liegt nur im
 Speicher: Sie endet nach der eingestellten Dauer (höchstens 8 Stunden) oder mit dem nächsten Neustart.
@@ -32,7 +32,7 @@ _LOGGER = logging.getLogger(__name__)
 SCHEMA = 1
 START_TAG, ENDE_TAG = 1, 27  # Dezember
 PHASEN = ("aus", "advent", "heiligabend", "feiertage", "ausklang")
-MODI = ("auto", "an", "aus", "akzente")
+MODI = ("auto", "an", "aus")
 SIM_MIN, SIM_MAX = 5, 480  # Minuten
 SIGNAL = "fenster_heizung_saison"
 
@@ -81,23 +81,25 @@ def zustand(d: date, modus: str = "auto") -> dict[str, Any]:
     ph = phase(d)
     if modus == "an" and ph == "aus":
         ph = "advent"  # „Immer an“ außerhalb der Weihnachtszeit: Advents-Optik
-    sichtbar = modus == "an" or (modus in ("auto", "akzente") and in_saison(d))
+    sichtbar = modus == "an" or (modus == "auto" and in_saison(d))
     return {
-        "datum": d.isoformat(), "phase": ph, "sichtbar": sichtbar, "bewegt": sichtbar and modus != "akzente",
+        "datum": d.isoformat(), "phase": ph, "sichtbar": sichtbar, "bewegt": sichtbar,
         "kerzen": kerzen(d), "tage": tage_bis_heiligabend(d), "advent_sonntage": [s.isoformat() for s in advent_sonntage(d.year)],
     }
 
 
 def default_cfg() -> dict[str, Any]:
-    return {"modus": "auto", "lichter": True, "countdown": True, "icons": True}
+    return {"modus": "auto", "lichter": True, "countdown": True}
 
 
 def clean_cfg(raw: Any, old: dict[str, Any] | None = None) -> dict[str, Any]:
-    c = dict(old or default_cfg())
+    c = {k: v for k, v in (old or default_cfg()).items() if k in default_cfg()}
     r = raw if isinstance(raw, dict) else {}
+    if r.get("modus") == "akzente":  # „Nur Akzente“ gibt es seit 2027.1.1n29 nicht mehr (jetzt: Bewegung Aus)
+        c["modus"] = "auto"
     if r.get("modus") in MODI:
         c["modus"] = r["modus"]
-    for k in ("lichter", "countdown", "icons"):
+    for k in ("lichter", "countdown"):
         if isinstance(r.get(k), bool):
             c[k] = r[k]
     return c

@@ -21,7 +21,6 @@ const CSS_RK = `
 .rk2st{display:inline-flex;align-items:center;gap:7px;font-size:.78rem;font-weight:700;color:#fff;background:rgba(10,14,18,.58);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:99px;padding:5px 11px 5px 9px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .rk2st i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
 .rk2st i.ps{width:auto;height:auto;background:none;box-shadow:none;color:var(--c);font-style:normal;font-size:.7rem;letter-spacing:-1px}
-
 .rk2nm{position:absolute;left:14px;bottom:10px;right:110px;z-index:2;pointer-events:none}
 .rk2nm b{display:block;color:#fff;font-size:1.15rem;font-weight:700;letter-spacing:-.2px;text-shadow:0 1px 8px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk2bg{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;z-index:2}
@@ -40,19 +39,6 @@ const CSS_RK = `
 .rk2t b{font-size:.92rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk2t em{display:block;font-style:normal;font-size:.74rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk2l.t-pr b{color:var(--teal)}.rk2l.t-bl b{color:var(--t-blau,#60a5fa)}.rk2l.t-or b{color:var(--t-orange,#fb923c)}.rk2l.t-am b{color:var(--amber)}.rk2l.t-rd b{color:var(--t-rot,#f87171)}
-
-
-
-
-
-
-
-
-
-
-
-
-
 .rk2ft{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0 12px;margin-top:auto}
 .rk2fl{flex:1;display:flex;align-items:center;gap:7px;font-size:.82rem;color:var(--mut);min-width:0}
 .rk2fl b{color:var(--primary-text-color)}
@@ -61,12 +47,6 @@ const CSS_RK = `
 .rk2more:hover{background:color-mix(in srgb,var(--primary-text-color) 6%,transparent)}
 .room.rk2 .airmsg,.room.rk2 .pnote,.room.rk2 .htr{margin-top:0}
 .rk2mini{width:64px;height:44px;border-radius:12px;overflow:hidden;flex:none;box-shadow:inset 0 0 0 1px var(--line)}
-
-
-
-
-
-@media(min-width:720px){}
 .rk2menu{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
 .rk2mi{display:flex;align-items:center;gap:12px;text-align:left;background:var(--primary-background-color);color:var(--primary-text-color);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer;min-height:56px}
 .rk2mi span{flex:1;display:flex;flex-direction:column}.rk2mi small{color:var(--mut);font-size:.76rem}
@@ -102,20 +82,8 @@ const CSS_RK = `
 .rk2fl.warn{color:var(--amber)}
 .lftile .rk2mini.lft{display:block;width:100%;height:54px;border-radius:10px;margin:-2px 0 8px}
 .lftile.sel .rk2mini.lft{box-shadow:0 0 0 2px var(--teal)}
-
 .rk2stp.pv{margin-top:0;width:60px;--c:#fb923c}
-
 .cell.win b .gx,.cell.win b svg{display:inline-block;vertical-align:-4px;flex:none}
-
-
-
-
-
-
-
-@media(max-width:600px){}
-
-
 .rk2art .rkgl{mix-blend-mode:screen}
 :host([style*="color-scheme: light"]) .rk2art .rkgl{mix-blend-mode:multiply;opacity:.55}
 .hero.hsx{min-height:210px}
@@ -124,7 +92,6 @@ const CSS_RK = `
 .hero.hsx .chips,.hero.hsx .wx{max-width:calc(100% - min(46%,420px) - 24px)}
 .hero.hsx .chips{padding-right:0}
 .hsr:hover rect:first-of-type{opacity:.6}
-
 @keyframes hsFlash{0%{box-shadow:0 0 0 0 var(--teal)}25%{box-shadow:0 0 0 4px var(--teal)}100%{box-shadow:0 0 0 0 transparent}}
 @keyframes hsSm{0%{transform:translateY(4px);opacity:0}40%{opacity:.7}100%{transform:translateY(-10px);opacity:0}}
 @keyframes hsDrift{0%{transform:translateX(-10px)}100%{transform:translateX(10px)}}
@@ -162,7 +129,6 @@ const CSS_RK = `
 .msloc button .gx{grid-row:1/3}.msloc button b{font-size:.95rem}.msloc button span{font-size:.76rem;color:var(--mut);line-height:1.3}.msloc button.sel{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent)}
 @media (max-width:520px){.msloc{grid-template-columns:1fr}}
 .gpmsb small{font-size:.72rem;color:var(--mut)}.gpmsi{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);margin:0 auto 4px}
-@media(max-width:600px){}
 .gpempty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:24px}.gpempty span{max-width:460px}.gpempty .btn2{flex:none;padding:10px 20px}
 .gpv .gphw path{transform-box:fill-box}
 .gpv[data-an=dezent] .gphw path,.gpv[data-an=voll] .gphw path{animation:rkRise 3.4s linear infinite}.gpv .gphw1{animation-delay:-1.1s!important}.gpv .gphw2{animation-delay:-2.2s!important}
@@ -246,8 +212,6 @@ const CSS_RK = `
 .m3ss[data-an=voll] .m3gls{animation:rkGlow 3s ease-in-out infinite alternate}
 .m3ss[data-an=voll] .hscl{animation:hsDrift 14s ease-in-out infinite alternate}.m3ss[data-an=voll] .hsrn,.m3ss[data-an=voll] .hssn{animation:hsFall 2.6s linear infinite}
 .m3ss.m3mini{position:relative;right:auto;top:auto;bottom:auto;width:auto;max-width:none;height:auto;aspect-ratio:360/130;margin:0;border-radius:14px;box-shadow:none}
-.m3mrow{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:12px;align-items:center}.m3mrow .lugrid{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:700px){.m3mrow{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.m3ss *{animation:none!important}}
 @media(max-width:900px) and (min-width:601px){.hero.m3x .mring{display:none}.hero.m3x .lbl,.hero.m3x .big,.hero.m3x .sub,.hero.m3x .enbil,.hero.m3x .chips{max-width:calc(100% - var(--m3w,46%) - 30px)}}
 @media(max-width:600px){.hero.m3x{min-height:0}.m3ss{position:relative;right:auto;top:auto;bottom:auto;width:auto;max-width:none;height:auto;aspect-ratio:360/128;margin:0 0 12px;border-radius:14px}.hero.m3x .mring{right:16px;top:auto;bottom:16px}.hero.m3x .lbl,.hero.m3x .big,.hero.m3x .sub{max-width:calc(100% - 96px)}.hero.m3x .enbil,.hero.m3x .chips{max-width:none}}

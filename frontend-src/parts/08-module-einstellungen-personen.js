@@ -119,7 +119,7 @@
   }
   _stRender() {
     const sr = this.shadowRoot, s = this._mdState(), adm = this._admin(), wide = (this.clientWidth || window.innerWidth) >= 760;
-    if (adm && this._hass && !this._tkS().cfg && !this._tkS().cfgBusy) this._tkLoadCfg().then(() => { if (this._stOpen) this._render(); });
+    if (adm && this._hass && !this._tkS().cfg && !this._tkS().cfgBusy && Date.now() - (this._tkS().cfgTs || 0) > 60000) this._tkLoadCfg().then(() => { if (this._stOpen) this._render(); });
     if (adm && !this._stEbk && this._hass) { this._stEbk = { cfg: null }; this._hass.callWS({ type: "fenster_heizung/ebk_get" }).then((r) => { this._stEbk = r || { cfg: null }; if (this._stOpen) this._render(); }).catch(() => {}); }
     const row = (icn, ttl, txt, act, k, extra) => `<button class="sxrow st3r" data-act="${act}"${k ? ` data-k="${k}"` : ""}>${this._stIco(icn)}<span class="sxt"><b>${ttl}</b><small>${txt}</small></span>${extra || ""}<span class="sxg">${ic("chev", 16)}</span></button>`;
     const lv = (k) => k === "all" ? `<em class="stlv l1" title="Gilt für alle Benutzer und Geräte">🏠 für alle</em>` : k === "usr" ? `<em class="stlv l2" title="Gilt für dich auf allen Geräten">👤 für dich, alle Geräte</em>` : `<em class="stlv l3" title="Nur in diesem Browser gespeichert">📱 nur dieses Gerät</em>`;
@@ -171,10 +171,7 @@
       pf: () => this._n2PfSeite(card), rg: () => this._n2RgSeite(card), me: () => this._n2MeSeite(card),
       mw: () => this._mwPage(card),
       md: () => this._mdsPage(card),
-      lk: () => `${this._usCard(card)}${card(`${row("palette", "Darstellung", "Akzentfarbe, Wetter, Raumsymbole", "look")}${this._saiRow ? this._saiRow(row) : ""}${row("home", "Startseite", this._hzOn() ? "Karten, Bubbles und Begrüßung" : "ausgeschaltet · hier wieder einschalten", "hzopen")}`)}${page.dv()}`,
-      dv: () => `${this._glasKarte(card, lv)}${card(`${row("tablet", `Tablet-Modus ${lv("dev")}`, `${this._tmOn() ? "An" : "Aus"} · PIN, Ruhemodus, Display`, "tmopen")}
-          <div class="sxrow stinfo st3r">${this._stIco("month")}<span class="sxt"><b>Zeitraum Modul 3 und 4 ${lv("usr")}</b><small>Wird für dich auf allen Geräten gemerkt, wenn du ihn im Modul wechselst</small></span></div>
-          <div class="sxrow stinfo st3r">${this._stIco("grid")}<span class="sxt"><b>Ansicht der Raumkarten ${lv("usr")}</b><small>${this._view() === "compact" ? "Kompakt" : "Detail"} · umschalten in Modul 1</small></span></div>`)}<div class="stleg">${lv("dev")} Diese Einstellungen gelten nur für diesen Browser und sind nicht in der Sicherung.</div>`,
+      lk: () => this._dsSeite(),
       ex: () => card(`${row("puzzle", "Store &amp; Integrationen", "Dienste und Geräte entdecken, verbinden und verwalten", "igopen")}
           ${row("flask", "Labs", "Experimentelle Funktionen ansehen und einschalten", "labopen", "", `<em class="sxc ${this._labCount() ? "ok" : "off"}">${this._labCount() ? this._labCount() + " an" : "Aus"}</em>`)}
 `),

@@ -105,7 +105,6 @@ def test_modes():
     assert z(date(2026, 11, 30), "auto")["sichtbar"] is False
     a = z(date(2026, 12, 6), "auto")
     assert a["sichtbar"] and a["bewegt"] and a["phase"] == "advent" and a["kerzen"] == 2 and a["tage"] == 18
-    assert z(date(2026, 12, 6), "akzente")["sichtbar"] and not z(date(2026, 12, 6), "akzente")["bewegt"]
     assert not z(date(2026, 12, 6), "aus")["sichtbar"]
     j = z(date(2026, 7, 1), "an")
     assert j["sichtbar"] and j["phase"] == "advent"  # „Immer an“ außerhalb: Advents-Optik
@@ -114,10 +113,12 @@ def test_modes():
 def test_cfg_clean_save_load():
     assert S.clean_cfg({"modus": "kaputt", "lichter": "ja"}) == S.default_cfg()
     m = _mgr()
-    assert m.set_cfg({"modus": "akzente", "lichter": False, "boese": 1}) == {"modus": "akzente", "lichter": False, "countdown": True, "icons": True}
+    assert m.set_cfg({"modus": "an", "lichter": False, "boese": 1}) == {"modus": "an", "lichter": False, "countdown": True}
     assert m._store.saved == {"v": S.SCHEMA, "cfg": m.cfg}
     m2 = _mgr(m._store.saved)  # Neustart
-    assert m2.cfg["modus"] == "akzente" and m2.cfg["lichter"] is False
+    assert m2.cfg["modus"] == "an" and m2.cfg["lichter"] is False
+    # bis 2027.1.1n25 gespeichert: „Nur Akzente“ und „Raum-Symbole“ gibt es nicht mehr
+    assert _mgr({"v": 1, "cfg": {"modus": "akzente", "lichter": True, "countdown": False, "icons": False}}).cfg == {"modus": "auto", "lichter": True, "countdown": False}
     assert _mgr({"v": 1, "cfg": "kaputt"}).cfg == S.default_cfg()
 
 

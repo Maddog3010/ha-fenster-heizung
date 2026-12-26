@@ -31,7 +31,7 @@ MOCK = """([plan, morgen, tage]) => {
   el._collect = () => [{ id: 'r1', name: 'Wohnzimmer' }, { id: 'r2', name: 'Bad' }];
   el._rkState = (r) => ({ cur: 21.4, ziel: 21, lab: 'Ziel erreicht', col: '#2dd4bf', anyOpen: false });
   const o = el._hass.callWS.bind(el._hass);
-  el._hass.callWS = async (m) => { window.__ws.push(m); return m.type === 'fenster_heizung/plan_heute' ? (m.tag ? morgen : plan) : m.type === 'fenster_heizung/eb_tage' ? tage : o(m); };
+  el._hass.callWS = async (m) => { window.__ws.push(m); return m.type === 'fenster_heizung/plan_heute' ? (m.tag ? morgen : plan) : m.type === 'fenster_heizung/eb_tage' ? tage : m.type === 'fenster_heizung/tg_get' ? { cfg: { quick: [] }, actions: [], confirm: [] } : o(m); };
   el._n2HD = {}; try { localStorage.removeItem('sw_n2_heute'); } catch (_) {}
 }"""
 
@@ -102,7 +102,7 @@ def test_morgen_umschalten(browser):
 
 def test_karten_verschieben_ausblenden_zuruecksetzen(browser):
     ctx, pg, fehler = _start(browser, extra="el._edit = true")
-    assert _q(pg, ".n2ed") == 9   # N7: dazu „Heute entschieden“, N10: „Wartet auf dein Ja“, N11: „Ziele“
+    assert _q(pg, ".n2ed") == 10   # N7: dazu „Heute entschieden“, N10: „Wartet auf dein Ja“, N11: „Ziele“, n28: „Adventskalender“
     pg.evaluate("() => el.shadowRoot.querySelector('[data-act=n2hk][data-k=\"plan:auf\"]').click()")
     pg.wait_for_timeout(200)
     assert pg.evaluate("() => JSON.parse(localStorage.getItem('sw_n2_heute')).l[0]") == "plan"

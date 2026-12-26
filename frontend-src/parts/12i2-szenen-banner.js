@@ -1,8 +1,7 @@
   /* ================= Szenen-Banner für die restlichen Module (Build 1: Baustein, Modul 2, Modul 15) =================
      Gleicher Aufbau wie das einheitliche Banner (Titel, große Zahl, Zusatzzeile, Chips), rechts statt des Logo-Felds ein
      Bild mit echten Werten, das zur Kartenfarbe ausläuft. Bewegung folgt Anpassen → Animationen und „Bewegung reduzieren“,
-     Bilder außerhalb des Bildschirms halten an (data-an). Schalter „Banner wie bisher“: layout.sb.old. */
-  _sbOn() { return !((this._cfg.layout.sb || {}).old); }
+     Bilder außerhalb des Bildschirms halten an (data-an). */
   _sbAnim() { return this._rkCfg ? this._rkCfg().anim : "dezent"; }
   /* Laufende Bewegung über den Neuaufbau retten: Phase aus der Uhrzeit statt Neustart bei jedem Zeichnen */
   _sbPh(sec) { return `animation-delay:-${((Date.now() / 1000) % sec).toFixed(2)}s`; }
@@ -16,16 +15,6 @@
     const mv = MV[id];
     return `<div class="sbart" data-an="${this._sbAnim()}" aria-hidden="true">${inner}</div>${mv ? `<span class="sbv">v${esc(mv.v)} · Build ${mv.b}</span>` : ""}`;
   }
-  /* Darstellung: gemeinsamer Schalter für alle Szenen-Banner dieses Bausteins */
-  _sbLook() {
-    const old = !this._sbOn();
-    return `<div class="lsec">${ic("image", 15)}Banner der Module</div>
-      <div class="ltog"><span>Banner wie bisher<small class="mut" style="display:block">An: Logo-Feld statt Bild bei Warmwasser, Wartung und den Modulen in Entwicklung</small></span><button class="sw ${old ? "on" : ""}" data-act="sbxold" aria-pressed="${old}" aria-label="Banner wie bisher"></button></div>`;
-  }
-  _sbAct(a) {
-    if (a === "sbxold") { this._cfg.layout.sb = { ...(this._cfg.layout.sb || {}), old: this._sbOn() }; this._saveLayout(); this._render(); this._renderModal(); }
-  }
-
   /* ---------- Modul 2: Speicher im Schnitt ---------- */
   _sbWw(t, o) {
     const top = t.top, mid = t.mid, bot = t.bot, want = o.want || 55;

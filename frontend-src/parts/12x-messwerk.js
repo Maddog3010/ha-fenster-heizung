@@ -85,7 +85,7 @@
     if (k === "mess") { this._msOpen(v); return; }
     if (k === "fm") { const t = String(go).split(":")[2] || ""; b.dataset.k = v; b.dataset.t = t; this._act("fmxset", b); return; }
     if (k === "mod") { const m = { mu: "muxopen", li: "lixopen" }[v] || (MOD_SET[v] || {}).act; if (m) this._act(m, b); return; }
-    const a = { ig: "igwbha", diag: "diag", lfx: "lfxset", tgx: "tgxopen", tm: "tmopen", ort: "ortopen", hz: "hzopen" }[k]; if (a) this._act(a, b);
+    const a = { ig: "igwbha", diag: "diag", lfx: "lfxset", tgx: "tgxopen", tm: "tmopen", ort: "ortopen" }[k]; if (a) this._act(a, b);
   }
   /* Suche: Sensoren nach Name oder ID */
   _mwFind(q) {

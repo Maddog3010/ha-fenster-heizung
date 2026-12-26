@@ -2,7 +2,7 @@
 /* next2 N5.1: Einstellungen je Benutzer. `swLS` ersetzt localStorage im ganzen Panel: gleiche Aufrufe, aber die Werte, die zur Person gehören
    (Favoriten, Reiter, Ansichten – Liste SW_SYNC), gehen zusätzlich gebündelt ins Backend und kommen auf jedem Gerät derselben Person an.
    Geräte-Werte (Tablet-Kennung, zuletzt gelesen, Update überspringen …) bleiben im Browser. */
-const SW_SYNC = /^(sw_n2_[a-z_]+|fh_mr_(fav|hide|recent|off)|fh_gr_(fav|rec|style|look|grid|dims|big)|fh_ef_(size|rng|mob)|fh_gs_range|fh_view|fh_my|fh_collapsed|fh_lg_(erf_intro|rel)|fh_spn_hide|fh_sf_beta)$/;
+const SW_SYNC = /^(sw_n2_[a-z_]+|fh_mr_(fav|hide|recent|off)|fh_gr_(fav|rec|style|look|grid|dims|big)|fh_ef_(size|rng|mob)|fh_gs_range|fh_energy|fh_view|fh_my|fh_collapsed|fh_lg_(erf_intro|rel)|fh_spn_hide|fh_sf_beta)$/;
 const swLS = {
   _p: { set: {}, remove: new Set() }, _cb: null,
   getItem(k) { return localStorage.getItem(k); },

@@ -7,37 +7,20 @@ const CSS_SAI = `
 .saiL.mv i{animation:saiTw 3.2s ease-in-out infinite;animation-delay:calc(var(--i) * -.37s - var(--t,0s))}
 @keyframes saiTw{0%,100%{opacity:.95;filter:none}50%{opacity:.35;filter:saturate(.6)}}
 @media(prefers-reduced-motion:reduce){.saiL.mv i{animation:none}}
-.hero.saiH{padding-top:28px}
 .hzhd>.saiL{z-index:4}
-.hero.mh.saiX{position:relative;overflow:hidden;padding-top:30px}.hero.mh.saiX>.saiL{z-index:5}.hero.mh.saiX>.saiS{z-index:4}
-@media(max-width:600px){.hero.mh.saiX.sbx .sbv{top:176px}}
 .chip.saiC{gap:7px;padding:4px 11px 4px 7px}.chip.saiC svg{flex:none;display:block}
 .saiK{display:block}
 .rk2nm .saiR{font-size:.95rem;margin-left:6px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
-.saiBox{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0 10px;display:flex;gap:12px;align-items:center}
-.saiBox .t{font-weight:700}.saiBox .s{color:var(--mut);font-size:.82rem}
-.saiDev{border:1px dashed color-mix(in srgb,#e05a6b 60%,var(--line));border-radius:14px;padding:10px 12px;margin:8px 0 10px}
-.saiDev .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:6px}
-.saiDev .tag{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,#e05a6b 22%,transparent);color:#ff8fa3}
-.saiQ{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.saiQ button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:10px;padding:5px 9px;font-size:.8rem;font-weight:600;cursor:pointer}
-.saiQ button.sel{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 18%,transparent)}
-.saiRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
-.saiRow input,.saiRow select{background:transparent;color:inherit;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font:inherit;font-size:.86rem}
-.saiWarn{background:color-mix(in srgb,#e05a6b 14%,transparent);border:1px solid color-mix(in srgb,#e05a6b 45%,transparent);border-radius:10px;padding:7px 10px;font-size:.82rem;margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .saiS{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .saiS i{position:absolute;top:-8px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.75;animation:saiF var(--d) linear infinite}
 @keyframes saiF{0%{transform:translate(0,-10px)}100%{transform:translate(var(--w),260px)}}
-@media(prefers-reduced-motion:reduce){.saiS{display:none}}
+@media(prefers-reduced-motion:reduce){.saiS i{animation-play-state:paused}}
 .chip.saiC[data-act]{cursor:pointer}
 .s2kopf>.s2pills{z-index:6}
 .s2kopf .chip.saiC{position:relative;z-index:6;background:var(--card);backdrop-filter:none}
 .s2kopf .saiL::before{top:-12px}
 .saiB{position:relative;overflow:hidden}.saiB>.saiL{z-index:5}.saiB>.saiS{z-index:4}
-.sfbn.saiB,.efband.saiB,.grh.saiB,.l3hero.saiB{padding-top:32px}
-.efband .chips:empty{display:none}.efband .chips{margin-top:10px}.efband.saiB .efspb{top:30px}
-.saiFC{position:absolute;top:28px;right:12px;z-index:6;display:inline-flex}.saiFC .chip.saiC{font-size:.74rem;padding:3px 9px 3px 6px}
-@media(max-width:600px){.saiFC{top:26px;right:8px}}
+.sfbn.saiB,.l3hero.saiB{padding-top:32px}
 .advC h2 .hzrt{margin-left:auto}
 .advG{display:grid;grid-template-columns:repeat(5,minmax(0,60px));gap:7px}
 .door2{position:relative;aspect-ratio:1/1;border-radius:10px;border:1px solid #3c6b61;background:linear-gradient(145deg,#2a4f47,#1b3532);color:#f4d58d;font-weight:800;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px;padding:0}
