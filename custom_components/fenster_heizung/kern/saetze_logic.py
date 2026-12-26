@@ -351,8 +351,7 @@ def dt(c: dict[str, Any]) -> list[dict[str, Any]]:
             satz("Als günstigste Zeit gelten ", f("win_h", "zahl", einheit="Std.", min=1, max=8, step=1), " am Stück."),
             satz("Bei billigem Strom melden: ", f("alarm.below.on", "wahl", opt=jn), *([", unter ", f("alarm.below.ct", "zahl", einheit="ct", min=-20, max=100, step=1)] if a["below"]["on"] else []), "."),
             satz("Bei teurem Strom melden: ", f("alarm.above.on", "wahl", opt=jn), *([", über ", f("alarm.above.ct", "zahl", einheit="ct", min=0, max=150, step=1)] if a["above"]["on"] else []), "."),
-            satz("Bei negativen Preisen melden: ", f("alarm.neg.on", "wahl", opt=jn), "."),
-            satz("Nachts still sein: ", f("alarm.quiet.on", "wahl", opt=jn), *([", von ", f("alarm.quiet.from", "zahl", einheit="Uhr", min=0, max=23, step=1), " bis ", f("alarm.quiet.to", "zahl", einheit="Uhr", min=0, max=23, step=1)] if a["quiet"]["on"] else []), ".")]
+            satz("Bei negativen Preisen melden: ", f("alarm.neg.on", "wahl", opt=jn), ".")]
 
 
 def sp(c: dict[str, Any]) -> list[dict[str, Any]]:

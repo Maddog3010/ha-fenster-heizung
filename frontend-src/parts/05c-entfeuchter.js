@@ -277,6 +277,7 @@
   }
   _lfNfcPoll() {
     if (!this._hass) return;
+    if (!(this._modal && this._modal.type === "lfset")) { this._lfNfcRoom = null; this._tgxCall("stop"); return; }   /* Fenster zu: nicht weiter anlernen, sonst ginge der nächste Scan verloren */
     this._hass.callWS({ type: "fenster_heizung/tg_get" }).then((r) => { this._tgxD = r; this._tgxTs = Date.now(); if (this._modal && this._modal.type === "lfset" && this._modal.tab === "ort") this._renderModal(); }).catch(() => {});
   }
   _lfChange(t) {

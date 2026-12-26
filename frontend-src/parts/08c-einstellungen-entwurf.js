@@ -36,7 +36,7 @@
   }
   _stBarHtml() {
     const n = this._stDrN(), busy = !!this._stDrBusy;
-    if (!n) return `<div class="stsave"><span class="stbok">${ic("check", 14)} Alles gespeichert</span><small>Änderungen werden erst mit „Speichern“ übernommen</small></div>`;
+    if (!n) return `<div class="stsave" hidden></div>`;   /* nichts zu speichern: keine Leiste, sie verdeckte nur Inhalt */
     return `<div class="stsave on"><span class="stbd"></span><span class="stbt"><b>${n} ${n === 1 ? "Änderung" : "Änderungen"} nicht gespeichert</b><small>Erst „Speichern“ übernimmt sie</small></span>
       <button class="btn2" data-act="stdrno"${busy ? " disabled" : ""}>Verwerfen</button><button class="btn2 pri" data-act="stdrok"${busy ? " disabled" : ""}>${busy ? "Speichert …" : "Speichern"}</button></div>`;
   }
@@ -79,7 +79,7 @@
   }
   /* Verlassen der Seite mit offenen Änderungen: nicht still verwerfen, sondern auf die Leiste zeigen */
   _stDrGuard() {
-    if (!this._stDrN() || !this._stDrMod()) return false;
+    if (!(this._stDrN() && this._stDrMod()) && !this._tgxOffen()) return false;
     this._toast("Es gibt nicht gespeicherte Änderungen – bitte erst speichern oder verwerfen");
     const b = this.shadowRoot.querySelector("#stpage .stsave"); if (b) { b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
     return true;
@@ -102,7 +102,7 @@
     evset: ["Phasenumschaltung", "Hausakku", "Teurer Strom"],
     wxset: ["Wetterstation (optional)", "Amtliche Warnungen", "Datenquellen", "Vorwarnung"],
     sfset: ["Batterie und Erreichbarkeit", "Prüf-Erinnerung"],
-    tfset: ["Endpreis für Börsenpreise", "Zeitvariables Netzentgelt", "Daten prüfen", "Tarif-Check"],
+    tfset: [],   /* Karten mit data-xp */
     spset: ["Korrigierte Prognose", "Ansicht"],
     muset: ["Zustand der Quellen", "Nicht erkannt", "Titel testen", "Labs", "Diagnose", "Vorrat Säcke"],
   };
@@ -130,6 +130,7 @@
       n++; h.classList.add("stxp");
       for (let e = h.nextElementSibling; e && !e.classList.contains("lsec") && !e.classList.contains("foot2") && !e.classList.contains("stsave"); e = e.nextElementSibling) e.classList.add("stxp");
     });
+    pg.querySelectorAll("[data-xp]").forEach((e) => { n++; e.classList.add("stxp"); });
     pg.classList.toggle("easy", hide);
     if (!n) return;
     const sh = pg.querySelector(".sheet") || pg, ft = sh.querySelector(":scope > .foot2");

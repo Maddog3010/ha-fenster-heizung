@@ -284,7 +284,7 @@ def test_dienst_fenster_alarm_erinnerung():
     SCHED.clear()
 
     async def go():
-        m.cfg = T.clean_cfg({"alarm": {"below": {"on": True, "ct": 20}, "above": {"on": True, "ct": 40}, "neg": {"on": True}, "tomorrow": {"on": True}, "quiet": {"on": False}}})
+        m.cfg = T.clean_cfg({"alarm": {"below": {"on": True, "ct": 20}, "above": {"on": True, "ct": 40}, "neg": {"on": True}, "tomorrow": {"on": True}}})
         await m._tick(None)
         d = {x["id"]: x for x in m.devs}
         assert not d["kb"]["on"] and d["kb"]["w"] is None and d["tr"]["w"] is None  # Kühlschrank aus, Trockner erst ein Lauf
@@ -304,10 +304,10 @@ def test_dienst_fenster_alarm_erinnerung():
         await m._tick(None)
         assert [e[1]["typ"] for e in h.events[n:]] == ["below"]
         NOW[0] = datetime(2026, 11, 18, 6, 0, tzinfo=TZ)
-        m.cfg["alarm"]["quiet"] = {"on": True, "from": 22, "to": 7}
+        m.ruhe = {"von": 22, "bis": 7}  # alte eigene Ruhezeit, solange der Kern fehlt
         await m._tick(None)
         assert all(e[1]["typ"] != "neg" for e in h.events)  # Ruhezeit
-        m.cfg["alarm"]["quiet"]["on"] = False
+        m.ruhe = None
         await m._tick(None)
         assert h.events[-1][1]["typ"] == "neg" and m._targets() == ["notify.handy"]  # Rückfall auf die Meldedienste aus Modul 4
         NOW[0] = datetime(2026, 11, 17, 17, 40, tzinfo=TZ)
@@ -541,3 +541,59 @@ def test_kern_ohne_kern_geschieht_nichts():
     h, m = _mgr()
     m._kern_anmelden()  # beta: kein Kern-Dienst vorhanden
     m.async_stop()
+
+
+def test_endpreis_sensor_bekommt_keine_aufschlaege():
+    """„EPEX Spot Data Total Price“ ist schon der Endpreis. Bis n29 kamen Netzentgelt und Steuer ein zweites Mal dazu (34 → 62,6 ct)."""
+    NOW[0] = datetime(2026, 11, 17, 17, 40, tzinfo=TZ)
+    rows = [{"start_time": (day0() + timedelta(hours=i)).isoformat(), "end_time": (day0() + timedelta(hours=i + 1)).isoformat(), "price_per_kwh": 0.34} for i in range(24)]
+
+    async def preis(eid, boerse="auto"):
+        h, m = _mgr()
+        h.states.d[eid] = St(eid, "0.34", {"data": rows, "unit_of_measurement": "€/kWh", "friendly_name": eid})
+        m.cfg = T.clean_cfg({"src": "sensor", "sensor": eid, "boerse": boerse})
+        await m._load()
+        return round(m.series[0]["ct"], 1), m.boerse, m.found()[0]["boerse"], m.sensor_info()["boerse"]
+
+    async def go():
+        assert await preis("sensor.epex_spot_data_total_price") == (34.0, False, False, False)
+        assert await preis("sensor.epex_spot_data_market_price") == (62.6, True, True, True)
+        assert (await preis("sensor.epex_spot_data_total_price", "on"))[0] == 62.6  # von Hand geht immer
+        assert (await preis("sensor.nordpool_kwh_de_lu_eur"))[1] is True
+    run(go())
+
+
+def test_netzentgelt_gleiche_zeiten_gelten_nie():
+    c = T.clean_cfg({"nne": {"on": True, "ht_from": 17, "ht_to": 17, "ht_ct": 6.1, "nt_from": 0, "nt_to": 6, "nt_ct": -4.0}})
+
+    async def go():
+        assert T.nne_add((day0() + timedelta(hours=12)).timestamp(), c) == 0.0
+        assert T.nne_add((day0() + timedelta(hours=3)).timestamp(), c) == -4.0
+    run(go())
+
+
+def test_eigene_ruhezeit_zieht_zur_meldestelle_um():
+    assert T.ruhe_alt({"alarm": {"quiet": {"on": True, "from": 23, "to": 6}}}) == {"von": 23, "bis": 6}
+    assert T.ruhe_alt({"alarm": {"quiet": {"on": False}}}) is None and T.ruhe_alt({"alarm": {}}) is None and T.ruhe_alt(None) is None
+    assert "quiet" not in T.clean_cfg({"alarm": {"quiet": {"on": True}}})["alarm"]
+
+    def dienst(an, gefragt):
+        d = types.SimpleNamespace(bereit=True, cfg={"ruhe": {"an": an, "von": "22:00", "bis": "06:30"}, "gefragt": gefragt}, neu=[])
+
+        async def einstellen(x):
+            d.neu.append(x)
+        d.einstellen = einstellen
+        return d
+
+    async def go():
+        for an, gefragt, erwartet in ((False, False, [{"ruhe": {"an": True, "von": "23:00", "bis": "06:00"}}]), (True, True, []), (False, True, [])):
+            h, m = _mgr()
+            m.ruhe = {"von": 23, "bis": 6}
+            await m._ruhe_umzug()
+            assert m.ruhe is not None  # ohne Kern bleibt die alte Ruhezeit
+            d = dienst(an, gefragt)
+            h.data["fenster_heizung"]["kern"] = types.SimpleNamespace(meldungen=d)
+            await m._ruhe_umzug()
+            assert m.ruhe is None and d.neu == erwartet
+    run(go())
+

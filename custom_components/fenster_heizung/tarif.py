@@ -46,6 +46,7 @@ SHIFT_TYPES = ("", "wasch", "trockner", "spuel", "pool", "ebike", "sauger", "son
 SOLAR_SHARE = 0.5  # vorsichtig: die Hälfte der erwarteten Solarerzeugung steht dem Gerät zur Verfügung
 SLOT_S = 900
 ALOG_MAX = 60
+ENDPREIS_HINT = ("total", "net_price", "gesamt", "endpreis", "brutto")  # z. B. „EPEX Spot Data Total Price“: Steuern und Aufschläge sind schon drin
 BOERSE_HINT = ("nordpool", "nord_pool", "epex", "awattar", "energi_data", "entsoe", "spot", "boerse", "börse")
 
 
@@ -54,7 +55,12 @@ def default_cfg() -> dict[str, Any]:
             "nne": {"on": False, "ht_from": 17, "ht_to": 20, "ht_ct": 6.1, "nt_from": 0, "nt_to": 6, "nt_ct": -4.2},
             "devs": {}, "sun": True, "cmp": {"ct": None, "base": 0.0},
             "alarm": {"to": [], "below": {"on": False, "ct": 20.0}, "above": {"on": False, "ct": 40.0}, "neg": {"on": True}, "tomorrow": {"on": False},
-                      "lead": 0, "quiet": {"on": True, "from": 22, "to": 7}}}
+                      "lead": 0}}
+
+
+def ist_boerse(ent: str) -> bool:
+    """Liefert der Sensor nur den Börsenpreis (dann kommen Netzentgelt und Steuern dazu) oder schon den Endpreis?"""
+    return any(h in ent for h in BOERSE_HINT) and not any(h in ent for h in ENDPREIS_HINT)
 
 
 def _f(v: Any, lo: float, hi: float, d: float) -> float:
@@ -95,17 +101,25 @@ def clean_cfg(raw: Any) -> dict[str, Any]:
     da = d["alarm"]
     to = [x for x in (a.get("to") or []) if isinstance(x, str) and x.startswith("notify.") and len(x) < 120] if isinstance(a.get("to"), list) else []
     sub = lambda k: a.get(k) if isinstance(a.get(k), dict) else {}  # noqa: E731
-    q = sub("quiet")
     d["alarm"] = {"to": list(dict.fromkeys(to))[:8],
                   "below": {"on": bool(sub("below").get("on", False)), "ct": round(_f(sub("below").get("ct"), -20, 100, da["below"]["ct"]), 1)},
                   "above": {"on": bool(sub("above").get("on", False)), "ct": round(_f(sub("above").get("ct"), 0, 150, da["above"]["ct"]), 1)},
                   "neg": {"on": bool(sub("neg").get("on", True))}, "tomorrow": {"on": bool(sub("tomorrow").get("on", False))},
-                  "lead": int(_f(a.get("lead"), 0, 120, 0)) // 15 * 15,
-                  "quiet": {"on": bool(q.get("on", True)), "from": int(_f(q.get("from"), 0, 23, 22)), "to": int(_f(q.get("to"), 0, 23, 7))}}
+                  "lead": int(_f(a.get("lead"), 0, 120, 0)) // 15 * 15}
     return d
 
 
 # ---------------------------------------------------------------- Formate der Preis-Sensoren
+def ruhe_alt(raw: Any) -> dict[str, Any] | None:
+    """Bis 2027.1.1n29 hatte der Preisalarm eine eigene Ruhezeit (ab Werk 22 bis 7 Uhr). Seit n30 gilt die gemeinsame unter „Mitteilungen“."""
+    a = raw.get("alarm") if isinstance(raw, dict) else None
+    q = a.get("quiet") if isinstance(a, dict) else None
+    if not isinstance(q, dict) or not q.get("on", True):
+        return None
+    von, bis = int(_f(q.get("from"), 0, 23, 22)), int(_f(q.get("to"), 0, 23, 7))
+    return {"von": von, "bis": bis} if von != bis else None
+
+
 def _ts(v: Any) -> datetime | None:
     if isinstance(v, datetime):
         return v if v.tzinfo else v.replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
@@ -187,7 +201,7 @@ def nne_add(ts: float, cfg: dict[str, Any]) -> float:
     if not n["on"]:
         return 0.0
     h = datetime.fromtimestamp(ts, tz=dt_util.DEFAULT_TIME_ZONE).hour
-    inside = lambda a, b: (a <= h < b) if a < b else (h >= a or h < b)  # noqa: E731
+    inside = lambda a, b: (a <= h < b) if a < b else (h >= a or h < b) if a != b else False  # noqa: E731
     if inside(n["ht_from"], n["ht_to"]):
         return n["ht_ct"]
     if inside(n["nt_from"], n["nt_to"]):
@@ -517,12 +531,14 @@ class TarifManager:
         self.rem: dict[str, float] = {}  # Erinnerung je Gerät (Startzeit)
         self._rem_unsub: dict[str, CALLBACK_TYPE] = {}
         self.devs: list[dict[str, Any]] = []
+        self.ruhe: dict[str, Any] | None = None  # alte eigene Ruhezeit, bis sie zur Meldestelle umgezogen ist
 
     # ---- Start/Stop/Speichern
     async def async_start(self) -> None:
         d = await self._store.async_load()
         if isinstance(d, dict):
             self.cfg = clean_cfg(d.get("cfg"))
+            self.ruhe = d["ruhe"] if isinstance(d.get("ruhe"), dict) and {"von", "bis"} <= set(d["ruhe"]) else ruhe_alt(d.get("cfg"))
             h = d.get("hist")
             self.hist = {str(k): v for k, v in h.items() if isinstance(v, list)} if isinstance(h, dict) else {}
             self.sent = {str(k): float(v) for k, v in (d.get("sent") or {}).items() if isinstance(v, (int, float))} if isinstance(d.get("sent"), dict) else {}
@@ -611,7 +627,7 @@ class TarifManager:
         return best_window(self.series, dt_util.now().timestamp(), h, float(bis) if bis is not None else None)
 
     def _save(self) -> None:
-        data = {"cfg": self.cfg, "hist": self.hist, "sent": self.sent, "alog": self.alog, "rem": self.rem}
+        data = {"cfg": self.cfg, "hist": self.hist, "sent": self.sent, "alog": self.alog, "rem": self.rem, **({"ruhe": self.ruhe} if self.ruhe else {})}
         try:
             js = json.dumps(data, sort_keys=True)
         except (TypeError, ValueError):
@@ -665,7 +681,7 @@ class TarifManager:
             rows = parse_series(dict(a), str(a.get("unit_of_measurement") or ""), now)
             if len(rows) >= 12:
                 out.append({"id": st.entity_id, "name": str(a.get("friendly_name") or st.entity_id), "res": "15 Min." if len(rows) > 30 and (rows[1][0] - rows[0][0]).total_seconds() < 1000 else "Stunden",
-                            "boerse": any(h in st.entity_id for h in BOERSE_HINT)})
+                            "boerse": ist_boerse(st.entity_id)})
             if len(out) >= 12:
                 break
         return out
@@ -693,7 +709,7 @@ class TarifManager:
         if len(rows) < 12:
             return [], False, ent
         fac = _factor([v for _, v in rows], str(a.get("unit_of_measurement") or ""))
-        boerse = self.cfg["boerse"] == "on" or (self.cfg["boerse"] == "auto" and any(h in ent for h in BOERSE_HINT))
+        boerse = self.cfg["boerse"] == "on" or (self.cfg["boerse"] == "auto" and ist_boerse(ent))
         return to_series(rows, fac), boerse, ent
 
     def _fix(self) -> list[dict[str, Any]]:
@@ -763,6 +779,7 @@ class TarifManager:
             except Exception as err:  # noqa: BLE001 - Fenster sind ein Zusatz
                 _LOGGER.debug("Tarif: Gerätefenster: %s", err)
                 self.devs = []
+            await self._ruhe_umzug()
             try:
                 self._alarm()
             except Exception as err:  # noqa: BLE001
@@ -886,8 +903,31 @@ class TarifManager:
         return n
 
     def _quiet(self, now: datetime) -> bool:
-        q = self.cfg["alarm"]["quiet"]
-        return bool(q["on"]) and in_hours(now.hour, q["from"], q["to"])
+        """Nur noch, bis die alte Ruhezeit umgezogen ist (oder wenn der Kern fehlt). Danach hält die Meldestelle Meldungen zurück."""
+        return self.ruhe is not None and in_hours(now.hour, self.ruhe["von"], self.ruhe["bis"])
+
+    async def _ruhe_umzug(self) -> None:
+        """Einmalig: Die eigene Ruhezeit wird die gemeinsame, wenn unter „Mitteilungen“ noch keine eingestellt oder abgelehnt ist."""
+        if self.ruhe is None:
+            return
+        md = getattr(self.hass.data.get(DOMAIN, {}).get("kern"), "meldungen", None)
+        if md is None or not getattr(md, "bereit", False):
+            return
+        try:
+            if self.active() and not md.cfg["ruhe"]["an"] and not md.cfg["gefragt"]:
+                await md.einstellen({"ruhe": {"an": True, "von": f"{self.ruhe['von']:02d}:00", "bis": f"{self.ruhe['bis']:02d}:00"}})
+        except Exception:  # noqa: BLE001 - dann beim nächsten Mal
+            _LOGGER.debug("Tarif: Ruhezeit übernehmen", exc_info=True)
+            return
+        self.ruhe = None
+
+    def sensor_info(self) -> dict[str, Any] | None:
+        """Welcher Preis-Sensor gilt und was er liefert (für die Einstellungen)."""
+        ent = self.price_sensor()
+        if not ent:
+            return None
+        st = self.hass.states.get(ent)
+        return {"id": ent, "name": str((st.attributes or {}).get("friendly_name") or ent) if st is not None else ent, "boerse": ist_boerse(ent), "da": st is not None}
 
     def alarm_view(self) -> dict[str, Any]:
         """Für die Oberfläche: nächster bzw. laufender Zeitraum je Alarm."""
@@ -896,7 +936,7 @@ class TarifManager:
         fut = lambda ps: next((p for p in ps if p["e"] > now), None)  # noqa: E731
         st_m = day_stats(self.series, dt_util.now().date() + timedelta(days=1)) if ser else None
         return {"below": fut(periods(ser, lambda c: c <= A["below"]["ct"])), "above": fut(periods(ser, lambda c: c >= A["above"]["ct"])),
-                "neg": fut(periods(ser, lambda c: c < 0)), "tomorrow": bool(st_m), "targets": self._targets()}
+                "neg": fut(periods(ser, lambda c: c < 0)), "tomorrow": bool(st_m), "targets": self._targets(), "an": empfaenger(self.hass, "tarif", self._targets())}
 
     def _alarm(self) -> None:
         A = self.cfg["alarm"]
@@ -1025,7 +1065,7 @@ class TarifManager:
             {"k": "gap", "t": "Lücken", "st": "ok" if not g else "warn", "v": "keine" if not g else f"{g} in der Zeitreihe"},
             {"k": "hist", "t": "Preis-Historie", "st": "ok" if self.hist else "warn", "v": f"{len(self.hist)} Tage seit {_de(min(self.hist))}" if self.hist else "noch leer – füllt sich ab heute"},
             {"k": "eb", "t": "Verbrauch je Stunde", "st": "ok" if ebh else "warn" if ebd else "bad",
-             "v": f"Haus-Energiebuch seit {_de(min(ebh))}" + (", davor geschätzt" if ebd and min(ebd) < min(ebh) else "") if ebh else "nur Tageswerte (geschätzt)" if ebd else "Haus-Energiebuch fehlt (Einstellungen → Haus → Energiequellen)"},
+             "v": f"Haus-Energiebuch seit {_de(min(ebh))}" + (", davor geschätzt" if ebd and min(ebd) < min(ebh) else "") if ebh else "nur Tageswerte (geschätzt)" if ebd else "Haus-Energiebuch fehlt (Einstellungen › Haus › Energiequellen)"},
         ]
         return out
 
@@ -1062,6 +1102,7 @@ class TarifManager:
             "today": st_t, "tomorrow": st_m, "best": best, "best_tomorrow": best_m,
             "slots": cheapest_slots(self.series, now, 3, 1.0), "dear": {"s": dear["s"], "ct": dear["ct"]} if dear else None,
             "neg": {"n": len(neg), "s": neg[0]["s"], "min": min(x["ct"] for x in neg)} if neg else None,
+            "sens": self.sensor_info(), "fix_ct": (self._fix() or [{"ct": None}])[0]["ct"],
             "hist_days": len(self.hist), "week": week_view(self.hist, self.series, today), "saved_m": self._saved_month(),
             "devs": [{**d, "rem": self.rem.get(d["id"])} for d in self.devs], "alarm": self.alarm_view(), "alog": self.alog[-20:][::-1],
         }

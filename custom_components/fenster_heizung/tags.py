@@ -11,6 +11,7 @@ from __future__ import annotations
 import logging
 import re
 import time
+import uuid
 from datetime import timedelta
 from typing import Any
 
@@ -159,6 +160,7 @@ def clean_tag(raw: Any) -> dict[str, Any] | None:
         "persons": persons,
         "fb": {"notify": bool(fb.get("notify", False)), "tts": bool(fb.get("tts", False)), "blink": bool(fb.get("blink", False))},
         "from": _hm(r.get("from")), "to": _hm(r.get("to")),
+        **({"wart": True} if r.get("wart") is True else {}),   # vom Panel beschrieben, wartet auf den ersten Scan
     }
 
 
@@ -359,6 +361,8 @@ class TagManager:
                 self.unknown.pop(k, None)
             self._add(tid, tid[:14], reader, "unknown", "Unbekannt, nichts getan")
             return
+        if t.pop("wart", None):
+            self._save()
         if not t["on"]:
             self._add(tid, t["name"], reader, "off", "Tag ist ausgeschaltet")
             return
@@ -548,9 +552,20 @@ class TagManager:
         self._add(f"quick{idx}", q[idx].get("name") or describe(q[idx]["act"], self._names()), "Startseite" + (f" · {user}" if user else ""), "ok" if ok else "fail", msg)
         return {**self.snapshot(), "quick_res": {"ok": ok, "msg": msg}}
 
-    async def async_test(self, tid: str) -> dict[str, Any]:
-        t = self.cfg["tags"].get(tid)
-        ok, msg = (await self.run(t["act"])) if t else (False, "Tag nicht gefunden")
+    def async_neu(self, raw: Any) -> dict[str, Any]:
+        """Neuer Sticker: Tag mit eigener Kennung anlegen. Beschrieben wird er von der Home-Assistant-App (Nachricht „tag/write“ im Panel)."""
+        t = clean_tag({**raw, "wart": True}) if isinstance(raw, dict) else None
+        if t is None or len(self.cfg["tags"]) >= MAX_TAGS:
+            return {**self.snapshot(), "neu": "", "fehler": "Bitte eine Aktion wählen" if t is None else f"Mehr als {MAX_TAGS} Tags gehen nicht"}
+        tid = str(uuid.uuid4())
+        self.cfg["tags"][tid] = t
+        self._save()
+        return {**self.snapshot(), "neu": tid}
+
+    async def async_test(self, tid: str, entwurf: Any = None) -> dict[str, Any]:
+        """Aktion ausprobieren: der Entwurf aus dem Bearbeiten-Fenster, sonst der gespeicherte Tag."""
+        t = clean_tag(entwurf) if isinstance(entwurf, dict) else self.cfg["tags"].get(tid)
+        ok, msg = (await self.run(t["act"])) if t else (False, "Bitte die Aktion vollständig wählen" if isinstance(entwurf, dict) else "Tag nicht gefunden")
         self._add(tid, (t or {}).get("name", tid[:14]), "Test", "ok" if ok else "fail", msg)
         return {**self.snapshot(), "test": {"ok": ok, "msg": msg}}
 

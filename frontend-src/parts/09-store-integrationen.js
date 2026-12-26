@@ -420,7 +420,7 @@
     }
     else if (a === "igtbres") { I.tb.res = b.dataset.k; this._renderModal(); }
     else if (a === "igtbhome") { I.tb.home = b.dataset.k; this._renderModal(); }
-    else if (a === "igtbsave") { this._hass.callWS({ type: "fenster_heizung/tb_set", ...(I.tb.token.trim() ? { token: I.tb.token.trim() } : {}), home: I.tb.home, res: I.tb.res || "h" }).then(() => this._tbLoad(true)).catch(() => {}); this._modal = null; this._renderModal(); this._toast("Tibber gespeichert"); }
+    else if (a === "igtbsave") { this._hass.callWS({ type: "fenster_heizung/tb_set", ...(I.tb.token.trim() ? { token: I.tb.token.trim() } : {}), home: I.tb.home, res: I.tb.res || "h" }).then(() => this._tbLoad(true)).catch(() => {}); const h = this._modal && this._modal.heim; this._modal = h ? { type: h } : null; if (h) setTimeout(() => this._tfLoad(true), 1500); this._renderModal(); this._toast("Tibber gespeichert"); }
     else if (a === "igtbrm") { this._hass.callWS({ type: "fenster_heizung/tb_set", token: "", home: "" }).then(() => this._tbLoad(true)).catch(() => {}); this._modal = null; this._renderModal(); this._toast("Tibber entfernt"); }
     else if (a === "igkeba") { const c = this._wb(), w = c.wbx || {}, k = w.kind === "keba"; I.kb = { draft: { ip: k ? c.ip : "", name: k ? w.name : "", ph: w.ph === 1 ? 1 : 3 }, test: null, busy: false }; this._modal = { type: "igkeba" }; this._renderModal(); }
     else if (a === "igwbinfo") { this._wbInfoTab = "all"; this._modal = { type: "igwbinfo" }; this._renderModal(); }

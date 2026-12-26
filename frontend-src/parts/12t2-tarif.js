@@ -20,7 +20,7 @@
     if ((this._mdActive && this._mdActive() === "dt" && !this._stOpen) || (this._tm2Shows && this._tm2Shows("dt")) || this._tfWantR) { this._tfWantR = false; this._render(); }
   }
   _tf() { const d = this._stDrOv("dt", (this._tfD && this._tfD.d) || {}); return { series: [], found: [], ...d, cfg: { src: "auto", sensor: "", boerse: "auto", add: 18.6, vat: 19, down: 3, up: 4, res: "q", win_h: 3, ...(d.cfg || {}), nne: { on: false, ht_from: 17, ht_to: 20, ht_ct: 6.1, nt_from: 0, nt_to: 6, nt_ct: -4.2, ...((d.cfg || {}).nne || {}) }, devs: { ...((d.cfg || {}).devs || {}) }, alarm: this._tfAlarmCfg((d.cfg || {}).alarm) }, now: d.now || {}, devs: d.devs || [], alarm: d.alarm || {}, alog: d.alog || [] }; }
-  _tfAlarmCfg(a = {}) { const x = a || {}; return { to: x.to || [], below: { on: false, ct: 20, ...(x.below || {}) }, above: { on: false, ct: 40, ...(x.above || {}) }, neg: { on: true, ...(x.neg || {}) }, tomorrow: { on: false, ...(x.tomorrow || {}) }, lead: x.lead || 0, quiet: { on: true, from: 22, to: 7, ...(x.quiet || {}) } }; }
+  _tfAlarmCfg(a = {}) { const x = a || {}; return { to: x.to || [], below: { on: false, ct: 20, ...(x.below || {}) }, above: { on: false, ct: 40, ...(x.above || {}) }, neg: { on: true, ...(x.neg || {}) }, tomorrow: { on: false, ...(x.tomorrow || {}) }, lead: x.lead || 0 }; }
   _tfHm(ts) { return ts == null ? "–" : new Date(ts * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); }
   _tfDayKey(ts) { const d = new Date(ts * 1000); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
   _tfIsTomorrow(ts) { const t = new Date(); t.setHours(24, 0, 0, 0); return ts * 1000 >= t.getTime(); }
@@ -189,7 +189,7 @@
       return `<div class="tfdev ${w ? "" : "off"}" style="--lc:${this._tfCol(lv)}"><span class="tfdi">${ic(T.i || "plug", 20)}</span><div class="tfdn"><b>${esc(d.name)}</b><small>${esc(sub)}</small></div>
         <div class="tfdw"><b>${when}</b><small>${det}</small></div>${btn}</div>`; }).join("");
     const offN = all.length - on.length;
-    return `<div class="card"><div class="wxtlh"><h2>${ic("clock", 18)}Bestes Fenster je Gerät</h2>${adm ? `<button class="ibtn" data-act="tfxopen" data-k="w" aria-label="Geräte wählen">${ic("sliders", 16)}</button>` : ""}</div>
+    return `<div class="card"><div class="wxtlh"><h2>${ic("clock", 18)}Bestes Fenster je Gerät</h2>${adm ? `<button class="ibtn" data-act="tfxopen" data-k="g" aria-label="Geräte wählen">${ic("sliders", 16)}</button>` : ""}</div>
       ${rows || `<div class="mut sm">Kein Gerät gewählt.</div>`}
       <div class="gst" style="margin-top:8px">Laufzeit und Verbrauch gelernt aus Modul 4, bewertet mit Preis × Verbrauchsverlauf${S.cfg.sun ? "; erwartete Sonne zählt mit dem Einspeisepreis" : ""}. „Erinnern“ meldet sich zur Startzeit.${offN ? ` ${offN} ${offN === 1 ? "Gerät" : "Geräte"} ohne Fenster (z. B. Kühlschrank) – in den Einstellungen wählbar.` : ""}</div></div>`;
   }
@@ -200,40 +200,16 @@
     const sw = (k, on) => adm ? `<button class="sw ${on ? "on" : ""}" data-act="tfxal" data-k="${k}" aria-pressed="${!!on}" aria-label="Alarm ${k}"></button>` : "";
     const row = (k, icon, col, name, chip) => `<div class="tfal"><span class="tfai" style="color:${col}${icon === "down" ? ";transform:rotate(180deg)" : ""}">${ic(icon === "down" ? "up" : icon, 17)}</span><b>${name}</b>${chip ? `<span class="chip">${esc(chip)}</span>` : ""}${sw(k, A[k].on)}</div>`;
     const tgt = (V.targets || []).length, log = (S.alog || []).slice(0, 3);
-    return `<div class="card"><div class="wxtlh"><h2>${ic("bell", 18)}Preisalarm</h2>${adm ? `<button class="ibtn" data-act="tfxopen" data-k="w" aria-label="Preisalarm einstellen">${ic("sliders", 16)}</button>` : ""}</div>
+    return `<div class="card"><div class="wxtlh"><h2>${ic("bell", 18)}Preisalarm</h2>${adm ? `<button class="ibtn" data-act="tfxopen" data-k="m" aria-label="Preisalarm einstellen">${ic("sliders", 16)}</button>` : ""}</div>
       ${row("below", "down", "#22c55e", `Unter ${this._tfCt(A.below.ct, A.below.ct % 1 ? 1 : 0)} ct`, per(V.below))}
       ${row("neg", "energy", "#3b82f6", "Negativer Preis", per(V.neg))}
       ${row("above", "up", "#ef4444", `Über ${this._tfCt(A.above.ct, A.above.ct % 1 ? 1 : 0)} ct`, per(V.above))}
       ${row("tomorrow", "today", "#2dd4bf", "Preise für morgen da", V.tomorrow ? "heute schon da" : "ab ca. 13 Uhr · mit Kurzfassung")}
-      <div class="gst" style="margin-top:6px">${tgt ? `Meldung an ${V.targets.map(esc).join(", ")}` : "Noch kein Meldedienst gewählt"} · je Zeitraum höchstens einmal${A.quiet.on ? ` · Ruhe ${A.quiet.from}–${A.quiet.to} Uhr` : ""}${A.lead ? ` · ${A.lead} Min. vorher` : ""}.</div>
+      <div class="gst" style="margin-top:6px">${tgt ? `Meldung an ${(V.an || V.targets).map((x) => esc(this._tfDienst(x))).join(", ")}` : "Noch kein Meldedienst gewählt"} · je Zeitraum höchstens einmal${A.lead ? ` · ${A.lead} Min. vorher` : ""}.</div>
       ${log.length ? `<div class="tflog">${log.map((x) => `<div><small>${new Date(x.t * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" })}</small><span><b>${esc(x.title)}</b> ${esc(x.msg)}</span></div>`).join("")}</div>` : ""}</div>`;
   }
-  _tfModalW(S, step, chip, sw) {
-    const C = S.cfg, A = C.alarm, H = this._hass;
-    const svc = [...new Set([...Object.keys(((H.services || {}).notify) || {}).filter((n) => !["send_message", "reload", "persistent_notification"].includes(n)).sort().map((n) => "notify." + n), ...A.to])];
-    const sw2 = (act, k, on, l) => sw(act, on, l).replace(`data-act="${act}"`, `data-act="${act}" data-k="${k}"`);
-    const hc = (act, k, v, cur, t) => `<button class="gsch ${cur === v ? "sel" : ""}" data-act="${act}" data-k="${esc(k)}" data-v="${v == null ? "" : v}">${t}</button>`;
-    const devs = (S.devs || []).map((d) => { const T = GS_TYP[d.typ] || {};
-      return `<div class="rfv"><div class="vrow" style="margin:0"><span>${ic(T.i || "plug", 16)} <b>${esc(d.name)}</b><small class="mut" style="display:block">${d.n ? `${d.n} ${d.n === 1 ? "Lauf" : "Läufe"} gelernt` : "noch keine Läufe"}${d.dur ? ` · ${this._tfDur(d.dur)}` : ""}</small></span>${sw2("tfxdev", d.id, d.on, "Fenster für " + d.name)}</div>
-        ${d.on ? `<div class="mut sm" style="margin:6px 0 4px">Fertig bis</div><div class="gschips">${[null, 7, 12, 16, 18, 20, 22].map((v) => hc("tfxby", d.id, v, d.by ?? null, v == null ? "egal" : v + " Uhr")).join("")}</div>
-        <div class="mut sm" style="margin:6px 0 4px">Frühestens ab</div><div class="gschips">${[null, 6, 7, 8, 9].map((v) => hc("tfxfrom", d.id, v, d.from ?? null, v == null ? "jederzeit" : v + " Uhr")).join("")}</div>` : ""}</div>`; }).join("");
-    return `<div class="lsec">${ic("clock", 15)}Bestes Fenster je Gerät</div>
-      <div class="mut sm" style="margin:0 0 6px">Geräte aus Modul 4. Laufzeit (Median der letzten Läufe), Energie je Lauf und Verbrauchsverlauf werden gelernt. „Fertig bis“ zum Beispiel, wenn die Wäsche abends trocken sein soll; „frühestens ab“ gegen nächtliches Schleudern.</div>
-      ${devs || `<div class="mut sm">Noch keine Geräte in Modul 4.</div>`}
-      <div class="vrow"><span>Sonne einrechnen<small class="mut" style="display:block">Erwartete Solarerzeugung aus Modul 16 bzw. Modul 4 (vorsichtig: die Hälfte). Eigener Strom zählt mit dem Einspeisepreis aus den Haus-Werten.</small></span>${sw("tfxsun", C.sun, "Sonne einrechnen")}</div>
-      <div class="lsec" style="margin-top:12px">${ic("bell", 15)}Preisalarm</div>
-      <div class="vrow"><span>Unter einer Grenze</span>${A.below.on ? step("a_below", A.below.ct, "ct", 1, this._tfCt(A.below.ct, 0)) : ""}${sw2("tfxal", "below", A.below.on, "Unter einer Grenze")}</div>
-      <div class="vrow"><span>Über einer Grenze</span>${A.above.on ? step("a_above", A.above.ct, "ct", 1, this._tfCt(A.above.ct, 0)) : ""}${sw2("tfxal", "above", A.above.on, "Über einer Grenze")}</div>
-      <div class="vrow"><span>Negativer Preis<small class="mut" style="display:block">Gute Zeit für Akku, Auto und große Verbraucher.</small></span>${sw2("tfxal", "neg", A.neg.on, "Negativer Preis")}</div>
-      <div class="vrow"><span>Preise für morgen da<small class="mut" style="display:block">Einmal am Tag mit Ø, Spanne und günstigsten Stunden.</small></span>${sw2("tfxal", "tomorrow", A.tomorrow.on, "Preise für morgen")}</div>
-      <div class="mut sm" style="margin:8px 0 4px">Melden</div><div class="gschips">${[[0, "zu Beginn"], [15, "15 Min. vorher"], [30, "30 Min. vorher"], [60, "1 Std. vorher"]].map(([v, t]) => chip("tfxlead", String(v), t, A.lead === v)).join("")}</div>
-      <div class="vrow"><span>Ruhezeit<small class="mut" style="display:block">Keine Meldungen in dieser Zeit; ein noch laufender Zeitraum wird danach gemeldet.</small></span>${A.quiet.on ? `<span class="tfnn">${step("q_from", A.quiet.from, "Uhr", 1)}${step("q_to", A.quiet.to, "Uhr", 1)}</span>` : ""}${sw("tfxqon", A.quiet.on, "Ruhezeit")}</div>
-      <div class="mut sm" style="margin:8px 0 4px">Meldung an</div>
-      ${svc.length ? `<div class="gschips">${svc.map((n) => chip("tfxns", n, esc(n), A.to.includes(n))).join("")}</div>` : `<div class="mut sm">Kein Benachrichtigungsdienst (notify.*) gefunden.</div>`}
-      <div class="mut sm" style="margin:4px 0 6px">${A.to.length ? "" : "Ohne Auswahl gelten die Meldedienste aus Modul 4. "}Jede Meldung löst auch das Ereignis <code>fenster_heizung_tarif</code> aus.</div>
-      <button class="btn2" data-act="tfxtest" style="flex:none">${ic("bell", 15)} Test senden</button>`;
-  }
-  /* ---------- Einstellungen (Reiter Quelle · Preis & Stufen · Fenster & Alarm) ---------- */
+  _tfDienst(n) { return String(n || "").replace(/^notify\./, "").replace(/^mobile_app_/, "").replace(/_/g, " ").replace(/\b\p{L}/gu, (c) => c.toUpperCase()).replace(/\bIphone\b/g, "iPhone").replace(/\bIpad\b/g, "iPad"); }
+  /* ---------- Einstellungen (Reiter Quelle · Preis · Geräte · Meldungen) ---------- */
   _tfSave(cfg) {
     if (!(this._tfD && this._tfD.d && this._tfD.d.cfg)) { this._toast("Noch nicht geladen, bitte kurz warten und nochmal versuchen"); return; }
     if (this._stDrOn("dt")) { this._stDrSet("dt", this._tfD.d.cfg, cfg, this._tf().cfg); this._renderModal(); return; }
@@ -249,40 +225,47 @@
   _tfPatch(fn) { const c = JSON.parse(JSON.stringify(this._tf().cfg)); fn(c); this._tfSave(c); }
   _tfAct(a, b) {
     const k = b.dataset.k, s = Number(b.dataset.s), S0 = this._tf();
-    if (a === "tfxopen") { if (k) this._tfTab = k; this._tfLoad(true); this._modal = { type: "tfset" }; this._renderModal(); return; }
+    if (a === "tfxopen") { if (k) this._tfTab = k; this._tfLoad(true); if (this._meAbo) this._meAbo(); this._modal = { type: "tfset" }; this._renderModal(); return; }
     if (a === "tfxview") { this._tfView = k; this._render(); return; }
     if (a === "tfxtab") { this._tfTab = k; this._renderModal(); return; }
     if (a === "tfxsrc") { this._tfPatch((c) => { c.src = k; }); return; }
-    if (a === "tfxsens") { this._tfPatch((c) => { c.sensor = c.sensor === k ? "" : k; if (k && c.src === "auto") c.src = "sensor"; }); return; }
+    if (a === "tfxtib") { if (this._stDrGuard()) return; this._act("igtb", b); if (this._modal) this._modal.heim = "tfset"; return; }
+    if (a === "tfxruhe") { if (this._stDrGuard()) return; this._modal = null; this._renderModal(); this._stOpen = true; this._act("mdsta", { dataset: { k: "me" } }); return; }
+    if (a === "tfxdc") { this._tfDc = !this._tfDc; this._renderModal(); return; }
     if (a === "tfxbo") { this._tfPatch((c) => { c.boerse = k; }); return; }
-    if (a === "tfxres") { this._tfPatch((c) => { c.res = k; }); this._tfView = k; return; }
+    if (a === "tfxres") { this._tfView = null; this._tfPatch((c) => { c.res = k; }); return; }
     if (a === "tfxnne") { this._tfPatch((c) => { c.nne.on = !c.nne.on; }); return; }
     if (a === "tfxrem") { const on = !(this._tf().devs || []).find((x) => x.id === k && x.rem); this._hass.callWS({ type: "fenster_heizung/tarif_remind", dev: k, on }).then((r) => { if (r.snap) this._tfD = { d: { ...this._tf(), ...r.snap }, ts: Date.now() }; this._toast(r.ok ? (on ? `Erinnerung um ${this._tfHm(r.ts)} Uhr gestellt` : "Erinnerung gelöscht") : r.msg || "Das hat nicht geklappt"); this._render(); }).catch(() => this._toast("Das hat nicht geklappt")); return; }
     if (a === "tfxal") { this._tfPatch((c) => { c.alarm[k].on = !c.alarm[k].on; }); return; }
     if (a === "tfxns") { this._tfPatch((c) => { const t = c.alarm.to; c.alarm.to = t.includes(k) ? t.filter((x) => x !== k) : [...t, k]; }); return; }
     if (a === "tfxlead") { this._tfPatch((c) => { c.alarm.lead = Number(k); }); return; }
-    if (a === "tfxqon") { this._tfPatch((c) => { c.alarm.quiet.on = !c.alarm.quiet.on; }); return; }
     if (a === "tfxsun") { this._tfPatch((c) => { c.sun = !c.sun; }); return; }
     if (a === "tfxdev") { const D = (this._tf().devs || []).find((x) => x.id === k); this._tfPatch((c) => { const o = c.devs[k] || {}; c.devs[k] = { ...o, on: !(D ? D.on : o.on) }; }); return; }
-    if (a === "tfxby" || a === "tfxfrom") { const v = b.dataset.v === "" ? null : Number(b.dataset.v), D = (this._tf().devs || []).find((x) => x.id === k); this._tfPatch((c) => { const o = c.devs[k] || { on: D ? D.on : true }; c.devs[k] = { on: o.on !== false, by: o.by ?? null, from: o.from ?? null, [a === "tfxby" ? "by" : "from"]: v }; }); return; }
-    if (a === "tfxtest") { this._hass.callWS({ type: "fenster_heizung/tarif_test" }).then((r) => this._toast(r && r.sent ? `Test an ${r.sent} ${r.sent === 1 ? "Dienst" : "Diensten"} gesendet` : "Kein Benachrichtigungsdienst gewählt")).catch(() => this._toast("Test fehlgeschlagen")); return; }
+    if (a === "tfxtest") { if (this._stDrN && this._stDrN()) { this._toast("Erst speichern, dann testen"); return; } this._hass.callWS({ type: "fenster_heizung/tarif_test" }).then((r) => this._toast(r && r.sent ? `Test an ${r.sent} ${r.sent === 1 ? "Dienst" : "Diensten"} gesendet` : "Kein Benachrichtigungsdienst gewählt")).catch(() => this._toast("Test fehlgeschlagen")); return; }
     if (a === "tfxck" || a === "tfxckp") { const C = this._tfCk || {}, per = a === "tfxck" ? k : C.per || "m"; let ref = C.ref || "";
       if (a === "tfxckp") { const st = Number(k); if (per === "y") ref = String(Number(ref.slice(0, 4)) + st); else { const d = new Date(Number(ref.slice(0, 4)), Number(ref.slice(5, 7)) - 1 + st, 1); ref = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; } }
       else ref = per === "y" ? (ref || "").slice(0, 4) : (C.per === "y" ? "" : ref);
       this._tfCkLoad(per, ref); return; }
     if (a === "tfxcmpreset") { this._tfPatch((c) => { c.cmp = { ...(c.cmp || {}), ct: null }; }); this._tfCk = null; return; }
     if (a === "tfxstep") {
-      const R = { add: [0, 60, 2], vat: [0, 30, 1], down: [0.5, 20, 1], up: [0.5, 20, 1], win_h: [1, 8, 0], ht_ct: [-30, 30, 2], nt_ct: [-30, 30, 2], ht_from: [0, 23, 0], ht_to: [1, 24, 0], nt_from: [0, 23, 0], nt_to: [1, 24, 0], a_below: [-20, 100, 1], a_above: [0, 150, 1], q_from: [0, 23, 0], q_to: [0, 23, 0], c_ct: [1, 100, 2], c_base: [-50, 50, 2] }[k];
+      const R = { add: [0, 60, 2], vat: [0, 30, 1], down: [0.5, 20, 1], up: [0.5, 20, 1], win_h: [1, 8, 0], ht_ct: [-30, 30, 2], nt_ct: [-30, 30, 2], a_below: [-20, 100, 1], a_above: [0, 150, 1], c_ct: [1, 100, 2], c_base: [-50, 50, 2] }[k];
       if (!R) return;
       this._tfPatch((c) => {
         let o = c, f = k;
         if (k.startsWith("ht_") || k.startsWith("nt_")) o = c.nne;
         else if (k.startsWith("a_")) { o = c.alarm[k.slice(2)]; f = "ct"; }
-        else if (k.startsWith("q_")) { o = c.alarm.quiet; f = k.slice(2); }
-        else if (k.startsWith("c_")) { c.cmp = { ct: null, base: 0, ...(c.cmp || {}) }; o = c.cmp; f = k.slice(2); if (o.ct == null && f === "ct") o.ct = (this._tfCk && this._tfCk.d && this._tfCk.d.cmp_ct) || S0.now.ct || 30; }
+        else if (k.startsWith("c_")) { c.cmp = { ct: null, base: 0, ...(c.cmp || {}) }; o = c.cmp; f = k.slice(2); if (o.ct == null && f === "ct") o.ct = (this._tfCk && this._tfCk.d && this._tfCk.d.cmp_ct) || (S0.fix_ct != null ? S0.fix_ct : 30); }
         o[f] = Math.round(Math.max(R[0], Math.min(R[1], (Number(o[f]) || 0) + s)) * 10 ** R[2]) / 10 ** R[2];
       });
     }
+  }
+  /* Auswahlfelder der Einstellungen */
+  _tfChange(t) {
+    const f = t.dataset.f, k = t.dataset.k, v = t.value;
+    if (f === "tfxsens") { this._tfPatch((c) => { c.sensor = v; }); return true; }
+    if (f === "tfxh") { this._tfPatch((c) => { c.nne[k] = Number(v); }); return true; }
+    if (f === "tfxby" || f === "tfxfrom") { const D = (this._tf().devs || []).find((x) => x.id === k), w = v === "" ? null : Number(v); this._tfPatch((c) => { const o = c.devs[k] || { on: D ? D.on : true }; c.devs[k] = { on: o.on !== false, by: o.by ?? null, from: o.from ?? null, [f === "tfxby" ? "by" : "from"]: w }; }); return true; }
+    return false;
   }
   /* ================= v0.9 · A7 „Lohnt sich dein Tarif?“ · A3 Woche · A9 Daten prüfen · A10 Hinweis auf der Startseite ================= */
   _tfCkLoad(per, ref) {
@@ -322,13 +305,6 @@
     const note = [per === "y" ? "Balken: dein Ø Preis je Monat, grün = günstiger als Festpreis." : "Balken: dein Ø Preis je Tag (nach Verbrauch gewichtet), Farbe = Preisstufe.", R.est ? `${R.est} ${R.est === 1 ? "Tag" : "Tage"} aus Tageswerten geschätzt (blass)${R.hours_from ? `, Stundenwerte ab ${new Date(R.hours_from).toLocaleDateString("de-DE")}` : ""}.` : "", "Gerechnet mit deinem Netzbezug aus dem Haus-Energiebuch, ohne Solarstrom und Akku."].filter(Boolean).join(" ");
     return `<div class="card">${head}${nav}${tiles}${chart}<div class="gst" style="margin-top:8px">${esc(note)}${this._admin() ? ` <button class="lnk" data-act="tfxopen" data-k="p">Vergleichspreis ändern</button>` : ""}</div></div>`;
   }
-  _tfCmpSet(C, step) {
-    const cm = C.cmp || { ct: null, base: 0 }, cur = (this._tfCk && this._tfCk.d && this._tfCk.d.cmp_ct) || null;
-    return `<div class="lsec" style="margin-top:12px">${ic("chart", 15)}Tarif-Check: Vergleich mit Festpreis</div>
-      <div class="mut sm" style="margin:0 0 6px">„Lohnt sich dein Tarif?“ rechnet deinen Netzbezug einmal mit den dynamischen Preisen und einmal mit diesem Festpreis.</div>
-      <div class="vrow"><span>Vergleichs-Festpreis<small class="mut" style="display:block">${cm.ct == null ? "Aus Haus › Preise &amp; Tarif" + (cur ? ` (${this._tfCt(cur, 2)} ct)` : "") + ". Mit +/− eigenen Wert setzen, z. B. das Angebot deines alten Anbieters." : `Eigener Wert · <button class="lnk" data-act="tfxcmpreset">Haus-Werte nehmen</button>`}</small></span>${step("c_ct", cm.ct == null ? cur || 30 : cm.ct, "ct", 0.5, this._tfCt(cm.ct == null ? cur : cm.ct, 2))}</div>
-      <div class="vrow"><span>Grundgebühr-Unterschied je Monat<small class="mut" style="display:block">Positiv, wenn der Festpreis-Vertrag eine höhere Grundgebühr hat. Wird anteilig für die Tage mit Daten gerechnet.</small></span>${step("c_base", cm.base || 0, "€", 0.5, num(cm.base || 0, 2))}</div>`;
-  }
   _tfWeek(S) {
     const W = S.week || [], C = S.cfg, td = new Date(), today = `${td.getFullYear()}-${String(td.getMonth() + 1).padStart(2, "0")}-${String(td.getDate()).padStart(2, "0")}`;
     const all = W.flatMap((d) => [d.min, d.max]), lo = Math.min(0, ...all), hi = Math.max(...all) * 1.08, Y = (v) => 100 - ((v - lo) / (hi - lo)) * 100;
@@ -337,13 +313,6 @@
         <div class="tfwkp"><span class="tfwkr" style="top:${Y(d.max).toFixed(1)}%;bottom:${(100 - Y(d.min)).toFixed(1)}%"></span>${d.neg ? `<span class="tfwkn" style="top:${Y(d.min).toFixed(1)}%"></span>` : ""}<span class="tfwka" style="top:${Y(d.avg).toFixed(1)}%;--c:${this._tfCol(lv)}"></span><em style="top:${Y(d.avg).toFixed(1)}%">${this._tfCt(d.avg, 0)}</em></div>
         <small>${d.tomorrow ? "morgen" : d.d === today ? "heute" : dt.toLocaleDateString("de-DE", { weekday: "short" })}</small></div>`; }).join("");
     return `<div class="tfwkc">${cols}</div><div class="mut sm" style="margin-top:6px">Punkt: Tagesschnitt in Stufenfarbe · Säule: günstigste bis teuerste Zeit · blau: negative Preise. Aus der eigenen Preis-Historie.</div>`;
-  }
-  _tfDataCheck(S) {
-    const L = S.datacheck || [];
-    if (!L.length) return "";
-    const col = { ok: "#22c55e", warn: "#f59e0b", bad: "#ef4444" }, bad = L.filter((x) => x.st !== "ok").length;
-    return `<div class="lsec" style="margin-top:12px">${ic("check", 15)}Daten prüfen<span class="mut sm" style="margin-left:auto;font-weight:500">${bad ? `${bad} ${bad === 1 ? "Hinweis" : "Hinweise"}` : "alles in Ordnung"}</span></div>
-      ${L.map((x) => `<div class="wck"><span class="wcki" style="color:${col[x.st] || col.warn}">${ic(x.st === "ok" ? "check" : "info", 16)}</span><span class="wckt"><b>${esc(x.t)}</b><small class="mut">${esc(x.v)}</small></span></div>`).join("")}`;
   }
   /* A10: Hinweis auf der Startseite, sobald negative Preise bekannt sind („Später“ und „Ansehen“ kommen von der Hinweise-Zentrale) */
   _tfHint() {
@@ -357,40 +326,61 @@
       t: `${now ? "Jetzt" : tm ? "Morgen" : "Heute"} ${now ? "bis " + this._tfHm(e) : this._tfHm(S.neg.s) + "–" + this._tfHm(e)} negative Strompreise`, s: `bis ${this._tfCt(S.neg.min)} ct/kWh · gut für Auto, Akku und große Verbraucher` };
   }
   _tfModal() {
-    const S = this._tf(), C = S.cfg, tab = ["p", "w"].includes(this._tfTab) ? this._tfTab : "q";
-    const step = (k, val, unit, d, fmt) => `<div class="step" style="flex:none"><button data-act="tfxstep" data-k="${k}" data-s="-${d}" aria-label="weniger">${ic("minus", 18)}</button><b>${fmt != null ? fmt : val} ${unit}</b><button data-act="tfxstep" data-k="${k}" data-s="${d}" aria-label="mehr">${ic("plus", 18)}</button></div>`;
-    const chip = (act, k, t, on) => `<button class="gsch ${on ? "sel" : ""}" data-act="${act}" data-k="${esc(k)}" aria-pressed="${!!on}">${t}</button>`;
-    const sw = (act, on, label) => `<button class="sw ${on ? "on" : ""}" data-act="${act}" aria-pressed="${!!on}" aria-label="${label}"></button>`;
-    const found = S.found || [], sens = found.filter((f) => f.id !== "tibber"), tib = found.find((f) => f.id === "tibber");
-    const body = tab === "w" ? this._tfModalW(S, step, chip, sw) : tab === "q" ? `<div class="lsec">${ic("chart", 15)}Preisquelle</div>
-      <div class="mut sm" style="margin:0 0 6px">Fällt die gewählte Quelle aus, springt die nächste ein: Tibber → Preis-Sensor → Festpreis aus den Haus-Werten. Gerade aktiv: <b>${esc(S.src_name || "–")}</b>.</div>
-      <div class="gschips">${[["auto", "Automatisch"], ["tibber", "Tibber direkt"], ["sensor", "Preis-Sensor"], ["fix", "Festpreis"]].map(([k, t]) => chip("tfxsrc", k, t, C.src === k)).join("")}</div>
-      <div class="vrow"><span>Tibber direkt<small class="mut" style="display:block">${tib ? `Verbunden · ${esc(tib.res)}` : "Nicht verbunden. Einrichten unter Einstellungen → Integrationen → Tibber."}</small></span>${tib ? `<span class="tfok">${ic("check", 16)}</span>` : ""}</div>
-      <div class="lsec" style="margin-top:12px">${ic("sliders", 15)}Preis-Sensoren mit Zeitreihe</div>
-      ${sens.length ? `<div class="gschips">${sens.map((f) => chip("tfxsens", f.id, `${esc(f.name)} <small>· ${esc(f.res)}</small>`, C.sensor === f.id)).join("")}</div><div class="mut sm" style="margin:4px 0 6px">${C.sensor ? `Gewählt: ${esc(C.sensor)}` : "Ohne Auswahl gilt der Preis-Sensor aus den Haus-Werten oder aus Modul 1."}</div>`
-        : `<div class="mut sm">Kein Sensor mit Preisliste gefunden (Attribute wie <code>raw_today</code>, <code>prices_today</code>, <code>data</code>, <code>rates</code>).</div>`}
-      <div class="lsec" style="margin-top:12px">${ic("clock", 15)}Anzeige</div>
-      <div class="vrow"><span>Auflösung im Band<small class="mut" style="display:block">Gespeichert wird immer die feinste Auflösung der Quelle.</small></span><div class="gschips" style="flex:none">${chip("tfxres", "q", "15 Min.", C.res === "q")}${chip("tfxres", "h", "Stunden", C.res === "h")}</div></div>
-      <div class="vrow"><span>Länge „Bestes Fenster“</span>${step("win_h", C.win_h, "Std.", 1)}</div>
-      ${this._tfDataCheck(S)}`
-      : `<div class="lsec">${ic("bolt", 15)}Stufen</div>
-      <div class="mut sm" style="margin:0 0 6px">Gemessen am Schnitt des jeweiligen Tages. So wirkt ein ruhiger Tag nicht plötzlich „teuer“.</div>
-      <div class="vrow"><span>Günstig ab<small class="mut" style="display:block">so viel unter dem Tagesschnitt</small></span>${step("down", C.down, "ct", 0.5, this._tfCt(C.down))}</div>
-      <div class="vrow"><span>Teuer ab<small class="mut" style="display:block">so viel über dem Tagesschnitt · unter 0 ct gilt immer „negativ“</small></span>${step("up", C.up, "ct", 0.5, this._tfCt(C.up))}</div>
-      <div class="lsec" style="margin-top:12px">${ic("chart", 15)}Endpreis für Börsenpreise</div>
-      <div class="mut sm" style="margin:0 0 6px">Nord Pool, EPEX Spot und aWATTar liefern nur den Börsenpreis. Für den echten Preis kommen Netzentgelt, Umlagen, Abgaben, Aufschlag und MwSt. dazu. Tibber liefert schon den Endpreis.</div>
-      <div class="gschips">${[["auto", "Automatisch erkennen"], ["on", "Immer rechnen"], ["off", "Nie rechnen"]].map(([k, t]) => chip("tfxbo", k, t, C.boerse === k)).join("")}</div>
-      <div class="vrow"><span>Aufschläge netto<small class="mut" style="display:block">Netzentgelt, Umlagen, Stromsteuer, Konzessionsabgabe, Aufschlag des Anbieters</small></span>${step("add", C.add, "ct", 0.1, this._tfCt(C.add, 2))}</div>
-      <div class="vrow"><span>Mehrwertsteuer</span>${step("vat", C.vat, "%", 1, num(C.vat, 0))}</div>
-      <div class="mut sm">Beispiel: 10 ct Börse → ${this._tfCt((10 + C.add) * (1 + C.vat / 100))} ct/kWh.</div>
-      <div class="lsec" style="margin-top:12px">${ic("clock", 15)}Zeitvariables Netzentgelt (§ 14a, Modul 3)</div>
-      <div class="vrow"><span>Hoch- und Niedertarif-Zeiten<small class="mut" style="display:block">Nur wenn dein Netzbetreiber das anbietet und du es gewählt hast.</small></span>${sw("tfxnne", C.nne.on, "Zeitvariables Netzentgelt")}</div>
-      ${C.nne.on ? `<div class="vrow"><span>Hochtarif</span><span class="tfnn">${step("ht_from", C.nne.ht_from, "Uhr", 1)}${step("ht_to", C.nne.ht_to, "Uhr", 1)}${step("ht_ct", C.nne.ht_ct, "ct", 0.1, this._tfCt(C.nne.ht_ct, 2))}</span></div>
-        <div class="vrow"><span>Niedertarif</span><span class="tfnn">${step("nt_from", C.nne.nt_from, "Uhr", 1)}${step("nt_to", C.nne.nt_to, "Uhr", 1)}${step("nt_ct", C.nne.nt_ct, "ct", 0.1, this._tfCt(C.nne.nt_ct, 2))}</span></div>` : ""}
-      ${this._tfCmpSet(C, step)}`;
-    return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
-      <div class="sh"><div><b>Stromtarif</b><span>Einstellungen · gilt für alle Nutzer</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-      <div class="seg wxtabs">${[["q", "Quelle"], ["p", "Preis &amp; Stufen"], ["w", "Fenster &amp; Alarm"]].map(([k, t]) => `<button class="${tab === k ? "sel" : ""}" data-act="tfxtab" data-k="${k}">${t}</button>`).join("")}</div>
-      ${this._tfD ? body : `<div class="mut">Lade …</div>`}
-      <div class="mut sm" style="margin-top:12px">Sensoren für eigene Automationen: Gerät „Strom &amp; Wärme · Stromtarif“ (Preis jetzt, Stufe, nächste günstige Zeit, günstigstes Fenster, Ø heute und morgen) und das Ereignis <code>fenster_heizung_tarif</code>.</div></div>`;
+    const S = this._tf(), C = S.cfg, A = C.alarm, H = this._hass, tab = { w: "g" }[this._tfTab] || (["q", "p", "g", "m"].includes(this._tfTab) ? this._tfTab : "q");
+    const K = (x, xp) => (xp ? this._dsKarte(x).replace("<section ", "<section data-xp ") : this._dsKarte(x)), kopf = (g, f, t, u = "", r = "") => this._dsKopf(g, f, t, "", u, r), Z = (t, u, r) => this._dsZeile(t, u, r);
+    const step = (k, val, unit, d, fmt) => `<span class="dsst"><button data-act="tfxstep" data-k="${k}" data-s="-${d}" aria-label="weniger">${ic("minus", 16)}</button><b>${fmt != null ? fmt : val} ${unit}</b><button data-act="tfxstep" data-k="${k}" data-s="${d}" aria-label="mehr">${ic("plus", 16)}</button></span>`;
+    const sw = (act, on, l, k = "") => this._dsSw(l, act, k, on), btn = (act, t, x = "") => `<button class="btn2" data-act="${act}" ${x}>${t}</button>`, pille = (an, t) => `<span class="dsp1 ${an ? "" : "n"}">${t}</span>`;
+    const wahl = (f, k, w, O, l) => `<select data-f="${f}" data-k="${esc(k)}" aria-label="${esc(l)}">${O.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(w ?? "") ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`, feld = (x) => `<span class="dss">${x}</span>`;
+    const h = (n) => `${n} Uhr`, avg = S.today && S.today.avg, avgT = avg != null ? `${this._tfCt(avg)} ct` : "";
+    const hero = `<section class="card stcard dsk tfh"><div class="t"><span class="big">${this._tfCt(S.now.ct)} <small>ct/kWh</small></span><span class="cs">${pille(S.src && S.src !== "fix", S.src ? `${esc(S.src_name || "")} · aktiv` : "Keine Preise")}${S.now.ct != null && S.now.lv ? pille(0, this._tfName(this._tfLv(S.now.ct, avg, C) || S.now.lv)) : ""}${avgT ? pille(0, `Ø heute ${avgT}`) : ""}</span></div>${S.note ? `<p>${esc(S.note)}</p>` : ""}${this._tfBand(S, { h: 120, res: C.res })}</section>`;
+    let body = "";
+    if (tab === "q") {
+      const found = S.found || [], sens = found.filter((f) => f.id !== "tibber"), tib = found.find((f) => f.id === "tibber"), std = tib && /Std|Stunden/.test(tib.res);
+      const gew = C.sensor ? sens.find((f) => f.id === C.sensor) || { id: C.sensor, name: this._wzName(C.sensor), boerse: S.sens && S.sens.id === C.sensor ? S.sens.boerse : false } : S.sens && !(S.sens.id && this._tfD && this._tfD.d && this._tfD.d.cfg && this._tfD.d.cfg.sensor) ? S.sens : null;
+      const O = [["", "Aus den Haus-Werten oder Modul 1"], ...sens.map((f) => [f.id, `${f.name} · ${f.res}`]), ...(C.sensor && !sens.some((f) => f.id === C.sensor) ? [[C.sensor, `${this._wzName(C.sensor)} · gerade ohne Preisliste`]] : [])];
+      const q = (k, t, u) => `<button class="dsrad ${C.src === k ? "on" : ""}" role="radio" aria-checked="${C.src === k}" data-act="tfxsrc" data-k="${k}"><i></i><span><b>${t}</b><small>${u}</small></span>${S.src === k ? pille(1, "Aktiv") : ""}</button>`;
+      const art = C.boerse === "on" || (C.boerse === "auto" && gew && gew.boerse);
+      body = K(kopf("price", "#fbbf24", "Preisquelle", "Fällt sie aus, springt die nächste ein") + `<div role="radiogroup" aria-label="Preisquelle">${q("auto", "Automatisch", "Tibber, sonst Preis-Sensor, sonst Festpreis")}${q("tibber", "Tibber direkt", tib ? `Verbunden · ${std ? "Stundenpreise" : "Viertelstunden-Preise"}` : "Nicht verbunden")}${q("sensor", "Preis-Sensor", gew ? esc(gew.name) : sens.length ? "Noch keiner gewählt" : "Kein passender gefunden")}${q("fix", "Festpreis", S.fix_ct != null ? `${this._tfCt(S.fix_ct)} ct aus Haus › Preise &amp; Tarif` : "Noch keiner unter Haus › Preise &amp; Tarif eingetragen")}</div>`
+          + (tib ? "" : Z("Tibber", "Mit deinem Zugriffstoken, ohne weitere Integration", btn("tfxtib", "Verbinden")))
+          + (sens.length || C.sensor ? Z("Sensor", sens.length ? `${sens.length} ${sens.length === 1 ? "passender" : "passende"} mit Preisliste gefunden` : "Gerade liefert keiner eine Preisliste", feld(wahl("tfxsens", "", C.sensor, O, "Preis-Sensor"))) : Z("", "Als Preis-Sensor taugt jeder Sensor mit einer Preisliste für heute und morgen, zum Beispiel von Nord Pool, EPEX Spot oder aWATTar.", ""))
+          + (gew ? Z("Dieser Sensor liefert", C.boerse === "auto" ? (gew.boerse ? "Erkannt: Börsenpreis. Aufschläge und Steuer kommen dazu (Reiter „Preis“)" : "Erkannt: Endpreis. Es kommt nichts mehr dazu") : art ? "Aufschläge und Steuer kommen dazu (Reiter „Preis“)" : "Es kommt nichts mehr dazu", this._dsSeg("Dieser Sensor liefert", "tfxbo", C.boerse, [["auto", "Automatisch"], ["on", "Börsenpreis"], ["off", "Endpreis"]])) : ""))
+        + K(kopf("schedule", "#60a5fa", "Preisband") + (S.src === "tibber" && S.res >= 3600 ? Z("Auflösung", "Tibber liefert gerade Stundenwerte. 15 Minuten gibt es erst nach dem Umstellen bei Tibber", btn("tfxtib", "Tibber umstellen"))
+          : S.res >= 3600 ? Z("Auflösung", S.src === "fix" ? "Beim Festpreis gibt es keine Auflösung" : "Diese Quelle liefert nur Stundenwerte", "")
+          : Z("Auflösung", "Gespeichert werden immer die Viertelstunden", this._dsSeg("Auflösung", "tfxres", C.res, [["q", "15 Min."], ["h", "Stunden"]]))));
+      const L = S.datacheck || [], bad = L.filter((x) => x.st !== "ok").length, auf = this._tfDc || bad;
+      if (L.length) body += K(`<button class="sxrow st3r" data-act="tfxdc" aria-expanded="${!!auf}">${this._dsRing("shield", "#34d399")}<span class="sxt"><b>Daten prüfen</b><small>${L.length} Punkte</small></span>${pille(!bad, bad ? `${bad} ${bad === 1 ? "Hinweis" : "Hinweise"}` : "Alles in Ordnung")}</button>` + (auf ? L.map((x) => Z(esc(x.t), esc(x.v), pille(x.st === "ok", x.st === "ok" ? "Gut" : x.st === "bad" ? "Fehlt" : "Hinweis"))).join("") : ""), true);
+    } else if (tab === "p") {
+      const cm = C.cmp || { ct: null, base: 0 }, cur = S.fix_ct != null ? S.fix_ct : null, noetig = S.boerse || C.boerse === "on", N = C.nne;
+      const std = (k) => wahl("tfxh", k, N[k], Array.from({ length: k.endsWith("to") ? 24 : 24 }, (_, i) => { const x = k.endsWith("to") ? i + 1 : i; return [x, h(x)]; }), { ht_from: "Hochtarif von", ht_to: "Hochtarif bis", nt_from: "Niedertarif von", nt_to: "Niedertarif bis" }[k]);
+      body = K(kopf("bolt", "#facc15", "Stufen", `Gemessen am Schnitt des Tages${avgT ? `, heute ${avgT}` : ""}`)
+          + `<div class="tfsk" aria-hidden="true"><div><span style="background:${this._tfCol("cheap")}">Günstig</span><span style="background:#64748b">Normal</span><span style="background:${this._tfCol("dear")}">Teuer</span></div>${avg != null ? `<p><span>bis ${this._tfCt(avg - C.down)} ct</span><span>ab ${this._tfCt(avg + C.up)} ct</span></p>` : ""}</div>`
+          + Z("Günstig ab", "unter dem Schnitt", step("down", C.down, "ct", 0.5, this._tfCt(C.down))) + Z("Teuer ab", "über dem Schnitt. Unter 0 ct gilt immer „negativ“", step("up", C.up, "ct", 0.5, this._tfCt(C.up))))
+        + K(kopf("store", "#fb923c", "Endpreis aus Börsenpreis", noetig ? "Dein Sensor liefert den Börsenpreis. Das hier kommt dazu" : S.src === "tibber" ? "Gerade nicht nötig: Tibber liefert schon den Endpreis" : "Nur nötig, wenn dein Sensor den Börsenpreis liefert")
+          + Z("Aufschläge netto", "Netzentgelt, Umlagen, Stromsteuer, Konzessionsabgabe, Anbieter", step("add", C.add, "ct", 0.1, this._tfCt(C.add, 2))) + Z("Mehrwertsteuer", `10 ct Börse → ${this._tfCt((10 + C.add) * (1 + C.vat / 100))} ct`, step("vat", C.vat, "%", 1, num(C.vat, 0))), true)
+        + K(kopf("schedule", "#60a5fa", "Netzentgelt nach Uhrzeit", "§ 14a, Modul 3. Nur wenn du es beim Netzbetreiber gewählt hast", sw("tfxnne", N.on, "Netzentgelt nach Uhrzeit"))
+          + (N.on ? Z("Hochtarif", N.ht_from === N.ht_to ? "Von und bis sind gleich: gilt nie" : "Kommt auf den Preis drauf", feld(std("ht_from") + std("ht_to") + step("ht_ct", N.ht_ct, "ct", 0.1, this._tfCt(N.ht_ct, 2)))) + Z("Niedertarif", N.nt_from === N.nt_to ? "Von und bis sind gleich: gilt nie" : "Meist ein Abzug", feld(std("nt_from") + std("nt_to") + step("nt_ct", N.nt_ct, "ct", 0.1, this._tfCt(N.nt_ct, 2)))) : ""), true)
+        + K(kopf("report", "#c084fc", "Vergleich mit Festpreis", "Für „Lohnt sich dein Tarif?“")
+          + Z("Festpreis", cm.ct == null ? "Aus Haus › Preise &amp; Tarif. Für ein Ergebnis dein Vergleichsangebot eintragen" : `Eigener Wert · <button class="lnk" data-act="tfxcmpreset">Haus-Werte nehmen</button>`, step("c_ct", cm.ct == null ? cur || 30 : cm.ct, "ct", 0.5, this._tfCt(cm.ct == null ? (cur ?? 30) : cm.ct, 2)))
+          + Z("Grundgebühr-Unterschied", "Je Monat. Positiv, wenn der Festpreis-Vertrag mehr kostet", step("c_base", cm.base || 0, "€", 0.5, num(cm.base || 0, 2))));
+    } else if (tab === "g") {
+      const gxT = { wasch: "washer", trockner: "dryer", spuel: "dishwasher" };
+      const devs = (S.devs || []).map((d) => { const c = C.devs[d.id] || {}, on = c.on != null ? c.on : d.on, by = d.id in C.devs ? c.by : d.by, from = d.id in C.devs ? c.from : d.from, bild = gxT[d.typ] && this._gx(gxT[d.typ], 34);
+        const opt = (L, w, leer, vor = "") => [["", leer], ...[...new Set([...L, ...(w != null ? [w] : [])])].sort((a, b) => a - b).map((x) => [x, vor + h(x)])];
+        return `<div class="tfgd"><div><span class="i">${bild || ic((GS_TYP[d.typ] || {}).i || "plug", 24)}</span><span class="sxt"><b>${esc(d.name)}</b><small>${d.n ? `${d.n} ${d.n === 1 ? "Lauf" : "Läufe"} gelernt` : "noch keine Läufe"}${d.dur ? ` · ${this._tfDur(d.dur)}` : ""}</small></span>${sw("tfxdev", on, "Fenster für " + esc(d.name), esc(d.id))}</div>
+          ${on ? `<div class="w"><label>Fertig bis${wahl("tfxby", d.id, by, opt([7, 12, 16, 18, 20, 22], by, "egal"), "Fertig bis, " + d.name)}</label><label>Frühestens ab${wahl("tfxfrom", d.id, from, opt([6, 7, 8, 9], from, "jederzeit"), "Frühestens ab, " + d.name)}</label></div>` : ""}</div>`; }).join("");
+      body = K(kopf("schedule", "#60a5fa", "Günstige Zeit") + Z("Länge „Bestes Fenster“", "Für die Kachel und die Meldung für morgen", step("win_h", C.win_h, "Std.", 1)) + Z("Sonne einrechnen", "Erwartete Erzeugung, vorsichtig zur Hälfte. Eigener Strom zählt mit dem Einspeisepreis", sw("tfxsun", C.sun, "Sonne einrechnen")))
+        + K(kopf("plug", "#2dd4bf", "Bestes Fenster je Gerät", "Aus Modul 4, Laufzeit und Verbrauch werden gelernt") + (devs || Z("", "Noch keine Geräte in Modul 4.", "")));
+    } else {
+      const alle = [...new Set([...Object.keys(((H.services || {}).notify) || {}).filter((n) => !["send_message", "reload", "persistent_notification"].includes(n)).sort().map((n) => "notify." + n), ...A.to])], V = S.alarm || {};
+      const handy = alle.filter((n) => n.startsWith("notify.mobile_app_") || A.to.includes(n)), rest = alle.filter((n) => !handy.includes(n)), M = this._meD, an = V.an || V.targets || [], anders = !this._stDrN() && A.to.length && JSON.stringify([...an].sort()) !== JSON.stringify([...A.to].sort());
+      const gr = (k, t, u, d) => Z(t, u, `<span class="dss tfgr">${A[k].on ? step("a_" + k, A[k].ct, "ct", 1, this._tfCt(A[k].ct, A[k].ct % 1 ? 1 : 0)) : ""}${sw("tfxal", A[k].on, t, k)}</span>`);
+      body = K(kopf("bell", "#fbbf24", "Preisalarm", "Je Zeitraum höchstens einmal") + Z("Negativer Preis", "Gute Zeit für Akku, Auto und große Verbraucher", sw("tfxal", A.neg.on, "Negativer Preis", "neg")) + gr("below", "Unter einer Grenze", "") + gr("above", "Über einer Grenze", "")
+          + Z("Preise für morgen da", "Einmal am Tag mit Schnitt, Spanne und günstigsten Stunden", sw("tfxal", A.tomorrow.on, "Preise für morgen da", "tomorrow")) + Z("Wann", "", this._dsSeg("Wann", "tfxlead", A.lead, [[0, "Zu Beginn"], [15, "15 Min."], [30, "30 Min."], [60, "1 Std."]])))
+        + K(kopf("people", "#34d399", "Wer bekommt es?", A.to.length ? "" : an.length ? `Ohne Auswahl wie bei Modul 4: ${an.map((x) => esc(this._tfDienst(x))).join(", ")}` : "Noch niemand gewählt") + handy.map((n) => Z(esc(this._tfDienst(n)), "", sw("tfxns", A.to.includes(n), esc(this._tfDienst(n)), esc(n)))).join("")
+          + (rest.length ? `<div class="dsc tfr">${rest.map((n) => `<button data-act="tfxns" data-k="${esc(n)}" aria-pressed="false">${esc(this._tfDienst(n))}</button>`).join("")}</div>` : "") + (alle.length ? "" : Z("", "Kein Benachrichtigungsdienst gefunden. Die Home-Assistant-App auf dem Handy bringt einen mit.", ""))
+          + (anders ? Z("", `Unter „Mitteilungen“ geändert, gerade bekommen es: ${an.length ? an.map((x) => esc(this._tfDienst(x))).join(", ") : "niemand"}`, "") : "") + Z("Test senden", "Kommt sofort, auch in der Ruhezeit", btn("tfxtest", "Senden")))
+        + K(this._dsNav("bell", "#60a5fa", "Ruhezeit", M && M.ruhe ? (M.ruhe.an ? `Gilt für alle Meldungen · ${esc(M.ruhe.von)} bis ${esc(M.ruhe.bis)} Uhr` : "Ausgeschaltet. Preisalarme kommen auch nachts") : "Gilt für alle Meldungen", "tfxruhe"));
+    }
+    const bar = `<div class="tmbt1" role="tablist">${[["q", "Quelle"], ["p", "Preis"], ["g", "Geräte"], ["m", "Meldungen"]].map(([k, t]) => `<button role="tab" class="${tab === k ? "sel" : ""}" aria-selected="${tab === k}" data-act="tfxtab" data-k="${k}">${t}</button>`).join("")}</div>`;
+    return this._dsBlatt("Stromtarif", this._tfD ? hero + bar + body : this._dsKarte(this._dsZeile("", "Lade …", "")));
   }

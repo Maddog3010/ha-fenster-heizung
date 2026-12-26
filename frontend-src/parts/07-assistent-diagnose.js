@@ -404,13 +404,13 @@
   /* Einstellungen 3.0 (E2): Modul-Einstellungen, die aus den Einstellungen geöffnet werden, erscheinen als Seite im Menü statt als Fenster */
   static ST_EMB = { fh: ["Fenster & Heizung", "flame", "#fb923c", "md"], wwset: ["Warmwasser & Zirkulation", "boiler", "#38bdf8", "md"], enset: ["Energie-Übersicht", "pvRoof", "#facc15", "md"],
     gsset: ["Gerätestrom", "plug", "#2dd4bf", "md"], muset: ["Müllabfuhr", "bin", "#84cc16", "md"], evset: ["Elektroauto & Wallbox", "car", "#22d3ee", "md"], wxset: ["Wetter & Warnungen", "weather", "#818cf8", "md"],
-    tfset: ["Dynamischer Stromtarif", "price", "#fbbf24", "md"], sfset: ["Rauch- & Sicherheitsmelder", "shield", "#94a3b8", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
+    tfset: ["Stromtarif", "price", "#fbbf24", "md"], tgxmgr: ["Tags & Karten", "nfc", "#2dd4bf", "hs"], tgxneu: ["Neuer Tag", "nfc", "#2dd4bf", "hs", ["tgxback", "Tags & Karten"]], tgxha: ["Übernehmen", "nfc", "#2dd4bf", "hs", ["tgxneu", "Neuer Tag"]], tgxedit: ["Tag einrichten", "nfc", "#2dd4bf", "hs", ["tgxback", "Tags & Karten"]], sfset: ["Rauch- & Sicherheitsmelder", "shield", "#94a3b8", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
     efxmgr: ["Hausfluss", "house", "#34d399", "md"], look: ["Farben & Bewegung", "palette", "#c084fc", "lk"], sai: ["Weihnachten", "tanne", "#34d399", "lk"], hzset: ["Startseite „Heute“", "house", "#4da3ff", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"] };
   _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && this.constructor.ST_EMB[m.type]); }
   _renderModal() { if (this._weg) return; return this._mlMit(() => this._renderModalJetzt()); }
   _renderModalJetzt() {
     if (!this._modal && this._fhxBack) this._fhxHeim();   /* Unterfenster von Modul 1 geschlossen: zurück ins Blatt */
-    if (this._stEmb()) { if (this.shadowRoot.getElementById("stpage")) this._stPageFill(); else this._render(); return; }
+    if (this._stEmb()) { if (this.shadowRoot.getElementById("stpage") && this._stPgT === this._modal.type) this._stPageFill(); else this._render(); return; }
     if (this._stEmbWas) { this._stEmbWas = false; this._renderModal0(); if (this._stOpen) { this._render(); return; } }
     this._renderModal0(); this._dkApply(this.shadowRoot.getElementById("modal")); if (this._n2Blatt) this._n2Blatt();
   }
@@ -478,7 +478,7 @@
     if (["tmpin", "tmset", "tmnorm", "tmmore"].includes(m.type)) { box.innerHTML = this._tmModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["hzset", "hzlater", "hztiles", "hzqaok", "hzqaset"].includes(m.type)) { box.innerHTML = this._hzModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (["efxmgr", "efxedit", "efxgrp", "efxha", "efxdet"].includes(m.type)) { box.innerHTML = this._efxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
-    if (["tgxmgr", "tgxedit", "tgxfb"].includes(m.type)) { box.innerHTML = this._tgxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (this._tgxIs()) { box.innerHTML = this._tgxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (String(m.type).startsWith("lix") && this._lixModal) { box.innerHTML = this._lixModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "fmx") { box.innerHTML = this._fmModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "muset" && this._muxModal) { box.innerHTML = this._muxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }

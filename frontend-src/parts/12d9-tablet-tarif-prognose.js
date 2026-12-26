@@ -58,7 +58,7 @@
     const T = S.today || {}, slots = (S.slots || []).slice(0, land && window.innerHeight >= 760 ? 6 : 4);
     const list = slots.map((x, i) => `<div class="tm2dts"><i>${i + 1}</i><b>${this._tfIsTomorrow(x.s) ? "morgen " : ""}${this._tfHm(x.s)}–${this._tfHm(x.e)}</b><span style="color:${this._tfCol(this._tfLv(x.avg, T.avg, S.cfg) || "cheap")}">${this._tfCt(x.avg)} ct</span></div>`).join("");
     const empty = !gs ? "Dafür braucht es Modul 4 Gerätestrom mit Geräten, die ihre Leistung messen." : !(S.devs || []).length ? "Lege in Modul 4 Geräte mit Leistungsmessung an. Nach zwei Läufen steht hier die beste Startzeit." : "Für kein Gerät ist ein Fenster eingeschaltet.";
-    return `<div class="tm2stat tm2dtg"><div class="card tm2cc" data-sw="dtdev"><div class="tm2sh"><span>${ic("clock", 18)}Bestes Fenster je Gerät</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tfxopen" data-k="w">${ic("lock", 16)}Geräte &amp; Preisalarm</button>` : ""}</div>
+    return `<div class="tm2stat tm2dtg"><div class="card tm2cc" data-sw="dtdev"><div class="tm2sh"><span>${ic("clock", 18)}Bestes Fenster je Gerät</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tfxopen" data-k="g">${ic("lock", 16)}Geräte &amp; Preisalarm</button>` : ""}</div>
         ${rows ? `<div class="tm2dtl">${rows}</div>${this._tm2Pager("dtdev", p, "Geräte")}` : `<div class="tm2none">${ic("laundry", 40)}<div>${empty}</div></div>`}</div>
       <div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}Günstigste Stunden</span></div>${list ? `<div class="tm2dtsl">${list}</div>` : `<div class="mut tm2nox">Zu wenig Preise.</div>`}</div></div>`;
   }

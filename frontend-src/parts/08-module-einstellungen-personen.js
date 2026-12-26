@@ -201,8 +201,8 @@
     const q = !!this._stQ, res = `<div id="stres">${q ? this._stResHtml(wide) : ""}</div>`, sbox = this._stSearchBox(), wrapB = (x) => `<div id="stbody"${q ? " hidden" : ""}>${x}</div>`;
     /* E2: geöffnete Modul-Einstellungen als Seite (Inhalt füllt _stPageFill nach dem Aufbau) */
     const EMB = this._stEmb() ? this.constructor.ST_EMB[this._modal.type] : null, EA = EMB ? AREAS.find((x) => x[0] === EMB[3]) : null;
-    const embHead = EMB ? `<div class="sthd st3h">${wide ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}<button class="lnk" data-act="close">${EA ? EA[2] : ""}</button>${ic("chev", 12)}<b>${esc(EMB[0])}</b></div>` : `<button class="lnk stbk" data-act="close">‹ ${EA ? EA[2] : "Zurück"}</button>`}<div class="st3t">${hx(EMB[1], EMB[2], 30)}<h2>${esc(EMB[0])}</h2>${this.constructor.ST_XP[this._modal.type] ? this._stModeSw() : ""}</div></div>` : "";
-    if (EMB) { this._stModeFix(); if (this._stXpT !== this._modal.type) { this._stXpT = this._modal.type; this._stXpOnce = false; } }
+    const embHead = EMB ? `<div class="sthd st3h">${wide ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}<button class="lnk" data-act="close">${EA ? EA[2] : ""}</button>${ic("chev", 12)}${EMB[4] ? `<button class="lnk" data-act="${EMB[4][0]}">${esc(EMB[4][1])}</button>${ic("chev", 12)}` : ""}<b>${esc(EMB[0])}</b></div>` : `<button class="lnk stbk" data-act="${EMB[4] ? EMB[4][0] : "close"}">‹ ${EMB[4] ? esc(EMB[4][1]) : EA ? EA[2] : "Zurück"}</button>`}<div class="st3t">${hx(EMB[1], EMB[2], 30)}<h2>${esc(EMB[0])}</h2>${this.constructor.ST_XP[this._modal.type] ? this._stModeSw() : ""}</div></div>` : "";
+    if (EMB) { this._stPgT = this._modal.type;   this._stModeFix(); if (this._stXpT !== this._modal.type) { this._stXpT = this._modal.type; this._stXpOnce = false; } }
     /* n49: ohne gewählten Bereich (Handy, Übersicht der Einstellungen) gibt es keinen Inhalt – vorher krachte page[""]() („page[area] is not a function“) */
     const pg = () => (page[area] ? page[area]() : "");
     const content = EMB ? `${embHead}<div id="stpage" class="stpage"></div>` : A ? head + pg() : "";
@@ -227,7 +227,7 @@
       tablet: ["tablet", "#60a5fa"], shield: ["shield", "#94a3b8"], puzzle: ["plug", "#2dd4bf"], partly: ["weather", "#818cf8"], palette: ["palette", "#c084fc"], home: ["house", "#34d399"],
       clock: ["schedule", "#60a5fa"], month: ["schedule", "#60a5fa"], chart: ["meter", "#2dd4bf"], grid: ["modules", "#fb923c"], heart: ["star", "#fbbf24"], gauge: ["sensor", "#2dd4bf"],
       bolt: ["bolt", "#facc15"], battery: ["battery", "#a78bfa"], car: ["car", "#22d3ee"], flame: ["flame", "#fb923c"], person: ["people", "#94a3b8"], drop: ["humidity", "#38bdf8"],
-      layers: [null, "#60a5fa"], flask: [null, "#a78bfa"], nfc: [null, "#2dd4bf"], info: [null, "#60a5fa"], stats: ["meter", "#2dd4bf"],
+      layers: [null, "#60a5fa"], flask: [null, "#a78bfa"], nfc: ["nfc", "#2dd4bf"], info: [null, "#60a5fa"], stats: ["meter", "#2dd4bf"],
       alert: ["weather", "#818cf8"], blinds: ["shutter", "#94a3b8"], boiler: ["boiler", "#38bdf8"], energy: ["bolt", "#facc15"], fan: ["fan", "#38bdf8"], heatpump: ["heatpump", "#fb923c"],
       lamp: ["lamp", "#facc15"], laundry: ["washer", "#2dd4bf"], plant: ["garden", "#84cc16"], trash: ["bin", "#84cc16"], wave: ["pool", "#38bdf8"], music: [null, "#c084fc"] };
     const m = M[icn] || [this._gxAlt ? this._gxAlt(icn) : null, "#60a5fa"], g = m[0] && this._gx(m[0], s);

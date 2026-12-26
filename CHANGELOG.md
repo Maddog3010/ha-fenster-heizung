@@ -2,6 +2,34 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n30] - 2026-12-26
+
+Dreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Einstellungen „Stromtarif“ und „Tags & Karten“ neu, Sticker direkt am Handy beschreiben.
+
+### Neu
+- **Tags & Karten · Sticker beschreiben:** Aktion wählen, Handy einmal dranhalten, fertig. Geht in der Home-Assistant-App auf einem Handy mit NFC
+- **Tags & Karten · Übernehmen:** Tags, die Home Assistant schon kennt, ohne Scannen einrichten
+- **Tags & Karten:** eine richtige Seite statt eines Fensters. Gleiche Scans sind zusammengefasst, und es steht dabei, wenn ein Gerät oder Raum fehlt
+- **Modul 14 · Einstellungen:** neue Seite mit Preis und Preisband, vier Reiter: Quelle, Preis, Geräte und Meldungen
+
+### Geändert
+- **Modul 14 · Ruhezeit:** Für Preisalarme gilt jetzt die gemeinsame Ruhezeit unter „Mitteilungen“. War dort noch nichts eingestellt, wird deine bisherige übernommen und gilt dann für alle Meldungen außer Alarm
+- **Modul 14 · Sensor wählen** stellt die Quelle nicht mehr von „Automatisch“ um
+- **Speichern-Leiste** erscheint in allen Modulen nur noch, wenn es etwas zu speichern gibt
+
+### Behoben
+- **Modul 14 · EPEX Spot „Total Price“:** Der Sensor liefert schon den Endpreis, trotzdem kamen Netzentgelt und Steuer noch einmal dazu
+- **Modul 14:** „Verwerfen“ ließ die Auflösung im Preisband umgestellt. Netzentgelt mit gleicher Zeit für „von“ und „bis“ galt den ganzen Tag
+- **Tags & Karten:** Änderungen blieben ohne Speichern stehen und wurden beim nächsten Schalter mitgespeichert
+- **Tags & Karten:** „Testen“ führt jetzt aus, was auf der Seite steht, nicht den alten Stand
+- **Tags & Karten:** Wer beim Anlernen die Seite verließ, dessen nächster Scan tat bis zu 30 Sekunden lang nichts
+
+### Entfernt
+- Die eigene Ruhezeit beim Preisalarm, der Balken „Alles gespeichert“ und der lange Text zu Sensoren und Ereignissen
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n29 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n29] - 2026-12-26
 
 Neunundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Einstellungen › Darstellung samt Tablet-Modus neu, jede Einstellung wirkt wieder.

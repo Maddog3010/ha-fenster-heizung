@@ -2143,7 +2143,7 @@ async def ws_tg_set(hass: HomeAssistant, connection, msg: dict) -> None:
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/tg_act", vol.Required("act"): vol.In(["learn", "stop", "test", "forget"]), vol.Optional("tid"): str, vol.Optional("preset"): dict})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/tg_act", vol.Required("act"): vol.In(["learn", "stop", "test", "forget", "neu"]), vol.Optional("tid"): str, vol.Optional("preset"): dict})
 @websocket_api.async_response
 async def ws_tg_act(hass: HomeAssistant, connection, msg: dict) -> None:
     mgr = hass.data.get(DOMAIN, {}).get("tags")
@@ -2152,7 +2152,9 @@ async def ws_tg_act(hass: HomeAssistant, connection, msg: dict) -> None:
         return
     act, tid = msg["act"], str(msg.get("tid") or "")
     if act == "test":
-        connection.send_result(msg["id"], await mgr.async_test(tid))
+        connection.send_result(msg["id"], await mgr.async_test(tid, msg.get("preset")))
+    elif act == "neu":
+        connection.send_result(msg["id"], mgr.async_neu(msg.get("preset")))
     elif act == "forget":
         connection.send_result(msg["id"], mgr.async_clear_unknown(tid))
     else:
