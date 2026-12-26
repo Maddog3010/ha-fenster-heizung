@@ -32,7 +32,8 @@
     };
     const btn = (x) => { const cc = (this._tm2Col(L.find((y) => y.id === x.id) || { id: x.id })), lc = x.id === "lg" ? ["#ec4899", "#fbbf24"] : x.id === "mx" ? ["#f59e0b", "#a78bfa"] : x.id === "st" ? ["#2dd4bf", "#38bdf8"] : cc;
       return `<button class="tmdk${" nk"} ${v === x.id ? "sel" : ""}"${(lc) ? ` style="--c1:${lc[0]};--c2:${lc[1]}"` : ""} data-act="tmgo" data-k="${x.id}" aria-pressed="${v === x.id}">${pic(x)}<span>${esc(this._tm2Name(x))}</span>${x.id === "ww" && bad ? `<i class="tmdot"></i>` : ""}</button>`; };
-    const list = [items[0], ...r].map(btn).join("") + `<button class="tmdk${" nk"}"${` style="--c1:#94a3b8;--c2:#64748b"`} data-act="tmmore">${ic("grid", (30))}<span>Mehr</span></button>`;
+    const list = [items[0], ...r].map(btn).join("") + `<button class="tmdk${" nk"}"${` style="--c1:#94a3b8;--c2:#64748b"`} data-act="tmmore">${ic("grid", (30))}<span>Mehr</span></button>`
+      + (this._tkShown() ? `<button class="tmdk nk tktk${v === "tk" ? " sel" : ""}" style="--c1:#f0505a;--c2:#b3121d" data-act="tmgo" data-k="tk" aria-pressed="${v === "tk"}"><img src="/fenster_heizung_static/img/tikko-kopf.webp" alt="" draggable="false"><span>Tikko</span>${this._tkBadge() ? `<i class="tkbadge">${this._tkBadge()}</i>` : ""}</button>` : "");
     return land ? `<nav class="tm2rail" aria-label="Module"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div class="tm2rl">${list}</div>${this._tm2Lock()}</nav>` : `<nav class="tmdock tm2dock" aria-label="Module">${list}</nav>`;
   }
   _tm2Lock() { const me = this._tmMe(); return `<button class="tmgear" data-act="tmlock" aria-label="${me.has_pin ? "Einstellungen (PIN)" : "Einstellungen"}">${ic(me.has_pin ? "lock" : "sliders", 22)}</button>`; }

@@ -43,6 +43,7 @@
   _tmWarnKey() { try { return this._hzHints().filter((h) => h.c === "bad" && !h.soft).map((h) => h.t).join("|"); } catch (_) { return ""; } }
   _tmTick() {
     if (!this._hass || !this._tmOn()) return;
+    this._tkTick();   /* Tikko: Abmeldezeit, Zähler, Verbindung */
     if (this._mqTbTick) this._mqTbTick();  /* Sponsor-Max-Extras: Wand-Tablet (Zustand, Nacht, Alarm, Einbrennschutz) */
     const sr = this.shadowRoot, c = this._tmC(), d = new Date(), idle = Date.now() - (this._tmLast || Date.now());
     sr.querySelectorAll("[data-tmclk]").forEach((e) => { e.textContent = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); });
@@ -64,6 +65,7 @@
   _mxPseudo() { return { id: "mx", n: 0, name: "Max-Cockpit", short: "Cockpit", tag: "Sponsor Max", icon: "crown" }; }
   _tmBody(id) {
     if (id === "mx") return (this._tm2Mx());
+    if (id === "tk") return this._tkBody();
     const m = this._mdList().find((x) => x.id === id);
     if (id === "st" || !m) return this._tmStart();
     if (id === "fh") return this._tmHeiz();
@@ -106,7 +108,7 @@
     return `<div class="tmrest${ef ? " efst" : ""}${sc ? " hzst" : ""}${" tm2r"}">${ef}${sc}<div class="tmrc ${this._spnEarlyClock()}" data-tmclk>${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</div><div class="tmrd" data-tmdate>${new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</div><div class="tmrf"></div>${this._tm2RestHints()}<div class="tmrw">Antippen zum Aufwecken</div></div>`;
   }
   _tmRender() {
-    const sr = this.shadowRoot, v = this._mdList().some((m) => m.id === this._tmV()) || this._tmV() === "st" || (this._tmV() === "mx" && this._mxOk()) ? this._tmV() : "st", m = v === "mx" ? this._mxPseudo() : this._mdList().find((x) => x.id === v), c = this._tmC(), me = this._tmMe();
+    const sr = this.shadowRoot, v = this._mdList().some((m) => m.id === this._tmV()) || this._tmV() === "st" || (this._tmV() === "mx" && this._mxOk()) || (this._tmV() === "tk" && this._tkShown()) ? this._tmV() : "st", m = v === "mx" ? this._mxPseudo() : v === "tk" ? { id: "tk", n: 0, name: "Tikko", short: "Tikko", tag: "Aufgaben der Familie", icon: "home" } : this._mdList().find((x) => x.id === v), c = this._tmC(), me = this._tmMe();
     this._w = this.clientWidth; this._tmView = v;
     const al = this._mqAlarm ? this._mqAlarm() : null; if (al && !(Date.now() < (this._mqPlanTs || 0))) { sr.getElementById("main").innerHTML = this._mqAlarmHtml(al); return; }
     if (this._tmSleep) { sr.getElementById("main").innerHTML = this._tmSleepHtml(); return; }
@@ -163,6 +165,8 @@ return;
   _tmStartNow() { const me = this._tmMe(); if (!me.has_pin) { this._tmPinOpen("new", "start"); return; } this._tmModeSet("on"); this._tmView = "st"; this._modal = null; this._renderModal(); this._render(); }
   _tmAct(a, b) {
     const k = b.dataset.k, m = this._modal;
+    if (a === "tmgo" && k === "tk" && this._tkShown()) this._tkBetreten();
+    if (a.startsWith("tmtk") && this._tkAct(a, b)) return;
     if ((a === "tmgo" || a === "tmgomore") && k === "lg") { this._tm2FullOff(); this._modal = null; this._renderModal(); this._loOpen = true; this._lgPage = "start"; this._render(); this._spnLoad().then(() => this._render()); return; }
     if (this._loOpen && (a === "tmgo" || a === "tmgomore" || a === "tmmore")) this._loOpen = false;
     if (a.startsWith("tm2")) { this._tm2Act(a, b); return; }

@@ -620,7 +620,7 @@ async def ws_restore(hass: HomeAssistant, connection, msg: dict) -> None:
         from .backup import stores as _stores
         for full, st in _stores(hass).items():
             key = full[len(DOMAIN) + 1:] if full.startswith(DOMAIN + "_") else full
-            if key in ("sponsor", "tibber", "extbak") or len(key) > 20 or not isinstance(raw.get(key), (dict, list)):
+            if key in ("sponsor", "tibber", "extbak", "tikko") or len(key) > 20 or not isinstance(raw.get(key), (dict, list)):
                 continue
             if await st.async_stage(raw[key]):
                 staged += 1
@@ -3702,6 +3702,46 @@ async def ws_mx_tb(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_result(msg["id"], {"ok": ok, "wake": mm.wake_ts.get(msg["tid"], 0)})
 
 
+# --- Tikko im Tablet-Modus (Familien-Aufgaben am Wandtablet) ---
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/tikko_get"})
+@websocket_api.async_response
+async def ws_tikko_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Einstellungen von Tikko (ohne Schlüssel). Das Tablet braucht sie, um das Symbol zu zeigen."""
+    m = hass.data.get(DOMAIN, {}).get("tikko")
+    connection.send_result(msg["id"], {"cfg": m.public() if m is not None else None})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/tikko_set", vol.Required("cfg"): dict})
+@websocket_api.async_response
+async def ws_tikko_set(hass: HomeAssistant, connection, msg: dict) -> None:
+    from .tikko_logic import TikkoFehler
+    m = hass.data.get(DOMAIN, {}).get("tikko")
+    if m is None:
+        connection.send_result(msg["id"], {"ok": False, "msg": "Nicht bereit"})
+        return
+    try:
+        connection.send_result(msg["id"], {"ok": True, "cfg": m.set(msg["cfg"])})
+    except TikkoFehler as e:
+        connection.send_result(msg["id"], {"ok": False, "msg": str(e)})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/tikko_test", vol.Optional("cfg"): dict})
+@websocket_api.async_response
+async def ws_tikko_test(hass: HomeAssistant, connection, msg: dict) -> None:
+    m = hass.data.get(DOMAIN, {}).get("tikko")
+    connection.send_result(msg["id"], await m.test(msg.get("cfg")) if m is not None else {"ok": False, "msg": "Nicht bereit"})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/tikko_do", vol.Required("tun"): str, vol.Optional("d"): dict})
+@websocket_api.async_response
+async def ws_tikko_do(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Das Wandtablet fragt Tikko. PIN, Rechte und Abmeldezeit prüft Tikko selbst."""
+    m = hass.data.get(DOMAIN, {}).get("tikko")
+    connection.send_result(msg["id"], await m.do(msg["tun"], msg.get("d")) if m is not None else {"ok": False, "msg": "Nicht bereit", "code": 0})
+
+
 def async_register_api(hass: HomeAssistant) -> None:
     for command in (
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_raumregeln_get, ws_raumregeln_set, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
@@ -3714,6 +3754,7 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
         ws_garten_get, ws_garten_save, ws_garten_reset, ws_n2_user_get, ws_n2_user_set,
         ws_protokoll_get, ws_protokoll_zurueck, ws_protokoll_immer, ws_saetze_get, ws_saetze_set, ws_saetze_zurueck, ws_regeln_get, ws_profil_get, ws_profil_set, ws_hausplan_get, ws_hausplan_act, ws_batterie_get, ws_batterie_act, ws_beschattung_get, ws_beschattung_act,
+        ws_tikko_get, ws_tikko_set, ws_tikko_test, ws_tikko_do,
         ws_meldungen_get, ws_meldungen_act, ws_ergebnisse_get, ws_ergebnisse_act, ws_koennen_get, ws_koennen_act, ws_waerme_get,
     ):
         websocket_api.async_register_command(hass, command)

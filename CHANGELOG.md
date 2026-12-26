@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n25] - 2026-12-27
+
+Fünfundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Die Familie erledigt ihre Aufgaben aus Tikko am Wandtablet.
+
+### Neu
+- **Tablet-Modus · Tikko:** Nach der Einrichtung erscheint in der linken Leiste unter „Mehr“ das Tikko-Symbol mit einem gelben Zähler. Kinder wählen ihr Bild (ohne PIN) und sehen ihre Aufgaben, können sich freie Aufgaben nehmen und „Fertig“ melden. Eltern geben ihre PIN ein, schauen nach, haken ab oder geben zurück
+- **Einstellungen · Familie · Tikko:** Adresse und Schlüssel von Tikko eintragen, „Speichern und testen“, Tablet-Anzeige ein- oder ausschalten, Zähler ohne Anmeldung, Abmeldezeiten für Kinder und Eltern
+- Der Schlüssel bleibt in Home Assistant. Das Tablet fragt nur über Home Assistant bei Tikko an. PIN, Rechte und Abmeldezeit prüft Tikko selbst
+
+### Hinweise
+- Braucht Tikko ab Version 3.1.0. Auf Rechner und Handy erscheint nichts von Tikko. Nur mit Sponsor Max. Update von 2027.1.1n24 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n24] - 2026-12-26
 
 Vierundzwanzigste Vorabversion der neuen Oberfläche für Sponsor Max: Claude lässt sich in Modul 13 leichter mit dem Sparpiloten verbinden.

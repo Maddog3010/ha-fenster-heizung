@@ -3162,3 +3162,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt bleibt Modul 6 ein Entwurf, der nichts fährt."
+  - id: n2-tikko-tablet
+    name: "Tikko am Wandtablet: Symbol in der Tablet-Leiste, Aufgaben für Kinder und Eltern mit PIN, Einrichtung in den Einstellungen (Beta)"
+    art: funktion
+    modul: 0
+    kanal: next2
+    versionen: [2027.1.1n25]
+    commits:
+      next2: ["XXXXXXXX"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: aus
+    getestet: 2026-12-26
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt bleibt Tikko am Wandtablet unerreichbar; alles andere läuft unverändert."

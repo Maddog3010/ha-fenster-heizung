@@ -31,7 +31,7 @@ WHENS = ("change", "daily", "weekly")
 KEEPS = (7, 14, 30)
 NAME_RE = re.compile(r"^fh-sicherung-(\d{4}-\d{2}-\d{2})\.json$")
 # Speicher ohne Sponsor-Schlüssel und Zugangsdaten; Statistik getrennt schaltbar
-SKIP = {"sponsor", "tibber", "extbak"}
+SKIP = {"sponsor", "tibber", "extbak", "tikko"}
 STATS = {"wallbox_stats", "geraete", "labs", "diag"}
 NOISE = STATS | {"wasser"}  # ändern sich laufend: lösen „bei Änderung“ nicht aus
 SMB_REQ = "smbprotocol==1.15.0"

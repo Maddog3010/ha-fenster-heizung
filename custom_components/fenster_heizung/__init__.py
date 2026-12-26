@@ -54,6 +54,7 @@ from .heater import HeaterRoom, PvManager, geraetefehler
 from .presence import PresenceManager
 from .tibber import TibberManager
 from .extbackup import ExtBackup
+from .tikko import TikkoManager
 from .wallbox import WallboxManager
 from .backup import SafeStore
 from .eingabe import EingabeFehler
@@ -1669,6 +1670,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if "extbak" not in store:
         store["extbak"] = ExtBackup(hass)
         await store["extbak"].async_start()
+    if "tikko" not in store:
+        store["tikko"] = TikkoManager(hass)
+        await store["tikko"].async_start()
     if "wallbox" not in store:
         store["wallbox"] = WallboxManager(hass)
         await store["wallbox"].async_start()
@@ -1968,6 +1972,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             if sfm is not None:
                 sfm.async_stop()
             hass.data.get(DOMAIN, {}).pop("tibber", None)
+            hass.data.get(DOMAIN, {}).pop("tikko", None)
             ebm = hass.data.get(DOMAIN, {}).pop("extbak", None)
             if ebm is not None:
                 ebm.async_stop()

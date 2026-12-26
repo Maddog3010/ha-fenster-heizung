@@ -119,6 +119,7 @@
   }
   _stRender() {
     const sr = this.shadowRoot, s = this._mdState(), adm = this._admin(), wide = (this.clientWidth || window.innerWidth) >= 760;
+    if (adm && this._hass && !this._tkS().cfg && !this._tkS().cfgBusy) this._tkLoadCfg().then(() => { if (this._stOpen) this._render(); });
     if (adm && !this._stEbk && this._hass) { this._stEbk = { cfg: null }; this._hass.callWS({ type: "fenster_heizung/ebk_get" }).then((r) => { this._stEbk = r || { cfg: null }; if (this._stOpen) this._render(); }).catch(() => {}); }
     const row = (icn, ttl, txt, act, k, extra) => `<button class="sxrow st3r" data-act="${act}"${k ? ` data-k="${k}"` : ""}>${this._stIco(icn)}<span class="sxt"><b>${ttl}</b><small>${txt}</small></span>${extra || ""}<span class="sxg">${ic("chev", 16)}</span></button>`;
     const lv = (k) => k === "all" ? `<em class="stlv l1" title="Gilt für alle Benutzer und Geräte">🏠 für alle</em>` : k === "usr" ? `<em class="stlv l2" title="Gilt für dich auf allen Geräten">👤 für dich, alle Geräte</em>` : `<em class="stlv l3" title="Nur in diesem Browser gespeichert">📱 nur dieses Gerät</em>`;
@@ -140,6 +141,7 @@
       ["rg", "pencil", "Regeln", "Was du mit „Immer so“ gemerkt hast", "", "Allgemein", "#fbbf24"],
       ["me", "bell", "Mitteilungen", "Ruhezeit und wer was bekommt", this._meD && this._meD.ruhe.an ? `<em class="sxc ok">Ruhe</em>` : "", "Allgemein", "#60a5fa"],
       ["md", "modules", "Module", `${act.length} an · ${off.length} aus`, "", "Module", "#fb923c"],
+      ["tk", "people", "Familie · Tikko", "Aufgaben der Familie am Wandtablet", this._tk && this._tk.cfg ? (this._tk.cfg.verbunden ? `<em class="sxc ok">Verbunden</em>` : `<em class="sxc off">Aus</em>`) : "", "Verbinden", "#f0505a"],
       ["gd", "plug", "Geräte &amp; Dienste", `Store, Sensoren${this._labCount() ? " · " + this._labCount() + " Labs" : ""}`, mwBad ? `<em class="sxc wa">${mwBad}</em>` : "", "Verbinden", "#2dd4bf"],
       ["lk", "palette", "Darstellung", "Farben, Startseite, Tablet-Modus", "", "Ansicht &amp; System", "#c084fc"],
       ["sy", "shield", "System", "Fehler-Check, Sichern, Verlauf, Versionen", (adm && this._umfOpenList().length ? `<em class="sxc ok">Umfrage</em>` : "") + (this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : ""), "Ansicht &amp; System", "#94a3b8"],
@@ -183,6 +185,7 @@
           ${this._admin() ? this._umfRow(row) : ""}
           ${this._admin() ? (this._errD || this._errLd || ((this._errLd = 1), this._errLoad().then(() => this._render()).catch(() => {})), this._errRow(row)) : ""}
           ${row("layers", "Versionen &amp; Updates", "Nach Updates suchen, letzte Änderungen, Modulversionen", "mver", "", this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : "")}`),
+      tk: () => this._tkSeite(card, row, lv),
       sp: () => card(this._spnRow()),
       gd: () => { const T = ["ex", "mw"].includes(this._stGd) ? this._stGd : "ex";
         return `<div class="sttabs" role="tablist">${[["ex", "plug", "#2dd4bf", "Store &amp; Labs"], ["mw", "sensor", "#2dd4bf", "Sensoren"]].map(([k, g, c, t]) => `<button class="${T === k ? "sel" : ""}" data-act="mdstgd" data-k="${k}" role="tab" aria-selected="${T === k}">${hx(g, c, 18)}${t}</button>`).join("")}</div>${page[T]()}`; },
