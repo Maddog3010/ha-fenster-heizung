@@ -1862,3 +1862,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Betrifft nur den Ordner statistik-worker im Repo; die Integration ändert sich nicht."
+
+  - id: statistik-worker-33
+    name: "Statistik-Worker Build 33: „behoben in“ mit next-Versionen, Meldungen von gestern"
+    art: technik
+    modul: "Statistik-Worker"
+    kanal: next
+    versionen: [2026.12.3n53]
+    commits:
+      next: ["5499001b"]
+    braucht: [statistik-worker-32]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-27
+    status: offen
+    lounge: nein
+    weglassen: "Betrifft nur den Ordner statistik-worker im Repo; die Integration ändert sich nicht."
