@@ -403,3 +403,11 @@ Der Support läuft über Tickets im Worker; Telegram meldet nur noch „Neues Ti
 - **Anonym:** Zufallsnummer mit Geheimnis (nur als Hash gespeichert), kein Name, keine IP-Adresse. Version und Abstürze kommen nur mit Zustimmung.
 - **Neue Tabellen** `srv_*` (`migrate-build32.sql`; der Update-Knopf spielt sie selbst ein). Gelöstes wird nach 180 Tagen gelöscht.
 - Test: `node test/test_build32.js`.
+
+## Build 33: „behoben in“ mit next-Versionen
+
+- **Fehler › Status:** Das Feld „behoben in Version“ nimmt auch next-Versionen an (z. B. 2027.1.1n28). Bisher blockierte der Browser das Speichern.
+- **Versionsseite:** `/version/<Version>` öffnet auch für next-Versionen.
+- **Versionen › Aktive Installationen:** zeigt zusätzlich, wie viele Installationen gestern gemeldet haben.
+- Keine Datenbank-Änderung.
+- Test: `node test/test_build33.js`.

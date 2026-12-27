@@ -26,7 +26,7 @@ import { TIERS, sponsorLoad, sponsorHtml, sponsorCsvRows, SPONSOR_CSV_HEAD } fro
 import { surveyList, surveyImage, surveyAnswer, surveyForget, surveyDash, surveyCleanup, SURVEY_CSS, ANSWER_MAX_BODY } from "./umfragen.js";
 import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, issueParts, ERR_CSS, ERR_MAX_BODY, tabs, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
 /** Build 9: Version dieses Dashboards/Workers – steht im Banner und unter /health. Bei jedem Build hochzählen. */
-export const DASH = { build: 32, patch: 0, date: "2026-12-23" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
+export const DASH = { build: 33, patch: 0, date: "2026-12-27" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
 const dashChip = () => `<span class="chip dv" title="Version des Statistik-Workers – nach „wrangler deploy“ prüfen, ob der neue Stand aktiv ist">Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.${DASH.date.slice(5, 7)}.${DASH.date.slice(0, 4)}</span>`;
 const banChips = (today) => `<span class="chips">${THEME_BTN}${dashChip()}<span class="chip">nur du · Stand ${e(today)}</span></span>`;
 export const SCHEMAS = [1, 2, 3, 4];   // Schema 1: ohne Module · Schema 2: mit Modulliste · Schema 3 (Build 6): dazu HA-Version „2026.11“ · Schema 4 (Build 20): dazu die Sponsor-Stufe
@@ -156,6 +156,7 @@ export function compute(installs, daily, todayStr, releases = []) {
     today: todayStr, total: installs.length, a30: act30.length, a7: act7.length,
     new7: installs.filter((r) => diff(todayStr, r[1]) <= 6).length,
     inactive: installs.filter((r) => age(r) > 14).length,
+    yday: new Set(daily.filter((r) => r[0] === S(today - dayMs)).map((r) => r[1])).size,   // Build 33: gestern gemeldet
   };
   const vc = {};
   for (const r of act30) vc[r[3]] = (vc[r[3]] || 0) + 1;
@@ -362,7 +363,7 @@ export function render(r, retention = "180", x = {}) {
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Strom &amp; Wärme · Statistik</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${LOG_CSS}${THEME_CSS}</style></head><body><div class="w">
 ${banHtml("v", "Welche Version ist im Einsatz? · anonym · Version und Module", banChips(r.today))}${tabs("v")}${x.week ? weekHtml(x.week) : ""}
-<div class="k"><div class="c"><div class="t">Aktive Installationen</div><div class="n">${r.a30}</div><div class="s">30 Tage · ${r.a7} in den letzten 7 Tagen</div>${sparkSvg(r.weeks.map((w) => Object.values(w.counts).reduce((a, b) => a + b, 0) + w.other))}</div>
+<div class="k"><div class="c"><div class="t">Aktive Installationen</div><div class="n">${r.a30}</div><div class="s">30 Tage · ${r.a7} in den letzten 7 Tagen · ${r.yday} gestern</div>${sparkSvg(r.weeks.map((w) => Object.values(w.counts).reduce((a, b) => a + b, 0) + w.other))}</div>
 <div class="c"><div class="t">Neu diese Woche</div><div class="n">+${r.new7}</div><div class="s">${r.inactive} Installationen seit &gt;14 Tagen inaktiv</div></div>
 <div class="c"><div class="t">Auf neuester Version</div><div class="n">${r.newest_share} %</div><div class="s">${e(r.newest || "–")}</div></div>
 <div class="c"><div class="t">Update-Tempo</div><div class="n">${e(t50)}</div><div class="s">bis 50 % einer neuen Version nutzen</div></div></div>
@@ -586,7 +587,7 @@ const withWarn = (s, checks) => { const w = warnHtml(checks); return w ? s.repla
 const html = (s, code = 200) => new Response(s, { status: code, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
 
 async function dashboard(req, env, url) {
-  const fm = /^\/fehler(?:\/([0-9a-f]{12}))?\/?$/.exec(url.pathname), vm = /^\/version\/([0-9.b]{5,24})\/?$/.exec(url.pathname);
+  const fm = /^\/fehler(?:\/([0-9a-f]{12}))?\/?$/.exec(url.pathname), vm = /^\/version\/([0-9.bn]{5,24})\/?$/.exec(url.pathname);
   const xm = /^\/export\/([a-z]{2,12})\.csv$/.exec(url.pathname), sm = url.pathname === "/system";
   const lm = /^\/protokolle(?:\/([0-9a-f]{8}-[0-9a-f]{4})(\.json)?)?\/?$/.exec(url.pathname);   /* Build 15 */
   const um = /^\/umfragen(?:\/(neu|[0-9a-f]{12})(\.csv)?)?\/?$/.exec(url.pathname);   /* Build 14 */
