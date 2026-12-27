@@ -211,16 +211,14 @@
     const bin = ks.filter((e) => e.startsWith("binary_sensor.") || e.startsWith("sensor.") || e.startsWith("switch."));
     const sel = (k, o, none, h) => this._wzSel(o, E[k], "event", `data-k="${k}"`, none || "– keiner –", h);
     return `<div class="ov" data-act="evdone"></div><div class="sheet wide" role="dialog" aria-modal="true">
-      <div class="sh"><div><b>Elektroauto &amp; Wallbox</b><span>Einstellungen · Beta</span></div><button class="ibtn" data-act="evdone" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div class="sh"><div><b>Elektroauto &amp; Wallbox</b><span>Einstellungen</span></div><button class="ibtn" data-act="evdone" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="lsec">${ic("car", 15)}Fahrzeuge</div>
-      <div class="mut sm" style="margin:2px 0 6px">Jedes Fahrzeug hat eigene Sensoren (Ladestand, Kilometer, Reichweite), eine eigene Akkugröße und ein eigenes Aussehen.</div>
       ${vs.length ? vs.map((x) => `<div class="rfv"><div class="oper" style="padding:0"><span class="rfpic">${this._evThumb(x)}</span><div class="opi"><b>${esc(x.name)}</b><small>${this._evVehLine(x, socs[x.id])}</small></div><button class="btn2" data-act="wbrvedit" data-v="${x.id}" style="flex:none">${ic("pencil", 15)} Bearbeiten</button></div></div>`).join("") : `<div class="mut sm">Noch kein Fahrzeug angelegt.</div>`}
       ${vs.length < 6 ? `<button class="lnk" data-act="wbrvnew">${ic("plus", 16)}Fahrzeug hinzufügen</button>` : ""}
       <div class="lsec">${ic("bolt", 15)}Wallbox</div>
-      ${wbOn ? `<div class="gst">${ic("check", 15)}<span>${esc(this._wbName())} ist verbunden: Stecker, Ladestatus und Leistung kommen direkt von der Wallbox. Die Sensoren hier brauchst du nur, wenn du andere Werte zeigen willst.</span></div>` : ""}
+      ${wbOn ? `<div class="gst">${ic("check", 15)}<span>${esc(this._wbName())} ist verbunden. Die Sensoren hier brauchst du nur, wenn du andere Werte zeigen willst.</span></div>` : ""}
       <div class="mut sm" style="margin:2px 0 0">Ladekabel angesteckt (Sensor oder Status der Wallbox)</div>${sel("plug", bin, "", /plug|kabel|cable|connect|angesteckt|status/i)}
       <div class="mut sm" style="margin:0">Lädt gerade (optional, sonst aus der Ladeleistung)</div>${sel("charging", bin, "", /charging|l(ä|a)dt|lade/i)}
       <div class="mut sm" style="margin:0">Ladeleistung (Watt)</div>${sel("power", pw, "", /lade|charg|wallbox|power|leistung/i)}
-      <div class="gst">${ic("info", 15)}Das Ladekabel erscheint, sobald „angesteckt“ meldet, und verschwindet beim Abstecken. Beim Laden leuchtet es und die Ladung läuft sichtbar.</div>
       <div class="foot2"><button class="btn2 pri" data-act="evdone">Fertig</button></div></div>`;
   }

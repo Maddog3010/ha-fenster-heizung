@@ -687,7 +687,7 @@ class WartungManager:
         """Modul 9: Nach Ende einer Sturm-, Hagel-, Starkregen- oder Gewitterwarnung fragen, ob Schäden dokumentiert werden sollen (nur mit Verbindung, Meldedienst und Max)."""
         import time
         g = self.gar
-        if art not in SCHADEN_ARTEN or not (g["hook"] and g["notify"] and self._max()):
+        if art not in SCHADEN_ARTEN or not (g["hook"] and g["notify"] and self._max() and self._an()):
             return False
         t = time.time() if now_ts is None else now_ts
         if t - self._schaden_ts.get(art, -1e12) < SCHADEN_GAP_S:
@@ -726,10 +726,16 @@ class WartungManager:
         await self.gar_remind()
         return {"ok": True, "garantien": len(p["items"]), "geraete": len(p["devs"])}
 
+    def _an(self) -> bool:
+        """Modul 15 eingeschaltet? Ausgeschaltet meldet es nichts."""
+        wm = (getattr(self.hass, "data", None) or {}).get(DOMAIN, {}).get("wasser")
+        on = (getattr(wm, "modules", None) or {}).get("on") if wm is not None else None
+        return not isinstance(on, dict) or on.get("wa") is True
+
     async def gar_remind(self) -> int:
         """Erinnerung für Garantien im Vorlauf, jede nur einmal. Gibt die Zahl der gemeldeten zurück."""
         g, today = self.gar, self._today()
-        if not self._max():
+        if not self._max() or not self._an():
             return 0
         n_melder = await self._melder_remind()
         new, done = gar_to_notify(g["items"], today, g["lead"], set(g["done"]))

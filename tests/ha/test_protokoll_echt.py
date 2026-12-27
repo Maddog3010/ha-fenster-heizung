@@ -308,6 +308,7 @@ async def _auto(haus, netz="-6000"):
     h.states.async_set("sensor.wb_st", "connected")
     h.states.async_set("sensor.netz", netz, {"unit_of_measurement": "W"})
     await h.data[D]["general"].async_set({"pv": {"sensor": "sensor.netz", "sign": "import"}})
+    h.data[D]["wasser"].modules["on"]["ev"] = True   # Modul 8 an, sonst ruht die Regelung
     wb = h.data[D]["wallbox"]
     await wb.async_set({"enabled": True, "mode": "pv", "onMin": 1, "offMin": 1, "wbx": {"kind": "ha", "ph": 1, "ent": {"switch": "switch.wb", "current": "number.wb", "power": "sensor.wb_w", "status": "sensor.wb_st"}}})
     await haus.vor(minutes=3)

@@ -61,7 +61,7 @@
     rest.push(MOD_RA);   /* next2 N9: Räume */
     if (s.on.mk === true && ((this._tmOn && this._tmOn()) || (this._n2MkAn && this._n2MkAn()))) rest.push(MOD_MK);   /* Modul 23 · Musik: nur im Tablet-Modus */
     rest.sort((a, b) => a.n - b.n);
-    return [...home, ...rest, ...s.ext.filter((x) => x.on).map((x) => ({ id: x.id, n: 0, name: x.name, short: x.name, icon: "puzzle", tag: "Externes Modul", ext: x }))];
+    return [...home, ...rest];
   }
   _mdActive() {
     const s = this._mdState();
@@ -123,9 +123,8 @@
     const lv = (k) => k === "all" ? `<em class="stlv l1" title="Gilt für alle Benutzer und Geräte">🏠 für alle</em>` : k === "usr" ? `<em class="stlv l2" title="Gilt für dich auf allen Geräten">👤 für dich, alle Geräte</em>` : `<em class="stlv l3" title="Nur in diesem Browser gespeichert">📱 nur dieses Gerät</em>`;
     const act = MODS.filter((m) => this._stIsOn(m)), off = MODS.filter((m) => !this._stIsOn(m)), dead = this._stDead();
     const chk = this._stChecks(), nWarn = chk.filter((x) => x[0] === "wn").length;
-    const core = act.filter((m) => !m.beta), done = core.filter((m) => this._stDone(m.id)).length + (this._enConfigured() ? 0 : 0);
+    const prob = this._mdsProblems(), core = act, done = act.filter((m) => !prob[m.id]).length;   /* alle eingeschalteten Module zählen, nicht nur 1 bis 4 */
     const P = this._ortPersons();
-    const modChip = (m) => { if (dead[m.id]) return `<em class="sxc er">${dead[m.id].length === 1 ? "1 Sensor ohne Wert" : dead[m.id].length + " Sensoren ohne Wert"}</em>`; if (m.beta) return `<em class="sxc ${STG[modSt(m)].c}">${STG[modSt(m)].t}</em>`; const d = this._stDone(m.id); return d ? `<em class="sxc ok">${esc(d)}</em>` : `<em class="sxc wa">Offen</em>`; };
     /* Einstellungen 3.0 (E1): sechs Bereiche in Gruppen, HD-Symbole im Ring wie Modul 19, Sponsor als Konto-Karte.
        Alte Bereichs-Schlüssel (Messwerk, Erweiterungen, Dieses Gerät) zeigen auf ihren neuen Platz. */
     const ALIAS = { mw: "gd", ex: "gd", dv: "lk" };
@@ -144,7 +143,7 @@
       ["sy", "shield", "System", "Fehler-Check, Sichern, Verlauf, Versionen", (adm && this._umfOpenList().length ? `<em class="sxc ok">Umfrage</em>` : "") + (this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : ""), "Ansicht &amp; System", "#94a3b8"],
       ["sp", "star", "Sponsor", "Schlüssel und Extras", "", "", "#fbbf24"]];
     const hx = (k, col, s = 26) => `<span class="sthx" style="--c:${col}">${this._gx(k, s)}</span>`;
-    const embA = this._stEmb() ? this.constructor.ST_EMB[this._modal.type][3] : "";
+    const embA = this._stEmb() ? this._stEmbD()[3] : "";
     const area = embA || (AREAS.some((a) => a[0] === this._stA) ? this._stA : wide ? "ov" : "");
     const card = (body, ttl) => `<div class="card sxl stcard">${ttl ? `<div class="stch">${ttl}</div>` : ""}${body}</div>`;
     const page = {
@@ -152,8 +151,8 @@
         const pct = core.length ? Math.round(done / core.length * 100) : 100, R = 40, C = 2 * Math.PI * R;
         const kp = (k, col, t, v) => `<div class="stkp">${hx(k, col, 22)}<div><small>${t}</small><b>${v}</b></div></div>`;
         const todo = chk.filter((x) => x[0] !== "ok"), ok = chk.find((x) => x[0] === "ok");
-        const tiles = act.map((m) => { const d = dead[m.id], st = d ? "er" : m.beta ? "bt" : this._stDone(m.id) ? "ok" : "wa";
-          return `<button class="sttile" data-act="mdgo" data-k="${esc(m.id)}"><span class="stsd ${st}" aria-hidden="true"></span>${hx(this._gxAlt(m.icon) || "modules", "#60a5fa", 24)}<span class="sxt"><b>${esc(m.name)}</b><small>${d ? (d.length === 1 ? "1 Sensor ohne Wert" : d.length + " Sensoren ohne Wert") : m.beta ? STG[modSt(m)].t : esc(this._stDone(m.id) || "Offen")}</small></span></button>`; }).join("");
+        const tiles = act.map((m) => { const S = this._msStand(m, prob), st = { bad: "er", wa: "wa", ok: "ok" }[S.art] || "bt";
+          return `<button class="sttile" data-act="mdgo" data-k="${esc(m.id)}"><span class="stsd ${st}" aria-hidden="true"></span>${this._msRing(m.id, 24)}<span class="sxt"><b>${esc(this._msName(m))}</b><small>${S.k || S.t}</small></span></button>`; }).join("");
         return `<div class="stovt"><svg class="string" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="${R}" class="bg"/><circle cx="48" cy="48" r="${R}" class="fg" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 48 48)"/><text x="48" y="54" text-anchor="middle">${pct}%</text></svg>
           <div><h2>${nWarn ? "Fast alles eingerichtet" : "Alles eingerichtet"}</h2><div class="mut sm">${done} von ${core.length} Modulen eingerichtet${nWarn ? ` · ${nWarn} ${nWarn === 1 ? "Hinweis" : "Hinweise"}` : ""}</div>
           <div class="stkps">${kp("modules", "#fb923c", "Module aktiv", act.length)}${kp("house", "#34d399", "Räume · Personen", `${this._collect().length} · ${P.length}`)}${kp("sensor", "#2dd4bf", "Sensoren", this._mwD ? `${this._mwD.stats.sensors}${mwBad ? ` <span class="sm wa">· ${mwBad} ohne Wert</span>` : ` <span class="sm ok">✓</span>`}` : "–")}${kp("backup", "#818cf8", "Sicherung", this._sySich().wert)}</div></div></div>
@@ -167,7 +166,7 @@
       hs: () => this._hsPage(row, card, lv),
       pf: () => this._n2PfSeite(card), rg: () => this._n2RgSeite(card), me: () => this._n2MeSeite(card),
       mw: () => this._mwPage(card),
-      md: () => this._mdsPage(card),
+      md: () => this._mdsPage(),
       lk: () => this._dsSeite(),
       ex: () => card(`${row("puzzle", "Store &amp; Integrationen", "Dienste und Geräte entdecken, verbinden und verwalten", "igopen")}
           ${row("flask", "Labs", "Experimentelle Funktionen ansehen und einschalten", "labopen", "", `<em class="sxc ${this._labCount() ? "ok" : "off"}">${this._labCount() ? this._labCount() + " an" : "Aus"}</em>`)}
@@ -191,9 +190,9 @@
     /* Suche: Treffer und normaler Inhalt stehen nebeneinander im DOM, beim Tippen wird nur umgeschaltet (das Eingabefeld bleibt erhalten). */
     const q = !!this._stQ, res = `<div id="stres">${q ? this._stResHtml(wide) : ""}</div>`, sbox = this._stSearchBox(), wrapB = (x) => `<div id="stbody"${q ? " hidden" : ""}>${x}</div>`;
     /* E2: geöffnete Modul-Einstellungen als Seite (Inhalt füllt _stPageFill nach dem Aufbau) */
-    const EMB = this._stEmb() ? this.constructor.ST_EMB[this._modal.daten ? "sts" : this._modal.type] : null, EA = EMB ? AREAS.find((x) => x[0] === EMB[3]) : null;
-    const embHead = EMB ? `<div class="sthd st3h">${wide ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}<button class="lnk" data-act="close">${EA ? EA[2] : ""}</button>${ic("chev", 12)}${EMB[4] ? `<button class="lnk" data-act="${EMB[4][0]}">${esc(EMB[4][1])}</button>${ic("chev", 12)}` : ""}<b>${esc(EMB[0])}</b></div>` : `<button class="lnk stbk" data-act="${EMB[4] ? EMB[4][0] : "close"}">‹ ${EMB[4] ? esc(EMB[4][1]) : EA ? EA[2] : "Zurück"}</button>`}<div class="st3t">${hx(EMB[1], EMB[2], 30)}<h2>${esc(EMB[0])}</h2>${this.constructor.ST_XP[this._modal.type] ? this._stModeSw() : ""}</div></div>` : "";
-    if (EMB) { this._stPgT = this._modal.type;   this._stModeFix(); if (this._stXpT !== this._modal.type) { this._stXpT = this._modal.type; this._stXpOnce = false; } }
+    const EMB = this._stEmb() ? this._stEmbD() : null, EA = EMB ? AREAS.find((x) => x[0] === EMB[3]) : null;
+    const embHead = EMB ? `<div class="sthd st3h">${wide ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}<button class="lnk" data-act="close">${EA ? EA[2] : ""}</button>${ic("chev", 12)}${EMB[4] ? `<button class="lnk" data-act="${EMB[4][0]}">${esc(EMB[4][1])}</button>${ic("chev", 12)}` : ""}<b>${esc(EMB[0])}</b></div>` : `<button class="lnk stbk" data-act="${EMB[4] ? EMB[4][0] : "close"}">‹ ${EMB[4] ? esc(EMB[4][1]) : EA ? EA[2] : "Zurück"}</button>`}<div class="st3t">${hx(EMB[1], EMB[2], 30)}<h2>${esc(EMB[0])}</h2></div></div>` : "";
+    if (EMB) { this._stPgT = this._stEmbK(); }
     /* n49: ohne gewählten Bereich (Handy, Übersicht der Einstellungen) gibt es keinen Inhalt – vorher krachte page[""]() („page[area] is not a function“) */
     const pg = () => (page[area] ? page[area]() : "");
     const content = EMB ? `${embHead}<div id="stpage" class="stpage"></div>` : A ? head + pg() : "";

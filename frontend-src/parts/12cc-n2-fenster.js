@@ -165,7 +165,7 @@
         ${a && (a.open || a.lvl >= 1 || a.rh >= 60) ? this._airMsg(a) : ""}<h4>Was passiert</h4>${zl || `<div class="mut sm">Noch kein Verlauf.</div>`}
         ${w && w.kern && w.kern.kette && w.kern.kette.schritte.length && !s.anyOpen ? this._fhrKette(w.kern.kette) : ""}
         <h4>Warum gerade so?</h4><div class="why-l">${this._fhrSonne(r)}${(r.why || []).map((x) => `<div class="wl ${x.s || "info"}"><i></i><span>${esc(x.t || x)}</span></div>`).join("") || `<div class="mut sm">Keine Angaben.</div>`}</div>
-        ${this._stMode() === "experte" ? this._regDiag(r) : ""}${G || this._lfMove(r.id) ? `<h4>Geräte</h4>${G}${this._lfMove(r.id)}` : ""}
+        ${this._regDiag(r)}${G || this._lfMove(r.id) ? `<h4>Geräte</h4>${G}${this._lfMove(r.id)}` : ""}
         ${r.sw ? `<div class="fhxg">${this._fhxZeile("Fensterregelung in diesem Raum", "Aus: Offene Fenster pausieren die Heizung hier nicht.", `<button class="sw ${r.on ? "on" : ""}" role="switch" aria-checked="${!!r.on}" data-act="sw" data-sw="${esc(r.sw)}" aria-label="Fensterregelung in ${esc(r.name)}"></button>`, "eng")}</div>` : ""}`;
     }
     return `<div class="ov" data-act="close"></div><div class="sheet fhr" role="dialog" aria-modal="true" aria-label="${esc(r.name)}">

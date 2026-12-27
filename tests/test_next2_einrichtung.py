@@ -83,9 +83,8 @@ def test_module_warten_und_bereit(browser):
     ctx, pg = _seite(browser, {"pv": "sensor.pv"})
     kopf = pg.evaluate("() => el.shadowRoot.querySelector('.n2esk').innerText")
     assert "warten auf Quellen" in kopf
-    zeilen = pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.n2esm')].map((x) => x.className.split(' ').pop() + '|' + x.querySelector('small').textContent)")
-    assert any(z.startswith("wait|wartet auf: Netz") for z in zeilen) and any("wartet auf: Batterie" in z for z in zeilen)
-    assert any(z.startswith("ok|läuft") for z in zeilen)
+    fehlt = pg.evaluate("() => el.shadowRoot.querySelector('.n2esk small').textContent")
+    assert "Netz" in fehlt and "Batteriespeicher (Batterie)" in fehlt
     ctx.close()
 
 
@@ -95,12 +94,10 @@ def test_alles_da_kein_wartendes_modul(browser):
     ctx.close()
 
 
-def test_schalter_schaltet_modul(browser):
+def test_kein_doppelter_modul_schalter(browser):
+    """Geschaltet wird nur in der Modul-Liste (Einstellungen › Module)."""
     ctx, pg = _seite(browser, {"pv": "sensor.pv", "grid": "sensor.netz"})
-    assert pg.evaluate("() => el._mdState().on.sp") is True
-    pg.evaluate("() => el.shadowRoot.querySelector('#n2eslive [data-act=mdtog][data-k=sp]').click()")
-    pg.wait_for_timeout(400)
-    assert pg.evaluate("() => !!el._mdState().on.sp") is False
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('#n2eslive [data-act=mdtog]').length") == 0
     ctx.close()
 
 

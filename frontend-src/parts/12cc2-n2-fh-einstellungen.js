@@ -159,15 +159,15 @@
   }
   /* Felder eines Bereichs fürs ganze Haus */
   _fhxHausFelder(s, dazu = {}) {
-    const xp = this._stMode() === "experte", ref = { ...dazu }, F = this.constructor.FHX_F; let weg = 0;
+    const ref = { ...dazu }, F = this.constructor.FHX_F; let weg = 0, mehr = "";
     Object.keys(F).forEach((k) => { if (!(k in dazu)) ref[k] = this._fhxHaus(k); });
     const h = Object.entries(F).filter(([, f]) => f.s === s && !f.nurRaum && (!f.wenn || f.wenn(ref))).map(([k, f]) => {
-      const an = this._fhxAnders(k); if (f.x && !xp) { weg++; return ""; }
-      return this._fhxZeile(f.t, f.h || "", this._fhxFeld(k, ref[k])) + (an.length ? `<div class="fhxa"><span>${an.length === 1 ? `${esc(an[0][1].name)} weicht ab` : `${an.length} Räume weichen ab`}: ${an.slice(0, 3).map(([, x]) => `${an.length > 1 ? esc(x.name) + " " : ""}${esc(this._fhxText(k, this._fhxWert(x.d, k), x.d))}`).join(", ")}${an.length > 3 ? " …" : ""}</span><button class="lnk" data-act="fhxgleich" data-k="${k}">Angleichen</button></div>` : "");
+      const an = this._fhxAnders(k), z = this._fhxZeile(f.t, f.h || "", this._fhxFeld(k, ref[k])) + (an.length ? `<div class="fhxa"><span>${an.length === 1 ? `${esc(an[0][1].name)} weicht ab` : `${an.length} Räume weichen ab`}: ${an.slice(0, 3).map(([, x]) => `${an.length > 1 ? esc(x.name) + " " : ""}${esc(this._fhxText(k, this._fhxWert(x.d, k), x.d))}`).join(", ")}${an.length > 3 ? " …" : ""}</span><button class="lnk" data-act="fhxgleich" data-k="${k}">Angleichen</button></div>` : "");
+      if (!f.x) return z; weg++; mehr += z; return "";
     }).join("");
-    return { h, weg };
+    return { h, weg, mehr };
   }
-  _fhxMehr(n) { return n ? `<button class="stxpb" data-act="stmode" data-k="experte">${ic("sliders", 15)}<span><b>${n} ${n === 1 ? "Feld" : "Felder"} mehr in „Experte“</b><small>Für den Alltag nicht nötig</small></span></button>` : ""; }
+  _fhxMehr(n, h, k) { return n ? `<details class="syd fhxmehr" data-dk="fhx-${k}"><summary><b>Weitere Einstellungen</b><small>${n}</small></summary><div class="fhxg">${h}</div></details>` : ""; }
 
   /* ---- Bereiche */
   _fhxB_plan() {
@@ -181,35 +181,35 @@
     const R = B.raeume || [], gilt = R.length ? `<h4>Gilt für</h4><div class="fhxch">${R.map((r) => `<button class="fhxc1${r.an ? " on" : ""}" role="checkbox" aria-checked="${r.an}" data-act="n2sar" data-k="${esc(r.id)}">${r.an ? "✓ " : ""}${esc(r.name)}${r.an ? (r.kuehler ? ` · ${esc(r.unter.split(",")[0])}` : "") : ` · ${esc(r.unter)}`}</button>`).join("")}</div>` : "";
     return `${vl}<div class="n2sat">${plan.map(satz).join("")}</div>${[...B.fehler, S.fehler].filter(Boolean).map((x) => `<div class="n2peh rot" role="alert"><b aria-hidden="true">i</b><span>${esc(x)}</span></div>`).join("")}${gilt}${adm}${this._n2SaKurve(B.folgen)}<h4>Wochenplan je Raum</h4><div class="fhxg sxl">${liste}</div>`;
   }
-  _fhxB_fen() { const x = this._fhxHausFelder("fen"); return `<div class="fhxg">${x.h}</div>${this._fhxMehr(x.weg)}`; }
+  _fhxB_fen() { const x = this._fhxHausFelder("fen"); return `<div class="fhxg">${x.h}</div>${this._fhxMehr(x.weg, x.mehr, "fen")}`; }
   _fhxB_anw() {
-    const E = this._fhE, P = E.P, st = this._hass.states, xp = this._stMode() === "experte" || !!P.cal, per = Object.keys(st).filter((e) => e.startsWith("person."));
+    const E = this._fhE, P = E.P, st = this._hass.states, per = Object.keys(st).filter((e) => e.startsWith("person."));
     const n = (k, e, lo, hi, s, l) => `<span class="onum"><input type="number" inputmode="decimal" data-f="fhxp" data-k="${k}" value="${P[k]}" min="${lo}" max="${hi}" step="${s}" aria-label="${l}"><i>${e}</i></span>`;
+    const kal = `${this._fhxZeile("Belegung nach Kalender", "Zum Beispiel für ein Ferienhaus: Während eines Termins gilt „Zu Hause“, sonst „Abwesend“.", `<select class="osel" data-f="fhxp" data-k="cal" aria-label="Kalender"><option value="">kein Kalender</option>${[...new Set([...Object.keys(st).filter((e) => e.startsWith("calendar.")).sort(), ...(P.cal ? [P.cal] : [])])].map((e) => `<option value="${esc(e)}" ${P.cal === e ? "selected" : ""}>${esc(this._wzName(e))}</option>`).join("")}</select>`)}
+      ${P.cal ? `${this._fhxZeile("Vorheizen vor Terminbeginn", "", n("cal_pre", "Min.", 0, 720, 30, "Vorheizen vor Terminbeginn"))}${this._fhxZeile("Nur Termine mit", "Leer = jeder Termin zählt. Mehrere Wörter mit Komma.", `<input class="otxt" type="text" maxlength="60" data-f="fhxp" data-k="cal_kw" value="${esc(P.cal_kw)}" aria-label="Stichwort">`)}` : ""}`;
     return `<div class="fhxg">${this._fhxZeile("Temperatur, wenn niemand da ist", "Gilt bei „Abwesend“ und „Urlaub“ in allen Räumen.", n("temp", "°C", 5, 25, 0.5, "Temperatur, wenn niemand da ist"))}
       ${P.cal ? "" : this._fhxZeile("Abwesend, wenn alle unterwegs sind", "", this._fhxSw(P.auto, "fhxp", "auto", "Abwesend, wenn alle unterwegs sind"), "eng")}
-      ${P.auto && !P.cal ? `${this._fhxZeile("Nach", "", n("away_after", "Min.", 15, 120, 15, "Abwesend nach"))}<div class="of"><div class="ol"><b>Diese Personen zählen</b></div><div class="fhxch">${per.map((e) => `<button class="fhxc1${P.persons.includes(e) ? " on" : ""}" role="checkbox" aria-checked="${P.persons.includes(e)}" data-act="fhxper" data-e="${esc(e)}">${P.persons.includes(e) ? "✓ " : ""}${esc(this._wzName(e))}</button>`).join("") || `<span class="mut sm">Noch keine Personen in Home Assistant.</span>`}</div></div>` : ""}
-      ${xp ? `${this._fhxZeile("Belegung nach Kalender", "Zum Beispiel für ein Ferienhaus: Während eines Termins gilt „Zu Hause“, sonst „Abwesend“.", `<select class="osel" data-f="fhxp" data-k="cal" aria-label="Kalender"><option value="">kein Kalender</option>${[...new Set([...Object.keys(st).filter((e) => e.startsWith("calendar.")).sort(), ...(P.cal ? [P.cal] : [])])].map((e) => `<option value="${esc(e)}" ${P.cal === e ? "selected" : ""}>${esc(this._wzName(e))}</option>`).join("")}</select>`)}
-      ${P.cal ? `${this._fhxZeile("Vorheizen vor Terminbeginn", "", n("cal_pre", "Min.", 0, 720, 30, "Vorheizen vor Terminbeginn"))}${this._fhxZeile("Nur Termine mit", "Leer = jeder Termin zählt. Mehrere Wörter mit Komma.", `<input class="otxt" type="text" maxlength="60" data-f="fhxp" data-k="cal_kw" value="${esc(P.cal_kw)}" aria-label="Stichwort">`)}` : ""}` : ""}</div>
-      ${this._stMode() === "experte" && E.R && Object.values(E.R).some((x) => x.d.pr_on === "on") ? `<h4>Präsenzmelder in den Räumen</h4><div class="fhxg">${this._fhxHausFelder("anw", { pr_on: "on" }).h}</div>` : ""}
+      ${P.auto && !P.cal ? `${this._fhxZeile("Nach", "", n("away_after", "Min.", 15, 120, 15, "Abwesend nach"))}<div class="of"><div class="ol"><b>Diese Personen zählen</b></div><div class="fhxch">${per.map((e) => `<button class="fhxc1${P.persons.includes(e) ? " on" : ""}" role="checkbox" aria-checked="${P.persons.includes(e)}" data-act="fhxper" data-e="${esc(e)}">${P.persons.includes(e) ? "✓ " : ""}${esc(this._wzName(e))}</button>`).join("") || `<span class="mut sm">Noch keine Personen in Home Assistant.</span>`}</div></div>` : ""}</div>
+      ${E.R && Object.values(E.R).some((x) => x.d.pr_on === "on") ? `<h4>Präsenzmelder in den Räumen</h4><div class="fhxg">${((x) => x.h + x.mehr)(this._fhxHausFelder("anw", { pr_on: "on" }))}</div>` : ""}
       <div class="fhxg sxl"><button class="sxrow" data-act="fhxurlaub"><span class="sxi">${ic("suitcase", 20)}</span><span class="sxt"><b>Urlaub planen</b><small>Von, bis und Vorheizen am Rückkehrtag</small></span><span class="sxg">${ic("chev", 16)}</span></button>
-      <button class="sxrow" data-act="ortopen"><span class="sxi">${ic("pin", 20)}</span><span class="sxt"><b>Personen &amp; Standort</b><small>gehört zum ganzen Haus</small></span><span class="sxg">${ic("chev", 16)}</span></button></div>${xp ? "" : this._fhxMehr(1)}`;
+      <button class="sxrow" data-act="ortopen"><span class="sxi">${ic("pin", 20)}</span><span class="sxt"><b>Personen &amp; Standort</b><small>gehört zum ganzen Haus</small></span><span class="sxg">${ic("chev", 16)}</span></button></div>${P.cal ? `<h4>Kalender</h4><div class="fhxg">${kal}</div>` : this._fhxMehr(1, kal, "anw")}`;
   }
   _fhxB_wet() {
-    const G = this._fhE.G, s = G.summer || {}, w = G.wxadj || {}, S = this._sum(), a = this._wxAdj(), xp = this._stMode() === "experte";
+    const G = this._fhE.G, s = G.summer || {}, w = G.wxadj || {}, S = this._sum(), a = this._wxAdj();
     const n = (f, k, v, e, lo, hi, l) => `<span class="onum"><input type="number" inputmode="decimal" data-f="${f}" data-k="${k}" value="${v}" min="${lo}" max="${hi}" step="0.5" aria-label="${l}"><i>${e}</i></span>`;
     const seg = (k, v, O) => `<div class="seg oseg">${O.map(([x, t]) => `<button class="${String(v) === String(x) ? "sel" : ""}" data-act="fhxsum" data-k="${k}" data-v="${x}" aria-pressed="${String(v) === String(x)}">${t}</button>`).join("")}</div>`;
     const aus = Object.entries(this._fhE.R || {});
     return `<div class="fhxg">${this._fhxZeile("Sommermodus", "Ist es draußen warm genug, ruhen die Heizpläne. Erinnerungen bleiben an.", seg("mode", s.mode, [["off", "Aus"], ["auto", "Automatisch"], ["on", "Immer an"]]))}
-      ${s.mode === "auto" ? `${this._fhxZeile("Ab einer Außentemperatur von", S.out != null ? `Gerade sind es ${num(S.out, 1)} °C${S.active ? ", der Sommermodus ist aktiv" : ""}.` : "", n("fhxs", "temp", s.temp, "°C", 5, 35, "Sommermodus ab"))}${xp ? this._fhxZeile("Gemittelt über", "", seg("days", s.days, [[1, "1 Tag"], [3, "3 Tage"], [7, "7 Tage"]])) : ""}` : ""}</div>
+      ${s.mode === "auto" ? `${this._fhxZeile("Ab einer Außentemperatur von", S.out != null ? `Gerade sind es ${num(S.out, 1)} °C${S.active ? ", der Sommermodus ist aktiv" : ""}.` : "", n("fhxs", "temp", s.temp, "°C", 5, 35, "Sommermodus ab"))}${this._fhxZeile("Gemittelt über", "", seg("days", s.days, [[1, "1 Tag"], [3, "3 Tage"], [7, "7 Tage"]]))}` : ""}</div>
       <div class="fhxg">${this._fhxZeile("Zieltemperatur nach Wetter anpassen", `Bei milder Luft oder Sonne etwas kühler, bei Frost etwas wärmer.${a && a.d ? ` Gerade ${a.d > 0 ? "+" : "−"}${num(Math.abs(a.d), 1)} °C.` : ""}`, this._fhxSw(w.on, "fhxwx", "on", "Zieltemperatur nach Wetter anpassen"), "eng")}
       ${w.on ? `${[["mild", "Mild ab", "°C", -20, 40], ["down", "Dann kühler um", "°C", 0, 5], ["frost", "Frost bis", "°C", -20, 40], ["up", "Dann wärmer um", "°C", 0, 5]].map(([k, l, e, lo, hi]) => this._fhxZeile(l, k === "mild" ? "Bei Sonne schon 5 °C früher." : "", n("fhxw", k, w[k], e, lo, hi, l))).join("")}
       ${aus.length ? `<div class="of"><div class="ol"><b>Diese Räume machen mit</b></div><div class="fhxch">${aus.map(([id, x]) => `<button class="fhxc1${x.d.weather_adj !== "off" ? " on" : ""}" role="checkbox" aria-checked="${x.d.weather_adj !== "off"}" data-act="fhxset" data-k="weather_adj" data-r="${esc(id)}" data-v="${x.d.weather_adj !== "off" ? "off" : "on"}">${x.d.weather_adj !== "off" ? "✓ " : ""}${esc(x.name)}</button>`).join("")}</div></div>` : ""}` : ""}</div>
-      <div class="fhxg sxl"><button class="sxrow" data-act="n2hw" data-k="wx"><span class="sxi">${ic("partly", 20)}</span><span class="sxt"><b>Wetterquelle und Außenfühler</b><small>gehört zum ganzen Haus</small></span><span class="sxg">${ic("chev", 16)}</span></button></div>${xp || s.mode !== "auto" ? "" : this._fhxMehr(1)}`;
+      <div class="fhxg sxl"><button class="sxrow" data-act="n2hw" data-k="wx"><span class="sxi">${ic("partly", 20)}</span><span class="sxt"><b>Wetterquelle und Außenfühler</b><small>gehört zum ganzen Haus</small></span><span class="sxg">${ic("chev", 16)}</span></button></div>`;
   }
-  _fhxB_mel() { const x = this._fhxHausFelder("mel"); return `<div class="fhxg">${x.h}</div>${this._fhxMehr(x.weg)}`; }
+  _fhxB_mel() { const x = this._fhxHausFelder("mel"); return `<div class="fhxg">${x.h}</div>${this._fhxMehr(x.weg, x.mehr, "mel")}`; }
   _fhxB_kos() {
     const x = this._fhxHausFelder("kos"), ohne = Object.values(this._fhE.R || {}).filter((r) => !(+r.d.room_area > 0));
-    return `<div class="fhxg">${x.h}</div>${ohne.length ? `<div class="n2peh"><b aria-hidden="true">i</b><span>${ohne.length === 1 ? `${esc(ohne[0].name)} hat` : `${ohne.length} Räume haben`} noch keine Fläche. Trage sie in „Räume“ ein, dann wird die Wärme genauer geschätzt.</span></div>` : ""}${this._fhxMehr(x.weg)}`;
+    return `<div class="fhxg">${x.h}</div>${ohne.length ? `<div class="n2peh"><b aria-hidden="true">i</b><span>${ohne.length === 1 ? `${esc(ohne[0].name)} hat` : `${ohne.length} Räume haben`} noch keine Fläche. Trage sie in „Räume“ ein, dann wird die Wärme genauer geschätzt.</span></div>` : ""}${this._fhxMehr(x.weg, x.mehr, "kos")}`;
   }
   _fhxB_rau() {
     const E = this._fhE, m = this._modal, x = m.r && E.R[m.r]; if (x) return this._fhxRaum(m.r, x);
@@ -217,16 +217,17 @@
       <button class="sxrow" data-act="fhxneu"><span class="sxi">${ic("plus", 20)}</span><span class="sxt"><b>Raum anlegen</b><small>aus Home Assistant oder neu</small></span><span class="sxg">${ic("chev", 16)}</span></button></div>`;
   }
   _fhxRaum(id, x) {
-    const F = this.constructor.FHX_F, d = x.d, xp = this._stMode() === "experte", abw = this._fhxAbw(x), r = this._collect(true).find((c) => c.id === id), m = this._modal; let weg = 0;
+    const F = this.constructor.FHX_F, d = x.d, abw = this._fhxAbw(x), r = this._collect(true).find((c) => c.id === id), m = this._modal;
     const eigen = Object.entries(F).filter(([, f]) => !f.s && !f.x && (!f.wenn || f.wenn(d))).map(([k, f]) => `${this._fhxZeile(f.t, f.h || "", this._fhxFeld(k, this._fhxWert(d, k), id, d))}${m.fehlt && f.muss && !d[k].length ? `<div class="omiss err" role="alert">${ic("alert", 15)}<span>Mindestens ${f.muss} gehört zu jedem Raum.</span></div>` : ""}`).join("");
-    const regeln = Object.entries(F).filter(([k, f]) => f.s && (!f.wenn || f.wenn(d)) && (xp || !f.x || abw.includes(k))).map(([k, f]) => {
+    const regeln = Object.entries(F).filter(([k, f]) => f.s && (!f.wenn || f.wenn(d))).map(([k, f]) => {
       const a = abw.includes(k), auf = m.auf === k, h = this._fhxHaus(k);
       return `<div class="fhxr${a ? " ab" : ""}"><button class="fhxrk" data-act="fhxauf" data-k="${k}" aria-expanded="${auf}"><span><b>${f.t}</b><small>${esc(this._fhxText(k, this._fhxWert(d, k), d))}${a ? ` · im Haus ${esc(this._fhxText(k, h))}` : ""}</small></span><em>${a ? "weicht ab" : "wie im Haus"}</em></button>${a ? `<button class="fhxz0" data-act="fhxhaus" data-k="${k}" data-r="${esc(id)}" aria-label="${esc(f.t)}: wieder wie im Haus" title="Wieder wie im Haus">↺</button>` : ""}${auf ? `<div class="fhxre">${this._fhxFeld(k, this._fhxWert(d, k), id, d)}</div>` : ""}</div>`; }).join("");
-    const exp = Object.entries(F).filter(([, f]) => !f.s && f.x && (!f.wenn || f.wenn(d))).map(([k, f]) => { if (!xp && !(["rt_show", "rt_learn", "rt_dew", "rt_heater"].includes(k) && d[k] === "off")) { weg++; return ""; } return this._fhxZeile(f.t, f.h || "", this._fhxFeld(k, this._fhxWert(d, k), id, d)); }).join("");
+    let weg = 0, mehr = "";   /* Abgeschaltete Fühler-Nutzung bleibt gleich sichtbar, der Rest steht unter „Weitere Einstellungen“ */
+    const exp = Object.entries(F).filter(([, f]) => !f.s && f.x && (!f.wenn || f.wenn(d))).map(([k, f]) => { const zl = this._fhxZeile(f.t, f.h || "", this._fhxFeld(k, this._fhxWert(d, k), id, d)); if (k.startsWith("rt_") && d[k] === "off") return zl; weg++; mehr += zl; return ""; }).join("");
     const ra = this._raZu && this._raZu(id), z = (act, icon, t, u, k = "") => `<button class="sxrow" data-act="${act}" data-id="${esc(id)}"${k ? ` data-k="${esc(k)}"` : ""}><span class="sxi">${ic(icon, 20)}</span><span class="sxt"><b>${t}</b><small>${u}</small></span><span class="sxg">${ic("chev", 16)}</span></button>`;
     return `<h4>Geräte im Raum</h4><div class="fhxg">${eigen}</div>${this._hsRoomNote(d.thermostats)}
       <h4>Regeln in diesem Raum${abw.length ? ` · ${abw.length} ${abw.length === 1 ? "Abweichung" : "Abweichungen"}` : ""}</h4><div class="fhxg">${regeln}</div>
-      ${exp ? `<h4>Feinheiten</h4><div class="fhxg">${exp}</div>` : ""}${this._fhxMehr(weg)}
+      ${exp ? `<h4>Feinheiten</h4><div class="fhxg">${exp}</div>` : ""}${this._fhxMehr(weg, mehr, "raum")}
       <h4>Mehr zu diesem Raum</h4><div class="fhxg sxl">${z("fhxplan", "plan", "Wochenplan", "Zeiten und Temperaturen nur für diesen Raum")}${r && r.htr ? z("fhxgeraet", "bolt", "Elektroheizer", "Leistung, Zeitfenster, Regeln", "rkhtr") : z("fhxgeraet", "bolt", "Elektroheizer hinzufügen", "mit PV-Überschuss oder bei Frost", "ehxnew")}${z("fhxgeraet", "palette", "Raumbild und Farbe", "Bild, Symbol, Farbe, eigenes Foto", "icon")}${ra ? z("fhxra", "home", `${esc(x.name)} in „Räume“`, `Name, Etage, Größe${ra.m2 ? ` (${num(ra.m2, 1)} m²)` : ""}, Löschen`) : ""}</div>`;
   }
   _fhxB_ger() {
@@ -278,7 +279,7 @@
     const n = this._fhxN(), busy = this._fhE && this._fhE.busy;
     const fuss = `<div class="fhxf${n ? " on" : ""}">${n ? `<span role="status">${n} ${n === 1 ? "Änderung" : "Änderungen"} noch nicht gespeichert</span><button class="btn2" data-act="fhxno" ${busy ? "disabled" : ""}>Verwerfen</button><button class="btn2 pri" data-act="fhxok" ${busy ? "disabled" : ""}>${busy ? "Speichert …" : "Speichern"}</button>` : emb ? `<span class="ok">${ic("check", 14)} Alles gespeichert</span>` : `<span></span><button class="btn2 pri" data-act="close">Fertig</button>`}</div>`;
     return `<div class="ov" data-act="close"></div><div class="sheet wide fhx${eng ? " eng" : ""}${!adm ? " nur" : ""}" role="dialog" aria-modal="true" aria-label="Fenster &amp; Heizung einstellen">
-      <div class="sh"><div class="fhxt">${this._gx("radiator", 32) || ""}<div><b>Fenster &amp; Heizung${eng ? "" : " einstellen"}</b><span>${adm ? "Alles für Modul 1 an einem Ort" : "Deine Ansicht"}</span></div></div>${adm && !emb ? this._stModeSw() : ""}<button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div class="sh"><div class="fhxt">${this._gx("radiator", 32) || ""}<div><b>Fenster &amp; Heizung${eng ? "" : " einstellen"}</b><span>${adm ? "Alles für Modul 1 an einem Ort" : "Deine Ansicht"}</span></div></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="fhxb">${adm && (!eng || !s) ? rail : ""}${s ? `<div class="fhxc">${kopf}${inhalt}</div>` : ""}</div>${fuss}</div>`;
   }
 

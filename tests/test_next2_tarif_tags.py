@@ -146,17 +146,6 @@ def test_tarif_preis_geraete_meldungen(seite):
     assert p["modul"] == "dt" and set(p["patch"]) == {"down", "nne", "devs", "alarm"}
 
 
-def test_tarif_einfach_blendet_experten_karten_aus(seite):
-    pg = seite()
-    act(pg, "stmode", "experte")
-    act(pg, "tfxopen", "p")
-    sicht = "() => [...el.shadowRoot.querySelectorAll('#stpage .dsk')].filter((e) => e.offsetParent).length"
-    voll = pg.evaluate(sicht)
-    act(pg, "stmode", "einfach")
-    assert pg.evaluate(sicht) == voll - 2 and da(pg, "#stpage .stxpb") == 1
-    act(pg, "stmode", "experte")
-
-
 def test_tarif_alter_reiter_und_ruhezeit_fuehrt_zu_mitteilungen(seite):
     pg = seite()
     act(pg, "tgxopen")

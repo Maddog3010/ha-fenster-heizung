@@ -274,7 +274,7 @@
     const B = this._btB, r = this.shadowRoot; if (!B) return;
     let b = r.querySelector("sw-blatt.n2btb");
     if (!b) {
-      b = document.createElement("sw-blatt"); b.className = "n2btb n2rab2"; b.breite = 600; r.append(b);
+      b = document.createElement("sw-blatt"); b.className = "n2btb n2rab2"; b.breite = 600; this._msOrt(b, "btset");
       b.addEventListener("sw-schliessen", () => { this._btB = null; });
       b.addEventListener("change", (e) => {
         const d = e.target.dataset || {}, f = this._btB && this._btB.f; if (!f) return;
@@ -290,12 +290,12 @@
       });
       b.addEventListener("input", (e) => { if (e.target.dataset && e.target.dataset.btq !== undefined && this._btB && this._btB.wahl) { this._btB.wahl.q = e.target.value; const l = b.querySelector(".btql"); if (l) l.innerHTML = this._btTreffer(this._btB.wahl.q); } });
     }
-    let titel = this._btFTitel(B.seite), html;
+    this._msOrt(b, "btset"); let titel = this._btFTitel(B.seite), html;
     if (B.wahl) {
       titel = `${this.constructor.BT_M[B.wahl.art][1]}: Was soll gestellt werden?`;
       html = `<input class="n2saq btqi" type="search" data-btq value="${esc(B.wahl.q)}" placeholder="Name oder Entität suchen …" aria-label="Name oder Entität suchen" autocomplete="off"><div class="btql">${this._btTreffer(B.wahl.q)}</div><div slot="fuss" class="n2pef"><div class="n2pekn"><button class="n2pek" data-act="n2btwz">Zurück</button></div></div>`;
     } else if (B.seite === "ki") html = this._btKiForm(B); else html = this._btForm(B);
-    b.titel = titel; if (b._html !== html) { b.innerHTML = html; b._html = html; } if (!b.offen) b.offen = true;
+    b.titel = b.seite && !B.seite && !B.wahl ? "" : titel; if (b._html !== html) { b.innerHTML = html; b._html = html; } if (!b.offen) b.offen = true;
   }
   _btTreffer(q) {
     const S = this._hass.states, norm = (t) => String(t).toLowerCase(), W = norm(q).split(/\s+/).filter(Boolean), nah = /batter|akku|speicher|storage|\bess\b|charg|entlad|laden|betriebs|modus|mode/i;
@@ -311,7 +311,7 @@
     const fest = typeof x.v === "number", u = (st && st.attributes.unit_of_measurement) || "";
     return `${a === "netz" ? `<select ${k} aria-label="Art des Werts">${opt([["fest", "fester Wert"], ["w", "Ladeleistung"], ["-w", "Ladeleistung als Minus"]], fest ? "fest" : x.v)}</select>` : ""}${fest ? `<label class="btzz"><input type="number" step="any" inputmode="decimal" ${k} data-btz="1" value="${x.v}" aria-label="Wert"> ${esc(u)}</label>` : ""}`;
   }
-  _btZu() { const b = this.shadowRoot.querySelector("sw-blatt.n2btb"); this._btB = null; if (b) b.offen = false; }
+  _btZu() { const b = this.shadowRoot.querySelector("sw-blatt.n2btb"); this._btB = null; if (b) b.offen = false; this._msBlattZu("btset"); }
   _btTun(act, daten = {}, dann) {
     if (this._btBusy) return Promise.resolve();
     this._btBusy = true; this._btFehler = ""; this._render();

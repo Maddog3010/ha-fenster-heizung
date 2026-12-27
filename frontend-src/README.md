@@ -38,6 +38,7 @@ Das Ergebnis ist byte-gleich zur bisherigen Einzeldatei (Zwischenschritt, ohne T
 | 02i-tablet-bilder-speicher | Tablet-Bilder für Modul 13 (nur next2, 2027.1.1n13): Scheiben und Szenen der Betriebsarten, ergänzt TM2EV aus 02f. |
 | 12fa-tablet-lounge | Sponsor-Lounge als Tablet-Modul (nur next, 2026.12.3n26): Kopfband, Reiterleiste, Seiten der Lounge mit runden Bildern. |
 | 03zy9c-stile-system, 12cy6-n2-system | Einstellungen › System (2027.1.1n31): Übersicht, Sichern & Wiederherstellen, Änderungsverlauf, Geräte prüfen, Programmfehler, Daten & Umfragen, Versionen & Updates |
+| 03zy9d-stile-module, 12x3-module-seite | Einstellungen › Module (2027.1.1n31): Liste nach Themen und der gemeinsame Aufbau jeder Modul-Seite (`_msUmbau` ordnet die vorhandenen Felder in Zustand, Reiter, Karten; Aktionen mit Präfix `mzx`) |
 | 03k2-stile-tablet-kacheln, 12d2b-tablet-kacheln | Tablet-Startseite Farb-Kacheln (nur next, 2026.12.3n19): Modulfarbe, Szene, Wert und Mini-Grafik je Kachel, Räume nach Temperatur (`_tm2TC`), Hinweise mit Restzeit; nur Tablet-Modus und neue Optik |
 | 05l-szenen-stile | Sponsor-Extra W7: Haus-Stile und Himmel-Themen für die Szenen in Modul 1 und 3 |
 | 06-ereignisse-raumoptionen | Ereignisse, Aktionen, Raumeinstellungen |

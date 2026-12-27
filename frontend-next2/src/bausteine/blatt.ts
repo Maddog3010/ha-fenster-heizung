@@ -24,11 +24,12 @@ function fokusListe(wurzel: Element | ShadowRoot): HTMLElement[] {
  * Blatt: am Desktop von rechts, am Handy (schmal oder Attribut „unten“) von unten, mit Griff zum Wegwischen.
  * Schließen: ✕, Escape, Tippen daneben, nach unten wischen → Ereignis „sw-schliessen“ (offen wird false).
  * Der Fokus bleibt im Blatt und kehrt beim Schließen zurück. Slot „fuss“ z. B. für die Speichern-Leiste.
+ * „seite“: steht als Teil einer Seite statt darüber (Einstellungen › Module): kein Hintergrund, keine Fokusfalle, kein Schließen-Knopf.
  * <sw-blatt titel="Energie einstellen" offen>…<sw-speichern-leiste slot="fuss" anzahl="2"></sw-speichern-leiste></sw-blatt>
  */
 export class SwBlatt extends LitElement {
-  static properties = { offen: { type: Boolean, reflect: true }, titel: { type: String }, unten: { type: Boolean, reflect: true }, breite: { type: Number }, _schmal: { state: true }, _zug: { state: true } };
-  declare offen: boolean; declare titel: string; declare unten: boolean; declare breite: number; declare _schmal: boolean; declare _zug: number;
+  static properties = { offen: { type: Boolean, reflect: true }, titel: { type: String }, unten: { type: Boolean, reflect: true }, seite: { type: Boolean, reflect: true }, breite: { type: Number }, _schmal: { state: true }, _zug: { state: true } };
+  declare offen: boolean; declare titel: string; declare unten: boolean; declare seite: boolean; declare breite: number; declare _schmal: boolean; declare _zug: number;
   private _vorher: HTMLElement | null = null;
   private _mq = window.matchMedia("(max-width: 640px)");
   private _mqH = () => { this._schmal = this._mq.matches; };
@@ -51,14 +52,18 @@ export class SwBlatt extends LitElement {
     .i { flex: 1; overflow: auto; padding: 0 18px 18px; overscroll-behavior: contain; }
     .f:empty { display: none; }
     .b:focus { outline: none; }
+    :host([seite]) { position: static; display: block; pointer-events: auto; visibility: visible; }
+    :host([seite]:not([offen])) { display: none; }
+    :host([seite]) .b { position: static; transform: none !important; width: auto; max-height: none; background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    :host([seite]) .k { padding: 0 4px 8px; } :host([seite]) .i { overflow: visible; padding: 0; }
   `];
-  constructor() { super(); this.offen = false; this.titel = ""; this.unten = false; this.breite = 470; this._schmal = false; this._zug = 0; }
+  constructor() { super(); this.offen = false; this.titel = ""; this.unten = false; this.seite = false; this.breite = 470; this._schmal = false; this._zug = 0; }
   connectedCallback() { super.connectedCallback(); this._mq.addEventListener("change", this._mqH); this._mqH(); document.addEventListener("keydown", this._taste, true); }
   disconnectedCallback() { this._mq.removeEventListener("change", this._mqH); document.removeEventListener("keydown", this._taste, true); super.disconnectedCallback(); }
 
   protected updated(c: PropertyValues) {
     if (!c.has("offen")) return;
-    if (this.offen) {
+    if (this.offen && !this.seite) {
       let a: Element | null = document.activeElement;   // tiefstes Element merken (Knopf im Schatten-DOM), sonst lässt sich der Fokus nicht zurückgeben
       while (a && (a as HTMLElement).shadowRoot?.activeElement) a = (a as HTMLElement).shadowRoot!.activeElement;
       this._vorher = (a as HTMLElement) || null;
@@ -71,7 +76,7 @@ export class SwBlatt extends LitElement {
   schliessen() { if (!this.offen) return; this.offen = false; melde(this, "sw-schliessen"); }
 
   private _taste = (e: KeyboardEvent) => {
-    if (!this.offen) return;
+    if (!this.offen || this.seite) return;
     if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); this.schliessen(); return; }
     if (e.key !== "Tab") return;
     const l = fokusListe(this.renderRoot as ShadowRoot);
@@ -88,6 +93,7 @@ export class SwBlatt extends LitElement {
 
   render() {
     const unten = this.unten || this._schmal;
+    if (this.seite) return html`<div class="b" role="group" aria-label=${this.titel}>${this.titel ? html`<div class="k"><b>${this.titel}</b></div>` : nothing}<div class="i"><slot></slot></div><div class="f"><slot name="fuss"></slot></div></div>`;
     return html`<div class="hg" @click=${() => this.schliessen()}></div>
       <div class="b ${unten ? "unten" : "seite"}" tabindex="-1" role="dialog" aria-modal="true" aria-label=${this.titel || "Blatt"} style="--breite:${this.breite}px;--zug:${this._zug}px">
         ${unten ? html`<div class="griff" aria-hidden="true" @pointerdown=${this._ab} @pointermove=${this._zieh} @pointerup=${this._los} @pointercancel=${this._los}></div>` : nothing}

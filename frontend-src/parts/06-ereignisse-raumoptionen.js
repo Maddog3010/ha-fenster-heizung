@@ -1,6 +1,6 @@
   /* Alle Stile in der Reihenfolge der Teile; Nachladepakete (Tablet) fehlen, bis sie geladen sind */
   _cssAlles() {
-    return `${swLazyDa("methoden") ? "" : CSS_KERN}${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_S2}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${typeof CSS_N2H !== "undefined" ? CSS_N2H : ""}${CSS_MQX}${CSS_RAEUME}${CSS_HAUSPLAN}${CSS_BATTERIE}${CSS_ROLLLADEN}${CSS_MARKISE}${CSS_RBHAUS}${CSS_BERICHT}${CSS_KOENNEN}${CSS_FH}${CSS_FC}${typeof CSS_TM2 !== "undefined" ? CSS_TM2 : ""}${typeof CSS_TM2M !== "undefined" ? CSS_TM2M : ""}${typeof CSS_TMWD !== "undefined" ? CSS_TMWD : ""}${typeof CSS_TM2K !== "undefined" ? CSS_TM2K : ""}${CSS_KD}${CSS_MR}${CSS_LG8}${CSS_AW}${CSS_GA2}${CSS_SPO}${CSS_TK}${CSS_DS}${CSS_SY}${(globalThis.swNext2 && globalThis.swNext2.tokensCss) || ""}:host([n2leiste]) #main .mrf,:host([n2leiste]) #main .bar .spnb,:host([n2leiste]) #main .bar .mrlab,:host([n2leiste]) #main .bar .mrsto,:host([n2leiste]) #main .bar .mrall,:host([n2leiste]) #main .bar [data-act="mdst"],:host([n2leiste]) #main .bar .mtab.labt,:host([n2leiste]) #main .bar .mtab.sto,:host([n2leiste]) #main [data-act="mdroff"],:host([n2leiste]) #main .bar{display:none!important}:host([n2leiste]) #main{padding-top:14px}:host([n2ruhe=ruhig]) .saiS{display:none!important}:host([n2ruhe=ruhig]) .saiL i{animation:none!important}:host([n2ruhe=wichtig]){--sw-thema-zeit-schnell:0ms;--sw-thema-zeit-normal:0ms;--sw-thema-zeit-ruhig:0ms}:host([n2ruhe=wichtig]) *,:host([n2ruhe=wichtig]) *::before,:host([n2ruhe=wichtig]) *::after{animation:none!important;transition:none!important}${CSS_GLAS}`;
+    return `${swLazyDa("methoden") ? "" : CSS_KERN}${CSS_MAIN}${CSS_RK}${CSS_GH}${CSS_SUP}${CSS_STS}${CSS_UMF}${CSS_S2}${CSS_GOE}${CSS_SF2}${CSS_WT}${CSS_SAI}${CSS_SB}${typeof CSS_N2H !== "undefined" ? CSS_N2H : ""}${CSS_MQX}${CSS_RAEUME}${CSS_HAUSPLAN}${CSS_BATTERIE}${CSS_ROLLLADEN}${CSS_MARKISE}${CSS_RBHAUS}${CSS_BERICHT}${CSS_KOENNEN}${CSS_FH}${CSS_FC}${typeof CSS_TM2 !== "undefined" ? CSS_TM2 : ""}${typeof CSS_TM2M !== "undefined" ? CSS_TM2M : ""}${typeof CSS_TMWD !== "undefined" ? CSS_TMWD : ""}${typeof CSS_TM2K !== "undefined" ? CSS_TM2K : ""}${CSS_KD}${CSS_MR}${CSS_LG8}${CSS_AW}${CSS_GA2}${CSS_SPO}${CSS_TK}${CSS_DS}${CSS_SY}${CSS_MS}${(globalThis.swNext2 && globalThis.swNext2.tokensCss) || ""}:host([n2leiste]) #main .mrf,:host([n2leiste]) #main .bar .spnb,:host([n2leiste]) #main .bar .mrlab,:host([n2leiste]) #main .bar .mrsto,:host([n2leiste]) #main .bar .mrall,:host([n2leiste]) #main .bar [data-act="mdst"],:host([n2leiste]) #main .bar .mtab.labt,:host([n2leiste]) #main .bar .mtab.sto,:host([n2leiste]) #main [data-act="mdroff"],:host([n2leiste]) #main .bar{display:none!important}:host([n2leiste]) #main{padding-top:14px}:host([n2ruhe=ruhig]) .saiS{display:none!important}:host([n2ruhe=ruhig]) .saiL i{animation:none!important}:host([n2ruhe=wichtig]){--sw-thema-zeit-schnell:0ms;--sw-thema-zeit-normal:0ms;--sw-thema-zeit-ruhig:0ms}:host([n2ruhe=wichtig]) *,:host([n2ruhe=wichtig]) *::before,:host([n2ruhe=wichtig]) *::after{animation:none!important;transition:none!important}${CSS_GLAS}`;
   }
   /* true: Das Tablet-Paket wird gerade geladen, der Aufbau folgt danach von selbst */
   _lazyWarte() {
@@ -176,14 +176,12 @@
       else if (["close", "ortopen", "n2hw", "mdsta", "mdsts", "mdstx", "mdgo"].includes(a)) { if (this._fhxSperre()) return; this._fhxVerwerfen(); }
     }
     if (a === "usnow" && this._usAct(a)) return;
-    if (a === "msxopen" || a === "msxdone" || a === "msxtog") { this._n2MsAct(a, b); return; }
+    if (a === "msxopen" || a === "msxdone" || a.startsWith("mzx")) { this._n2MsAct(a, b); return; }
     if (a === "n2hw") { this._n2HwGo(b.dataset.k); return; }
     if (a && a.startsWith("n2h") && this._n2HAct && this._n2HAct(a, b)) return;   /* next2 N3.2: Startseite */
     if (a && a.startsWith("n2") && this._n2ZAct && this._n2ZAct(a, (b && b.dataset && b.dataset.k) || "")) { this._mrBell = false; return; }   /* next2: Neuigkeiten aus der Glocke */
     if (a === "stdrok") { this._stDrSave(); return; }
     if (a === "stdrno") { this._stDrDrop(); return; }
-    if (a === "stmode") { this._stModeSet(b.dataset.k); if (this._stEmb() || this._modal) this._renderModal(); else this._render(); return; }
-    if (a === "stxpshow" || a === "stxphide") { this._stXpOnce = a === "stxpshow"; this._renderModal(); return; }
     if ((a === "close" || a === "evdone" || a === "mdsta" || a === "mdsts" || a === "mdstx" || a === "mdgo") && this._stDrGuard()) return;
     const m = this._modal, i = +b.dataset.i, id = b.dataset.id;
     /* Tablet-Modus (2026.11.5b13): Sprünge in ein anderes Modul („Hausfluss“, Knoten im Energiefluss) öffnen die Tablet-Seite.

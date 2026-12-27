@@ -144,6 +144,7 @@ class WallboxManager:
         self._last_set: dict[str, int] = {}
         self._hold_until = 0.0
         self._restore = False
+        self._regelte: bool | None = None   # hat Strom & Wärme im letzten Takt geregelt? (Modul 8 ausgeschaltet = nein)
         self._card: int | None = None  # Karte der laufenden Ladung
         self.who: dict[str, Any] | None = None
         self._unsub: CALLBACK_TYPE | None = None
@@ -340,6 +341,17 @@ class WallboxManager:
         self._log_store.async_delay_save(lambda: list(self.log), 30)
 
     # ---- Messwerte
+    def regelt(self) -> bool:
+        """Laderegelung eingeschaltet und Modul 8 an. Ein ausgeschaltetes Modul schaltet nichts (vor 2027.1.1n31 lief die Regelung weiter)."""
+        on = self._modules().get("on")
+        return bool(self.cfg["enabled"]) and (not isinstance(on, dict) or on.get("ev") is True)
+
+    async def async_modul(self) -> None:
+        """Modul 8 wurde ein- oder ausgeschaltet: sofort anwenden, nicht erst im nächsten Takt."""
+        if self._regelte is not None and self._regelte != self.regelt():
+            self._skip = 0
+            await self._tick(None)
+
     def _modules(self) -> dict[str, Any]:
         wm = self.hass.data.get(DOMAIN, {}).get("wasser")
         return wm.modules if wm is not None else {}
@@ -907,6 +919,15 @@ class WallboxManager:
 
     async def _run(self) -> None:
         cfg = self.cfg
+        an = self.regelt()
+        if self._regelte is not None and an != self._regelte and cfg["enabled"]:   # nur das Modul wurde umgeschaltet
+            self._hold_until = 0.0
+            self._add("Modul 8 eingeschaltet, die Laderegelung läuft wieder." if an else "Modul 8 ausgeschaltet, die Laderegelung ruht.")
+            if not an:
+                self._quick, self._pend, self._restore = None, None, True
+            else:
+                self._restore = False
+        self._regelte = an
         if any((v.get("dep") or {}).get("cal") for v in cfg["vehicles"]):
             await self._cal_refresh()
         if not wbx_ready(cfg):
@@ -938,7 +959,7 @@ class WallboxManager:
         self._quick_check(self.info["car"], time.time())
         if self._restore:
             self._restore = False
-            await self._apply(cl, {"frc": 0}, "Regelung ausgeschaltet: Die Wallbox ist wieder auf „neutral“.")
+            await self._apply(cl, {"frc": 0}, "Regelung aus: Die Wallbox ist wieder auf „neutral“.")
             return
         if self._who_set:  # Auswahl von Hand: darf vor dem Anstecken gesetzt werden und endet mit dem Abstecken
             if self.info.get("car") not in (None, CAR_IDLE):
@@ -951,7 +972,7 @@ class WallboxManager:
             elif self._lock_seen:
                 self._lock_free, self._lock_seen = False, False
         self._lock_warn = ""
-        if not cfg["enabled"]:
+        if not an:
             self.want = {}
             self.who = self._who_override(cfg) or resolve_who(cfg, self._card)
             return
@@ -1358,7 +1379,7 @@ class WallboxManager:
     async def vorschau(self) -> dict[str, Any] | None:
         """Was das angesteckte Auto als Nächstes lädt, für die Zeitleiste von Modul 13. None ohne geregelte Wallbox.
         {"steckt", "laedt", "name", "art": plan | h1 | goal | sun | off | pv | minpv | now | fertig, "fenster": [{"s", "e", "kwh"}], "abfahrt", "ziel", "geschaetzt"}"""
-        if not self.configured() or not self.cfg["enabled"] or not self.ok:
+        if not self.configured() or not self.regelt() or not self.ok:
             return None
         car, now = (self.info or {}).get("car"), dt_util.now()
         if car in (None, CAR_IDLE):
@@ -1489,13 +1510,13 @@ class WallboxManager:
         """Schnellstart: h1 = 1 Stunde voll, goal = bis zum Ziel voll, sun = heute nur Sonne. Leer = Stopp.
         unlock = Preissperre bis zum Abstecken aufheben, relock = Sperre wieder einschalten."""
         if kind in ("unlock", "relock"):
-            self._lock_free = kind == "unlock" and self.cfg["enabled"]
+            self._lock_free = kind == "unlock" and self.regelt()
             self._lock_seen = self.info.get("car") not in (None, CAR_IDLE)
             self._add("Preissperre bis zum Abstecken aufgehoben." if self._lock_free else "Preissperre wieder aktiv.")
             self._hold_until = 0.0
             await self._tick(None)
             return self.snapshot()
-        if kind in ("h1", "goal", "sun") and self.cfg["enabled"]:
+        if kind in ("h1", "goal", "sun") and self.regelt():
             now = dt_util.now()
             self._prot("beenden")
             until = time.time() + 3600 if kind == "h1" else (now.replace(hour=23, minute=59, second=59, microsecond=0).timestamp() if kind == "sun" else None)
@@ -1732,7 +1753,7 @@ class WallboxManager:
 
     def kern_plan(self) -> dict[str, Any] | None:
         """next2 N3.1: Ladeplan mit Zeiten: {"veh", "soc", "target", "deadline", "fenster": [{"s", "e", "kwh", "share", "cost"}], "once"}; None ohne Wallbox, ohne Plan oder ohne aktive Abfahrt."""
-        if not self.configured() or not self.cfg["enabled"]:
+        if not self.configured() or not self.regelt():
             return None
         cfg = self._eff_cfg(self.who if self.who is not None else resolve_who(self.cfg, self._card))
         if not (cfg.get("planOn") or cfg.get("plan")):
@@ -1756,7 +1777,7 @@ class WallboxManager:
         return {"ok": bool(self.ok), "fahrzeug": (self.cur_vehicle() or {}).get("id") or "", "ladestand": self._soc(),
                 "ladung_faellig": bool(due[0]), "bedarf_kwh": round(due[1], 1), "start": due[2].isoformat(timespec="minutes") if due[2] else None,
                 "nur_anzeige": self.want.get("state") == "anzeige",
-                "an": bool(self.cfg.get("enabled")), "steckt": (self.info or {}).get("car") not in (None, 1), "modus": self.cfg.get("mode"), "schnellstart": bool(getattr(self, "_quick", None))}
+                "an": self.regelt(), "steckt": (self.info or {}).get("car") not in (None, 1), "modus": self.cfg.get("mode"), "schnellstart": bool(getattr(self, "_quick", None))}
 
     def snapshot(self) -> dict[str, Any]:
         due = plan_due({**self.cfg, "cap": self._cap()}, self._soc(), dt_util.now())

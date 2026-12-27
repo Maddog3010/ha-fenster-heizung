@@ -24,7 +24,6 @@
     else if (m.fest) { body = this._fmSeite(m); pills = adm ? `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>` : ""; }
     else if (m.beta) { body = this._betaPage(a); pills = adm ? `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>${a === "sf" && this._sfNew() && this._sfTab() === "ov" && !this._sfV ? this._mpPill() : ""}` : ""; }
     else if (a === "en") { body = this._enPage(); pills = adm ? `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>${this._enConfigured() ? this._mpPill() : ""}` : ""; }
-    else body = `<div class="card empty">${ic("puzzle", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">${esc(m.name)}</div>Dieses Modul wird aus <code>${esc(m.ext.url)}</code> geladen.<br><span class="sm">Externe Module werden in einer späteren Version geladen.</span></div>`;
     if (a !== "ww" && a !== "en" && a !== "gs" && a !== "mu" && a !== "li" && a !== "st" && !m.beta && adm) pills = `<button class="pillbtn" data-act="mdst" aria-label="Einstellungen">${ic("sliders", 16)}<span class="bl">Einstellungen</span></button>`;
     /* Modul 8: „Anpassen“ nur im Register Statistik (Karten verschieben und ausblenden) */
     if (a === "ev" && adm && this._wbOn() && this._wbStT() === "stat") pills += this._mpPill();
@@ -71,35 +70,25 @@
     }
     else if (a === "mdstgd") { this._stGd = k; this._render(); }
     else if (a === "mdsta") { if (this._stEmb()) { this._modal = null; this._stEmbWas = false; this._renderModal0(); } this._stA = k || ""; this._stS = ""; this._render(); const m = this.shadowRoot.getElementById("main"); if (m && m.scrollIntoView) window.scrollTo && window.scrollTo(0, 0); }
-    else if (a === "mdstoff") { this._stOffC = !(this._stOffC ?? !!this._narrow); this._render(); }
     else if (a === "mdstpv") { this._ehListOpen({ type: "fh", tab: "gr" }); }
     else if (a === "mdstx") { this._stOpen = false; this._render(); }
     else if (a === "mdmgr") { this._modal = null; this._renderModal(); this._igOpen = false; this._stOpen = true; this._stA = "md"; this._stS = ""; this._render(); }   /* früheres Fenster „Module“ → Einstellungen › Module */
     else if (a === "mdsf") { this._mdsF = k || ""; this._render(); }
-    else if (a === "mdsext") { this._mdsExtC = !(this._mdsExtC ?? !!this._narrow); this._render(); }
     else if (a === "mdsetup") { this._modal = { type: "wwset" }; this._renderModal(); }
     else if (a === "mdevset") { this._modal = { type: "evset" }; this._renderModal(); }
     else if (a === "mdgs") { this._modal = { type: "gsset" }; this._renderModal(); }
-    else if (a === "mdbeta") { if (globalThis.swNext2 && k && (this.constructor.N2_MS_HAUS || {})[k]) { this._stOpen = false; this._modal = { type: "msset", id: k }; this._renderModal(); this._render(); } else this._toast("Für dieses Modul gibt es in der Beta noch keine Einstellungen"); }
+    else if (a === "mdbeta") { this._modal = { type: "msset", id: k }; this._renderModal(); }
     else if (a === "mdensetup") { this._modal = { type: "enset", tab: k || "" }; this._renderModal(); }
     else if (a === "mdtog") {
       if (b.closest && b.closest(".toast")) { clearTimeout(this._tt); const t = this.shadowRoot.getElementById("toast"); if (t) t.innerHTML = ""; }
       if (MODS.some((x) => x.id === k && x.sponsor) && !this._spnS().active) { this._modal = { type: "spndlg", err: "" }; this._renderModal(); return; }
-      if (k === "ww") s.on.ww = !s.on.ww; else if (k === "en") { s.on.en = !this._enOn(); this._enState().on = s.on.en; } else if (k === "gs") s.on.gs = s.on.gs === false; else if (MODS.some((m) => m.beta && m.id === k)) s.on[k] = s.on[k] !== true; else { const x = s.ext.find((e) => e.id === k); if (x) x.on = !x.on; }
+      if (k === "ev" && !b.dataset.ok && s.on.ev === true && this._wbOn() && this._wb().enabled) { this._modal = { type: "evaus" }; this._renderModal(); return; }   /* Regelung läuft: einmal fragen */
+      if (k === "ww") s.on.ww = !s.on.ww; else if (k === "en") { s.on.en = !this._enOn(); this._enState().on = s.on.en; } else if (k === "gs") s.on.gs = s.on.gs === false; else if (MODS.some((m) => m.beta && m.id === k)) s.on[k] = s.on[k] !== true;
       if (!this._mdList().some((x) => x.id === s.active)) this._mdActiveSet("fh");
       this._mdSave(); this._renderModal(); this._render();
-      const now = k === "ww" ? s.on.ww : k === "en" ? s.on.en : k === "gs" ? s.on.gs !== false : MODS.some((m) => m.id === k) ? s.on[k] === true : !!(s.ext.find((e) => e.id === k) || {}).on;
+      const now = k === "ww" ? s.on.ww : k === "en" ? s.on.en : k === "gs" ? s.on.gs !== false : s.on[k] === true;
       if (!now) this._mdsUndo(k);   /* Ausschalten: kurz „Rückgängig“ anbieten */
     }
-    else if (a === "mdextadd") {
-      const inp = this.shadowRoot.querySelector('[data-f="mdurl"]'), url = (inp ? inp.value : "").trim(), E = (this._mdsE = this._mdsE || {});
-      if (!/^(https:\/\/|\/local\/|\/hacsfiles\/).+\.js$/i.test(url)) { E.err = "Bitte die Adresse der Moduldatei eintragen, z. B. /local/mein-modul.js oder https://…/modul.js"; E.url = url; this._render(); return; }
-      const base = decodeURIComponent(url.split("/").pop().replace(/\.js$/i, "")).replace(/[-_.]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-      s.ext.push({ id: "x" + Date.now().toString(36), name: base || "Eigenes Modul", url, on: true }); E.err = ""; E.url = ""; this._mdSave(); this._render(); this._toast("Modul hinzugefügt");
-    }
-    else if (a === "mdextdel") { s.ext = s.ext.filter((e) => e.id !== k); if (s.active === k) this._mdActiveSet("fh"); this._mdSave(); this._render(); }
-    else if (a === "mdhacs") { this._modal = null; this._renderModal(); this._storeOpen(false); }
-    else if (a === "mdinfo") { this._mdsInfo = !this._mdsInfo; this._render(); }
     else if (a.startsWith("ww")) this._wwAct(a, b);
     else if (a.startsWith("en")) this._enAct(a, b);
     else if (a.startsWith("gs")) this._gsAct(a, b);
@@ -108,7 +97,7 @@
   }
   _mdChange(t) {
     const f = t.dataset.f, m = this._modal;
-    if (f === "mdurl") { (this._mdsE = this._mdsE || {}).url = t.value; return true; }
+    if (f === "mzxhandy") { this._wtGn = t.value; this._wtGarAct("waxgnotify", t); return true; }
     if (f.startsWith("ww")) return this._wwChange(t);
     if (f.startsWith("en")) return this._enChange(t);
     if (f.startsWith("gs")) return this._gsChange(t);
@@ -424,7 +413,7 @@
       <div class="mut sm" style="margin:2px 0 0">Zirkulationspumpe (Schalter)</div>${sel("pump", sw)}
       <div class="mut sm" style="margin:0">Rücklauf-Temperatur (optional)</div>${sel("ret", temp)}
       <div class="mut sm" style="margin:0">Auslöser für „Bei Bedarf“ (optional)</div>${sel("trig", trg)}
-      <div class="gst">${ic("info", 15)}Das Modul schaltet nur die hier gewählten Geräte. Sensoren und Schalter bleiben in Home Assistant unverändert.</div>
+      <div class="gst">${ic("info", 15)}Geschaltet wird nur, was du hier auswählst.</div>
       <div class="foot2"><button class="btn2 pri" data-act="wwsetdone">Fertig</button></div></div>`;
   }
 

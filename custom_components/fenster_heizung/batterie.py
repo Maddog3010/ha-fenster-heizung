@@ -934,4 +934,4 @@ class BatterieManager:
                 "plan": self.plan, "plan_fehlt": self.plan_fehlt, "plan_aus": self.plan_aus if self.plan_aus > time.time() else None, "weg": len([s for s in self.weg if s + 900 > time.time()]) * 15,
                 "lage": self._lage_tage, "ki": self.ki.stand(), "plan_ohne": self._kurz(self.plan_ohne) if self.plan and self.plan.get("ki") else None,
                 "treiber": {"id": self.tr.id, "name": self.tr.name, "steller": self.tr.steller, "zendure": bool(self._zendure.ziele())},
-                "wallbox": bool(w is not None and w.cfg.get("enabled")), "auto": self.auto if self.auto and self.auto["steckt"] else None, "an_wen": self._an_wen()}
+                "wallbox": bool(w is not None and w.regelt()), "auto": self.auto if self.auto and self.auto["steckt"] else None, "an_wen": self._an_wen()}

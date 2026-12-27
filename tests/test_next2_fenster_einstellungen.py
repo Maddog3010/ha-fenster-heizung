@@ -111,11 +111,11 @@ def test_angleichen_und_wieder_wie_im_haus(seite):
     assert pg.evaluate(WERTE, "action")["e_bad"] == "off"
 
 
-def test_abgeschaltete_fuehlernutzung_bleibt_und_ist_in_einfach_sichtbar(seite):
+def test_abgeschaltete_fuehlernutzung_bleibt_und_ist_sofort_sichtbar(seite):
     pg = seite()
-    pg.evaluate("() => { el._stModeSet('einfach'); el._fhxAuf('rau', 'e_sz'); }")
+    pg.evaluate("() => { el._fhxAuf('rau', 'e_sz'); }")
     pg.wait_for_timeout(400)
-    assert pg.locator("[data-k=rt_dew]").count() >= 1 and pg.locator("[data-k=rt_learn]").count() == 0
+    assert pg.locator("[data-k=rt_dew]").first.is_visible() and not pg.locator("[data-k=rt_learn]").first.is_visible()
     pg.evaluate("() => el._fhxNimm('notify_after', 'e_sz', 5)")
     assert _speichern(pg)[0]["options"]["rt_dew"] == "off"
 

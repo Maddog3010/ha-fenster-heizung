@@ -77,7 +77,7 @@
       ${m3 && m3 !== C.act && S[m3] ? `<div class="gst">${ic("info", 15)}<span>Modul 3 nutzt <b>${nm(m3)}</b>. <button class="lnk" data-act="spxm3" data-k="${esc(m3)}">Denselben Sensor verwenden</button></span></div>` : ""}
       <div class="mut sm" style="margin:8px 0 4px">Was zählt der Sensor?</div>
       <div class="gschips">${chip("spxmode", "day", "Nur den heutigen Tag", C.mode === "day")}${chip("spxmode", "total", "Gesamtzähler (steigt immer)", C.mode === "total")}</div>
-      <div class="mut sm" style="margin-top:6px">Die Prognose des Tages wird morgens festgehalten. So bleibt der Vergleich über die Tage ehrlich, auch wenn sich die Vorhersage tagsüber ändert.</div>
+      <div class="mut sm" style="margin-top:6px">Verglichen wird mit der Prognose vom Morgen.</div>
       <div class="lsec" style="margin-top:12px">${ic("chart", 15)}Korrigierte Prognose</div>
       <div class="vrow"><span>Prognose an meine Anlage anpassen<small class="mut" style="display:block">${(() => { const S2 = this._sp(); return S2.corr_raw != null ? `Gelernt: Ertrag im Median ×${num(S2.corr_raw, 2)} der Prognose (${S2.corr_n} Tage). Gilt für Banner, Kacheln und Kurve; die Treffsicherheit misst weiter die gelieferte Prognose.` : `Lernt aus den letzten 14 Tagen mit Ertrag – ab 7 Tagen aktiv (bisher ${S2.corr_n || 0}). Braucht einen Ertragssensor.`; })()}</small></span><button class="sw ${C.corr !== false ? "on" : ""}" data-act="spxcorr" aria-pressed="${C.corr !== false}" aria-label="Korrigierte Prognose" ${adm ? "" : "disabled"}></button></div>
       ${this._spSensHtml()}
@@ -412,12 +412,12 @@
     const wetOpts = Object.keys(st).filter((e) => (e.startsWith("binary_sensor.") && /moisture|rain|wet|nass|regen|feucht/i.test(e + " " + (st[e].attributes.device_class || ""))) || (e.startsWith("sensor.") && !st[e].attributes.unit_of_measurement && /^(nass|trocken|wet|dry)$/i.test(String(st[e].state))) || (e.startsWith("sensor.") && /rain_status|leaf_wetness|feuchte$|_wet$/i.test(e) && !st[e].attributes.unit_of_measurement));
     const sumOpts = Object.keys(st).filter((e) => e.startsWith("sensor.") && /^(mm|in|cm)$/i.test(st[e].attributes.unit_of_measurement || "") && /rain|regen|niederschlag|precip/i.test(e + " " + (st[e].attributes.friendly_name || "")));
     const WR = [
-      ["storm", "Sturm", "Wind oder Böe. Dazwischen liegt Stufe 2, ab Stufe 3 + 30 km/h Stufe 4.", lvl("Stufe 1 ab", step("wxstep", "storm", "kmh", W9.storm.kmh, "km/h", 5)) + lvl("Stufe 3 ab", step("wxstep", "storm", "kmh3", W9.storm.kmh3, "km/h", 5))],
-      ["thunder", "Gewitter", "Wenn die Wetter-Entität Gewitter meldet (Stufe 2).", ""],
-      ["hail", "Hagel", "Wenn die Wetter-Entität Hagel meldet (Stufe 3). Eigene Warnung, damit Aktionen anders sein können als bei Gewitter.", ""],
-      ["rain", "Starkregen", "Regenmenge in mm pro Stunde, aus einem Regenmesser oder der Vorhersage. Ohne Menge zählt „Starkregen“ der Wetter-Entität als Stufe 1.", lvl("Stufe 1 ab", step("wxstep", "rain", "mm", W9.rain.mm, "mm/h", 1)) + lvl("Stufe 3 ab", step("wxstep", "rain", "mm3", W9.rain.mm3, "mm/h", 1))],
-      ["frost", "Frost &amp; Glätte", "Frost bei dieser Außentemperatur oder darunter (Stufe 1).", lvl("Frost ab", step("wxstep", "frost", "temp", W9.frost.temp, "°C", 1))],
-      ["heat", "Hitze", "Zum Beispiel für Beschattung.", lvl("Stufe 1 ab", step("wxstep", "heat", "temp", W9.heat.temp, "°C", 1)) + lvl("Stufe 2 ab", step("wxstep", "heat", "temp2", W9.heat.temp2, "°C", 1))]];
+      ["storm", "Sturm", "Wind oder Böe", lvl("Stufe 1 ab", step("wxstep", "storm", "kmh", W9.storm.kmh, "km/h", 5)) + lvl("Stufe 3 ab", step("wxstep", "storm", "kmh3", W9.storm.kmh3, "km/h", 5))],
+      ["thunder", "Gewitter", "Sobald es gemeldet wird", ""],
+      ["hail", "Hagel", "Sobald er gemeldet wird", ""],
+      ["rain", "Starkregen", "Regen in mm pro Stunde", lvl("Stufe 1 ab", step("wxstep", "rain", "mm", W9.rain.mm, "mm/h", 1)) + lvl("Stufe 3 ab", step("wxstep", "rain", "mm3", W9.rain.mm3, "mm/h", 1))],
+      ["frost", "Frost &amp; Glätte", "Ab dieser Außentemperatur", lvl("Frost ab", step("wxstep", "frost", "temp", W9.frost.temp, "°C", 1))],
+      ["heat", "Hitze", "Zum Beispiel für die Beschattung", lvl("Stufe 1 ab", step("wxstep", "heat", "temp", W9.heat.temp, "°C", 1)) + lvl("Stufe 2 ab", step("wxstep", "heat", "temp2", W9.heat.temp2, "°C", 1))]];
     const windOpts = Object.keys(st).filter((e) => e.startsWith("sensor.") && (/(km\/h|m\/s|mph|kn)$/i.test(st[e].attributes.unit_of_measurement || "") || /wind/i.test(e)));
     const actOpts = Object.keys(st).filter((e) => /^(cover|switch|input_boolean|script|scene)\./.test(e));
     const guardOpts = Object.keys(st).filter((e) => e.startsWith("binary_sensor.") && (["door", "window", "opening", "garage_door"].includes(st[e].attributes.device_class) || /tuer|tür|door|fenster|window|kontakt/i.test(e)));
@@ -436,21 +436,21 @@
       <div class="sh"><div><b>Wetter &amp; Warnungen</b><span>Einstellungen · gilt für alle Nutzer</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="seg wxtabs">${[["w", "Warnungen"], ["a", `Aktionen${C.acts.length ? " · " + C.acts.length : ""}`], ["m", "Meldungen"]].map(([k, t]) => `<button class="${tab === k ? "sel" : ""}" data-act="wxstab" data-k="${k}">${t}</button>`).join("")}</div>
       ${tab === "w" ? `<div class="lsec">${ic("alert", 15)}Warnstufen</div>
-      <div class="mut sm" style="margin:0 0 6px">Stufen wie beim Deutschen Wetterdienst: 1 Wetterwarnung, 2 markant, 3 Unwetter, 4 extrem. Eine Stufe steigt sofort (Sturm nach zwei Messungen) und sinkt erst nach zehn Minuten unter der Grenze.</div>
-      ${WR.map(([k, t, h, ctl]) => `<div class="vrow wxvr"><span>${t}<small class="mut" style="display:block">${h}</small></span>${sw("wxsw", k, W9[k].on, t)}</div>${W9[k].on && ctl ? `<div class="wxlvs">${ctl}</div>` : ""}${k === "frost" && W9.frost.on ? `<div class="vrow wxsub"><span>Glätte<small class="mut" style="display:block">Bis zu dieser Temperatur und bei Nässe (Regen, Schnee, Nebel oder ab 90 % Luftfeuchte).</small></span>${W9.frost.ice ? step("wxstep", "frost", "ice_temp", W9.frost.ice_temp, "°C", 1) : ""}${sw("wxsice", "", W9.frost.ice, "Glätte")}</div>` : ""}${k === "rain" && W9.rain.on ? `<div class="wxsub"><div class="mut sm" style="margin:4px 0">Regenmesser (optional, mm/h)</div>${this._wzSel(rainOpts, C.rainrate, "wxsrain", "", "– Regenmenge aus der Vorhersage –", /rain|regen|niederschlag|precip/i)}</div>` : ""}`).join("")}
+      <div class="mut sm" style="margin:0 0 6px">Vier Stufen wie beim Deutschen Wetterdienst: 1 Warnung, 2 markant, 3 Unwetter, 4 extrem.</div>
+      ${WR.map(([k, t, h, ctl]) => `<div class="vrow wxvr"><span>${t}<small class="mut" style="display:block">${h}</small></span>${sw("wxsw", k, W9[k].on, t)}</div>${W9[k].on && ctl ? `<div class="wxlvs">${ctl}</div>` : ""}${k === "frost" && W9.frost.on ? `<div class="vrow wxsub"><span>Glätte<small class="mut" style="display:block">Bei Nässe bis zu dieser Temperatur</small></span>${W9.frost.ice ? step("wxstep", "frost", "ice_temp", W9.frost.ice_temp, "°C", 1) : ""}${sw("wxsice", "", W9.frost.ice, "Glätte")}</div>` : ""}${k === "rain" && W9.rain.on ? `<div class="wxsub"><div class="mut sm" style="margin:4px 0">Regenmesser (optional, mm/h)</div>${this._wzSel(rainOpts, C.rainrate, "wxsrain", "", "– Regenmenge aus der Vorhersage –", /rain|regen|niederschlag|precip/i)}</div>` : ""}`).join("")}
       <div class="lsec" style="margin-top:12px">${ic("wave", 15)}Wetterstation (optional)</div>
-      <div class="mut sm" style="margin:0 0 6px">Messwerte einer eigenen Wetterstation, z. B. Ecowitt WS90. Sie gelten auch für Modul 10 (Garten).</div>
-      <div class="vrow wxsub"><span>Regen-Melder (nass/trocken)<small class="mut" style="display:block">Meldet Regen sofort, noch bevor er messbar ist: Fenster-Erinnerung bei Regenbeginn, Glätte, Bewässerung aussetzen.</small></span></div>
+      <div class="mut sm" style="margin:0 0 6px">Eigene Messwerte, zum Beispiel von Ecowitt. Sie gelten auch für den Garten.</div>
+      <div class="vrow wxsub"><span>Regen-Melder (nass/trocken)<small class="mut" style="display:block">Meldet Regen sofort, zum Beispiel für die Fenster-Erinnerung</small></span></div>
       ${this._wzSel(wetOpts, C.wet || "", "wxswet", "", "– keiner –", /feucht|wet|nass|rain|regen|leaf|piezo/i)}
-      <div class="vrow wxsub" style="margin-top:8px"><span>Regenmenge (mm)<small class="mut" style="display:block">Gemessener Regen als Zähler oder Tagessumme. Modul 10 rechnet „Regen der letzten 24 h“ damit statt mit der Regenrate.</small></span></div>
+      <div class="vrow wxsub" style="margin-top:8px"><span>Regenmenge (mm)<small class="mut" style="display:block">Als Zähler oder Tagessumme</small></span></div>
       ${this._wzSel(sumOpts, C.rainsum || "", "wxsrsum", "", "– keiner –", /rain|regen|niederschlag|precip/i)}
       <div class="lsec" style="margin-top:12px">${ic("shield", 15)}Amtliche Warnungen</div>
-      <div class="vrow"><span>Vorabinformationen zeigen<small class="mut" style="display:block">Der DWD kündigt Unwetter oft schon Stunden oder einen Tag vorher an. Sie erscheinen als „Vorab“ und werden wie eine Vorwarnung gemeldet.</small></span>${sw("wxsvorab", "", C.official.vorab !== false, "Vorabinformationen")}</div>
+      <div class="vrow"><span>Vorabinformationen zeigen<small class="mut" style="display:block">Der Wetterdienst kündigt Unwetter oft schon am Tag vorher an</small></span>${sw("wxsvorab", "", C.official.vorab !== false, "Vorabinformationen")}</div>
       <div class="lsec" style="margin-top:12px">${ic("sliders", 15)}Datenquellen</div>
       ${this._hsLink("wx", "Wetter, Wind, Außentemperatur und amtliche Warnungen")}
       ${this._wxsMapSet(C, sw)}
       <div class="lsec" style="margin-top:12px">${ic("clock", 15)}Vorwarnung</div>
-      <div class="vrow"><span>Warnung vorab melden<small class="mut" style="display:block">Aus der Stundenprognose der Wetter-Entität. Gilt für alle eigenen Warnungen, mit der erwarteten Stufe.</small></span>${C.ahead.on ? step("wxsaheadh", "", "", C.ahead.hours, C.ahead.hours === 1 ? "Std." : "Std.", 1) : ""}${sw("wxsahead", "", C.ahead.on, "Vorwarnung")}</div>
+      <div class="vrow"><span>Warnung vorab melden<small class="mut" style="display:block">So lange im Voraus, nach der Vorhersage</small></span>${C.ahead.on ? step("wxsaheadh", "", "", C.ahead.hours, C.ahead.hours === 1 ? "Std." : "Std.", 1) : ""}${sw("wxsahead", "", C.ahead.on, "Vorwarnung")}</div>
 ` : ""}${tab === "a" ? `<div class="lsec">${ic("blinds", 15)}Aktionen bei einer Warnung</div>
       <div class="mut sm" style="margin:0 0 6px">Das Modul schaltet nur, was du hier auswählst: Rollläden, Markisen, Schalter, Skripte und Szenen. Eine Aktion läuft einmal je Warnung, sobald Stufe, Verzögerung und Bedingung passen – in der Reihenfolge der Liste. Ist der Kontakt beim Aussperrschutz offen, wartet der Rollladen, bis er zu ist.</div>
       ${acts}${C.acts.length < 16 ? this._wzSel(actOpts, "", "wxsadd", "", "+ Aktion hinzufügen", /cover|markise|rollo|rolllad/i) : ""}

@@ -23,17 +23,17 @@
       ${node("pv", 160, 30, 26, "#facc15", "Solar", W(pv), H.pv)}${node("grid", 50, 124, 28, "#60a5fa", "Netz", W(gr), H.grid)}${node("bat", 270, 124, 28, "#34d399", "Akku", W(b), H.bat)}${node("haus", 160, 124, 36, "#2dd4bf", "Haus", haus == null ? "" : W(haus), H.any)}</svg>`;
   }
   _n2EsModule(d, nurKopf) {
-    const H = this._n2EsHat(d), F = this.constructor.N2_ES_FEHLT, adm = this._admin(), rows = [];
+    const H = this._n2EsHat(d), F = this.constructor.N2_ES_FEHLT, rows = [];
     let wait = 0, ready = 0;
     for (const [id, name, n, need] of this.constructor.N2_ES_MODULE) {
       const m = MODS.find((x) => x.id === id); if (!m) continue;
       const on = this._stIsOn(m), miss = need.filter((k) => !H[k]).map((k) => F[k]), ok = !miss.length;
       if (on && !ok) wait++; if (!on && ok) ready++;
-      rows.push(`<div class="n2esm ${on ? (ok ? "ok" : "wait") : ""}"><span class="n2esn"><b>Modul ${n} · ${esc(name)}</b><small>${on ? (ok ? "läuft mit deinen Quellen" : `wartet auf: ${esc(miss.join(", "))}`) : ok ? "bereit zum Einschalten" : `braucht: ${esc(miss.join(", "))}`}</small></span>${adm ? `<button class="sw ${on ? "on" : ""}${!ok && !on ? " dis" : ""}" data-act="mdtog" data-k="${id}" aria-pressed="${on}" aria-label="${esc(name)} ein- oder ausschalten"></button>` : ""}</div>`);
+      if (on && !ok) rows.push(`${name} (${miss.join(", ")})`);
     }
     const kopf = wait ? `${wait} ${wait === 1 ? "Modul wartet" : "Module warten"} auf Quellen` : ready ? `${ready} ${ready === 1 ? "Modul ist" : "Module sind"} bereit zum Einschalten` : "Alle eingeschalteten Module haben ihre Quellen";
     if (nurKopf) return `<div class="n2esk ${wait ? "wait" : "ok"}">${kopf}</div>`;
-    return `<div class="lsec">${ic("modules", 15)}Module mit diesen Quellen</div><div class="n2esk ${wait ? "wait" : "ok"}">${kopf}</div>${rows.join("")}`;
+    return `<div class="n2esk ${wait ? "wait" : "ok"}">${kopf}${rows.length ? `<small style="display:block;font-weight:400;margin-top:2px">Es fehlt: ${esc(rows.join(", "))}</small>` : ""}</div>`;
   }
   _n2EsLive() {
     if (!this._n2EsT) this._n2EsT = setInterval(() => this._n2EsTick(), 3000);

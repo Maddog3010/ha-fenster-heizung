@@ -19,7 +19,7 @@ AUS_STILE = ROOT / "kern-stile.json"
 AUS_SYMBOLE = ROOT / "kern-symbole.json"
 # Stilregeln, die beim Start ein Element treffen (Zustände wie :hover zählen mit, damit Knöpfe gleich richtig aussehen)
 STILE = r"""() => { const ss = el.shadowRoot.querySelector('style').sheet, out = [];
- const trifft = (sel) => sel.split(',').some((s) => { s = s.replace(/::?(before|after|placeholder|-webkit-[\w-]+|-moz-[\w-]+|selection|hover|focus-visible|focus-within|focus|active|checked|disabled|enabled|first-child|last-child|first-of-type|last-of-type|empty|visited|link)(\([^)]*\))?/g, '').trim();
+ const trifft = (sel) => sel.split(/,(?![^()]*\))/).some((s) => { s = s.replace(/::?(before|after|placeholder|-webkit-[\w-]+|-moz-[\w-]+|selection|hover|focus-visible|focus-within|focus|active|checked|disabled|enabled|first-child|last-child|first-of-type|last-of-type|empty|visited|link)(\([^)]*\))?/g, '').trim().replace(/([>+~])\s*(?=$|:)/, '$1 *');
    if (!s || /^(:host|:root|\*|html|body)/.test(s)) return true; try { return !!el.shadowRoot.querySelector(s); } catch (e) { return true; } });
  const walk = (rules, pre) => { for (const r of rules) {
    if (r.selectorText !== undefined) { if (trifft(r.selectorText)) out.push(pre ? pre + '{' + r.cssText + '}' : r.cssText); }

@@ -156,6 +156,7 @@ async def test_andere_automation_pausiert_nach_dem_dritten_mal(B):
 async def test_akku_haelt_solange_das_auto_laedt(B):
     await B.tun("steuern", {"an": True})
     w = B.hass.data[D]["wallbox"]
+    B.hass.data[D]["wasser"].modules["on"]["ev"] = True   # Modul 8 an, sonst ruht die Regelung
     w.cfg["enabled"], w.info = True, {"car": 2}
     B.sp.clear()
     await B._takt()
@@ -278,6 +279,7 @@ async def test_ohne_halten_keine_sperre(E):
     await E.tun("einstellen", {"eigen": {"name": "X", "arten": {"auto": EIGEN["arten"]["auto"]}}})
     await E.tun("steuern", {"an": True})
     w = E.hass.data[D]["wallbox"]
+    E.hass.data[D]["wasser"].modules["on"]["ev"] = True   # Modul 8 an, sonst ruht die Regelung
     w.cfg["enabled"], w.info = True, {"car": 2}
     await E._takt()
     assert E.fehler == "" and E.snapshot()["grund"] == "wahl" and E.gesendet == []
@@ -493,6 +495,7 @@ def auto(Q):
     from custom_components.fenster_heizung.wallbox_plan import build_slots
     from homeassistant.util import dt as dt_util
     w = Q.hass.data[D]["wallbox"]
+    Q.hass.data[D]["wasser"].modules["on"]["ev"] = True   # Modul 8 an, sonst ruht die Regelung
 
     async def ruhig():
         return None

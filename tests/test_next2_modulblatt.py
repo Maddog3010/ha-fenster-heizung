@@ -41,13 +41,13 @@ def test_modul_oeffnet_gemeinsames_blatt(browser, modul):
     ctx.close()
 
 
-def test_zentrales_menue_oeffnet_dasselbe_blatt(browser):
+def test_zentrales_menue_zeigt_es_als_seite(browser):
     ctx, pg = _seite(browser, "wp")
     pg.evaluate("() => { el._stOpen = true; el._stA = 'md'; el._render(); }")
     pg.wait_for_timeout(400)
     pg.evaluate("() => el._act('mdbeta', {dataset:{k:'wp'}})")
     pg.wait_for_timeout(400)
-    assert pg.evaluate("() => [(el._modal||{}).type, (el._modal||{}).id, el._stOpen]") == ["msset", "wp", False]
+    assert pg.evaluate("() => [(el._modal||{}).type, (el._modal||{}).id, el._stOpen]") == ["msset", "wp", True]
     ctx.close()
 
 
@@ -71,7 +71,7 @@ def test_blatt_schliesst_und_schaltet(browser):
     assert pg.evaluate("() => el._modal") is None
     pg.evaluate("() => el._act('msxopen', {dataset:{k:'wp'}})")
     pg.wait_for_timeout(300)
-    assert pg.evaluate("() => !!el.shadowRoot.querySelector('.sheet [data-act=msxtog]')")
+    assert pg.evaluate("() => !!el.shadowRoot.querySelector('.sheet [data-act=mdtog][data-k=wp]')")
     ctx.close()
 
 

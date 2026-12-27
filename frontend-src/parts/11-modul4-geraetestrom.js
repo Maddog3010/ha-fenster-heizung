@@ -85,7 +85,7 @@
     return `<div class="ov" data-act="gsdone"></div><div class="sheet wide" role="dialog" aria-modal="true">
       <div class="sh"><div><b>Gerätestrom</b><span>Einstellungen</span></div><button class="ibtn" data-act="gsdone" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="lsec">${ic("laundry", 15)}Geräte</div>
-      <div class="mut sm" style="margin:2px 0 8px">Je Gerät ein Leistungssensor (Steckdose oder Zähler, in Watt). Ein Durchlauf beginnt über der Startschwelle und endet, wenn die Leistung die eingestellte Zeit darunter bleibt. Antippen klappt ein Gerät auf.</div>
+      <div class="mut sm" style="margin:2px 0 8px">Jedes Gerät braucht einen Leistungssensor in Watt, zum Beispiel aus einer Steckdose.</div>
       ${this._gsDevList(G, pw)}
       ${G.devices.length < GS_MAX ? `<button class="btn2" data-act="gsadd" style="width:100%;flex:none">${ic("plus", 16)} Gerät hinzufügen <span class="mut">(${G.devices.length} von ${GS_MAX})</span></button>` : `<div class="mut sm" style="text-align:center;margin:4px 0 8px">Höchstzahl erreicht: ${GS_MAX} von ${GS_MAX} Geräten.</div>`}
       <div class="lsec">${ic("sun", 15)}Quellen und Preise</div>

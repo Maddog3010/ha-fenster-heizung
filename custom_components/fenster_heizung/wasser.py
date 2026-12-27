@@ -38,7 +38,6 @@ ROD_MIN_ON = 300
 ROD_MIN_OFF = 180
 CIRC_MODES = ("plan", "demand", "interval", "off")
 MAX_WINDOWS = 8
-MAX_EXT = 12
 
 _DEFAULT_ENT = {"top": "", "mid": "", "bot": "", "src": "", "rod": "", "pump": "", "ret": "", "trig": ""}
 _ENT_DOMAINS = {
@@ -50,7 +49,6 @@ _ENT_DOMAINS = {
 }
 _ENTITY = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
 _TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
-_EXT_URL = re.compile(r"^(https://|/local/|/hacsfiles/)[^\s\"'<>]+\.js$", re.IGNORECASE)
 
 DEFAULTS: dict[str, Any] = {
     "size": 300,
@@ -200,19 +198,7 @@ def clean_energy(raw: Any) -> dict[str, Any]:
 def clean_modules(raw: Any) -> dict[str, Any]:
     raw = raw if isinstance(raw, dict) else {}
     on = raw.get("on") if isinstance(raw.get("on"), dict) else {}
-    ext: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for x in (raw.get("ext") or [])[:MAX_EXT] if isinstance(raw.get("ext"), list) else []:
-        if not isinstance(x, dict):
-            continue
-        xid = str(x.get("id") or "")[:20]
-        url = x.get("url")
-        if not re.match(r"^x[a-z0-9]{1,18}$", xid) or xid in seen or not (isinstance(url, str) and len(url) <= 300 and _EXT_URL.match(url)):
-            continue
-        seen.add(xid)
-        name = re.sub(r"[<>\"'&]", "", str(x.get("name") or "").strip())[:40] or "Eigenes Modul"
-        ext.append({"id": xid, "name": name, "url": url, "on": bool(x.get("on", True))})
-    return {"on": {"ww": bool(on.get("ww", True)), "en": bool(on.get("en", True)), "gs": bool(on.get("gs", True)), "lu": bool(on.get("lu", False)), "rb": bool(on.get("rb", False)), "wp": bool(on.get("wp", False)), "ev": bool(on.get("ev", False)), "mk": bool(on.get("mk", False)), **{k: bool(on.get(k, False)) for k in (*BETA_KEYS, *FEST_KEYS)}}, "ext": ext, "energy": clean_energy(raw.get("energy")), "gs": clean_gs(raw.get("gs")), "ev": clean_ev(raw.get("ev"))}
+    return {"on": {"ww": bool(on.get("ww", True)), "en": bool(on.get("en", True)), "gs": bool(on.get("gs", True)), "lu": bool(on.get("lu", False)), "rb": bool(on.get("rb", False)), "wp": bool(on.get("wp", False)), "ev": bool(on.get("ev", False)), "mk": bool(on.get("mk", False)), **{k: bool(on.get(k, False)) for k in (*BETA_KEYS, *FEST_KEYS)}}, "ext": [], "energy": clean_energy(raw.get("energy")), "gs": clean_gs(raw.get("gs")), "ev": clean_ev(raw.get("ev"))}
 
 
 def configured(cfg: dict[str, Any]) -> bool:
@@ -479,6 +465,9 @@ class WasserManager:
         mf = self.hass.data.get(DOMAIN, {}).get("module_fest")
         if mf is not None:
             await mf.async_abgleich()
+        wb = self.hass.data.get(DOMAIN, {}).get("wallbox")
+        if wb is not None:   # Modul 8 aus: die Laderegelung ruht sofort
+            await wb.async_modul()
         await self._tick(None)
 
     async def async_set_cfg(self, raw: Any) -> None:

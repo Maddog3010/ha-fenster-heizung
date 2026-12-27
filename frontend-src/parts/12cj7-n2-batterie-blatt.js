@@ -25,7 +25,7 @@
       ${K && K.max && f.ki ? z("ki", "modules", "KI", `${{ aus: "Aus", vorschlag: "Schlägt vor", plant: "Plant selbst" }[f.ki.an]}${f.ki.an === "aus" ? "" : f.ki.weg === "abo" ? ", über das Claude-Abo" : K.name ? `, ${esc(K.name)}` : ""}`) : ""}
       ${z("melden", "bell", "Meldungen", !M.an && !M.fertig ? "Aus" : wen.length ? `${M.an ? "Störungen" : "Netzladen beendet"} an ${wen.map((n) => this._btFName(n)).join(", ")}` : "Noch kein Handy gewählt")}
       ${z("verbindung", "grid", "Verbindung", `${f.treiber === "eigen" ? esc(f.eigen.name || "Anderer Speicher") : "Zendure"}, ${D && D.bereit ? "alles gefunden" : "es fehlt noch etwas"}`)}</div>
-      <div class="beg">${this._btFZ("battery", "Modul eingeschaltet", "Aus: Der Speicher regelt wieder selbst", this._btFSw("n2btmod", "", an, "Modul 13 ein- oder ausschalten"))}</div>`;
+      ${this._stEmb() ? "" : `<div class="beg">${this._btFZ("battery", "Modul eingeschaltet", "Aus: Der Speicher regelt wieder selbst", this._btFSw("n2btmod", "", an, "Modul 13 ein- oder ausschalten"))}</div>`}`;
   }
   _btFNetz(f, D) {
     const eigen = f.treiber === "eigen", V = (D && D.lage && D.lage.verlust) || {}, p = f.preis, auto = p.wirk_art === "auto", w = this._btFWirk(f, D), v10 = (x) => num(x / 10, x % 10 ? 1 : 0);

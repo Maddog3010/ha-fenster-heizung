@@ -441,7 +441,7 @@ class TagManager:
             return True, ""
         if k.startswith("ev_"):
             wb = D.get("wallbox")
-            if wb is None or not wb.cfg.get("enabled"):
+            if wb is None or not wb.regelt():
                 return False, "Die Wallbox-Regelung ist aus"
             await wb.async_quick({"ev_h1": "h1", "ev_goal": "goal", "ev_sun": "sun", "ev_stop": ""}[k])
             return True, ""

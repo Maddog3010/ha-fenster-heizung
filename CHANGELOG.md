@@ -4,15 +4,19 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n31] - 2026-12-27
 
-Einunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Einstellungen › System neu, und eine Sicherung bringt jetzt wirklich alles zurück.
+Einunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Einstellungen › System und › Module neu, eine Sicherung bringt jetzt wirklich alles zurück, und Modul 8 ausgeschaltet heißt auch: Die Laderegelung ruht.
 
 ### Neu
 - **Einstellungen · System:** Zustand auf einen Blick und sieben Seiten in der Glas-Optik statt acht Fenstern
 - **Geräte prüfen** (bisher „Diagnose“): zeigt zuerst, was auffällt, dazu jeden Sensor mit seinem Wert. Mit „Verstanden“ räumst du Bekanntes weg
 - **Daten & Umfragen:** alles Freiwillige mit vier Schaltern auf einer Seite, und ein Knopf löscht alles auf dem Server
 - **Änderungsverlauf:** 200 statt 50 Änderungen, nach Bereich filterbar. Auto, Akku, Rollläden, Sicherheit, Solar, Entfeuchter, Hausfluss, Tags und Müllabfuhr zählen jetzt mit
+- **Einstellungen · Module:** alle Module nach Themen sortiert, mit dem, was sie gerade tun. „Offen“ zeigt nur, was dich braucht
+- **Einstellungen jedes Moduls:** überall gleich aufgebaut: Zustand oben, darunter Reiter und Karten, unten der Schalter und die Version. Auch Rollläden, Batteriespeicher, Garten und Wartung haben jetzt eine richtige Seite
 
 ### Geändert
+- **Modul ausgeschaltet:** „Rückgängig“ holt es fünf Sekunden lang zurück
+- **Fenster & Heizung:** Seltene Einstellungen stehen unter „Weitere Einstellungen“
 - **Sichern & Wiederherstellen:** Nach dem Einlesen lädt sich Strom & Wärme von selbst neu, ein Neustart ist nicht mehr nötig
 - **Batterie schwach ab** gilt überall gleich, auch auf „Heute“. Wer unter „Geräte prüfen“ einen anderen Wert hatte, stellt ihn einmal neu ein
 - **Programmfehler** (bisher „Fehlerprotokoll“): verständliche Titel, technische Angaben zum Aufklappen
@@ -24,11 +28,17 @@ Einunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Einstellu
 - **Frühere Stände:** Nach einer weiteren Änderung kam der falsche Stand zurück, oder er ging beim nächsten Neustart wieder verloren
 - **Homeserver:** Eine unvollständige oder fehlgeschlagene Sicherung sah aus wie eine gelungene
 - **Änderungsverlauf:** Beim Gaspreis stand „Zurückgenommen“, obwohl sich nichts geändert hatte
+- **Modul 8 · Elektroauto & Wallbox:** Ausgeschaltet regelte es die Wallbox im Hintergrund weiter. Jetzt ruht die Laderegelung, vorher kommt eine kurze Rückfrage
+- **Modul 15 · Wartung:** Ausgeschaltet kamen trotzdem Erinnerungen an Garantien
+- **Übersicht der Einstellungen:** „4/4 eingerichtet“ zählte nur die ersten vier Module
 
 ### Entfernt
+- Umschalter „Einfach / Experte“, die Reiter ersetzen ihn
+- „Eigene Module“ über eine Adresse: Sie wurden nie geladen
 - Doppelter Reiter in der Diagnose, eigene Seiten für Versions-Statistik und Umfragen, „Kennung zurücksetzen“ und „Jetzt senden“
 
 ### Hinweise
+- Ist Modul 8 bei dir ausgeschaltet, die Laderegelung aber noch an? Dann stoppt sie mit diesem Update. Schalte Modul 8 ein, wenn sie weiter regeln soll
 - Nur mit Sponsor Max. Update von 2027.1.1n30 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
 
 ## [2027.1.1n30] - 2026-12-26

@@ -198,21 +198,22 @@
   /* ---- Einstellungen-Blatt: Übersicht, Auswahl, ein Rollladen, Fahrprobe */
   _rbOeffne(art = "haupt", e = "") {
     if (!this._admin() || !this._rbD) { this._rbAbo(); if (this._admin()) this._toast("Modul 6 wird noch geladen, bitte gleich nochmal versuchen"); return; }
-    this._stOpen = false; this._rbB = { art, e, f: JSON.parse(JSON.stringify(this._rbD.cfg)), fehler: "" }; if (art === "wahl") this._rbSuche(); this._rbNeu();
+    if (this._stOpen && art === "haupt") this._modal = { type: "rbset" }; else if (!(this._modal && this._modal.type === "rbset")) this._stOpen = false;
+    this._rbB = { art, e, f: JSON.parse(JSON.stringify(this._rbD.cfg)), fehler: "" }; if (art === "wahl") this._rbSuche(); if (this._modal && this._modal.type === "rbset") this._renderModal(); else this._rbNeu();
   }
   _rbSuche() { const B = this._rbB; this._hass.callWS({ type: "fenster_heizung/beschattung_get", gefunden: true }).then((r) => { if (this._rbB === B) { B.G = r.gefunden; this._rbNeu(); } }).catch((x) => { if (this._rbB === B) { B.G = []; B.fehler = (x && x.message) || "Keine Verbindung"; this._rbNeu(); } }); }
   _rbNeu() {
     const B = this._rbB, r = this.shadowRoot; if (!B) return;
     let b = r.querySelector("sw-blatt.n2rbb");
     if (!b) {
-      b = document.createElement("sw-blatt"); b.className = "n2rbb n2rab2"; b.breite = 600; r.append(b); this._rbhZiehen(b);
+      b = document.createElement("sw-blatt"); b.className = "n2rbb n2rab2"; b.breite = 600; this._msOrt(b, "rbset"); this._rbhZiehen(b);
       b.addEventListener("sw-schliessen", () => { this._rbB = null; });
       b.addEventListener("change", (ev) => {
         const d = ev.target.dataset || {}, C = this._rbB, v = ev.target.value; if (!C) return; if (d.rbhf || d.rbhs) { this._rbhFeld(d, v); return; } const x = C.f.laeden.find((y) => y.e === C.e);
         if (d.rbm) { const m = C.f.markisen.find((y) => y.e === C.e); if (m) { const G = { grenze: [15, 60, 28], warm: [5, 30, 18], weit: [30, 100, 100] }[d.rbm]; m[d.rbm] = G ? Math.max(G[0], Math.min(G[1], Math.round(+v || G[2]))) : v; if (d.rbm === "klasse" || d.rbm === "typ") this._rbNeu(); } } else if (d.rbg) C.f[d.rbg] = d.rbg === "schatten" ? +v : v; else if (d.rbw) C.f.weg[d.rbw] = +v; else if (d.rbx && x) x[d.rbx] = d.rbx === "zeit" ? Math.max(0, Math.min(180, Math.round(+v || 0))) : d.rbx === "wind" ? (+v > 0 ? Math.max(20, Math.min(90, Math.round(+v))) : 0) : v;
       });
     }
-    const X = this[`_rbBl${B.art[0].toUpperCase()}${B.art.slice(1)}`](B); b.titel = X[0];
+    this._msOrt(b, "rbset"); const X = this[`_rbBl${B.art[0].toUpperCase()}${B.art.slice(1)}`](B); b.titel = b.seite && B.art === "haupt" ? "" : X[0];
     const html = `${X[1]}${B.fehler ? this._rbHin(esc(B.fehler), "rot") : ""}<div slot="fuss" class="n2pef"><div class="n2pekn">${X[2]}</div></div>`; if (b._html !== html) { b.innerHTML = html; b._html = html; } if (B.art === "haus") this._rbh3(b); if (!b.offen) b.offen = true;
   }
   _rbInfo(e) { return this._rbD.laeden.find((x) => x.e === e) || this._mkL(this._rbD).find((x) => x.e === e) || ((this._rbB && this._rbB.G) || []).find((x) => x.e === e) || { e, name: this._wzName(e) }; }
@@ -236,7 +237,7 @@
       ${z("weather", "Bei Sturm von selbst fahren", "Auf halber Höhe kann der Wind Schaden anrichten. Was in deiner Anleitung steht, geht vor", this._rbAusw([["aus", "aus"], ["naeher", "ganz auf oder zu"], ["auf", "immer ganz auf"]], f.sturm, `data-rbg="sturm"`, "Bei Sturm"))}
       ${z("bell", "Meldung bei Störung", "Wenn ein Rollladen nach zwei Versuchen nicht ankommt", `<button class="sw ${f.melden ? "on" : ""}" data-act="n2rbme" aria-pressed="${!!f.melden}" aria-label="Meldung bei Störung"></button>`)}
       <h4>Steht etwas im Weg?</h4><div class="pnfr"><small>So hoch muss die Sonne stehen, damit sie über Nachbarhaus oder Bäume kommt.</small>${["O", "S", "W", "N"].map((s) => `<div class="rbf2"><span>${N[s][0]}</span>${this._rbAusw([[0, "nichts"], [10, "10° Zaun, Hecke"], [20, "20° Haus weiter weg"], [30, "30° Haus nebenan"], [45, "45° sehr nah"]].concat([0, 10, 20, 30, 45].includes(f.weg[s]) ? [] : [[f.weg[s], `${f.weg[s]}°`]]), f.weg[s], `data-rbw="${s}"`, N[s][0])}</div>`).join("")}</div>
-      ${z("shutter", "Modul eingeschaltet", "Ausschalten löscht nichts", `<button class="sw ${an ? "on" : ""}" data-act="n2rbmod" aria-pressed="${!!an}" aria-label="Modul 6 ein- oder ausschalten"></button>`)}`,
+      ${this._stEmb() ? "" : z("shutter", "Modul eingeschaltet", "Ausschalten löscht nichts", `<button class="sw ${an ? "on" : ""}" data-act="n2rbmod" aria-pressed="${!!an}" aria-label="Modul 6 ein- oder ausschalten"></button>`)}`,
       `<button class="n2pek" data-act="n2rbzu">Abbrechen</button><button class="n2pek h" data-act="n2rbsave" ${this._rbBusy ? "disabled" : ""}>Speichern</button>`];
   }
   _rbBlWahl(B) {
@@ -264,7 +265,7 @@
       : `<p class="n2pes">Was hast du gesehen?${p.haelt ? "" : " Dieser Antrieb kann nicht anhalten, er fährt ganz durch."}</p><div class="n2pea"><button data-act="n2rbpa" data-k="runter">Er fuhr herunter</button><button data-act="n2rbpa" data-k="hoch">Er fuhr hoch</button><button data-act="n2rbpa" data-k="nichts">Es ist nichts passiert</button></div><button class="lnk" data-act="n2rbpl" ${this._rbBusy ? "disabled" : ""}>Noch einmal anfahren</button>`;
     return [`Fahrprobe: ${i.name}`, `<p class="btp mut">${n + 1} von ${L.length}</p>${inhalt}`, `<button class="n2pek" data-act="n2rbzu">Später</button>${L.some((y) => !y.probe && y.e !== B.e) ? `<button class="n2pek" data-act="n2rbpn">Überspringen</button>` : ""}`];
   }
-  _rbZu() { const b = this.shadowRoot.querySelector("sw-blatt.n2rbb"); this._rbB = null; if (b) b.offen = false; }
+  _rbZu() { const b = this.shadowRoot.querySelector("sw-blatt.n2rbb"); this._rbB = null; if (b) b.offen = false; this._msBlattZu("rbset"); }
   _rbTun(act, daten = {}, wer = "x") {
     if (this._rbBusy && act !== "stopp" && !(act === "alle" && !daten.ziel)) return Promise.resolve(null);
     this._rbBusy = wer; this._rbE = null; if (this._rbB) { this._rbB.fehler = ""; this._rbNeu(); } this._render();

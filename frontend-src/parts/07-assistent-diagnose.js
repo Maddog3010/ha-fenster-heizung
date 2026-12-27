@@ -356,17 +356,18 @@
     try { root.querySelectorAll("details").forEach((d) => { const k = this._dKey(d); if (k && k in M && d.open !== M[k]) d.open = M[k]; }); } finally { setTimeout(() => { this._dkBusy = false; }, 0); }
   }
   /* Einstellungen 3.0 (E2): Modul-Einstellungen, die aus den Einstellungen geöffnet werden, erscheinen als Seite im Menü statt als Fenster */
-  static ST_EMB = { fh: ["Fenster & Heizung", "flame", "#fb923c", "md"], wwset: ["Warmwasser & Zirkulation", "boiler", "#38bdf8", "md"], enset: ["Energie-Übersicht", "pvRoof", "#facc15", "md"],
+  static ST_EMB = { fh: ["Fenster & Heizung", "flame", "#fb923c", "md"], wwset: ["Warmwasser", "boiler", "#38bdf8", "md"], enset: ["Energie", "pvRoof", "#facc15", "md"],
     gsset: ["Gerätestrom", "plug", "#2dd4bf", "md"], muset: ["Müllabfuhr", "bin", "#84cc16", "md"], evset: ["Elektroauto & Wallbox", "car", "#22d3ee", "md"], wxset: ["Wetter & Warnungen", "weather", "#818cf8", "md"],
-    tfset: ["Stromtarif", "price", "#fbbf24", "md"], tgxmgr: ["Tags & Karten", "nfc", "#2dd4bf", "hs"], tgxneu: ["Neuer Tag", "nfc", "#2dd4bf", "hs", ["tgxback", "Tags & Karten"]], tgxha: ["Übernehmen", "nfc", "#2dd4bf", "hs", ["tgxneu", "Neuer Tag"]], tgxedit: ["Tag einrichten", "nfc", "#2dd4bf", "hs", ["tgxback", "Tags & Karten"]], sfset: ["Rauch- & Sicherheitsmelder", "shield", "#94a3b8", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
-    efxmgr: ["Hausfluss", "house", "#34d399", "md"], look: ["Farben & Bewegung", "palette", "#c084fc", "lk"], sai: ["Weihnachten", "tanne", "#34d399", "lk"], hzset: ["Startseite „Heute“", "house", "#4da3ff", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"],
+    tfset: ["Stromtarif", "price", "#fbbf24", "md"], tgxmgr: ["Tags & Karten", "nfc", "#2dd4bf", "hs"], tgxneu: ["Neuer Tag", "nfc", "#2dd4bf", "hs", ["tgxback", "Tags & Karten"]], tgxha: ["Übernehmen", "nfc", "#2dd4bf", "hs", ["tgxneu", "Neuer Tag"]], tgxedit: ["Tag einrichten", "nfc", "#2dd4bf", "hs", ["tgxback", "Tags & Karten"]], sfset: ["Rauch- & Sicherheitsmelder", "smoke", "#fb7185", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
+    efxmgr: ["Hausfluss", "flow", "#34d399", "md"], look: ["Farben & Bewegung", "palette", "#c084fc", "lk"], sai: ["Weihnachten", "tanne", "#34d399", "lk"], hzset: ["Startseite „Heute“", "house", "#4da3ff", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"],
     gen: ["Sichern & Wiederherstellen", "backup", "#818cf8", "sy"], stlog: ["Änderungsverlauf", "schedule", "#60a5fa", "sy"], diag: ["Geräte prüfen", "sensor", "#2dd4bf", "sy"], mver: ["Versionen & Updates", "store", "#c084fc", "sy"],
+    rbset: ["Rollläden & Beschattung", "shutter", "#94a3b8", "md"], btset: ["Batteriespeicher", "battery", "#a78bfa", "md"], lixset: ["Licht & Lampen", "lamp", "#facc15", "md"], fmx_abrechnung: ["Abrechnungen", "euro", "#fbbf24", "md"], fmx_saugroboter: ["Saugroboter", "robot", "#94a3b8", "md"],
     errlog: ["Programmfehler", "fuse", "#fb7185", "sy"], sts: ["Daten & Umfragen", "chat", "#fbbf24", "sy"], fcx: ["Fehler-Check", "target", "#60a5fa", "sy"] };
-  _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && !m.first && this.constructor.ST_EMB[m.type]); }
+  _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && !m.first && this._stEmbD(m)); }
   _renderModal() { if (this._weg) return; return this._mlMit(() => this._renderModalJetzt()); }
   _renderModalJetzt() {
     if (!this._modal && this._fhxBack) this._fhxHeim();   /* Unterfenster von Modul 1 geschlossen: zurück ins Blatt */
-    if (this._stEmb()) { if (this.shadowRoot.getElementById("stpage") && this._stPgT === this._modal.type) this._stPageFill(); else this._render(); return; }
+    if (this._stEmb()) { if (this.shadowRoot.getElementById("stpage") && this._stPgT === this._stEmbK()) this._stPageFill(); else this._render(); return; }
     if (this._stEmbWas) { this._stEmbWas = false; this._renderModal0(); if (this._stOpen) { this._render(); return; } }
     this._renderModal0(); this._dkApply(this.shadowRoot.getElementById("modal")); if (this._n2Blatt) this._n2Blatt();
   }
@@ -379,10 +380,11 @@
     pg.querySelectorAll(".ov").forEach((e) => e.remove());
     this._stEmbWas = true;
     pg.classList.toggle("dr", !!this.constructor.ST_DR[this._modal.type]);
-    this._stXpApply(pg, this._modal.type);
+    this._msUmbau(pg, this._stEmbK());
     if (this.constructor.ST_DR[this._modal.type] === "md") this._stMdStart();
     if (this.constructor.ST_DR && this.constructor.ST_DR[this._modal.type]) pg.insertAdjacentHTML("beforeend", this._stBarHtml());
     this._dkApply(pg);
+    if (this._modal.type === "rbset") this._rbNeu(); else if (this._modal.type === "btset") this._btNeu();
   }
   _renderModal0() {
     const box = this.shadowRoot.getElementById("modal"), m = this._modal;
@@ -418,6 +420,9 @@
     if (m.type === "n2mw") { box.innerHTML = this._n2MwModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "n2mehr") { box.innerHTML = this._n2MehrModal(); return; }
     if (m.type === "tm2wdh") { box.innerHTML = this._tm2WdAlle(); return; }   /* N13b: Tablet-Wand */
+    if (m.type === "rbset" || m.type === "btset") { box.innerHTML = `<div class="sheet dsp"><div class="msort"></div></div>`; return; }
+    if (m.type === "evaus") { box.innerHTML = this._msEvFrage(); return; }
+    if (m.type === "msver") { box.innerHTML = this._msVer(); return; }
     if (m.type === "msset") { box.innerHTML = this._n2MsModal(); return; }
     if (m.type === "sfset") { box.innerHTML = this._sfxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "spset") { box.innerHTML = this._spModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }

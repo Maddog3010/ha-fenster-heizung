@@ -90,7 +90,7 @@ def test_schalter_fehler_und_neustart(browser):
       el.shadowRoot.querySelector('[data-act=fmxneu]').click(); await new Promise((r) => setTimeout(r, 900)); return w.some((m) => m.type === 'fenster_heizung/module_stand' && m.neu === true) && el._fmAn('saugroboter'); }""")
     pg.evaluate("() => { el._stOpen = true; el._stA = 'md'; el._render(); }")
     pg.wait_for_timeout(300)
-    assert pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.mdsr .sw')].map((b) => b.dataset.k).filter((k) => ['mu','li','abrechnung','saugroboter'].includes(k)).sort().join()") == "abrechnung,li,mu,saugroboter"
+    assert pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.mzr .sw')].map((b) => b.dataset.k).filter((k) => ['mu','li','abrechnung','saugroboter'].includes(k)).sort().join()") == "abrechnung,li,mu,saugroboter"
     t = pg.evaluate("() => el.shadowRoot.getElementById('main').textContent")
     assert "Addon" not in t
     ctx.close()

@@ -99,10 +99,10 @@ def test_hausfluss_reiter_wechseln_ohne_neu_zeichnen(browser):
     sicht = lambda: pg.evaluate(f"() => [...{SH}.querySelectorAll(':scope > .lsec')].filter((x) => !x.hidden).map((x) => x.textContent.trim())")
     assert sicht()[0] == "Prüfung" and "Aussehen" not in sicht()
     pg.evaluate(f"() => [...{SH}.querySelectorAll('.n2bltabs button')][1].click()")
-    assert sicht() == ["Bilder", "Aussehen", "Linien", "Kopfbereich"]
+    assert sicht() == ["Aussehen", "Linien", "Kopfbereich"]
     pg.evaluate("() => el._renderModal()")
     pg.wait_for_timeout(200)
-    assert sicht()[0] == "Bilder", "gewählter Reiter bleibt nach dem Neuzeichnen"
+    assert sicht()[0] == "Aussehen", "gewählter Reiter bleibt nach dem Neuzeichnen"
     assert not fehler, fehler
     ctx.close()
 

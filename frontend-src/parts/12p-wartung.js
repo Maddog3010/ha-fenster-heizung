@@ -36,7 +36,7 @@
     this._wtBusy = true;
     this._hass.callWS({ type: "fenster_heizung/wt_get" }).then((r) => { this._wtD = { d: r || {}, ts: Date.now() }; })
       .catch(() => { this._wtD = { d: { ...((this._wtD && this._wtD.d) || {}), error: true }, ts: Date.now() - 10000 }; })
-      .finally(() => { this._wtBusy = false; if ((this._mdActive && (this._mdActive() === "wa" || this._mdActive() === "ef")) || (this._tm2Shows && this._tm2Shows("wa"))) this._render(); });
+      .finally(() => { this._wtBusy = false; if ((this._mdActive && (this._mdActive() === "wa" || this._mdActive() === "ef")) || (this._tm2Shows && this._tm2Shows("wa")) || (this._stOpen && this._stA === "md")) this._render(); if (this._modal && this._modal.type === "msset") this._renderModal(); });
   }
   _wt() { return (this._wtD && this._wtD.d) || {}; }
   _wtDay(iso) { if (!iso) return "–"; const [y, m, d] = String(iso).split("-"); return `${d}.${m}.${y}`; }
@@ -156,7 +156,8 @@
     const dtxt = dv.length ? `<div class="mut sm" style="margin-top:2px">${dv.length} ${dv.length === 1 ? "Gerät" : "Geräte"} zugeordnet${alt ? ` · ${alt} ${alt === 1 ? "Rauchmelder wird" : "Rauchmelder werden"} alt` : ""}</div>` : "";
     return `<div style="font-size:1.05rem;margin:2px 0 6px"><b>${S.total || 0}</b> ${(S.total || 0) === 1 ? "Garantie" : "Garantien"}<span class="mut sm"> · ${bald} ${bald === 1 ? "endet" : "enden"} bald · ${S.over || 0} abgelaufen</span></div>${dtxt}<div class="mut sm">${esc(stamp)}</div>${jump}`;
   }
-  _wtGarAct(a, b) {
+  _wtGarAct(a, b) { this._wtGarAct0(a, b); if (this._modal && this._modal.type === "msset") this._renderModal(); }
+  _wtGarAct0(a, b) {
     const call = (m, ok) => this._wtCall({ type: "fenster_heizung/wt_gar", ...m }, ok);
     if (a === "waxgjump") { if (this._waTab() !== "t") { this._waT = "t"; try { swLS.setItem("fh_wa_tab", "t"); } catch (_) { /* privater Modus */ } this._render(); } setTimeout(() => { const e = this.shadowRoot.querySelector(".wtg"); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; }
     if (a === "waxgall") { this._wtGall = !this._wtGall; this._render(); }

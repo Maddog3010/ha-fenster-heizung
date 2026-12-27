@@ -245,7 +245,7 @@ class HausplanDienst:
 
     async def _e_auto(self, ein: dict[str, Any], now: datetime) -> None:
         w = self._mgr("wallbox")
-        if w is None or not w.cfg.get("enabled"):
+        if w is None or not w.regelt():
             return
         ein["grund_kw"] = float(w.cfg.get("baseW") or 400) / 1000
         if (w.info or {}).get("car") in (None, 1):

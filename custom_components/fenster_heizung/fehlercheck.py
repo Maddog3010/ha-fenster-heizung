@@ -759,7 +759,7 @@ class Lauf:
             self.f("geraet", "bad", "Die Wallbox antwortet nicht." + (f" {L.scrub(w.err)[:100]}" if w.err else ""), "geraet", "Prüfe Strom, WLAN und die Adresse der Wallbox.")
         else:
             self.f("geraet", "ok", "Die Wallbox antwortet.")
-        if not w.cfg.get("enabled"):
+        if not w.regelt():
             self.f("einstellung", "bad", "Die Laderegelung ist ausgeschaltet.", "einstellung", "Schalte sie auf der Seite von Modul 8 ein.", ["mdgo", "ev"])
         car = (w.info or {}).get("car")
         self.f("messwert", "ok", {1: "Kein Auto angesteckt.", 2: "Das Auto lädt.", 3: "Das Auto ist angesteckt und wartet.", 4: "Die Wallbox meldet „fertig“."}.get(car, "Zustand des Autos unbekannt."))
