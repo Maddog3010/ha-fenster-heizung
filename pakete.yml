@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n30   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n31   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3226,3 +3226,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt rechnet Modul 14 mit EPEX Spot Total Price die Aufschläge doppelt, und bei Tags & Karten werden Änderungen ohne Speichern übernommen."
+  - id: n2-system
+    name: "Einstellungen System neu: vollständige Sicherung mit automatischem Neuladen, Änderungsverlauf mit 200 Änderungen aus allen Modulen, Geräte prüfen, Daten & Umfragen auf einer Seite"
+    art: funktion
+    modul: alle
+    kanal: next2
+    versionen: [2027.1.1n31]
+    commits:
+      next2: ["50dcc857"]
+    braucht: [n2-darstellung]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-27
+    status: offen
+    lounge: nein
+    weglassen: "Ohne diesen Schritt fehlen in der Sicherung als Datei fast alle Module, und das Einlesen vom Homeserver setzt die Heizungs-Einstellungen auf Standard."
