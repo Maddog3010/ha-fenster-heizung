@@ -1455,9 +1455,9 @@ pakete:
     art: funktion
     modul: 10
     kanal: next
-    versionen: [2026.12.2n90, 2026.12.2n91, 2026.12.3n2, 2026.12.3n11, 2026.12.3n12, 2026.12.3n13]
+    versionen: [2026.12.2n90, 2026.12.2n91, 2026.12.3n2, 2026.12.3n11, 2026.12.3n12, 2026.12.3n13, 2026.12.3n14, 2026.12.3n15, 2026.12.3n16, 2026.12.3n17, 2026.12.3n18]
     commits:
-      next: ["8c13645", "9fff0a1", "76feba9", "0af6bef", "752a53d", "a9ed7df", "8ebbaa8"]
+      next: ["8c13645", "9fff0a1", "76feba9", "0af6bef", "752a53d", "a9ed7df", "8ebbaa8", "7af043a", "0044e05", "5b0c544", "652bcaf", "9c11d9c"]
     braucht: []
     ruhend: []
     risiko: hoch
@@ -1872,6 +1872,57 @@ pakete:
     commits:
       next: ["5499001b"]
     braucht: [statistik-worker-32]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-27
+    status: offen
+    lounge: nein
+    weglassen: "Betrifft nur den Ordner statistik-worker im Repo; die Integration ändert sich nicht."
+
+  - id: tablet-neue-optik
+    name: "Tablet-Modus – neue Optik für Startseite, Modul 1, 3, 4, 8, 9, 16, 17, 19, 20 und die Sponsor-Lounge"
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.3n19, 2026.12.3n20, 2026.12.3n21, 2026.12.3n22, 2026.12.3n23, 2026.12.3n24, 2026.12.3n25, 2026.12.3n26, 2026.12.3n27, 2026.12.3n28, 2026.12.3n29, 2026.12.3n30]
+    commits:
+      next: ["138d4c4", "40ad238", "a16105e", "4d05f6c", "f19fded", "66820af", "817bbcd", "9144e76", "fd95926", "79ddc88", "5c9e2f5", "e3b3226", "9b63d08", "487618b", "84b0483", "1493c27", "9c310a5", "c27ff18", "d324166"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-18
+    status: nur-next
+    lounge: nein
+    weglassen: "Gibt es nur auf next; stabil und Beta behalten den bisherigen Tablet-Modus."
+
+  - id: modul-rad
+    name: "Kopf – Modul-Rad statt Modulleiste am Desktop (n31 bis n39)"
+    art: optik
+    modul: alle
+    kanal: next
+    versionen: [2026.12.3n31, 2026.12.3n32, 2026.12.3n33, 2026.12.3n34, 2026.12.3n35, 2026.12.3n36, 2026.12.3n37, 2026.12.3n38, 2026.12.3n39]
+    commits:
+      next: ["ed5908f", "95f970e", "1cd52c2", "36f1a8c", "5ed7308", "c1b662b", "fca5181", "735e2fb", "1e027a5", "b39175a"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-18
+    status: nur-next
+    lounge: nein
+    weglassen: "Gibt es nur auf next; später durch den Banner ohne Rad (n43) abgelöst."
+
+  - id: statistik-worker-34
+    name: "Statistik-Worker Build 34: Reiter „Abrechnungen“ für den Support der App „Abrechnungen im Plus“"
+    art: technik
+    modul: "Statistik-Worker"
+    kanal: next
+    versionen: [2026.12.3n53]
+    commits:
+      next: ["3dca45e8"]
+    braucht: [statistik-worker-33]
     ruhend: []
     risiko: gering
     ab_werk: an
