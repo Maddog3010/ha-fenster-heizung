@@ -3242,3 +3242,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne diesen Schritt fehlen in der Sicherung als Datei fast alle Module, und das Einlesen vom Homeserver setzt die Heizungs-Einstellungen auf Standard."
+  - id: n2-module
+    name: "Einstellungen Module neu: Liste nach Themen, jede Modul-Seite gleich aufgebaut, Modul 8 ausgeschaltet stoppt die Laderegelung, Modul 15 ausgeschaltet meldet nichts"
+    art: funktion
+    modul: alle
+    kanal: next2
+    versionen: [2027.1.1n31]
+    commits:
+      next2: ["40d3e76e"]
+    braucht: [n2-system]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-27
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket regelt Modul 8 die Wallbox auch ausgeschaltet weiter."
