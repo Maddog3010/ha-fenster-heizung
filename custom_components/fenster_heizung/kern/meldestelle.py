@@ -15,9 +15,9 @@ from typing import Any
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_interval
-from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from ..backup import SafeStore
 from ..const import CONF_NOTIFY_AFTER, CONF_NOTIFY_SERVICE, DOMAIN
 from . import meldung_logic as L
 from .abo_logic import signal
@@ -29,7 +29,7 @@ BESTAND_S = 900   # älter als das: Installation gab es schon vor diesem Schritt
 class MeldestelleDienst:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
-        self._store = Store(hass, 1, f"{DOMAIN}_meldestelle")
+        self._store = SafeStore(hass, 1, f"{DOMAIN}_meldestelle")
         self.cfg = L.sauber(None)
         self.verlauf: list[dict[str, Any]] = []
         self.warte: list[dict[str, Any]] = []

@@ -65,6 +65,7 @@ def _load():
     sys.modules["homeassistant.util"].dt = sys.modules["homeassistant.util.dt"]
     _stub("fhpkg").__path__ = [str(ROOT)]
     _stub("fhpkg.backup", SafeStore=_Store)
+    _stub("fhpkg.verlauf", merke=lambda *a, **k: None)
     _stub("fhpkg.const", DOMAIN="fenster_heizung")
     _stub("fhpkg.kern").__path__ = []
     _stub("fhpkg.kern.raeume", raeume=lambda hass: None, raum_liste=lambda hass, b: b)

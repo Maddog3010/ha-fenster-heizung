@@ -27,7 +27,7 @@ def test_entfernte_weichen_kommen_nicht_zurueck():
 
 def test_vnext_nur_fuer_die_versionserkennung():
     """Nach dem Release hat die Version kein „x“ mehr – Funktionen dürfen daran nicht hängen."""
-    erlaubt = {"02-konstanten.js", "04-kern.js", "08-module-einstellungen-personen.js", "12o-beta-sperre.js", "12o-max.js", "12o-versionen.js"}
+    erlaubt = {"02-konstanten.js", "04-kern.js", "08-module-einstellungen-personen.js", "12o-beta-sperre.js", "12o-max.js", "12o-versionen.js", "12cy6-n2-system.js"}   # 12cy6: Kanal auf der Seite „Versionen & Updates“
     for n, t in _teile().items():
         if "vnext(" in t:
             assert n in erlaubt, n

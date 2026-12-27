@@ -3,7 +3,6 @@
      hier sind nur die Schritte, die Messung auf der Seite (Neuzeichnen, Platz, Tipps, Antwortzeit) und die Freigabe zum Senden.
      Einstiege: Einstellungen › System, „Stimmt etwas nicht?“ unter jeder Modulseite, Ticket der Art „Fehler“, Suche. */
   _fcWS(act, x = {}) { return this._hass.callWS({ type: "fenster_heizung/fehlercheck", act, ...x }); }
-  _fcRow(row) { return row("search", "Fehler-Check", "Etwas funktioniert nicht? Hier prüfen lassen und bei Bedarf melden", "fcxopen"); }
   _fcOpen(modul = "") {
     this._modal = { type: "fcx", s: "lade", w: { modul: "", gruppe: "", kennung: "", ort: "", wann: "", davor: "", erwartet: "" }, q: "" };
     this._renderModal();
@@ -83,7 +82,7 @@
   }
   _fcErgebnis(r, warn) {
     const e = r.ergebnis, C = { einstellung: "#ffc04d", geraet: "#ff9d6b", eingriff: "#b39dff", programm: "#ff7d6b", nichts: "#4fd39a" }[e.art], Z = { ok: ["✓", "in Ordnung"], warn: ["!", "Hinweis"], bad: ["!", "Hier klemmt es"], na: ["–", "nicht geprüft"] };
-    const GO = { mdgo: "Zum Modul", mdsta: "Zu den Einstellungen", mdsts: "Zu den Einstellungen", gen: "Sichern & Wiederherstellen", diag: "Diagnose öffnen", spnopen: "Zur Lounge", errxupd: "Zum Update", errxopen: "Fehlerprotokoll", mdstlog: "Änderungsverlauf", ortopen: "Personen & Standort", fcxneu: "Seite neu laden" };
+    const GO = { mdgo: "Zum Modul", mdsta: "Zu den Einstellungen", mdsts: "Zu den Einstellungen", gen: "Sichern & Wiederherstellen", diag: "Geräte prüfen", spnopen: "Zur Lounge", errxupd: "Zum Update", errxopen: "Programmfehler", mdstlog: "Änderungsverlauf", ortopen: "Personen & Standort", fcxneu: "Seite neu laden" };
     const go = e.go ? `<button class="btn2 pri" data-act="fcxgo" data-a="${esc(e.go[0])}" data-k="${esc(e.go[1] || "")}">${GO[e.go[0]] || "Dorthin"}</button>` : "";
     const vor = r.vorab.filter((x) => x.art !== "ok"), alt = this._modal.alt;
     return `${warn}<div class="fcerg" style="--c:${C}" role="status"><em>${esc(e.titel)}</em><b>${esc(e.fund || e.text)}</b>${e.hilfe ? `<p>${esc(e.hilfe)}</p>` : e.fund ? `<p>${esc(e.text)}</p>` : `<p>Bleibt das Problem, sende den Bericht als Ticket.</p>`}${go}</div>

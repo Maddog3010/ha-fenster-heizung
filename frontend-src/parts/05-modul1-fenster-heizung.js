@@ -521,22 +521,6 @@
       this._render();
     }).catch(() => {});
   }
-  async _backup() {
-    const rooms = {}, list = this._collect(true);
-    for (const r of list) { try { const o = await this._hass.callWS({ type: "fenster_heizung/get_options", entry_id: r.id }); rooms[r.id] = { name: r.name, options: o.options }; } catch (_) { rooms[r.id] = { name: r.name }; } }
-    const data = { app: "fenster_heizung", format: 1, version: this._ver, created: new Date().toISOString(), layout: this._cfg.layout, plans: this._cfg.plans, presence: this._cfg.presence, general: this._gen, modules: this._mdBackup().modules, wasser: this._mdBackup().ww, rooms };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), a = document.createElement("a");
-    a.href = url; a.download = `fenster-heizung-sicherung-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
-    this._toast(`Sicherung gespeichert (${list.length} ${list.length === 1 ? "Raum" : "Räume"})`);
-  }
-  async _restore() {
-    const d = this._modal && this._modal.restore; if (!d) return;
-    let res = null;
-    try { res = await this._hass.callWS({ type: "fenster_heizung/restore", data: d }); } catch (e) { this._toast((e && e.message) || "Wiederherstellen fehlgeschlagen"); return; }
-    this._modal = null; this._renderModal(); this._learn = {}; await this._load();
-    const miss = res && res.missing ? ` · ${res.missing} ${res.missing === 1 ? "Raum" : "Räume"} nicht gefunden` : "";
-    this._toast(`Sicherung wiederhergestellt${miss}`);
-  }
   _genChange(t) {
     const f = t.dataset && t.dataset.f;
     if (f === "ebk") return this._ebkChange(t);
@@ -551,7 +535,7 @@
       file.text().then((txt) => {
         let d; try { d = JSON.parse(txt); } catch (_) { d = null; }
         if (!d || d.app !== "fenster_heizung" || !d.rooms) { this._toast("Das ist keine gültige Sicherung"); return; }
-        this._modal = { type: "gen", restore: d }; this._renderModal();
+        this._modal = { ...(this._modal && this._modal.type === "gen" ? this._modal : { type: "gen" }), restore: d }; this._renderModal();
       });
       t.value = ""; return true;
     }

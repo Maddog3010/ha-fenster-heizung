@@ -103,12 +103,10 @@
     const out = [], dead = this._stDead(), act = MODS.filter((m) => this._stIsOn(m)), mn = (id) => MODS.find((m) => m.id === id) || { n: "", name: id };
     if (this._mwD) this._mwChecks().forEach((x) => out.push(x)); else Object.entries(dead).forEach(([id, l]) => out.push(["wn", `Modul ${mn(id).n}: ${l.length === 1 ? "1 Sensor liefert" : l.length + " Sensoren liefern"} keinen Wert`, l.slice(0, 2).map((x) => esc(this._wzName(x))).join(", ") + (l.length > 2 ? " …" : "") + " · nicht verfügbar", MOD_SET[id] ? MOD_SET[id].act : "mdmgr"]));
     act.filter((m) => !m.beta && !this._stDone(m.id)).forEach((m) => out.push(["wn", `Modul ${m.n} ${m.name} ist noch nicht eingerichtet`, esc(MOD_SET[m.id].txt), MOD_SET[m.id].act]));
-    const eb = this._stEbk && this._stEbk.cfg;
-    if (eb && eb.on && eb.last && eb.last.ok === false) out.push(["wn", "Sicherung auf den Homeserver fehlgeschlagen", esc(eb.last.msg || ""), "gen"]);
-    else if (eb && eb.on && eb.last && eb.last.t && Date.now() / 1000 - eb.last.t > 8 * 86400) out.push(["wn", "Letzte Sicherung auf den Homeserver ist älter als eine Woche", "", "gen"]);
+    const eb = this._sySich(); if (eb.art === "wa") out.push(["wn", eb.kurz, eb.unter, "gen"]);
     const u = this._upd;
     if (u && this._ver && vgt(u.latest, this._ver)) out.push(["in", `Neue Version ${esc(u.latest)} verfügbar`, `Installiert ist ${esc(this._ver)}`, "mver"]);
-    if (vbeta(this._ver) || vnext(this._ver)) out.push(["in", `Testversion installiert: ${esc(this._ver)}`, "Änderungen unter System → Versionen", "mver"]);
+    if (vbeta(this._ver) || vnext(this._ver)) out.push(["in", `Testversion installiert: ${esc(this._ver)}`, "Änderungen unter System › Versionen & Updates", "mver"]);
     const mig = this._haus && this._haus.mig;
     if (mig && mig.conflicts && mig.conflicts.length && !mig.seen) out.push(["wn", "Haus-Werte: bitte einmal prüfen", esc(mig.conflicts[0]), "mdhsmig"]);
     else if (mig && !mig.seen) out.push(["in", "Gemeinsame Werte liegen jetzt im Haus", "Energiequellen, Preise, Ladestand und Wetterquelle an einer Stelle", "mdhsmig"]);
@@ -126,8 +124,7 @@
     const act = MODS.filter((m) => this._stIsOn(m)), off = MODS.filter((m) => !this._stIsOn(m)), dead = this._stDead();
     const chk = this._stChecks(), nWarn = chk.filter((x) => x[0] === "wn").length;
     const core = act.filter((m) => !m.beta), done = core.filter((m) => this._stDone(m.id)).length + (this._enConfigured() ? 0 : 0);
-    const P = this._ortPersons(), eb = this._stEbk && this._stEbk.cfg, lt = eb && eb.on && eb.last && eb.last.t ? new Date(eb.last.t * 1000) : null;
-    const ltTxt = lt ? (lt.toDateString() === new Date().toDateString() ? "heute " : lt.toDateString() === new Date(Date.now() - 864e5).toDateString() ? "gestern " : lt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " ") + lt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : eb && eb.on ? "noch keine" : "nur intern";
+    const P = this._ortPersons();
     const modChip = (m) => { if (dead[m.id]) return `<em class="sxc er">${dead[m.id].length === 1 ? "1 Sensor ohne Wert" : dead[m.id].length + " Sensoren ohne Wert"}</em>`; if (m.beta) return `<em class="sxc ${STG[modSt(m)].c}">${STG[modSt(m)].t}</em>`; const d = this._stDone(m.id); return d ? `<em class="sxc ok">${esc(d)}</em>` : `<em class="sxc wa">Offen</em>`; };
     /* Einstellungen 3.0 (E1): sechs Bereiche in Gruppen, HD-Symbole im Ring wie Modul 19, Sponsor als Konto-Karte.
        Alte Bereichs-Schlüssel (Messwerk, Erweiterungen, Dieses Gerät) zeigen auf ihren neuen Platz. */
@@ -159,7 +156,7 @@
           return `<button class="sttile" data-act="mdgo" data-k="${esc(m.id)}"><span class="stsd ${st}" aria-hidden="true"></span>${hx(this._gxAlt(m.icon) || "modules", "#60a5fa", 24)}<span class="sxt"><b>${esc(m.name)}</b><small>${d ? (d.length === 1 ? "1 Sensor ohne Wert" : d.length + " Sensoren ohne Wert") : m.beta ? STG[modSt(m)].t : esc(this._stDone(m.id) || "Offen")}</small></span></button>`; }).join("");
         return `<div class="stovt"><svg class="string" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="${R}" class="bg"/><circle cx="48" cy="48" r="${R}" class="fg" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 48 48)"/><text x="48" y="54" text-anchor="middle">${pct}%</text></svg>
           <div><h2>${nWarn ? "Fast alles eingerichtet" : "Alles eingerichtet"}</h2><div class="mut sm">${done} von ${core.length} Modulen eingerichtet${nWarn ? ` · ${nWarn} ${nWarn === 1 ? "Hinweis" : "Hinweise"}` : ""}</div>
-          <div class="stkps">${kp("modules", "#fb923c", "Module aktiv", act.length)}${kp("house", "#34d399", "Räume · Personen", `${this._collect().length} · ${P.length}`)}${kp("sensor", "#2dd4bf", "Sensoren", this._mwD ? `${this._mwD.stats.sensors}${mwBad ? ` <span class="sm wa">· ${mwBad} ohne Wert</span>` : ` <span class="sm ok">✓</span>`}` : "–")}${kp("backup", "#818cf8", "Sicherung", esc(ltTxt))}</div></div></div>
+          <div class="stkps">${kp("modules", "#fb923c", "Module aktiv", act.length)}${kp("house", "#34d399", "Räume · Personen", `${this._collect().length} · ${P.length}`)}${kp("sensor", "#2dd4bf", "Sensoren", this._mwD ? `${this._mwD.stats.sensors}${mwBad ? ` <span class="sm wa">· ${mwBad} ohne Wert</span>` : ` <span class="sm ok">✓</span>`}` : "–")}${kp("backup", "#818cf8", "Sicherung", this._sySich().wert)}</div></div></div>
         ${todo.length ? card(todo.map(([l, t, sub, a, k]) => `<${a ? `button class="sttodo" data-act="${a}"${k ? ` data-k="${esc(k)}"` : ""}` : 'div class="sttodo"'}><span class="stdot ${l}" aria-hidden="true"></span><span class="sxt"><b>${t}</b>${sub ? `<small>${sub}</small>` : ""}</span>${a ? `<span class="stgob">${l === "wn" ? "Beheben" : "Öffnen"}${ic("chev", 14)}</span>` : ""}</${a ? "button" : "div"}>`).join(""), `${hx("fuse", "#fbbf24", 20)} Zu erledigen <small>· antippen springt hin</small>`) : card(`<div class="sttodo"><span class="stdot ok"></span><span class="sxt"><b>${ok ? ok[1] : "Alles eingerichtet"}</b><small>${ok ? ok[2] : ""}</small></span></div>`, "Prüfung")}
         ${card(`<div class="sttiles">${tiles}<button class="sttile off" data-act="mdsta" data-k="md"><span class="stsd" aria-hidden="true"></span>${hx("more", "#94a3b8", 24)}<span class="sxt"><b>${off.length} Module aus</b><small>einschalten</small></span></button></div>`, `${hx("modules", "#fb923c", 20)} Module <small>· Zustand auf einen Blick</small>`)}
         ${card(`${this._stLogRows(this._stLog || [], 3)}${(this._stLog || []).length > 3 ? `<button class="stck" data-act="mdstlog"><span class="sxt"><b>Alle ${this._stLog.length} Änderungen anzeigen</b></span><span class="stgo">Verlauf ${ic("chev", 14)}</span></button>` : ""}`, `Letzte Änderungen <small>· mit Rückgängig</small>`)}
@@ -175,13 +172,7 @@
       ex: () => card(`${row("puzzle", "Store &amp; Integrationen", "Dienste und Geräte entdecken, verbinden und verwalten", "igopen")}
           ${row("flask", "Labs", "Experimentelle Funktionen ansehen und einschalten", "labopen", "", `<em class="sxc ${this._labCount() ? "ok" : "off"}">${this._labCount() ? this._labCount() + " an" : "Aus"}</em>`)}
 `),
-      sy: () => card(`${this._admin() ? this._fcRow(row) : ""}${row("sliders", "Sichern &amp; Wiederherstellen", "Einstellungen als Datei sichern, Homeserver, interne Kopien", "gen", "", `<em class="sxc ${lt ? "ok" : ""}">${esc(ltTxt)}</em>`)}
-          ${row("clock", "Änderungsverlauf", "Wer hat wann was geändert, jede Änderung einzeln zurücknehmen", "mdstlog", "", (this._stLog || []).length ? `<em class="sxc">${this._stLog.length}</em>` : "")}
-          ${row("shield", "Diagnose", "Ventile, Fenster und Verbindung prüfen", "diag")}
-          ${this._admin() ? this._stsRow(row) : ""}
-          ${this._admin() ? this._umfRow(row) : ""}
-          ${this._admin() ? (this._errD || this._errLd || ((this._errLd = 1), this._errLoad().then(() => this._render()).catch(() => {})), this._errRow(row)) : ""}
-          ${row("layers", "Versionen &amp; Updates", "Nach Updates suchen, letzte Änderungen, Modulversionen", "mver", "", this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : "")}`),
+      sy: () => this._sySeite(),
       tk: () => this._tkSeite(card, row, lv),
       sp: () => card(this._spnRow()),
       gd: () => { const T = ["ex", "mw"].includes(this._stGd) ? this._stGd : "ex";
@@ -200,7 +191,7 @@
     /* Suche: Treffer und normaler Inhalt stehen nebeneinander im DOM, beim Tippen wird nur umgeschaltet (das Eingabefeld bleibt erhalten). */
     const q = !!this._stQ, res = `<div id="stres">${q ? this._stResHtml(wide) : ""}</div>`, sbox = this._stSearchBox(), wrapB = (x) => `<div id="stbody"${q ? " hidden" : ""}>${x}</div>`;
     /* E2: geöffnete Modul-Einstellungen als Seite (Inhalt füllt _stPageFill nach dem Aufbau) */
-    const EMB = this._stEmb() ? this.constructor.ST_EMB[this._modal.type] : null, EA = EMB ? AREAS.find((x) => x[0] === EMB[3]) : null;
+    const EMB = this._stEmb() ? this.constructor.ST_EMB[this._modal.daten ? "sts" : this._modal.type] : null, EA = EMB ? AREAS.find((x) => x[0] === EMB[3]) : null;
     const embHead = EMB ? `<div class="sthd st3h">${wide ? `<div class="stcrumb"><button class="lnk" data-act="mdsta" data-k="">Einstellungen</button>${ic("chev", 12)}<button class="lnk" data-act="close">${EA ? EA[2] : ""}</button>${ic("chev", 12)}${EMB[4] ? `<button class="lnk" data-act="${EMB[4][0]}">${esc(EMB[4][1])}</button>${ic("chev", 12)}` : ""}<b>${esc(EMB[0])}</b></div>` : `<button class="lnk stbk" data-act="${EMB[4] ? EMB[4][0] : "close"}">‹ ${EMB[4] ? esc(EMB[4][1]) : EA ? EA[2] : "Zurück"}</button>`}<div class="st3t">${hx(EMB[1], EMB[2], 30)}<h2>${esc(EMB[0])}</h2>${this.constructor.ST_XP[this._modal.type] ? this._stModeSw() : ""}</div></div>` : "";
     if (EMB) { this._stPgT = this._modal.type;   this._stModeFix(); if (this._stXpT !== this._modal.type) { this._stXpT = this._modal.type; this._stXpOnce = false; } }
     /* n49: ohne gewählten Bereich (Handy, Übersicht der Einstellungen) gibt es keinen Inhalt – vorher krachte page[""]() („page[area] is not a function“) */

@@ -2,6 +2,35 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n31] - 2026-12-27
+
+Einunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Einstellungen › System neu, und eine Sicherung bringt jetzt wirklich alles zurück.
+
+### Neu
+- **Einstellungen · System:** Zustand auf einen Blick und sieben Seiten in der Glas-Optik statt acht Fenstern
+- **Geräte prüfen** (bisher „Diagnose“): zeigt zuerst, was auffällt, dazu jeden Sensor mit seinem Wert. Mit „Verstanden“ räumst du Bekanntes weg
+- **Daten & Umfragen:** alles Freiwillige mit vier Schaltern auf einer Seite, und ein Knopf löscht alles auf dem Server
+- **Änderungsverlauf:** 200 statt 50 Änderungen, nach Bereich filterbar. Auto, Akku, Rollläden, Sicherheit, Solar, Entfeuchter, Hausfluss, Tags und Müllabfuhr zählen jetzt mit
+
+### Geändert
+- **Sichern & Wiederherstellen:** Nach dem Einlesen lädt sich Strom & Wärme von selbst neu, ein Neustart ist nicht mehr nötig
+- **Batterie schwach ab** gilt überall gleich, auch auf „Heute“. Wer unter „Geräte prüfen“ einen anderen Wert hatte, stellt ihn einmal neu ein
+- **Programmfehler** (bisher „Fehlerprotokoll“): verständliche Titel, technische Angaben zum Aufklappen
+- **Versionen & Updates** zeigt bei Testversionen auch die letzten Testversionen
+
+### Behoben
+- **Sicherung als Datei:** Es fehlten fast alle Module, die Regeln, Haus-Profile und Mitteilungen. Bitte einmal neu speichern
+- **Sicherung vom Homeserver einlesen** setzte die Heizungs-Einstellungen auf Standard zurück
+- **Frühere Stände:** Nach einer weiteren Änderung kam der falsche Stand zurück, oder er ging beim nächsten Neustart wieder verloren
+- **Homeserver:** Eine unvollständige oder fehlgeschlagene Sicherung sah aus wie eine gelungene
+- **Änderungsverlauf:** Beim Gaspreis stand „Zurückgenommen“, obwohl sich nichts geändert hatte
+
+### Entfernt
+- Doppelter Reiter in der Diagnose, eigene Seiten für Versions-Statistik und Umfragen, „Kennung zurücksetzen“ und „Jetzt senden“
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n30 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n30] - 2026-12-26
 
 Dreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Einstellungen „Stromtarif“ und „Tags & Karten“ neu, Sticker direkt am Handy beschreiben.

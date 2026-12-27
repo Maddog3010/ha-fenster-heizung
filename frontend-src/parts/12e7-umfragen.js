@@ -1,6 +1,6 @@
   /* ================= Umfragen =================
      Popup beim Öffnen (nur Administratoren, nie im Tablet-Modus), Karte auf der Startseite, Punkt am Einstellungen-Knopf und
-     Liste unter Einstellungen → System → Umfragen. Was gesendet wird und wann das Popup erscheinen darf, entscheidet surveys.py.
+     Liste unter Einstellungen › System › Daten & Umfragen. Was gesendet wird und wann das Popup erscheinen darf, entscheidet surveys.py.
      Titel und Texte kommen vom Server und werden immer als reiner Text gezeigt (esc), ohne Links. */
   _umfS() { return this._umfD || { ok: false, on: true, popup: true, surveys: [], prompt: "", mine: 0, version: "", channel: "stable", last_ok: 0, err: "", code: "" }; }
   _umfWS(act, extra = {}) {
@@ -54,11 +54,6 @@
     const on = this._admin() && this._umfOpenList().length > 0;
     main.querySelectorAll('.bar .pillbtn[data-act="mdst"]').forEach((b) => { b.classList.toggle("umfdot", on); b.setAttribute("aria-label", on ? "Einstellungen · Umfrage offen" : "Einstellungen"); });
   }
-  _umfRow(row) {
-    const S = this._umfS(), n = this._umfOpenList().length;
-    const sub = !S.on ? "Aus · es wird nichts abgerufen" : n ? `${n === 1 ? "Eine Umfrage ist" : `${n} Umfragen sind`} offen` : "Fragen des Entwicklers · Mitmachen ist freiwillig";
-    return row("poll", "Umfragen", sub, "umfopen", "", n ? `<em class="sxc ok umfnew">Neu</em>` : S.on ? "" : `<em class="sxc off">Aus</em>`);
-  }
   /* ---- Fenster */
   _umfOpen(id, o = {}) {
     const s = this._umfFind(id);
@@ -74,7 +69,7 @@
     this._modal = m;
     this._renderModal();
   }
-  _umfList() { this._modal = { type: "umf", mode: "list" }; this._renderModal(); }
+  _umfList() { this._act("stsopen", document.createElement("button")); }
   _umfDone(q, v) { return q.type === "text" ? true : q.type === "multi" ? Array.isArray(v) && v.length > 0 : v !== undefined && v !== null; }
   _umfAnswers(s, ans) {
     const out = {};
@@ -96,12 +91,7 @@
     return `<div class="ov" data-act="${x}"></div><div class="sheet stssh umfsh" role="dialog" aria-modal="true" aria-label="${title}"><div class="sh"><div><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</div><button class="ibtn" data-act="${x}" aria-label="Schließen">${ic("close", 20)}</button></div>${body}</div>`;
   }
   _umfModal() {
-    const m = this._modal, S = this._umfS();
-    if (m.mode === "list") return this._umfListHtml();
-    if (m.mode === "del") {
-      return this._umfWrap("Antworten löschen?", "", `<div class="stsbox">Alle Antworten, die diese Installation gesendet hat, werden auf dem Server gelöscht – auch zu beendeten Umfragen.</div>
-        <div class="gbtns"><button class="btn2" data-act="umflist">Abbrechen</button><button class="btn2 stsdan" data-act="umfdelok"${m.busy ? " disabled" : ""}>${m.busy ? "Löscht …" : "Löschen"}</button></div>`, "umflist");
-    }
+    const m = this._modal;
     const s = this._umfFind(m.id);
     if (!s || s.rev !== m.rev) return this._umfWrap("Umfrage", "", `<div class="stsbox">${this._umfErr(m.err || (s ? "veraltet" : "unbekannt"))}</div><div class="gbtns"><button class="btn2 pri" data-act="umfx">Schließen</button></div>`);
     if (m.mode === "wd") {
@@ -180,23 +170,6 @@
        <div class="gbtns umffoot"><button class="btn2" data-act="umfedit">Antwort ändern</button><button class="btn2 pri" data-act="umfx">Fertig</button></div>
        <div class="umfctr"><button class="lnk" data-act="umfwd">Antwort zurückziehen</button></div>`);
   }
-  _umfListHtml() {
-    const S = this._umfS(), L = S.surveys;
-    const row = (s) => {
-      const st = s.status, open = st === "open" || st === "pending";
-      const sub = st === "ended" ? `${s.to ? `Ende ${this._umfDay(s.to)} · ` : ""}${s.result ? "Ergebnis ansehen" : "beendet"}` : st === "answered" ? (s.to ? `Ändern bis ${this._umfDay(s.to)}` : "Ändern, solange sie läuft") : st === "pending" ? "Noch nicht angekommen · erneut senden" : `${this._umfCount(s)}${s.to ? ` · bis ${this._umfDay(s.to)}` : ""}`;
-      const chip = s.state === "test" ? ["wa", "Test"] : st === "ended" ? ["off", "Vorbei"] : st === "answered" ? ["ok", "Gesendet"] : st === "pending" ? ["wa", "Offen"] : st === "declined" ? ["", "Offen"] : ["ok", "Neu"];
-      return `<button class="sxrow" data-act="umfitem" data-id="${s.id}"><span class="sxi">${ic("poll", 20)}</span><span class="sxt"><b>${esc(s.title)}</b><small>${open && s.state === "test" ? "Nur mit deinem Testcode · " : ""}${sub}</small></span><em class="sxc ${chip[0]}">${chip[1]}</em><span class="sxg">${ic("chev", 16)}</span></button>`;
-    };
-    const sec = (t, st) => { const l = L.filter((s) => st.includes(s.status)); return l.length ? `<div class="lsec umfls">${t}</div><div class="umfrows">${l.map(row).join("")}</div>` : ""; };
-    const seg = (label, on, act, hint) => `<div class="of"><div class="ol"><b>${label}</b>${hint ? `<small class="mut sm umfhint">${hint}</small>` : ""}</div><div class="oc"><div class="seg oseg" role="group" aria-label="${label}"><button class="${on ? "" : "sel"}" data-act="${act}" data-k="0" aria-pressed="${!on}">Aus</button><button class="${on ? "sel" : ""}" data-act="${act}" data-k="1" aria-pressed="${on}">An</button></div></div></div>`;
-    const lists = sec("Offen", ["open", "pending", "declined"]) + sec("Beantwortet", ["answered"]) + sec("Beendet", ["ended"]);
-    const empty = !S.on ? "„Umfragen laden“ ist aus. Es wird nichts abgerufen." : S.err && S.err !== "noch nicht" ? "Die Umfragen konnten zuletzt nicht abgerufen werden. Der nächste Versuch kommt von allein." : "Gerade gibt es keine Umfrage.";
-    return this._umfWrap("Umfragen", "Einstellungen › System", `${S.on && lists ? lists : `<div class="stsbox">${empty}</div>`}
-      <div class="umfopts">${seg("Umfragen laden", S.on, "umfon", "Etwa 1× pro Tag, ohne Angaben zu dir")}${S.on ? seg("Neue Umfragen als Popup zeigen", S.popup, "umfpop", "") : ""}</div>
-      ${S.mine ? `<button class="lnk" data-act="umfdel">Meine Antworten auf dem Server löschen</button>` : ""}
-      <div class="stslks"><a class="stslk" href="https://github.com/Maddog3010/ha-fenster-heizung/blob/beta/README.md#umfragen-und-datenschutz" target="_blank" rel="noopener noreferrer">Datenschutz</a></div>`, "close");
-  }
   /* Beim Schließen merken, was schon ausgefüllt war */
   _umfKeep() {
     const m = this._modal;
@@ -228,9 +201,9 @@
   _umfAct(a, b) {
     const m = this._modal, id = b.dataset.id, k = b.dataset.k, fail = () => this._toast("Das ging nicht");
     const re = () => { if (this._modal && this._modal.type === "umf") this._renderModal(); this._render(); };
-    if (a === "umfopen") { this._umfList(); this._umfWS("get").then(re).catch(() => {}); return; }
+    if (a === "umfopen") { this._umfList(); return; }
     if (a === "umfopen1") { this._umfOpen(id); return; }
-    if (a === "umfsnooze") { this._umfWS("later", { sid: id }).then(() => { this._render(); this._toast("Du findest sie unter Einstellungen → System → Umfragen"); }).catch(fail); return; }
+    if (a === "umfsnooze") { this._umfWS("later", { sid: id }).then(() => { this._render(); this._toast("Du findest sie unter Einstellungen › System › Daten & Umfragen"); }).catch(fail); return; }
     if (a === "umfsend") { this._umfSubmit("send", id); return; }
     if (a === "umfcode") {
       const el = this.shadowRoot.querySelector('[data-f="umfcode"]'), code = String((el && el.value) || "").trim();
@@ -243,15 +216,13 @@
     if (!m || m.type !== "umf") return;
     const s = m.id ? this._umfFind(m.id) : null, q = s && s.questions[m.step];
     if (a === "umfx") { this._umfKeep(); if (m.from === "list") this._umfList(); else { this._modal = null; this._renderModal(); } this._render(); }
-    else if (a === "umflist") { this._umfList(); }
-    else if (a === "umfitem") this._umfOpen(id, { from: "list" });
     else if (a === "umfzoom") { m.zoom = m.zoom === k ? "" : k; this._renderModal(); }
     else if (a === "umfpick" && q) { const v = k === "na" ? "na" : +k; if (q.type === "multi") { const l = m.ans[q.id] || []; m.ans[q.id] = l.includes(v) ? l.filter((x) => x !== v) : [...l, v].sort(); } else m.ans[q.id] = v; this._renderModal(); }
     else if (a === "umfstar" && q) { m.ans[q.id] = +k; this._renderModal(); }
     else if (a === "umfnext" && s) { if (this._umfDone(q, m.ans[q.id])) { m.step = Math.min(s.questions.length - 1, m.step + 1); m.err = ""; this._renderModal(); const sh = this.shadowRoot.querySelector("#modal .sheet"); if (sh) sh.scrollTop = 0; } }
     else if (a === "umfprev") { m.step = Math.max(0, m.step - 1); this._renderModal(); }
     else if (a === "umfsubmit" && s) { if (this._umfReady(s, m.ans) && !m.busy) this._umfSubmit("answer", m.id, { answers: this._umfAnswers(s, m.ans) }); }
-    else if (a === "umfnever") this._umfWS("never", { sid: m.id }).then(() => { if (this._umfDraft) delete this._umfDraft[m.id]; if (m.from === "list") this._umfList(); else { this._modal = null; this._renderModal(); } this._render(); this._toast("Alles klar – sie bleibt unter Einstellungen → System → Umfragen"); }).catch(fail);
+    else if (a === "umfnever") this._umfWS("never", { sid: m.id }).then(() => { if (this._umfDraft) delete this._umfDraft[m.id]; if (m.from === "list") this._umfList(); else { this._modal = null; this._renderModal(); } this._render(); this._toast("Alles klar – sie bleibt unter Einstellungen › System › Daten & Umfragen"); }).catch(fail);
     else if (a === "umfedit" && s) { m.mode = "q"; m.step = 0; m.ans = JSON.parse(JSON.stringify(s.mine || {})); m.err = ""; m.just = false; this._renderModal(); }
     else if (a === "umfwd") { m.mode = "wd"; this._renderModal(); }
     else if (a === "umfwdno") { m.mode = "res"; this._renderModal(); }
@@ -263,11 +234,5 @@
         if (this._modal === m) this._umfList();
         this._render(); this._toast("Antwort gelöscht");
       }).catch(() => { m.busy = false; this._renderModal(); fail(); });
-    }
-    else if (a === "umfon" || a === "umfpop") this._umfWS("opts", a === "umfon" ? { on: k === "1" } : { popup: k === "1" }).then(re).catch(fail);
-    else if (a === "umfdel") { m.mode = "del"; this._renderModal(); }
-    else if (a === "umfdelok") {
-      m.busy = true; this._renderModal();
-      this._umfWS("forget").then((r) => { if (this._modal === m) this._umfList(); this._render(); this._toast(r.failed ? "Server nicht erreichbar – bitte später noch einmal" : "Deine Antworten sind gelöscht"); }).catch(() => { m.busy = false; this._renderModal(); fail(); });
     }
   }

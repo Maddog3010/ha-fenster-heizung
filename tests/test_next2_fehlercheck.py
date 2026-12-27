@@ -217,7 +217,7 @@ def test_messung_zaehlt_neuzeichnen_und_tipp(browser):
 def test_einstieg_in_system_und_ticket(browser):
     ctx, pg, fehler = _seite(browser)
     pg.evaluate("() => { window.__priv = true; el._stOpen = true; el._stA = 'sy'; el._render(); }"); pg.wait_for_timeout(300)
-    assert "Fehler-Check" in pg.evaluate("() => { const b = document.createElement('div'); b.innerHTML = el._fcRow((i, t, s, a) => `<button data-act='${a}'>${t}</button>`); return b.textContent; }")
+    assert pg.evaluate("() => !!el.shadowRoot.querySelector('.dsk [data-act=fcxopen]')")
     pg.evaluate("() => { el._stOpen = false; el._supOpen(); }"); pg.wait_for_timeout(200)
     pg.evaluate("() => { Object.assign(el._modal, { view: 'new', cat: 'fehler', f: {} }); el._renderModal(); }")
     pg.locator(".fctk button").click(); pg.wait_for_selector("#fcq")

@@ -1,21 +1,3 @@
-  _bakHtml(m) {
-    if (!this._admin()) return "";
-    const fd = (t) => { const d = new Date(t); return isNaN(d) ? "?" : d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); };
-    const q = m.bakAsk, L = m.baks;
-    let h = `<div class="lsec">${ic("download", 15)}Automatische Sicherungen</div><div class="mut sm" style="margin:2px 0 6px">Vor Änderungen legt die Integration Kopien ihrer Einstellungen an. Sind Einstellungen verschwunden, kannst du hier einen früheren Stand wiederherstellen.</div>`;
-    if (q) return h + `<div class="gbox"><b>${esc(q.n)}</b>Stand vom ${esc(q.t)} wiederherstellen?<br><span class="mut">Das ersetzt den aktuellen Stand, sobald du die Integration neu lädst oder Home Assistant neu startest.</span></div><div class="foot2"><button class="btn2" data-act="bakno">Abbrechen</button><button class="btn2 pri" data-act="bakyes">Wiederherstellen</button></div>`;
-    if (!L) return h + `<div class="mut sm">Wird geladen …</div>`;
-    if (!L.length) return h + `<div class="mut sm">Noch keine Sicherungen vorhanden. Sie entstehen automatisch bei Änderungen.</div>`;
-    /* Kompakt: zugeklappt nur eine Zeile; aufgeklappt je Gruppe eine Zeile pro Bereich, die Stände erst nach Antippen */
-    const last = L.reduce((t, x) => { const v = (x.snaps[0] || {}).ts || ""; return v > t ? v : t; }, "");
-    const head = `<button class="sxrow bakhd" data-act="bakopen" aria-expanded="${!!m.bakOpen}"><span class="sxi">${ic("shield", 20)}</span><span class="sxt"><b>${L.length} ${L.length === 1 ? "Bereich" : "Bereiche"} gesichert</b><small>Neueste Kopie ${esc(fd(last))} · je Bereich bis zu 4 Stände</small></span><span class="sxg" style="${m.bakOpen ? "transform:rotate(0)" : ""}">${ic("chev", 16)}</span></button>`;
-    if (!m.bakOpen) return h + head;
-    const G = [["rooms", "Räume"], ["mods", "Module"], ["sys", "System"]];
-    const row = (x) => { const o = m.bakSel === x.key;
-      return `<div class="bakr ${o ? "o" : ""}"><button class="bakrh" data-act="bakrow" data-k="${esc(x.key)}" aria-expanded="${o}"><b>${esc(x.name)}</b><small>${esc(fd((x.snaps[0] || {}).ts))}${x.snaps.length > 1 ? ` · ${x.snaps.length} Stände` : ""}</small><span class="sxg">${ic("chev", 14)}</span></button>
-        ${o ? `<div class="bakts"><span class="mut sm">Stand wiederherstellen:</span>${x.snaps.map((s, i) => `<button class="btn2" data-act="bakgo" data-k="${esc(x.key)}" data-i="${s.i}" data-n="${esc(x.name)}" data-t="${esc(fd(s.ts))}">${esc(fd(s.ts))}${i === 0 ? " · neueste" : ""}</button>`).join("")}</div>` : ""}</div>`; };
-    return h + head + `<div class="bakl">${G.map(([g, t]) => { const xs = L.filter((x) => (x.grp || "mods") === g); return xs.length ? `<div class="bakg">${t}</div>${xs.map(row).join("")}` : ""; }).join("")}</div>`;
-  }
   async _savePlan() {
     const m = this._modal, entries = m.draft.entries.filter((e) => e.days.length);
     entries.sort((a, b) => Math.min(...a.days) - Math.min(...b.days) || toMin(a.time) - toMin(b.time));
@@ -179,7 +161,13 @@
       ${!m.done && s > 0 && !last ? `<button class="lnk wzskip" data-act="wznext">Diesen Schritt überspringen</button>` : ""}</div>`;
   }
   /* ---------------- Heizkörperventil-Diagnose ---------------- */
-  _vcfg() { return { warn: 20, days: 7, notify: "", ...((this._gen || {}).valve || {}) }; }
+  _vcfg() { return { days: 7, notify: "", ...((this._gen || {}).valve || {}), warn: this._hzCfg().bat || 15 }; }   /* „Batterie schwach ab“ gilt überall gleich (layout.start.bat) */
+  /* Stufe einer Batterie: Ausnahmen je Gerät von „Heute“ gelten auch hier, fast leer ist sie ab 10 % oder der eigenen Schwelle */
+  _vStufe(b) {
+    if (!b || b.unknown || (b.src && this._hzCfg().batoff.includes(b.src))) return "ok";
+    if (b.pct == null) return b.low ? "bad" : "ok";
+    const w = this._hzBatThr(b.src); return b.low || b.pct <= Math.min(10, w) ? "bad" : b.pct <= w ? "warn" : "ok";
+  }
   _vBattery(eid) {
     const H = this._hass, st = H.states || {}, s = st[eid]; if (!s) return null;
     const ov = (this._vcfg().batsrc || {})[eid];
@@ -208,7 +196,7 @@
     return out.sort((a, b) => same(b) - same(a) || a.localeCompare(b));
   }
   _batRow(eid, b) {
-    const cfg = this._vcfg(), ov = (cfg.batsrc || {})[eid], pc = b && b.pct != null ? Math.max(0, Math.min(100, b.pct)) : null, bc = b && (b.low || (pc != null && pc <= 10)) ? "bad" : b && pc != null && pc <= cfg.warn ? "warn" : "ok";
+    const cfg = this._vcfg(), ov = (cfg.batsrc || {})[eid], pc = b && b.pct != null ? Math.max(0, Math.min(100, b.pct)) : null, bc = this._vStufe(b);
     const open = this._modal && this._modal.bat === eid;
     const val = !b ? `<span class="mut">${ov && ov.src === "none" ? "ohne Batterie-Überwachung" : "kein Batteriewert gefunden"}</span>` : b.unknown ? `<b class="vwarn">Batteriesensor meldet nichts</b>` : pc != null ? `<div class="batbar ${bc}"><i style="width:${pc}%"></i></div><b>${pc} %</b>` : `<b class="${b.low ? "vbad" : ""}">${b.low ? "leer / schwach" : "in Ordnung"}</b>`;
     const src = b && b.src ? `<span class="vsrc">${b.manual ? "Quelle: " : "erkannt: "}${esc(b.name || b.src)}${b.bin ? " (Binärsensor)" : ""}</span>` : "";
@@ -237,7 +225,7 @@
       if (rv && rv.ok === false && rv.expect != null) { up("bad"); out.push(["bad", "Reagiert nicht auf Befehle", `Ziel ${num(rv.expect, 1)} °C gesendet ${this._dgAgo(now - Date.parse(rv.cmd_at))}, das Ventil meldet ${rv.actual != null ? "als Ziel " + num(rv.actual, 1) + " °C" : "keinen Zielwert"}.`]); }
     }
     if (bat && bat.unknown) { up("warn"); out.push(["warn", "Batteriesensor meldet nichts", "Der gewählte Batterie-Sensor ist nicht erreichbar. Quelle prüfen."]); }
-    if (bat) { if (bat.low || (bat.pct != null && bat.pct <= 10)) { up("bad"); out.push(["bad", bat.pct != null ? `Batterie fast leer (${bat.pct} %)` : "Batterie leer", "Jetzt wechseln, sonst bleibt das Ventil stehen."]); } else if (bat.pct != null && bat.pct <= cfg.warn) { up("warn"); out.push(["warn", `Batterie schwach (${bat.pct} %)`, "Bald wechseln."]); } }
+    if (bat) { const vs = this._vStufe(bat); if (vs === "bad") { up("bad"); out.push(["bad", bat.pct != null ? `Batterie fast leer (${bat.pct} %)` : "Batterie leer", "Jetzt wechseln, sonst bleibt das Ventil stehen."]); } else if (vs === "warn") { up("warn"); out.push(["warn", `Batterie schwach (${bat.pct} %)`, "Bald wechseln."]); } }
     return { lvl, bat, age, s, lines: out, cur: a.current_temperature, tgt: a.temperature, act: a.hvac_action, rv };
   }
   _wInfo(eid) {
@@ -252,7 +240,7 @@
       if (ageU != null && ageU > 3 * 864e5 && ageC != null && ageU < ageC) { u("warn"); out.push(["warn", `Keine Meldung seit ${Math.floor(ageU / 864e5)} Tagen`, "Auch Batterie- und Signalwerte kommen nicht mehr an."]); }
     }
     if (bat && bat.unknown) { u("warn"); out.push(["warn", "Batteriesensor meldet nichts", "Der gewählte Batterie-Sensor ist nicht erreichbar. Quelle prüfen."]); }
-    if (bat) { if (bat.low || (bat.pct != null && bat.pct <= 10)) { u("bad"); out.push(["bad", bat.pct != null ? `Batterie fast leer (${bat.pct} %)` : "Batterie leer", "Jetzt wechseln, sonst erkennt die Regelung offene Fenster nicht mehr."]); } else if (bat.pct != null && bat.pct <= cfg.warn) { u("warn"); out.push(["warn", `Batterie schwach (${bat.pct} %)`, "Bald wechseln."]); } }
+    if (bat) { const vs = this._vStufe(bat); if (vs === "bad") { u("bad"); out.push(["bad", bat.pct != null ? `Batterie fast leer (${bat.pct} %)` : "Batterie leer", "Jetzt wechseln, sonst erkennt die Regelung offene Fenster nicht mehr."]); } else if (vs === "warn") { u("warn"); out.push(["warn", `Batterie schwach (${bat.pct} %)`, "Bald wechseln."]); } }
     return { lvl, bat, s, ageC, ageU, lines: out };
   }
   /* Ventilöffnung: Quelle automatisch erkennen oder selbst wählen (Prozent-Sensor/Number am Gerät oder beliebig) */
@@ -287,7 +275,7 @@
     const bad = list.filter((x) => x.i.lvl === "bad").length, warn = list.filter((x) => x.i.lvl === "warn").length, rk = { bad: 0, warn: 1, ok: 2 };
     const hdr = !list.length ? `<div class="mut" style="padding:16px 0">Noch keine Fensterkontakte eingerichtet.</div>` : `<div class="mut sm" style="margin:2px 0 10px">${bad ? `${bad} Kontakt${bad > 1 ? "e brauchen" : " braucht"} Aufmerksamkeit.` : warn ? `${warn} Hinweis${warn > 1 ? "e" : ""}.` : "Alle Fensterkontakte melden und haben genug Batterie."}</div>`;
     const cards = list.sort((a, b) => rk[a.i.lvl] - rk[b.i.lvl]).map(({ r, e, i }) => {
-      const b = i.bat, pc = b && b.pct != null ? Math.max(0, Math.min(100, b.pct)) : null, bc = b && (b.low || (pc != null && pc <= 10)) ? "bad" : b && pc != null && pc <= cfg.warn ? "warn" : "ok", nm = i.s ? i.s.attributes.friendly_name || e : e;
+      const b = i.bat, pc = b && b.pct != null ? Math.max(0, Math.min(100, b.pct)) : null, bc = this._vStufe(b), nm = i.s ? i.s.attributes.friendly_name || e : e;
       const st = !i.s ? "–" : i.s.state === "unavailable" ? "nicht erreichbar" : i.s.state === "on" ? "offen" : "zu";
       return `<div class="vc ${i.lvl}"><div class="vh"><i class="dgd ${i.lvl}"></i><div><b>${esc(nm)}</b><span>${esc(r.name)}</span></div><em>${i.lvl === "ok" ? "In Ordnung" : i.lvl === "warn" ? "Hinweis" : "Problem"}</em></div>
         <div class="vb"><span class="vl">Zustand</span><b>${st}</b></div>
@@ -296,10 +284,7 @@
         ${this._batRow(e, i.bat)}
         ${i.lines.map(([l, t, h]) => `<div class="vm ${l}">${ic(l === "bad" ? "alert" : "info", 15)}<div><b>${esc(t)}</b><span>${esc(h)}</span></div></div>`).join("")}</div>`;
     }).join("");
-    const set = `<div class="lsec" style="margin-top:14px">${ic("window", 15)}Wann auffällig?</div>
-      <div class="of"><div class="ol"><b>Unverändert ab</b><span>Tage ohne Wechsel zwischen offen und zu.</span></div><div class="oc"><span class="onum"><input type="number" inputmode="decimal" data-f="vdays" value="${cfg.days || 7}" min="1" max="60" step="1"><i>Tage</i></span></div></div>
-      <div class="mut sm" style="margin-top:4px">Batterie-Schwelle und Benachrichtigung stellst du im Reiter „Ventile“ ein. Sie gelten auch für die Fensterkontakte.</div>`;
-    return hdr + cards + set;
+    return hdr + cards;
   }
   _dgValves(m) {
     const rooms = this._collect(), cfg = this._vcfg(), rvs = (m.data && m.data.valves) || [], rvf = (e) => rvs.find((v) => v.entity === e);
@@ -307,7 +292,7 @@
     const bad = list.filter((x) => x.i.lvl === "bad").length, warn = list.filter((x) => x.i.lvl === "warn").length;
     const hdr = !list.length ? `<div class="mut" style="padding:16px 0">Noch keine Thermostate eingerichtet.</div>` : `<div class="mut sm" style="margin:2px 0 10px">${bad ? `${bad} Ventil${bad > 1 ? "e brauchen" : " braucht"} Aufmerksamkeit.` : warn ? `${warn} Warnung${warn > 1 ? "en" : ""}.` : "Alle Ventile reagieren und haben genug Batterie."}</div>`;
     const cards = list.sort((a, b) => ({ bad: 0, warn: 1, ok: 2 }[a.i.lvl] - { bad: 0, warn: 1, ok: 2 }[b.i.lvl])).map(({ r, e, i }) => {
-      const b = i.bat, pc = b && b.pct != null ? Math.max(0, Math.min(100, b.pct)) : null, bc = b && (b.low || (pc != null && pc <= 10)) ? "bad" : b && pc != null && pc <= cfg.warn ? "warn" : "ok";
+      const b = i.bat, pc = b && b.pct != null ? Math.max(0, Math.min(100, b.pct)) : null, bc = this._vStufe(b);
       const nm = i.s ? i.s.attributes.friendly_name || e : e, rv = i.rv;
       return `<div class="vc ${i.lvl}"><div class="vh"><i class="dgd ${i.lvl}"></i><div><b>${esc(nm)}</b><span>${esc(r.name)}</span></div><em>${i.lvl === "ok" ? "In Ordnung" : i.lvl === "warn" ? "Warnung" : "Problem"}</em></div>
         ${this._batRow(e, i.bat)}
@@ -317,22 +302,17 @@
         ${rv ? `<div class="vb"><span class="vl">Letzter Befehl</span><b>${this._dgAgo(Date.now() - Date.parse(rv.cmd_at))}: ${rv.expect != null ? "Ziel " + num(rv.expect, 1) + " °C" : "Modus " + esc(rv.mode || "")} ${rv.ok === false ? "nicht übernommen" : rv.ok ? "übernommen" : "wird geprüft"}</b></div>` : ""}
         ${i.lines.map(([l, t, h]) => `<div class="vm ${l}">${ic(l === "bad" ? "alert" : "info", 15)}<div><b>${esc(t)}</b><span>${esc(h)}</span></div></div>`).join("")}</div>`;
     }).join("");
-    const notify = ((this._hass.services || {}).notify) ? Object.keys(this._hass.services.notify).filter((n) => !["send_message", "reload", "persistent_notification"].includes(n)).map((n) => "notify." + n).sort() : [];
-    const set = `<div class="lsec" style="margin-top:14px">${ic("bell", 15)}Benachrichtigung bei Problemen</div>
-      <div class="mut sm" style="margin:2px 0 4px">Du bekommst eine Meldung, wenn ein Ventil ausfällt, nicht reagiert oder die Batterie schwach ist. Pro Problem höchstens einmal am Tag.</div>
-      <div class="mut sm">Benachrichtigen über</div><select class="lsel" data-f="vnotify"><option value="">– keine –</option>${[...new Set([...notify, ...(cfg.notify ? [cfg.notify] : [])])].map((n) => `<option value="${esc(n)}" ${cfg.notify === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
-      <div class="of"><div class="ol"><b>Batterie schwach ab</b><span>Unter 10 % gilt sie als fast leer.</span></div><div class="oc"><span class="onum"><input type="number" inputmode="decimal" data-f="vwarn" value="${cfg.warn}" min="11" max="60" step="1"><i>%</i></span></div></div>`;
-    return hdr + cards + set;
+    return hdr + cards;
   }
   /* ---------------- Gerätediagnose ---------------- */
   async _dgOpen(tab) {
-    this._modal = { type: "diag", tab: tab || "status", only: false, data: null, loading: true, at: null };
+    this._modal = { type: "diag", tab: tab || "auf", data: null, loading: true, at: null };
     this._renderModal(); await this._dgLoad();
   }
   async _dgLoad() {
-    const m = this._modal; if (!m || m.type !== "diag") return; m.loading = true; this._renderModal();
+    const m = this._modal; if (!m || m.type !== "diag") return; m.loading = true; this._renderModal(); this._mwLoad();
     try { m.data = await this._hass.callWS({ type: "fenster_heizung/get_diag" }); m.error = ""; } catch (e) { m.data = m.data || { devices: [], notify: [], log: [] }; m.error = "Die Diagnose konnte nicht vom Server geladen werden."; }
-    m.at = new Date(); m.loading = false; if (this._modal === m) this._renderModal();
+    m.at = new Date(); m.loading = false; this._dgD = m.data; if (this._modal === m) this._renderModal();
   }
   _dgAgo(ms) { const s = Math.max(0, Math.round(ms / 1000)); if (s < 45) return "gerade eben"; const mi = Math.round(s / 60); if (mi < 60) return `vor ${mi} Min.`; const h = Math.round(mi / 60); if (h < 48) return `vor ${h} Std.`; return `vor ${Math.round(h / 24)} Tagen`; }
   _dgRows(data) {
@@ -355,35 +335,9 @@
     for (const n of data.notify || []) { const [dm, sv] = String(n.service).split("."), ok = !!((this._hass.services || {})[dm] || {})[sv]; rows.push({ room: n.room || "Allgemein", role: "Benachrichtigung", entity: n.service, name: n.service, val: ok ? "vorhanden" : "fehlt", age: null, lvl: ok ? "ok" : "warn", msg: ok ? "Dienst verfügbar" : "Dienst nicht gefunden" }); }
     return rows;
   }
-  _dgBody(m) {
-    if (!m.data) return `<div class="mut" style="padding:34px 0;text-align:center">Lädt …</div>`;
-    const wp = this._collect().reduce((a, r) => a + (r.windows || []).filter((e) => this._wInfo(e).lvl !== "ok").length, 0), vp = this._collect().reduce((a, r) => a + (r.thermos || []).filter((e) => this._vInfo(e, ((m.data.valves || []).find((v) => v.entity === e))).lvl !== "ok").length, 0), rows = this._dgRows(m.data), vx = this._collect().flatMap((r) => [...(r.thermos || []).map((e) => [e, this._vInfo(e, (m.data.valves || []).find((v) => v.entity === e))]), ...(r.windows || []).map((e) => [e, this._wInfo(e)])]).filter(([e, i]) => i.lvl !== "ok" && !rows.some((r) => r.entity === e && r.lvl !== "ok")), bad = rows.filter((r) => r.lvl === "bad").length + vx.filter(([, i]) => i.lvl === "bad").length, warn = rows.filter((r) => r.lvl === "warn").length + vx.filter(([, i]) => i.lvl === "warn").length, lg = m.data.log || [];
-    const sum = bad ? ["bad", "alert", `${bad} ${bad === 1 ? "Fehler" : "Fehler"}${warn ? ` und ${warn} ${warn === 1 ? "Warnung" : "Warnungen"}` : ""}`, "Diese Geräte melden nicht. Die Regelung kann dadurch eingeschränkt sein."] : warn ? ["warn", "info", `${warn} ${warn === 1 ? "Warnung" : "Warnungen"}`, "Läuft, aber ein Gerät fällt auf."] : ["ok", "check", "Alles in Ordnung", `${rows.length} Geräte und Dienste geprüft, Ventile und Batterien eingeschlossen.`];
-    const head = `<div class="dgs ${sum[0]}">${ic(sum[1], 22)}<div><b>${sum[2]}</b><span>${sum[3]}${m.at ? ` Geprüft um ${m.at.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}.` : ""}</span></div><button class="btn2" data-act="dgre" ${m.loading ? "disabled" : ""}>${m.loading ? "Prüfe …" : "Erneut prüfen"}</button></div>${m.error ? `<div class="gst">${ic("alert", 15)}${esc(m.error)}</div>` : ""}`;
-    const tabs = `<div class="seg">${[["status", "Status"], ["sens", "Gemeldet"], ["valve", `Ventile${vp ? " (" + vp + ")" : ""}`], ["win", `Fenster${wp ? " (" + wp + ")" : ""}`], ["log", `Protokoll${lg.length ? " (" + lg.length + ")" : ""}`]].map(([k, l]) => `<button class="${m.tab === k ? "sel" : ""}" data-act="dgtab" data-k="${k}">${l}</button>`).join("")}</div>`;
-    const dot = (l) => `<i class="dgd ${l}" aria-hidden="true"></i>`, rank = { bad: 0, warn: 1, ok: 2 };
-    let body = "";
-    if (m.tab === "status") {
-      const by = {}; for (const r of rows) (by[r.room] = by[r.room] || []).push(r);
-      body = Object.entries(by).sort((a, b) => (a[0] === "Allgemein") - (b[0] === "Allgemein") || a[0].localeCompare(b[0], "de")).map(([room, list]) => { const w = list.reduce((a, r) => (rank[r.lvl] < rank[a] ? r.lvl : a), "ok"); return `<div class="dgr"><div class="dgh">${dot(w)}<b>${esc(room)}</b><span>${w === "ok" ? "in Ordnung" : list.filter((r) => r.lvl !== "ok").length + " auffällig"}</span></div>${list.map((r) => `<div class="dgl ${r.lvl}">${dot(r.lvl)}<div><b>${esc(r.role)}</b><span>${esc(r.name)}</span></div><em>${esc(r.msg)}</em></div>`).join("")}</div>`; }).join("") || `<div class="mut">Noch keine Geräte eingerichtet.</div>`;
-    } else if (m.tab === "valve") { body = this._dgValves(m);
-    } else if (m.tab === "win") { body = this._dgWindows(m);
-    } else if (m.tab === "sens") {
-      const list = rows.filter((r) => r.entity.includes(".") && !r.entity.startsWith("notify.")).filter((r) => !m.only || r.lvl !== "ok").sort((a, b) => (b.age == null ? 1e15 : b.age) - (a.age == null ? 1e15 : a.age) || rank[a.lvl] - rank[b.lvl]);
-      body = `<div class="dgf"><button class="chipb ${m.only ? "" : "sel"}" data-act="dgonly" data-k="0">Alle</button><button class="chipb ${m.only ? "sel" : ""}" data-act="dgonly" data-k="1">Nur auffällige</button></div>` + (list.map((r) => `<div class="dgt ${r.lvl}">${dot(r.lvl)}<div class="dgn"><b>${esc(r.name)}</b><span>${esc(r.room)} · ${esc(r.role)}</span></div><div class="dgv"><b>${esc(r.val || "–")}</b><span>${r.age == null ? "–" : this._dgAgo(r.age)}</span></div></div>`).join("") || `<div class="mut" style="padding:16px 0">Nichts Auffälliges.</div>`);
-    } else {
-      body = lg.length ? `<div class="dgf"><button class="chipb" data-act="dgcopy">${ic("copy", 14)} Kopieren</button><button class="chipb" data-act="dgclr">${ic("trash", 14)} Leeren</button></div>` + lg.map((e) => `<div class="dgg ${e.level}">${dot(e.level === "error" ? "bad" : e.level === "warning" ? "warn" : "ok")}<div><b>${esc(e.msg)}</b><span>${esc(e.room || "Allgemein")}</span></div><em>${new Date(e.t).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</em></div>`).join("") : `<div class="dgempty">${ic("check", 26)}<b>Keine Fehler protokolliert</b><span>Hier erscheinen fehlgeschlagene Schaltvorgänge, nicht erreichbare Geräte und Meldungen der Heizer-Steuerung.</span></div>`;
-    }
-    return head + tabs + `<div class="dgb">${body}</div>`;
-  }
-  _dgModal() {
-    const m = this._modal;
-    return `<div class="ov" data-act="close"></div><div class="sheet wide dg" role="dialog" aria-modal="true"><div class="sh"><div><b>Gerätediagnose</b><span>Sensoren, Thermostate, Heizer und Fehler</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>${this._dgBody(m)}<div class="foot2" style="margin-top:12px"><button class="btn2 pri" data-act="close">Schließen</button></div></div>`;
-  }
   _dgAct(a, b) {
     const m = this._modal;
     if (a === "dgtab") m.tab = b.dataset.k;
-    else if (a === "dgonly") m.only = b.dataset.k === "1";
     else if (a === "dgbat") m.bat = m.bat === b.dataset.e ? null : b.dataset.e;
     else if (a === "dgvlv") m.vlv = m.vlv === b.dataset.e ? null : b.dataset.e;
     else if (a === "dgre") { this._dgLoad(); return; }
@@ -405,8 +359,10 @@
   static ST_EMB = { fh: ["Fenster & Heizung", "flame", "#fb923c", "md"], wwset: ["Warmwasser & Zirkulation", "boiler", "#38bdf8", "md"], enset: ["Energie-Übersicht", "pvRoof", "#facc15", "md"],
     gsset: ["Gerätestrom", "plug", "#2dd4bf", "md"], muset: ["Müllabfuhr", "bin", "#84cc16", "md"], evset: ["Elektroauto & Wallbox", "car", "#22d3ee", "md"], wxset: ["Wetter & Warnungen", "weather", "#818cf8", "md"],
     tfset: ["Stromtarif", "price", "#fbbf24", "md"], tgxmgr: ["Tags & Karten", "nfc", "#2dd4bf", "hs"], tgxneu: ["Neuer Tag", "nfc", "#2dd4bf", "hs", ["tgxback", "Tags & Karten"]], tgxha: ["Übernehmen", "nfc", "#2dd4bf", "hs", ["tgxneu", "Neuer Tag"]], tgxedit: ["Tag einrichten", "nfc", "#2dd4bf", "hs", ["tgxback", "Tags & Karten"]], sfset: ["Rauch- & Sicherheitsmelder", "shield", "#94a3b8", "md"], spset: ["Solar-Prognose", "forecast", "#facc15", "md"],
-    efxmgr: ["Hausfluss", "house", "#34d399", "md"], look: ["Farben & Bewegung", "palette", "#c084fc", "lk"], sai: ["Weihnachten", "tanne", "#34d399", "lk"], hzset: ["Startseite „Heute“", "house", "#4da3ff", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"] };
-  _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && this.constructor.ST_EMB[m.type]); }
+    efxmgr: ["Hausfluss", "house", "#34d399", "md"], look: ["Farben & Bewegung", "palette", "#c084fc", "lk"], sai: ["Weihnachten", "tanne", "#34d399", "lk"], hzset: ["Startseite „Heute“", "house", "#4da3ff", "lk"], tmnorm: ["Tablet-Modus", "tablet", "#60a5fa", "lk"],
+    gen: ["Sichern & Wiederherstellen", "backup", "#818cf8", "sy"], stlog: ["Änderungsverlauf", "schedule", "#60a5fa", "sy"], diag: ["Geräte prüfen", "sensor", "#2dd4bf", "sy"], mver: ["Versionen & Updates", "store", "#c084fc", "sy"],
+    errlog: ["Programmfehler", "fuse", "#fb7185", "sy"], sts: ["Daten & Umfragen", "chat", "#fbbf24", "sy"], fcx: ["Fehler-Check", "target", "#60a5fa", "sy"] };
+  _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && !m.first && this.constructor.ST_EMB[m.type]); }
   _renderModal() { if (this._weg) return; return this._mlMit(() => this._renderModalJetzt()); }
   _renderModalJetzt() {
     if (!this._modal && this._fhxBack) this._fhxHeim();   /* Unterfenster von Modul 1 geschlossen: zurück ins Blatt */
@@ -453,8 +409,9 @@
     if (m.type === "lfstat") { box.innerHTML = this._lfStatModal(); return; }
     if (m.type === "lfhist") { box.innerHTML = this._lfHistModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "msx") { box.innerHTML = this._msModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
-    if (m.type === "diag") { box.innerHTML = this._dgModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
-    if (m.type === "mver") { box.innerHTML = this._mvModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (m.type === "gen") { box.innerHTML = this._syGen(m); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (m.type === "diag") { box.innerHTML = this._syGeraete(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (m.type === "mver") { box.innerHTML = this._syVersionen(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "wbon") { box.innerHTML = this._wbOnModal(); return; }
     if (m.type === "sfalarm") { box.innerHTML = this._sfAlarmModal(); return; }
     if (m.type === "sfdet") { box.innerHTML = this._sfDetModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -484,7 +441,7 @@
     if (m.type === "muset" && this._muxModal) { box.innerHTML = this._muxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "mwdet") { box.innerHTML = this._mwDetModal(); return; }
     if (m.type === "mwpick") { box.innerHTML = this._mwPickModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
-    if (m.type === "sthelp" || m.type === "stlog") { box.innerHTML = m.type === "sthelp" ? this._stHelpModal() : this._stLogModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (m.type === "sthelp" || m.type === "stlog") { box.innerHTML = m.type === "sthelp" ? this._stHelpModal() : this._syVerlauf(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "hspr" || m.type === "hswx" || m.type === "hsmig") { box.innerHTML = m.type === "hspr" ? this._hsPrModal() : m.type === "hswx" ? this._hsWxModal() : this._hsMigModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; if (this._stOpen) this._render(); return; }
     if (m.type === "wxalarm") { box.innerHTML = this._wxAlarmModal(); return; }
     if (m.type === "tfset") { box.innerHTML = this._tfModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -531,17 +488,6 @@
         <div class="phbox"><div class="pth" ${ph ? `style="background-image:url('${esc(ph)}')"` : ""}>${ph ? "" : ic("image", 22)}</div>
           <div class="pbs"><input type="file" accept="image/*" data-f="rfile" hidden><button class="lnk" data-act="rphoto">${ph ? "Foto ersetzen" : "Foto auswählen"}</button>${ph ? `<button class="lnk dng" data-act="rphotodel">Foto entfernen</button>` : ""}</div></div>
         <div class="mut sm" style="margin:0 0 8px">Das Foto wird verkleinert (ca. 560 px) und für alle Nutzer gespeichert. Höchstens 12 Fotos.</div>
-        <div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
-    } else if (m.type === "gen") {
-      const g = this._gen, rs = m.restore, u = this._upd;
-      box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
-        <div class="sh"><div><b>Sichern &amp; Wiederherstellen</b><span>gilt für alle Nutzer</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-        <div class="mut sm" style="margin:2px 0 4px">Eine Datei mit allen Räumen, Einstellungen, Heizplänen, Anwesenheit und dem Aussehen des Dashboards.</div>
-        ${rs ? `<div class="gbox"><b>Sicherung gefunden</b>${esc(new Date(rs.created).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" }))} · Version ${esc(rs.version || "?")}<br>${Object.keys(rs.rooms).length} Räume · ${Object.values(rs.plans || {}).filter((p) => p && p.entries && p.entries.length).length} Heizpläne · Aussehen · Anwesenheit<br><span class="mut">Das ersetzt die aktuellen Einstellungen.</span></div>
-          <div class="foot2"><button class="btn2" data-act="rsno">Abbrechen</button><button class="btn2 pri" data-act="rsgo">Wiederherstellen</button></div>`
-        : `<div class="gbtns"><button class="btn2" data-act="bk">${ic("download", 16)}Sicherung speichern</button><button class="btn2" data-act="rs">${ic("upload", 16)}Sicherung einlesen</button></div><input type="file" accept="application/json,.json" data-f="rsfile" hidden>`}
-        ${rs ? "" : this._ebkHtml(m)}
-        ${rs ? "" : this._bakHtml(m)}
         <div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
     } else if (m.type === "news") {
       const u = this._upd || { latest: "", notes: [] };

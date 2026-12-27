@@ -85,6 +85,7 @@ def _load():
     sys.modules["homeassistant.util"].dt = dtm
     _stub("custom_components.fenster_heizung.backup", SafeStore=_Store)
     _stub("custom_components.fenster_heizung.const", DOMAIN="fenster_heizung")
+    _stub("custom_components.fenster_heizung.verlauf", merke=lambda *a, **k: None)
     _stub("custom_components.fenster_heizung.diag", diag_log=lambda h, lvl, msg, **k: LOG.append(msg))
 
     async def _senden(hass, svc, data, art, **_k):

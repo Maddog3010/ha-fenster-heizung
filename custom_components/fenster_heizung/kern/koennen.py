@@ -13,9 +13,9 @@ from typing import Any
 
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant
 from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
-from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from ..backup import SafeStore
 from ..const import DOMAIN, PANEL_URL
 from ..melden import empfaenger, senden
 from . import ergebnis_logic as E
@@ -31,7 +31,7 @@ SONNE_TEIL = 0.7      # so viel des üblichen Bedarfs muss die Sonne decken
 class KoennenDienst:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
-        self._store = Store(hass, 1, f"{DOMAIN}_koennen")
+        self._store = SafeStore(hass, 1, f"{DOMAIN}_koennen")
         self.namen: dict[str, list[dict[str, Any]]] = {}     # Gerät → benannte Programme
         self.sb: dict[str, dict[str, float]] = {}            # Gerät → Tag → Standby in W
         self.sonne: dict[str, dict[str, Any]] = {}           # Gerät → {"bis": Zeitstempel}

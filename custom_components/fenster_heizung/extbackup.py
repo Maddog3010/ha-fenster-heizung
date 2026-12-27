@@ -32,8 +32,8 @@ KEEPS = (7, 14, 30)
 NAME_RE = re.compile(r"^fh-sicherung-(\d{4}-\d{2}-\d{2})\.json$")
 # Speicher ohne Sponsor-Schlüssel und Zugangsdaten; Statistik getrennt schaltbar
 SKIP = {"sponsor", "tibber", "extbak", "tikko"}
-STATS = {"wallbox_stats", "geraete", "labs", "diag"}
-NOISE = STATS | {"wasser"}  # ändern sich laufend: lösen „bei Änderung“ nicht aus
+STATS = {"wallbox_stats", "geraete", "diag"}
+NOISE = STATS | {"wasser", "labs", "koennen", "meldestelle", "waermekern", "energiebuch", "messwerk"}  # ändern sich laufend: lösen „bei Änderung“ nicht aus
 SMB_REQ = "smbprotocol==1.15.0"
 MIN_GAP_S = 3600
 DEBOUNCE_S = 300
@@ -94,6 +94,7 @@ def clean_cfg(raw: Any, old: dict[str, Any] | None = None) -> dict[str, Any]:
 def public(cfg: dict[str, Any]) -> dict[str, Any]:
     out = {k: v for k, v in cfg.items() if k != "pw"}
     out["pw_set"] = bool(cfg.get("pw"))
+    out["fehlt"] = configured(cfg) if cfg.get("on") else ""   # Ablage an, aber noch nicht fertig eingerichtet
     return out
 
 

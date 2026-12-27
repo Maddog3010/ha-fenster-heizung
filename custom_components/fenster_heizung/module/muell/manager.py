@@ -33,6 +33,7 @@ from custom_components.fenster_heizung.backup import SafeStore
 from custom_components.fenster_heizung.const import DOMAIN
 from custom_components.fenster_heizung.melden import empfaenger, senden
 from custom_components.fenster_heizung.diag import diag_log
+from custom_components.fenster_heizung.verlauf import merke
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -678,8 +679,9 @@ class MuellManager:
         self._store.async_delay_save(self._data, 5)
 
     async def async_set(self, raw: Any) -> dict[str, Any]:
-        old_sig = ev_sig(self.cfg)
+        old_sig, alt = ev_sig(self.cfg), self.cfg
         self.cfg = clean_cfg({**self.cfg, **raw} if isinstance(raw, dict) else raw)  # fehlende Felder (alter Browser) behalten ihren Stand
+        merke(self.hass, "muell", alt, self.cfg)
         ids = {k["id"] for k in self.cfg["kinds"]}
         self.done = {k: v for k, v in self.done.items() if k in ids}
         self.inn = {k: v for k, v in self.inn.items() if k in ids}

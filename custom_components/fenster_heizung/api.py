@@ -526,13 +526,81 @@ def match_rooms(backup_rooms: dict[str, Any], entries: list[tuple[str, str]]) ->
 )
 @websocket_api.async_response
 async def ws_restore(hass: HomeAssistant, connection, msg: dict) -> None:
-    """Sicherung einspielen: Aussehen, Allgemeines, Anwesenheit, Heizpläne, Raumeinstellungen."""
-    _who(connection)
-    data = msg["data"]
-    rooms = data.get("rooms")
-    if data.get("app") != DOMAIN or data.get("format") != BACKUP_FORMAT or not isinstance(rooms, dict):
-        connection.send_error(msg["id"], "invalid_input", "Das ist keine gültige Sicherung")
+    """Sicherung einspielen: Aussehen, Allgemeines, Anwesenheit, Heizpläne, Raumeinstellungen und alle Speicher. Danach lädt sich alles neu."""
+    await _einspielen(hass, connection, msg["id"], msg["data"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/restore_teil", vol.Required("n"): vol.All(int, vol.Range(min=0, max=199)),
+                                  vol.Required("von"): vol.All(int, vol.Range(min=1, max=200)), vol.Required("text"): vol.All(str, vol.Length(max=600_000))})
+@websocket_api.async_response
+async def ws_restore_teil(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Große Sicherungen in Stücken annehmen: Home Assistant trennt die Verbindung bei Nachrichten über 4 MB."""
+    store = hass.data.setdefault(DOMAIN, {})
+    if msg["n"] == 0:
+        store["einlesen"] = []
+    teile = store.get("einlesen")
+    if teile is None or len(teile) != msg["n"] or msg["n"] >= msg["von"]:
+        store.pop("einlesen", None)
+        connection.send_error(msg["id"], "invalid_input", "Die Datei kam nicht vollständig an")
         return
+    teile.append(msg["text"])
+    if len(teile) < msg["von"]:
+        connection.send_result(msg["id"], {"da": len(teile)})
+        return
+    store.pop("einlesen", None)
+    try:
+        data = json.loads("".join(teile))
+    except ValueError:
+        data = None
+    await _einspielen(hass, connection, msg["id"], data if isinstance(data, dict) else {})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/backup_datei"})
+@websocket_api.async_response
+async def ws_backup_datei(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Sicherung als Datei: derselbe Inhalt wie auf dem Homeserver."""
+    from .extbackup import build_payload
+
+    d = await build_payload(hass, {"settings": True, "rooms": True, "stats": True, "bg": True}, await _version(hass))
+    connection.send_result(msg["id"], {"data": json.loads(json.dumps({**d, "auto": False}, default=str))})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/bereit"})
+@websocket_api.async_response
+async def ws_bereit(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Fertig mit dem Neuladen nach dem Einlesen einer Sicherung?"""
+    connection.send_result(msg["id"], {"bereit": not hass.data.get(DOMAIN, {}).get("neuladen")})
+
+
+def _neu_laden(hass: HomeAssistant) -> None:
+    from . import async_alles_neu_laden
+
+    hass.data[DOMAIN]["neuladen"] = True
+    hass.async_create_task(async_alles_neu_laden(hass), "strom_waerme_neu_laden")
+
+
+async def _einspielen(hass: HomeAssistant, connection, mid: int, data: dict[str, Any]) -> None:
+    _who(connection)
+    if not isinstance(data.get("rooms"), dict) or data.get("app") != DOMAIN or data.get("format") != BACKUP_FORMAT:
+        connection.send_error(mid, "invalid_input", "Das ist keine gültige Sicherung")
+        return
+    if hass.data[DOMAIN].get("neuladen"):
+        connection.send_error(mid, "not_ready", "Es wird gerade schon etwas eingelesen")
+        return
+    hass.data[DOMAIN]["neuladen"] = True   # geänderte Räume laden sich nicht einzeln neu
+    try:
+        r = await _uebernehmen(hass, data)
+    except Exception:
+        hass.data[DOMAIN].pop("neuladen", None)
+        raise
+    connection.send_result(mid, r)
+    _neu_laden(hass)
+
+
+async def _uebernehmen(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, Any]:
+    rooms = data["rooms"]
     entries = hass.config_entries.async_entries(DOMAIN)
     mapping = match_rooms(rooms, [(e.entry_id, e.title) for e in entries])
     # Layout: Raum-IDs auf die vorhandenen Räume umschreiben
@@ -558,7 +626,8 @@ async def ws_restore(hass: HomeAssistant, connection, msg: dict) -> None:
     await store["layout_store"].async_save(store["layout"])
     gen = hass.data[DOMAIN].get("general")
     if gen is not None and isinstance(data.get("general"), dict):
-        await gen.async_set(data["general"])
+        g = data["general"]
+        await gen.async_set(g["general"] if isinstance(g.get("general"), dict) else g)   # vom Homeserver kommt der ganze Speicher, nicht nur die Werte
     mgr = hass.data[DOMAIN].get("presence")
     if mgr is not None and isinstance(data.get("presence"), dict):
         await mgr.async_set(data["presence"])
@@ -598,14 +667,11 @@ async def ws_restore(hass: HomeAssistant, connection, msg: dict) -> None:
         from .backup import stores as _stores
         for full, st in _stores(hass).items():
             key = full[len(DOMAIN) + 1:] if full.startswith(DOMAIN + "_") else full
-            if key in ("sponsor", "tibber", "extbak", "tikko") or len(key) > 20 or not isinstance(raw.get(key), (dict, list)):
+            if key in ("sponsor", "tibber", "extbak", "tikko", "layout") or len(key) > 20 or not isinstance(raw.get(key), (dict, list)):
                 continue
             if await st.async_stage(raw[key]):
                 staged += 1
-    connection.send_result(
-        msg["id"],
-        {"rooms": len(mapping), "missing": len(rooms) - len(mapping), "options": done, "options_skipped": skipped_opts, "staged": staged},
-    )
+    return {"rooms": len(mapping), "missing": len(rooms) - len(mapping), "options": done, "options_skipped": skipped_opts, "staged": staged}
 
 
 def _modules_snapshot(hass: HomeAssistant) -> dict[str, Any]:
@@ -1308,8 +1374,10 @@ async def ws_bak_list(hass: HomeAssistant, connection, msg: dict) -> None:
 async def ws_bak_restore(hass: HomeAssistant, connection, msg: dict) -> None:
     from .backup import stores
     st = stores(hass).get(msg["key"])
-    ok = bool(st is not None and await st.async_mark_restore(msg["i"]))
+    ok = bool(st is not None and not hass.data[DOMAIN].get("neuladen") and await st.async_mark_restore(msg["i"]))
     connection.send_result(msg["id"], {"ok": ok})
+    if ok:
+        _neu_laden(hass)
 
 
 async def _mess_ignored(hass: HomeAssistant) -> set[str]:
@@ -3742,6 +3810,7 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
         ws_garten_get, ws_garten_save, ws_garten_reset, ws_n2_user_get, ws_n2_user_set,
         ws_protokoll_get, ws_protokoll_zurueck, ws_protokoll_immer, ws_saetze_get, ws_saetze_set, ws_saetze_zurueck, ws_regeln_get, ws_profil_get, ws_profil_set, ws_hausplan_get, ws_hausplan_act, ws_batterie_get, ws_batterie_act, ws_beschattung_get, ws_beschattung_act,
+        ws_restore_teil, ws_backup_datei, ws_bereit,
         ws_tikko_get, ws_tikko_set, ws_tikko_test, ws_tikko_do, ws_tikko_bild,
         ws_meldungen_get, ws_meldungen_act, ws_ergebnisse_get, ws_ergebnisse_act, ws_koennen_get, ws_koennen_act, ws_waerme_get,
     ):

@@ -6,7 +6,7 @@
     this._mwBusy = true;
     this._hass.callWS({ type: "fenster_heizung/mw_get" }).then((r) => { this._mwD = r && r.ready ? r : null; this._mwTs = Date.now(); })
       .catch(() => { this._mwD = null; this._mwTs = Date.now(); })
-      .finally(() => { this._mwBusy = false; if (this._stOpen) this._render(); if (this._modal && this._modal.type === "mwdet") this._renderModal();
+      .finally(() => { this._mwBusy = false; if (this._stOpen) this._render(); if (this._modal && ["mwdet", "diag"].includes(this._modal.type)) this._renderModal();
         clearTimeout(this._mwT); if (!this._mwD && this._stOpen) this._mwT = setTimeout(() => { if (this._stOpen) this._mwLoad(); }, 10100); });  /* solange die Einstellungen offen sind, in Ruhe erneut versuchen */
   }
   _mwMod(m) { return m === 0 ? "Allgemein" : `Modul ${m}`; }

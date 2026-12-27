@@ -333,6 +333,7 @@ from homeassistant.helpers.event import async_track_time_interval  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 
 from .backup import SafeStore  # noqa: E402
+from .verlauf import merke
 from .const import CONF_HUMIDITY, CONF_ROOM_TEMP, CONF_THERMOSTATS, CONF_WINDOWS, DOMAIN, PANEL_URL  # noqa: E402
 from .melden import empfaenger, senden
 from .speicher import gesamt, leistung, liste, soc_jetzt
@@ -1054,7 +1055,7 @@ class EntfeuchterManager:
         return {"cfg": self.cfg, "rooms": self.rooms(), "devs": {d["id"]: self._dev_snap(d) for d in self.cfg["devs"]}, "max": MAX_DEVS}
 
     async def async_set(self, raw: Any) -> dict[str, Any]:
-        old = {d["id"]: d for d in self.cfg["devs"]}
+        alt, old = self.cfg, {d["id"]: d for d in self.cfg["devs"]}
         self.cfg = clean_cfg(raw)
         for d in self.cfg["devs"]:  # alte NFC-Zuordnung bleibt bis zur Übernahme durch „Tags & Karten“ erhalten
             d["nfc"] = dict(old[d["id"]]["nfc"]) if d["id"] in old else {}
@@ -1062,6 +1063,7 @@ class EntfeuchterManager:
             if d["id"] in old and old[d["id"]]["ent"] and old[d["id"]]["ent"] != d["ent"]:
                 ds = self._ds(d["id"])
                 ds["on_ts"] = ds["off_ts"] = 0.0
+        merke(self.hass, "entfeuchter", alt, self.cfg)
         self._save()
         await self._tick()
         return self.snapshot()

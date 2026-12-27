@@ -17,6 +17,7 @@ from homeassistant.helpers.event import async_track_time_interval
 
 from . import hausfluss_logic as L
 from .backup import SafeStore
+from .verlauf import merke
 from .const import DOMAIN
 from .geraete_calc import watts
 
@@ -348,6 +349,7 @@ class FlussManager:
             return self.snapshot()
         cfg = clean_cfg(raw)
         cfg["hd_mig"] = max(cfg["hd_mig"], self.cfg.get("hd_mig", 0))  # die Umstellung läuft nur einmal
+        merke(self.hass, "hausfluss", self.cfg, cfg)
         self.cfg = cfg
         await self._store.async_save(self.cfg)
         self.compute(force=True)  # neue Kacheln sofort rechnen, das Dashboard wartet nicht auf den nächsten Takt

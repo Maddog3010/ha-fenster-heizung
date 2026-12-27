@@ -1,8 +1,8 @@
 """Änderungsverlauf mit Rückgängig (Konzept Einstellungen, Stufe 3: B4 und C4).
 
-Jede Änderung an den allgemeinen Einstellungen, den Haus-Werten, den Modulen und Modul 2 wird als einzelne
+Jede Änderung an den allgemeinen Einstellungen, den Haus-Werten und den Modulen wird als einzelne
 Zeile gemerkt: wann, wer, welcher Wert (Pfad wie "general.summer.temp"), alter und neuer Wert. Es bleiben die
-letzten 50 Änderungen. Eine Zeile lässt sich einzeln zurücknehmen: Der alte Wert wird über denselben Weg
+letzten 200 Änderungen. Eine Zeile lässt sich einzeln zurücknehmen: Der alte Wert wird über denselben Weg
 gespeichert wie aus der Oberfläche, also mit allen Prüfungen. Das Zurücknehmen erscheint selbst im Verlauf.
 
 Den Namen des Benutzers setzt die Websocket-Schnittstelle über WHO, bevor sie speichert.
@@ -23,11 +23,20 @@ from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
-MAX = 50
+MAX = 200
 MAX_PER_SAVE = 12
-MAX_VALUE_CHARS = 1500
+MAX_VALUE_CHARS = 4000
 WHO: contextvars.ContextVar[str] = contextvars.ContextVar("fh_who", default="")
-SKIP = {"haus.mig", "haus.used", "haus.schema", "haus.v"}
+SKIP = {"haus.mig", "haus.used", "haus.schema", "haus.v", "wallbox.vs", "solar.since", "hausfluss.hd_mig", "tags.quick"}
+# Module mit eigener Einstellung (cfg) und einem Weg zum Speichern: Bereich im Verlauf → Verwalter
+MODULE = {"wallbox": "wallbox", "batterie": "batterie", "beschattung": "beschattung", "sicherheit": "sicherheit", "solar": "solar", "entfeuchter": "entfeuchter", "hausfluss": "fluss", "tags": "tags"}
+
+
+def merke(hass: HomeAssistant, bereich: str, alt: Any, neu: Any) -> None:
+    """Einstellungen eines Moduls vergleichen und merken. Der Verlauf ist ein Zusatz und darf das Speichern nie stören."""
+    vl = hass.data.get(DOMAIN, {}).get("verlauf")
+    if vl is not None:
+        vl.record(bereich, alt, copy.deepcopy(neu))
 
 
 def diff(old: Any, new: Any, path: str = "") -> list[tuple[str, Any, Any]]:
@@ -115,6 +124,21 @@ class Verlauf:
     def snapshot(self) -> list[dict[str, Any]]:
         return self.log
 
+    def _muell(self) -> Any:
+        m = self.hass.data.get(DOMAIN, {}).get("module_fest")
+        return next((x for x in (getattr(m, "live", {}) or {}).get("muell") or () if hasattr(x, "async_set")), None)
+
+    def _gleich(self, e: dict[str, Any]) -> bool:
+        area, store = e["path"].split(".")[0], self.hass.data.get(DOMAIN, {})
+        if area == "modules":
+            d: Any = store["wasser"].modules
+        elif area == "muell":
+            d = self._muell().cfg
+        else:
+            m = store[{"ww": "wasser", **MODULE}.get(area, area)]
+            d = m.data if area in ("general", "haus") else m.cfg
+        return get_path(d, e["path"]) == e["old"] or e["old"] in (None, "", [], {})
+
     async def async_undo(self, eid: int) -> dict[str, Any]:
         e = next((x for x in self.log if x.get("id") == eid), None)
         if e is None or not e.get("undo"):
@@ -129,7 +153,7 @@ class Verlauf:
                 await g.async_set(set_path(g.data, e["path"], e["old"]))
             elif area == "haus" and store.get("haus") is not None:
                 h = store["haus"]
-                await h.async_set({k: v for k, v in set_path(h.data, e["path"], e["old"]).items() if k in ("energy", "soc", "price", "wx")})
+                await h.async_set({k: v for k, v in set_path(h.data, e["path"], e["old"]).items() if k in ("energy", "soc", "price", "wx", "gas")})
             elif area == "modules" and store.get("wasser") is not None:
                 w = store["wasser"]
                 await w.async_set_modules(set_path(w.modules, e["path"], e["old"]))
@@ -142,8 +166,20 @@ class Verlauf:
             elif area == "ww" and store.get("wasser") is not None:
                 w = store["wasser"]
                 await w.async_set_cfg(set_path(w.cfg, e["path"], e["old"]))
+            elif area == "muell" and self._muell() is not None:
+                m = self._muell()
+                await m.async_set(set_path(m.cfg, e["path"], e["old"]))
+            elif area in MODULE and store.get(MODULE[area]) is not None:
+                m, teil = store[MODULE[area]], e["path"].split(".")[1]
+                cfg = set_path(m.cfg, e["path"], e["old"])
+                if area in ("batterie", "beschattung"):   # diese beiden prüfen je Aufgabe, deshalb nur der geänderte Teil
+                    await m.tun(*(("modus", {"modus": cfg["modus"]}) if teil == "modus" else ("steuern", {"an": cfg["steuern"]}) if teil == "steuern" else ("einstellen", {teil: cfg[teil]})))
+                else:
+                    await m.async_set(cfg)
             else:
                 raise ValueError("Bereich ist nicht bereit")
+            if not self._gleich(e):   # nie „zurückgenommen“ melden, wenn der Wert blieb
+                raise ValueError("Der alte Wert ließ sich nicht wieder einstellen")
         finally:
             self._busy = False
             WHO.reset(tok)

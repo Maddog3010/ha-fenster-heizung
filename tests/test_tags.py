@@ -27,6 +27,7 @@ def _lade():
         stub("homeassistant.util.dt", now=datetime.now)
         stub("homeassistant.util", dt=sys.modules["homeassistant.util.dt"])
         stub("fhx"); stub("fhx.const", DOMAIN="fenster_heizung"); stub("fhx.diag", diag_log=lambda *a, **k: None)
+        stub("fhx.verlauf", merke=lambda *a, **k: None)
         stub("fhx.backup", SafeStore=lambda *a: types.SimpleNamespace(async_delay_save=lambda *a, **k: None))
         sp = importlib.util.spec_from_file_location("fhx.tags", ROOT / "fenster_heizung" / "tags.py")
         m = importlib.util.module_from_spec(sp)

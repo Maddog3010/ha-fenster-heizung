@@ -225,7 +225,7 @@ Die vollständige Liste steht im [CHANGELOG](https://github.com/Maddog3010/ha-fe
 
 ## Module
 
-Jedes Modul hat eine eigene **Version mit Build** (zum Beispiel „v1.5 · Build 1“) und eine **Stufe**. Ein Tipp auf die Plakette im Modulkopf zeigt die letzten Änderungen. Alle Module zusammen stehen unter **Einstellungen → System → Versionen → Module**.
+Jedes Modul hat eine eigene **Version mit Build** (zum Beispiel „v1.5 · Build 1“) und eine **Stufe**. Ein Tipp auf die Plakette im Modulkopf zeigt die letzten Änderungen. Alle Module zusammen stehen unter **Einstellungen → System → Versionen & Updates → Modulversionen**.
 
 | Stufe | Version | Bedeutung |
 |---|---|---|
@@ -684,7 +684,7 @@ Die Integration fragt einmalig, ob sie **anonym mitteilen darf, welche Version d
 - `ha`: die Home-Assistant-Version ohne Patch-Stufe, z. B. `2026.12`. Damit lässt sich entscheiden, ab wann alte Home-Assistant-Versionen nicht mehr unterstützt werden müssen.
 - `tier`: die Sponsor-Stufe – nur eines der drei Wörter `none`, `sponsor` oder `max`. Kein Name, kein Schlüssel, kein GitHub-Konto. Damit kann der Entwickler **die Anzahl** der Sponsoren und Sponsor-Max-Installationen sehen, sonst nichts. Tagesschlüssel aus dem Adventskalender und der Entwickler-Zugang zählen nicht mit. Der Dialog „Gesendete Daten“ und die Datenschutz-Erklärung in der Integration zeigen das Feld.
 
-**Fehlerberichte** (eigene Zustimmung, eigene Kennung, Einstellungen → System → Fehlerprotokoll): Einmal am Tag geht ein Bericht raus – auch ohne neue Fehler als `"errors": []` („0 Fehler“), damit sich eine Fehlerquote je Version berechnen lässt. Er enthält bereinigte Programmfehler, die Kurzzeichen der aktiven Module (`"mods"`) für „Fehler je Modul“, bis zu drei Stellen im Code von Strom & Wärme (`"chain"`, z. B. `gr_ent.py:171 _sync`) und – bei Fehlern der Oberfläche – die Geräteart (`"dev"`: Handy, Tablet, Computer oder App). Keine Namen, Entitäten, Werte, Pfade außerhalb der Integration, Gerätenamen, Modelle oder IP-Adressen.
+**Fehlerberichte** (eigene Zustimmung, eigene Kennung, Einstellungen → System → Daten & Umfragen): Einmal am Tag geht ein Bericht raus – auch ohne neue Fehler als `"errors": []` („0 Fehler“), damit sich eine Fehlerquote je Version berechnen lässt. Er enthält bereinigte Programmfehler, die Kurzzeichen der aktiven Module (`"mods"`) für „Fehler je Modul“, bis zu drei Stellen im Code von Strom & Wärme (`"chain"`, z. B. `gr_ent.py:171 _sync`) und – bei Fehlern der Oberfläche – die Geräteart (`"dev"`: Handy, Tablet, Computer oder App). Keine Namen, Entitäten, Werte, Pfade außerhalb der Integration, Gerätenamen, Modelle oder IP-Adressen.
 
 Der Bericht enthält außerdem die Fehler-IDs schon gesendeter Fehler (`"known"`). Der Server antwortet nur mit dem Status dieser eigenen Fehler (offen, in Arbeit, behoben in …), damit das Fehlerprotokoll „Behoben in … – Update installieren“ anzeigen kann. Weggelassene Fehler werden nie abgefragt.
 
@@ -696,7 +696,7 @@ Zusätzlich kann man das **Tagesprotokoll** erlauben (eigene Frage, nur mit eing
 
 **Wohin:** an einen Statistik-Dienst des Entwicklers, der auf Cloudflare läuft (ein kleiner Worker mit Datenbank), nicht bei einem Analyse-Dienst. Gespeichert werden Kennung, Version, Kanal, die Modul-Kurzzeichen, die Home-Assistant-Version (ohne Patch-Stufe), die Sponsor-Stufe sowie erster und letzter Tag der Meldung, keine IP-Adressen. Cloudflare sieht als Betreiber technisch die Verbindungsdaten, wertet sie aber nicht für diese Statistik aus. Kennungen, die 180 Tage nicht gemeldet haben, werden automatisch gelöscht. Die Auswertung sieht nur der Entwickler (Anmeldung per E-Mail-Code).
 
-**Deine Rechte und Kontrolle:** Unter **Einstellungen → System → Versions-Statistik** kannst du jederzeit ausschalten, die genaue Meldung ansehen, die Kennung erneuern und **deine Daten auf dem Server löschen**. Beim Ausschalten wird der Server gebeten, die Kennung zu vergessen. Fragen oder Löschwünsche: support@stromwaerme.dev. Die Zahlen sind Untergrenzen (nur Teilnehmende zählen) und zeigen Trends, keine absolute Nutzerzahl.
+**Deine Rechte und Kontrolle:** Unter **Einstellungen → System → Daten & Umfragen** kannst du jederzeit ausschalten, die genaue Meldung ansehen und **alles auf dem Server löschen**. Schaltest du danach wieder ein, entsteht eine neue Kennung. Beim Ausschalten wird der Server gebeten, die Kennung zu vergessen. Fragen oder Löschwünsche: support@stromwaerme.dev. Die Zahlen sind Untergrenzen (nur Teilnehmende zählen) und zeigen Trends, keine absolute Nutzerzahl.
 
 Der Dienst ist offen: `statistik-worker/` (Cloudflare Worker, Anleitung in `docs/Anleitung_Statistik-Cloudflare-Worker.pdf`) und alternativ `statistik-server/` (eigener Container, z. B. Proxmox).
 
@@ -704,9 +704,9 @@ Der Dienst ist offen: `statistik-worker/` (Cloudflare Worker, Anleitung in `docs
 
 ## Umfragen und Datenschutz
 
-Der Entwickler kann kurze **Umfragen** stellen, zum Beispiel welches Modul als Nächstes ausgebaut werden soll. Mitmachen ist **freiwillig**. Eine neue Umfrage erscheint für Administratoren einmal als Fenster (nie im Tablet-Modus), als Karte auf der Startseite und unter **Einstellungen → System → Umfragen**. Nach „Später“ kommt das Fenster höchstens noch einmal nach 3 Tagen, eine neue Umfrage frühestens nach einer Woche.
+Der Entwickler kann kurze **Umfragen** stellen, zum Beispiel welches Modul als Nächstes ausgebaut werden soll. Mitmachen ist **freiwillig**. Eine neue Umfrage erscheint für Administratoren einmal als Fenster (nie im Tablet-Modus), als Karte auf der Startseite und unter **Einstellungen → System → Daten & Umfragen**. Nach „Später“ kommt das Fenster höchstens noch einmal nach 3 Tagen, eine neue Umfrage frühestens nach einer Woche.
 
-**Abruf:** Etwa 1× pro Tag holt die Integration die Liste der Umfragen von `stats.stromwaerme.dev`. Dabei wird **nichts** über deine Installation mitgeschickt – keine Kennung, keine Version, keine Module. Alle bekommen dieselbe Liste, und ob eine Umfrage zu deinem Kanal oder deinen Modulen passt, entscheidet dein Home Assistant selbst. Wie bei jeder Verbindung sieht der Server technisch die IP-Adresse; sie wird nicht gespeichert. Mit **„Umfragen laden“ → Aus** wird nichts mehr abgerufen.
+**Abruf:** Etwa 1× pro Tag holt die Integration die Liste der Umfragen von `stats.stromwaerme.dev`. Dabei wird **nichts** über deine Installation mitgeschickt – keine Kennung, keine Version, keine Module. Alle bekommen dieselbe Liste, und ob eine Umfrage zu deinem Kanal oder deinen Modulen passt, entscheidet dein Home Assistant selbst. Wie bei jeder Verbindung sieht der Server technisch die IP-Adresse; sie wird nicht gespeichert. Mit dem Schalter **„Umfragen“ aus** wird nichts mehr abgerufen.
 
 **Antworten** werden erst gesendet, wenn du auf „Absenden“ tippst:
 
@@ -775,7 +775,7 @@ An einer Stelle für alle Module: **Einstellungen → Haus** (Energiequellen, Pr
 Nur an die Dienste, die du selbst einrichtest (Wetter, Strompreis, Tibber, bei „Eigene Prognose“ Open-Meteo.com). Für den Update-Hinweis, die Abstimmung und die Sponsor-Sperrliste fragt die Integration GitHub. Dazu kommen die freiwillige Versions-Statistik, der Abruf der Umfragen und der Fernschalter, wie oben beschrieben. Ist eine Testversion installiert und GitHub nicht erreichbar, holt sie die Uhrzeit vom Versionsdienst von Home Assistant (version.home-assistant.io).
 
 **Wo melde ich Fehler und Wünsche?**
-Als [Issue auf GitHub](https://github.com/Maddog3010/ha-fenster-heizung/issues), am besten mit Version und dem Ausschnitt aus der Gerätediagnose („Kopieren“).
+Als [Issue auf GitHub](https://github.com/Maddog3010/ha-fenster-heizung/issues), am besten mit Version und dem Protokoll aus Einstellungen → System → Geräte prüfen („Kopieren“).
 
 ---
 

@@ -72,6 +72,9 @@ class DiagManager:
         for k, v in (saved.get("sent") or {}).items():
             if isinstance(v, (int, float)):
                 self._sent[k] = float(v)
+        from .api import _layout  # noqa: PLC0415 - die Batterie-Schwelle steht im Aussehen, auch wenn noch niemand die Seite geöffnet hat
+
+        await _layout(self.hass)
         self._unsub_tick = async_track_time_interval(self.hass, self._tick, timedelta(minutes=5))
         self._watch()
 
@@ -186,7 +189,9 @@ class DiagManager:
     # --- Hinweise bei Problemen ----------------------------------------------
     def _cfg(self) -> dict[str, Any]:
         gen = self.hass.data.get(DOMAIN, {}).get("general")
-        return (gen.data.get("valve") if gen is not None else None) or {"warn": 20, "days": 7, "notify": "", "batsrc": {}}
+        cfg = (gen.data.get("valve") if gen is not None else None) or {"days": 7, "notify": "", "batsrc": {}}
+        start = (self.hass.data.get(DOMAIN, {}).get("layout") or {}).get("start") or {}
+        return {**cfg, "warn": start.get("bat", 15), "aus": start.get("batoff") or [], "je": start.get("batthr") or {}}   # Einstellungen › Startseite „Heute“ und Geräte prüfen
 
     def battery(self, entity: str) -> dict[str, Any] | None:
         """Batteriezustand: Prozent oder 'low' (Binärsensor). Eigene Quelle hat Vorrang."""
@@ -202,7 +207,7 @@ class DiagManager:
             if ov["src"].startswith("binary_sensor."):
                 return {"low": (bs.state == "on") != bool(ov.get("inv"))}
             n = _num(bs.state)
-            return {"pct": n} if n is not None else {"unknown": True}
+            return {"pct": n, "e": ov["src"]} if n is not None else {"unknown": True}
         s = st.get(entity)
         if s is None:
             return None
@@ -221,15 +226,14 @@ class DiagManager:
             if bs is None or bs.attributes.get("device_class") != "battery":
                 continue
             if e.entity_id.startswith("sensor.") and (n := _num(bs.state)) is not None:
-                return {"pct": n}
+                return {"pct": n, "e": e.entity_id}
             if e.entity_id.startswith("binary_sensor."):
-                return {"low": bs.state == "on"}
+                return {"low": bs.state == "on", "e": e.entity_id}
         return None
 
     def problems(self) -> list[tuple[str, str, str]]:
         """(Schlüssel, Raum, Text) aller aktuellen Probleme von Ventilen und Fensterkontakten."""
         cfg, out, now = self._cfg(), [], dt_util.utcnow()
-        warn = float(cfg.get("warn", 20))
         for entry in self.hass.config_entries.async_entries(DOMAIN):
             if entry.state is not ConfigEntryState.LOADED:
                 continue
@@ -249,8 +253,9 @@ class DiagManager:
                     elif kind == "Fensterkontakt" and s.state != "on" and (now - s.last_changed).days >= int(cfg.get("days", 7)):
                         out.append((f"{e}:stale", entry.title, f"{lab}: seit {(now - s.last_changed).days} Tagen unverändert"))
                     b = self.battery(e)
-                    if b:
-                        if b.get("low") or (b.get("pct") is not None and b["pct"] <= 10):
+                    if b and b.get("e") not in cfg["aus"]:
+                        warn = float(cfg["je"].get(b.get("e"), cfg["warn"]))
+                        if b.get("low") or (b.get("pct") is not None and b["pct"] <= min(10, warn)):
                             out.append((f"{e}:bat", entry.title, f"{lab}: Batterie leer"))
                         elif b.get("pct") is not None and b["pct"] <= warn:
                             out.append((f"{e}:batw", entry.title, f"{lab}: Batterie schwach ({round(b['pct'])} %)"))

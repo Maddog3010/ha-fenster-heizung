@@ -7,6 +7,7 @@ Wer macht was: Auf den Zähler regelt immer der Speicher selbst. Modul 13 stellt
 """
 from __future__ import annotations
 
+import copy
 import calendar
 import logging
 import time
@@ -29,6 +30,7 @@ from .batterie_ki import KiPlaner
 from .batterie_sparbuch import Sparbuch
 from .batterie_treiber import FEHLT, TREIBER, Basis, Soll, ZendureTreiber
 from .batterie_verlauf import Verlauf, aufteilen
+from .verlauf import merke
 from .const import DOMAIN
 from .kern.abo_logic import signal
 from .kern.protokoll import protokoll, rueckweg
@@ -826,6 +828,14 @@ class BatterieManager:
         self.ki.werkzeug()
 
     async def tun(self, act: str, d: dict[str, Any]) -> None:
+        alt = copy.deepcopy(self.cfg)
+        try:
+            await self._tun(act, d)
+        finally:
+            if alt != self.cfg:
+                merke(self.hass, "batterie", alt, self.cfg)
+
+    async def _tun(self, act: str, d: dict[str, Any]) -> None:
         if act == "einstellen":
             await self._einstellen(d)
         elif act == "auslassen":

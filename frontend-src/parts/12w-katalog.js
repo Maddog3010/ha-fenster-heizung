@@ -41,7 +41,7 @@
       { id: "geraet.glas", t: "Durchsicht der Karten", p: "Darstellung", k: "glas durchsicht milchglas klar dicht tablet langsam ruckeln karten", lv: "dev", go: ["mdsta", "lk"], v: () => ({ auto: "Automatisch", klar: "Klar", dicht: "Dicht" }[this._glasWahl()]) },
       { id: "layout.nutzer", t: "Abgleich", p: "Darstellung", k: "deine einstellungen abgleich abgleichen zeitraum geräte favoriten reiter ansichten benutzer konto synchron ipad imac", lv: "usr", go: ["mdsta", "lk"], h: "Favoriten, Reiter und Ansichten sind auf allen deinen Geräten gleich." },
       { id: "layout.view", t: "Raumkarten", p: "Darstellung", k: "ansicht groß kompakt detail raumkarten modul 1", lv: "usr", go: ["mdsta", "lk"], h: "Groß oder kompakt, für dich auf allen Geräten." },
-      { id: "system.versions", t: "Versionen & Updates", p: "System", k: "version update aktualisieren änderungen changelog", go: ["mver"] },
+      { id: "system.versions", t: "Versionen & Updates", p: "System", k: "version update aktualisieren änderungen changelog beta next modulversion", go: ["mver"] },
       { id: "sponsor", t: "Sponsor-Lounge", p: "Sponsor", k: "sponsor lounge freischalten schlüssel max extras", go: ["spnopen"] },
       // Modul 1
       { id: "fh.plan", t: "Heizplan", p: `${M1} › Heizplan`, k: "heizplan zeiten temperatur nacht wochenende vorlage komfort sparen vorheizen aufheizen", go: ["fhset"], tab: "plan" },
@@ -62,8 +62,8 @@
       { id: "general.pv.minrun", t: "Mindestlaufzeit Elektroheizer", p: `${M1} › Geräte › Elektroheizer`, k: "mindestlaufzeit heizer minuten", go: ["fhset"], tab: "pv", v: () => `${pv().minrun} Min.`, n: "Min." },
       { id: "general.pv.soc_min", t: "Elektroheizer erst ab Ladestand", p: `${M1} › Geräte › Elektroheizer`, k: "ladestand batterie heizer prozent", go: ["fhset"], tab: "pv", v: () => `${pv().soc_min} %`, n: "%", h: "Die Batterie wird zuerst bis zu diesem Ladestand geladen." },
       { id: "entfeuchter", t: "Luftentfeuchter", p: `${M1} › Geräte`, k: "entfeuchter luftfeuchte feucht schimmel keller nfc tag stellplatz", go: ["fhset"], tab: "ger", h: "Mobile Entfeuchter einbinden und mit der Raumfeuchte regeln. NFC-Tags am Stellplatz unter Gerät → Standort." },
-      { id: "general.valve.warn", t: "Batterie schwach ab", p: `${M1} › Geräte`, k: "batterie thermostat ventil schwach warnung", go: ["diag"], v: () => `${(g().valve || {}).warn || 20} %`, n: "%", h: "Ab diesem Batteriestand meldet die Diagnose ein Thermostat als schwach." },
-      { id: "general.valve.notify", t: "Meldung bei Ventil-Problemen", p: `${M1} › Geräte`, k: "benachrichtigung ventil problem meldung", go: ["diag"], h: "Benachrichtigungsdienst für ausgefallene Ventile und schwache Batterien." },
+      { id: "layout.start.bat", t: "Batterie schwach ab", p: "System › Geräte prüfen", k: "batterie thermostat ventil schwach warnung", go: ["diag"], v: () => `${this._hzCfg().bat || 15} %`, n: "%", h: "Ab diesem Stand gilt eine Batterie überall als schwach, auch auf „Heute“." },
+      { id: "general.valve.notify", t: "Meldung bei Ventil-Problemen", p: "System › Geräte prüfen", k: "benachrichtigung ventil problem meldung", go: ["diag"], h: "Benachrichtigungsdienst für ausgefallene Ventile und schwache Batterien." },
       // Darstellung, Gerät, Erweiterungen, System
       { id: "saison.modus", t: "Weihnachten", p: "Darstellung", k: "weihnachten weihnacht weihnachts-theme advent theme saison lichterkette kranz countdown dezember schnee schmuck", go: ["saixdlg"], v: () => this._saiStatus(), h: "Vom 1. bis 27. Dezember von selbst: Lichterkette, Schnee, Kranz und Tage bis Heiligabend." },
       { id: "advent.kalender", t: "Adventskalender", p: "Darstellung › Weihnachten", k: "advent kalender türchen tuerchen weihnachten benachrichtigung tagesschlüssel sterne dorf raster", go: ["saixdlg"], v: () => ({ A: "Raster", B: "Kranz", C: "Sterne", D: "Dorf" })[this._advEff().variante], h: "24 Türchen als Karte auf „Heute“, Darstellung, Stand und Meldung." },
@@ -78,15 +78,15 @@
       { id: "store", t: "Store & Integrationen", p: "Erweiterungen", k: "store integration dienst tibber go-e forecast", go: ["igopen"] },
       { id: "labs", t: "Labs", p: "Erweiterungen", k: "labs experimentell test", go: ["labopen"] },
       { id: "mods", t: "Module ein- und ausschalten", p: "Module", k: "module verwalten ein aus eigenes modul hinzufügen adresse", go: ["mdsta", "md"] },
-      { id: "general.updates", t: "Update-Hinweise", p: "System › Sichern", k: "update version hinweis", go: ["gen"], v: () => onoff(g().updates !== false) },
+      { id: "general.updates", t: "Update-Hinweise", p: "System › Versionen & Updates", k: "update version hinweis", go: ["mver"], v: () => onoff(g().updates !== false) },
       { id: "backup", t: "Sichern & Wiederherstellen", p: "System", k: "sicherung backup homeserver webdav smb wiederherstellen datei", go: ["gen"], h: "Einstellungen als Datei sichern, automatisch auf einen Homeserver kopieren oder interne Kopien zurückholen." },
-      { id: "verlauf", t: "Änderungsverlauf", p: "System", k: "verlauf rückgängig änderung wer wann undo", go: ["mdstlog"], h: "Die letzten 50 Änderungen mit Benutzer und Zeit. Jede lässt sich einzeln zurücknehmen." },
-      { id: "diag", t: "Diagnose", p: "System", k: "diagnose ventil thermostat batterie problem", go: ["diag"] },
+      { id: "verlauf", t: "Änderungsverlauf", p: "System", k: "verlauf rückgängig änderung wer wann undo", go: ["mdstlog"], h: "Die letzten 200 Änderungen mit Benutzer und Zeit. Jede lässt sich einzeln zurücknehmen." },
+      { id: "diag", t: "Geräte prüfen", p: "System", k: "diagnose ventil thermostat fenster sensor batterie problem protokoll", go: ["diag"], h: "Was auffällt, dazu alle Ventile, Fensterkontakte und Sensoren mit ihrem Wert." },
       { id: "fehlercheck", t: "Fehler-Check", p: "System", k: "fehler problem hilfe geht nicht kaputt prüfen test bericht melden hängt flackert", go: ["fcxopen"], h: "Du klickst dein Problem an, Strom & Wärme prüft es selbst und schreibt einen Bericht. Den kannst du als Ticket senden." },
-      { id: "errlog", t: "Fehlerprotokoll", p: "System", k: "fehler protokoll log programmfehler support kopieren github absturz", go: ["errxopen"], h: "Programmfehler der letzten 30 Tage, bereinigt und zum Kopieren für den Support. Bleibt auf deinem Home Assistant." },
-      { id: "stats", t: "Versions-Statistik", p: "System", k: "statistik version anonym daten senden datenschutz popup teilnehmen kennung", go: ["stsopen"], h: "Freiwillig und anonym: höchstens 1× pro Tag Versionsnummer und Kanal an den Entwickler. Ausschalten und Daten löschen jederzeit möglich." },
-      { id: "umfragen", t: "Umfragen", p: "System", k: "umfrage meinung abstimmen popup fragen feedback datenschutz", go: ["umfopen"], h: "Fragen des Entwicklers. Mitmachen ist freiwillig; Abruf und Popup lassen sich ausschalten." },
-      { id: "versions", t: "Versionen", p: "System", k: "version changelog beta modulversion", go: ["mver"] },
+      { id: "errlog", t: "Programmfehler", p: "System", k: "fehler protokoll log programmfehler support kopieren github absturz", go: ["errxopen"], h: "Programmfehler der letzten 30 Tage, bereinigt und zum Kopieren für den Support. Bleibt auf deinem Home Assistant." },
+      { id: "daten", t: "Daten & Umfragen", p: "System", k: "daten umfrage statistik fehlerberichte senden privat datenschutz löschen server freiwillig", go: ["stsopen"], h: "Alles, was du freiwillig teilst, mit Schaltern und einem Knopf zum Löschen auf dem Server." },
+      { id: "stats", t: "Versions-Statistik", p: "System › Daten & Umfragen", k: "statistik version anonym daten senden datenschutz popup teilnehmen kennung", go: ["stsopen"], h: "Freiwillig und anonym: höchstens 1× pro Tag Versionsnummer und Kanal an den Entwickler. Ausschalten und Daten löschen jederzeit möglich." },
+      { id: "umfragen", t: "Umfragen", p: "System › Daten & Umfragen", k: "umfrage meinung abstimmen popup fragen feedback datenschutz", go: ["umfopen"], h: "Fragen des Entwicklers. Mitmachen ist freiwillig; Abruf und Popup lassen sich ausschalten." },
     ];
     MODS.forEach((m) => { const ms = MOD_SET[m.id]; if (ms) C.push({ id: `modules.on.${m.id}`, t: `Modul ${m.n} ${m.name}`, p: "Module", k: `modul ${m.short} ${ms.txt}`.toLowerCase(), go: ms.k ? [ms.act, ms.k] : [ms.act], v: () => (this._stIsOn(m) ? "An" : "Aus"), h: ms.txt }); });
     this._catC = C;
@@ -170,13 +170,6 @@
     return (list || []).slice(0, max || 50).map((e) => `<div class="stlr ${e.undone ? "done" : ""}"><span class="stlw">${esc(this._stWhen(e.t))}<small>${esc(e.who || "")}</small></span>
       <span class="sxt"><b>${esc(e.many ? `${e.many} Werte (${this._catLabel(e.path)})` : this._catLabel(e.path))}</b><small>${e.many ? "Sicherung eingelesen oder viele Werte auf einmal" : `${esc(this._stFmt(e.path, e.old))} → ${esc(this._stFmt(e.path, e.new))}`}${String(e.note || "").startsWith("undo:") ? " · Rücknahme" : ""}${e.undone ? " · zurückgenommen" : ""}</small></span>
       ${adm && e.undo && !e.undone ? `<button class="ibtn stlu" data-act="mdstundo" data-k="${e.id}" aria-label="Zurücknehmen" title="Zurücknehmen">↶</button>` : ""}</div>`).join("") || `<div class="stck"><span class="stdot in" aria-hidden="true"></span><span class="sxt"><b>Noch keine Änderungen</b><small>Ab jetzt erscheint hier jede Änderung mit Benutzer und Zeit.</small></span></div>`;
-  }
-  _stLogModal() {
-    return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
-      <div class="sh"><div><b>Änderungsverlauf</b><span>Die letzten 50 Änderungen · gilt für alle</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-      <div class="mut sm" style="margin:2px 0 8px">Jede Zeile lässt sich einzeln mit ↶ zurücknehmen. Das Zurücknehmen erscheint selbst im Verlauf. Nur dieses Gerät betreffende Einstellungen (📱) stehen nicht hier.</div>
-      <div class="stlog">${this._stLog ? this._stLogRows(this._stLog) : `<div class="mut sm">Wird geladen …</div>`}</div>
-      <div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
   }
   _stUndo(id) {
     this._hass.callWS({ type: "fenster_heizung/log_undo", entry: Number(id) }).then((r) => {

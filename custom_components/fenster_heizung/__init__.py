@@ -56,7 +56,7 @@ from .tibber import TibberManager
 from .extbackup import ExtBackup
 from .tikko import TikkoManager
 from .wallbox import WallboxManager
-from .backup import SafeStore
+from .backup import SafeStore, async_alle_fertig
 from .eingabe import EingabeFehler
 from .const import (
     is_heating, heat_cool_single,
@@ -1810,7 +1810,36 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
+async def async_alles_neu_laden(hass: HomeAssistant) -> None:
+    """Nach dem Einlesen einer Sicherung: alle Räume entladen, offene Schreibaufträge abschließen, alles neu laden.
+
+    Die Seite in der Seitenleiste bleibt stehen, sonst verlöre der Browser sie mitten im Neuladen."""
+    store = hass.data.setdefault(DOMAIN, {})
+    store["neuladen"] = True
+    dran = [e for e in hass.config_entries.async_entries(DOMAIN) if e.state is ConfigEntryState.LOADED]
+    weg = []
+    try:
+        for e in dran:
+            if await hass.config_entries.async_unload(e.entry_id):
+                weg.append(e)
+        await async_alle_fertig(hass)
+        for k in ("layout", "layout_store", "n2_user", "n2_user_store", "away", "away_store", "mess_ignore"):   # wird beim nächsten Zugriff frisch gelesen
+            store.pop(k, None)
+        from .api import _layout  # noqa: PLC0415
+
+        await _layout(hass)
+    finally:
+        for e in weg:
+            try:
+                await hass.config_entries.async_setup(e.entry_id)
+            except Exception:  # noqa: BLE001 - ein Raum darf die übrigen nicht aufhalten
+                _LOGGER.exception("%s ließ sich nach dem Einlesen der Sicherung nicht laden", e.title)
+        store.pop("neuladen", None)
+
+
 async def _reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    if hass.data.get(DOMAIN, {}).get("neuladen"):   # gleich wird ohnehin alles neu geladen
+        return
     ctrl = getattr(entry, "runtime_data", None)
     if ctrl is not None and entry.state is ConfigEntryState.LOADED:
         neu = {**entry.data, **entry.options}
@@ -1837,8 +1866,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             if e.entry_id != entry.entry_id and e.state is ConfigEntryState.LOADED
         ]
         if not others:  # letzter Raum entfernt: Seitenleisten-Eintrag wieder löschen
-            frontend.async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
-            hass.data.get(DOMAIN, {}).pop("panel", None)
+            if not hass.data.get(DOMAIN, {}).get("neuladen"):
+                frontend.async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
+                hass.data.get(DOMAIN, {}).pop("panel", None)
             mk = hass.data.get(DOMAIN, {}).pop("musik", None)
             if mk is not None:  # Modul 23: Datenbank schließen, Musik-Backend aus der Seitenleiste
                 await mk.async_stop()

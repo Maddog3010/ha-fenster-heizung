@@ -21,6 +21,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
+from .verlauf import merke
 from .const import DOMAIN
 from .melden import empfaenger, senden
 from .kern.raeume import raeume
@@ -1095,7 +1096,9 @@ class SicherheitManager:
         await self._tick(None)
 
     async def async_set(self, raw: Any) -> dict[str, Any]:
+        alt = self.cfg
         self.cfg = clean_cfg({**self.cfg, **raw} if isinstance(raw, dict) else raw)  # fehlende Felder (alter Browser) behalten ihren Stand
+        merke(self.hass, "sicherheit", alt, self.cfg)
         self._save()
         await self.async_config_changed()
         return await self.snapshot()

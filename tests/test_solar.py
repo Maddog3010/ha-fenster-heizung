@@ -37,6 +37,7 @@ def _load():
     sys.modules["fhpkg"].__path__ = [str(ROOT)]
     _stub("fhpkg.backup", SafeStore=object)
     _stub("fhpkg.const", DOMAIN="fenster_heizung")
+    _stub("fhpkg.verlauf", merke=lambda *a, **k: None)
     spec = importlib.util.spec_from_file_location("fhpkg.solar", ROOT / "solar.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

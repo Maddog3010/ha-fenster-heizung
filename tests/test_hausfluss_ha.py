@@ -7,7 +7,7 @@ import sys
 import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung"
-_SPUR = ("homeassistant", "homeassistant.core", "homeassistant.helpers", "homeassistant.helpers.dispatcher", "homeassistant.helpers.event", "fhhf", "fhhf.backup", "fhhf.const")
+_SPUR = ("homeassistant", "homeassistant.core", "homeassistant.helpers", "homeassistant.helpers.dispatcher", "homeassistant.helpers.event", "fhhf", "fhhf.backup", "fhhf.const", "fhhf.verlauf")
 
 
 def _lade():
@@ -20,6 +20,7 @@ def _lade():
         sys.modules["homeassistant.helpers.event"].async_track_time_interval = lambda *a, **k: (lambda: None)
         sys.modules["fhhf"].__path__ = [str(ROOT)]
         sys.modules["fhhf.backup"].SafeStore = object
+        sys.modules["fhhf.verlauf"].merke = lambda *a, **k: None
         sys.modules["fhhf.const"].DOMAIN = "fenster_heizung"
         spec = importlib.util.spec_from_file_location("fhhf.hausfluss", ROOT / "hausfluss.py")
         mod = importlib.util.module_from_spec(spec)

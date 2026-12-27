@@ -11,6 +11,7 @@ Regeln für jeden Rollladen:
 """
 from __future__ import annotations
 
+import copy
 import asyncio
 import logging
 import time
@@ -23,6 +24,7 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 
 from . import beschattung_logic as L
 from .backup import SafeStore
+from .verlauf import merke
 from .const import CONF_WINDOWS, DOMAIN
 from .kern.abo_logic import signal
 from . import fassade_logic as FL
@@ -500,7 +502,9 @@ class BeschattungManager(MarkiseTeil, SonnenTeil, ZeitenTeil):
         r: Any = None
         e = str(d.get("e") or "")
         if act == "einstellen":
+            alt = copy.deepcopy(self.cfg)
             self._einstellen(d)
+            merke(self.hass, "beschattung", alt, self.cfg)
         elif act == "probe":
             r = await self.probe(e)
         elif act == "probe_antwort":

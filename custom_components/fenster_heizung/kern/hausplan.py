@@ -21,6 +21,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from ..backup import SafeStore
 from ..const import DOMAIN
 from . import hausplan_logic as H
 from .abo_logic import signal
@@ -84,7 +85,7 @@ def wege(dienst: HausplanDienst) -> tuple[Any, Any]:
 class HausplanDienst:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
-        self._store = Store(hass, 1, f"{DOMAIN}_hausplan")
+        self._store = SafeStore(hass, 1, f"{DOMAIN}_hausplan")
         self.cfg = sauber({})
         self.plan: dict[str, Any] = {}
         self.ein: dict[str, Any] = {}

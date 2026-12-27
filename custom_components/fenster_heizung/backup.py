@@ -30,11 +30,13 @@ MIN_SCORE = 2
 REG_KEY = f"{DOMAIN}_safestores"
 
 LABELS = {
+    "saetze": "Regeln („Immer so“)", "profil": "Haus-Profile", "hausplan": "Hausplan", "meldestelle": "Mitteilungen und Ruhezeit", "koennen": "Gelerntes (Geräte, Schlafbedarf)",
+    "tarif": "Modul 14 Stromtarif", "away": "Räume bei Abwesenheit", "n2_user": "Persönliche Ansicht je Benutzer", "waermekern": "Modul 1 Wärme-Kern", "mx_extras": "Sponsor Max: Extras", "advent": "Adventskalender", "saison": "Weihnachten",
     "layout": "Aussehen des Dashboards", "coach": "Energie-Coach", "waechter": "Wächter (Sponsor Max)", "autopilot": "Heizplan-Assistent (Sponsor Max)", "general": "Allgemeine Einstellungen", "raumregeln": "Modul 1 Regeln fürs Haus", "waermekern": "Modul 1 Abgleich mit dem Gaszähler", "presence": "Anwesenheit",
     "wasser": "Modul 2 bis 4 (Warmwasser, Energie, Gerätestrom)", "geraete": "Modul 4 Messwerte", "energiebuch": "Haus-Energiebuch",
     "wallbox": "Modul 8 Wallbox", "wallbox_stats": "Modul 8 Statistik", "batterie": "Modul 13 Batteriespeicher", "beschattung": "Modul 6 Rollläden", "solar": "Modul 16 Solar-Prognose",
     "wetter": "Modul 9 Wetter", "entfeuchter": "Modul 1 Luftentfeuchter", "heizer": "Modul 1 Elektroheizer", "sicherheit": "Modul 11 Sicherheit", "raeume": "Räume", "wartung": "Modul 15 Wartung", "muell": "Modul 17 Müllabfuhr",
-    "hausfluss": "Modul 19 Hausfluss", "erfolge": "Sponsor-Lounge: Erfolge", "tags": "Lab Tags & Karten", "tablets": "Tablet-Modus", "labs": "Labs",
+    "hausfluss": "Modul 19 Hausfluss", "erfolge": "Sponsor-Lounge: Erfolge", "tags": "Tags & Karten", "tablets": "Tablet-Modus", "labs": "Labs",
     "tibber": "Tibber", "diag": "Diagnose", "haus": "Haus (Energiequellen, Preise, Wetterquelle)", "messwerk": "Messwerk", "briefing": "Sponsor Max: Morgen-Briefing", 
 }
 
@@ -70,7 +72,7 @@ class SafeStore(Store):
         self.hass = hass
         self._bk = Store(hass, 1, f"{key}_bak")
         self._snaps: list[dict[str, Any]] = []
-        self._pend: int | None = None
+        self._pend: dict[str, Any] | None = None   # vorgemerkte Kopie; ihre Nummer ändert sich, sobald eine neue Kopie davor steht
         self._prev: tuple[int, str] | None = None
         self._loaded = False
         hass.data.setdefault(REG_KEY, {})[key] = self
@@ -90,6 +92,7 @@ class SafeStore(Store):
                 _LOGGER.warning("%s: Sicherung wiederhergestellt", self._sk)
                 self._pend = None
                 self._flush_bk()
+                await super().async_save(json.loads(json.dumps(chosen)))   # sonst ginge der Stand beim nächsten Neustart wieder verloren
             elif data is None and self._snaps:
                 best = max(self._snaps, key=lambda s: (s.get("score", 0), s.get("t", 0)))
                 _LOGGER.warning("%s: Datei fehlte oder war unlesbar, Sicherung vom %s geladen", self._sk, best.get("ts"))
@@ -119,7 +122,15 @@ class SafeStore(Store):
             return
         now = time.time()
         self._snaps.insert(0, {"t": now, "ts": datetime.now().isoformat(timespec="seconds"), "score": sc, "js": js, "data": json.loads(js)})
+        self._kuerzen()
+
+    def _kuerzen(self) -> None:
         self._snaps = _trim(self._snaps)
+        if self._pend is not None and not any(s is self._pend for s in self._snaps):
+            self._snaps.append(self._pend)
+
+    def _pend_nr(self) -> int | None:
+        return next((i for i, s in enumerate(self._snaps) if s is self._pend), None) if self._pend is not None else None
 
     def _note(self, new: Any) -> None:
         try:
@@ -142,7 +153,7 @@ class SafeStore(Store):
 
     def _flush_bk(self) -> None:
         snaps = [{k: v for k, v in s.items() if k != "js"} for s in self._snaps]
-        out = {"snaps": snaps, "pending": self._pend}
+        out = {"snaps": snaps, "pending": self._pend_nr()}
         self._bk.async_delay_save(lambda: out, 2)
 
     def async_delay_save(self, data_func: Any, delay: float = 0) -> None:
@@ -164,6 +175,13 @@ class SafeStore(Store):
 
     def current(self) -> Any:
         """Letzter bekannter Stand (Kopie) oder None."""
+        offen = self._data   # noch nicht geschrieben: sonst fehlten Änderungen der letzten Sekunden
+        if isinstance(offen, dict):
+            try:
+                d = offen["data_func"]() if "data_func" in offen else offen.get("data")
+                return json.loads(json.dumps(d, default=str))
+            except Exception:  # noqa: BLE001
+                _LOGGER.debug("%s: offener Stand nicht lesbar", self._sk, exc_info=True)
         return json.loads(self._prev[1]) if self._prev else None
 
     # ---- Oberfläche
@@ -184,13 +202,26 @@ class SafeStore(Store):
         idx = next((i for i, s in enumerate(self._snaps) if s.get("js") == js), 0)
         return await self.async_mark_restore(idx)
 
+    async def async_fertig(self) -> None:
+        """Vor dem Neuladen: offene Schreibaufträge jetzt ausführen, damit der alte Stand den neuen später nicht überschreibt."""
+        for st in (super(), self._bk):
+            await st._async_handle_write_data()  # noqa: SLF001 - Home Assistant bietet dafür keinen öffentlichen Weg
+
     async def async_mark_restore(self, i: int) -> bool:
         if not (0 <= i < len(self._snaps)):
             return False
-        self._pend = i
+        self._pend = self._snaps[i]
         snaps = [{k: v for k, v in s.items() if k != "js"} for s in self._snaps]
         await self._bk.async_save({"snaps": snaps, "pending": i})
         return True
+
+
+async def async_alle_fertig(hass: HomeAssistant) -> None:
+    for st in list(stores(hass).values()):
+        try:
+            await st.async_fertig()
+        except Exception:  # noqa: BLE001 - ein Speicher darf das Neuladen nicht aufhalten
+            _LOGGER.warning("%s: offener Stand nicht geschrieben", st.key, exc_info=True)
 
 
 def stores(hass: HomeAssistant) -> dict[str, SafeStore]:
@@ -205,7 +236,7 @@ def label(key: str) -> str:
 
 
 GROUPS = (("Räume", "rooms"), ("Module", "mods"), ("System", "sys"))
-SYS = {"layout", "general", "presence", "haus", "messwerk", "diag", "tablets", "labs", "tags", "tibber"}
+SYS = {"layout", "general", "presence", "haus", "messwerk", "diag", "tablets", "labs", "tags", "tibber", "saetze", "profil", "hausplan", "meldestelle", "koennen", "n2_user", "away", "advent", "saison"}
 
 
 def describe(hass: HomeAssistant, key: str) -> tuple[str, str]:

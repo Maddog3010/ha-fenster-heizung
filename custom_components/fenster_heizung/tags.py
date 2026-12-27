@@ -20,6 +20,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
+from .verlauf import merke
 from .const import DOMAIN
 from .diag import diag_log
 
@@ -522,10 +523,11 @@ class TagManager:
 
     # ---- Schnittstelle zur Oberfläche
     async def async_set(self, raw: Any) -> dict[str, Any]:
-        keep = self.cfg.get("quick", [])
+        keep, alt = self.cfg.get("quick", []), self.cfg
         self.cfg = clean_cfg(raw)
         if not (isinstance(raw, dict) and "quick" in raw):
             self.cfg["quick"] = keep  # die Tag-Verwaltung schickt die Schnellaktionen nicht mit
+        merke(self.hass, "tags", alt, self.cfg)
         for tid in self.cfg["tags"]:
             self.unknown.pop(tid, None)
         self._save()

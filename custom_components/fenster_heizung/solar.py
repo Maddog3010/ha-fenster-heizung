@@ -30,6 +30,7 @@ from homeassistant.util import dt as dt_util
 
 from . import solar_eigen as SE
 from .backup import SafeStore
+from .verlauf import merke
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -710,6 +711,7 @@ class SolarManager:
     async def async_set(self, raw: Any) -> dict[str, Any]:
         old = dict(self.cfg)
         self.cfg = clean_cfg({**self.cfg, **raw} if isinstance(raw, dict) else raw)  # fehlende Felder (alter Browser) behalten ihren Stand
+        merke(self.hass, "solar", old, self.cfg)
         if (old["src"], old["fc_sensor"], sorted(old.get("sites") or []), old.get("own")) != (self.cfg["src"], self.cfg["fc_sensor"], sorted(self.cfg["sites"]), self.cfg["own"]):
             # Andere Quelle oder andere Anlagen: Summe ändert sich. Korrektur lernt ab heute neu, Prognose von heute wird neu festgehalten.
             today = dt_util.now().date()

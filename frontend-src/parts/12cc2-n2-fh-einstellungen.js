@@ -230,10 +230,10 @@
       <h4>Mehr zu diesem Raum</h4><div class="fhxg sxl">${z("fhxplan", "plan", "Wochenplan", "Zeiten und Temperaturen nur für diesen Raum")}${r && r.htr ? z("fhxgeraet", "bolt", "Elektroheizer", "Leistung, Zeitfenster, Regeln", "rkhtr") : z("fhxgeraet", "bolt", "Elektroheizer hinzufügen", "mit PV-Überschuss oder bei Frost", "ehxnew")}${z("fhxgeraet", "palette", "Raumbild und Farbe", "Bild, Symbol, Farbe, eigenes Foto", "icon")}${ra ? z("fhxra", "home", `${esc(x.name)} in „Räume“`, `Name, Etage, Größe${ra.m2 ? ` (${num(ra.m2, 1)} m²)` : ""}, Löschen`) : ""}</div>`;
   }
   _fhxB_ger() {
-    const L = this._lfDevs(), V = this._fhE.G.valve || {}, lf = this._labFields("fh");
+    const L = this._lfDevs(), lf = this._labFields("fh");
     return `<div class="fhxg sxl">${this._ehGeraeteRow()}<button class="sxrow" data-act="lfxset"><span class="sxi">${ic("fan", 20)}</span><span class="sxt"><b>Luftentfeuchter</b><small>${L.length === 1 ? `${esc(L[0].name)} · ein über ${num(L[0].hi, 0)} %, aus bei ${num(L[0].lo, 0)} %` : L.length ? `${L.length} Geräte: ${esc(L.map((x) => x.name).join(", "))}` : "Mobile Entfeuchter einbinden und nach Raumfeuchte regeln"}</small></span><em class="sxc ${L.length ? "ok" : ""}">${L.length ? "Eingerichtet" : "Neu"}</em><span class="sxg">${ic("chev", 16)}</span></button>
-      <button class="sxrow" data-act="diag"><span class="sxi">${ic("shield", 20)}</span><span class="sxt"><b>Ventile und Batterien prüfen</b><small>Zustand aller Thermostate und Kontakte, wer Meldungen bekommt</small></span><span class="sxg">${ic("chev", 16)}</span></button></div>
-      <div class="fhxg">${this._fhxZeile("Batterie schwach ab", "", `<span class="onum"><input type="number" data-f="fhxv" data-k="warn" value="${V.warn}" min="5" max="50" step="5" aria-label="Batterie schwach ab"><i>%</i></span>`)}</div>${this._fhxRechnung()}${lf ? `<h4>Labs</h4><div class="fhxg">${lf}</div>` : ""}`;
+      <button class="sxrow" data-act="diag"><span class="sxi">${ic("shield", 20)}</span><span class="sxt"><b>Geräte prüfen</b><small>Ventile, Fenster und Batterien, wer Meldungen bekommt</small></span><span class="sxg">${ic("chev", 16)}</span></button></div>
+      ${this._fhxRechnung()}${lf ? `<h4>Labs</h4><div class="fhxg">${lf}</div>` : ""}`;
   }
   /* Zielberechnung: die neue läuft mit, gesteuert wird nach ihr erst nach dem Einschalten */
   _fhxRechnung() {

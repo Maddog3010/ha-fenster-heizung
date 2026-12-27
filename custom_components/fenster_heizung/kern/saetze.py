@@ -11,8 +11,8 @@ import time
 from typing import Any
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.storage import Store
 
+from ..backup import SafeStore
 from ..const import CONF_ACTION, CONF_OPEN_DELAY, DEFAULT_OPEN_DELAY, DOMAIN
 from . import saetze_logic as L
 
@@ -41,7 +41,7 @@ def _plan(p: dict[str, Any]) -> dict[str, Any]:
 class SatzDienst:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
-        self._store = Store(hass, 1, f"{DOMAIN}_saetze")
+        self._store = SafeStore(hass, 1, f"{DOMAIN}_saetze")
         self.log: list[dict[str, Any]] = []
         self.nr = 0
 

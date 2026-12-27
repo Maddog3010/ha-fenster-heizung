@@ -18,6 +18,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
+from .verlauf import merke
 from .const import DOMAIN
 from .melden import empfaenger, senden
 from .speicher import gesamt, leistung, liste, soc_jetzt
@@ -247,6 +248,7 @@ class WallboxManager:
             self._prot("beenden")
             mn = MODE_NAMES.get(self.cfg["mode"], self.cfg["mode"])
             self._add(f"Regelung {'ein' if self.cfg['enabled'] else 'aus'}. Modus „{mn}“.")
+        merke(self.hass, "wallbox", old, self.cfg)
         await self._store.async_save(self.cfg)
         self._fc = None
         await self._tick(None)
