@@ -411,3 +411,13 @@ Der Support läuft über Tickets im Worker; Telegram meldet nur noch „Neues Ti
 - **Versionen › Aktive Installationen:** zeigt zusätzlich, wie viele Installationen gestern gemeldet haben.
 - Keine Datenbank-Änderung.
 - Test: `node test/test_build33.js`.
+
+## Build 34: Reiter „Abrechnungen“ (Support der Tablet-App „Abrechnungen im Plus“ ab 0.1.1)
+
+- **Eigener Reiter `/app`:** Meldungen aus der App mit Screenshot, Verlauf, Antwort, Status, „Behoben in Version“, Sperren und Löschen. Getrennt von „Tickets“ und „Server“.
+- **Ingest (`stats.…`):** `POST /v1/app/new|reply|close|poll|forget`. Zugang je Tablet über `inst` und `secret` (gespeichert wird nur der Hash). Bilder nur als JPEG.
+- **Grenzen:** je Tablet 6 Nachrichten in der Stunde, 20 am Tag, 10 offene Meldungen; für alle zusammen 60 in der Stunde und 300 am Tag.
+- **Telegram (optional):** Hinweis mit Link, wenn `BOT_TOKEN` und `ADMIN_CHAT_ID` gesetzt sind. Text und Bild gehen nie mit, nur die Art der Meldung.
+- **Abwesend-Text:** Der Text aus dem Reiter „Tickets“ erscheint auch in der App.
+- **Neue Tabellen** `app_inst`, `app_tickets`, `app_msgs` (`migrate-build34.sql`; der Update-Knopf spielt sie selbst ein). Gelöstes räumt der nächtliche Lauf nach 180 Tagen ab.
+- Test: `node test/test_build34.js`.

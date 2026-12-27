@@ -2,11 +2,12 @@
 // dazu Hell und Dunkel. Alles ist reines Markup und CSS ohne Bilddateien: Symbole und Szenen sind SVG und bleiben in jeder Größe scharf.
 
 /** Akzentfarbe je Reiter (wie die Modulfarben in „next“). */
-export const ACC = { v: "#38bdf8", f: "#f87171", p: "#a78bfa", s: "#2dd4bf", q: "#f5b73b", l: "#fb7a54", m: "#4ade80", r: "#a3e635", u: "#f472b6", w: "#60a5fa", a: "#34d399", x: "#e879f9", y: "#facc15", g: "#22d3ee", b: "#fb923c", z: "#818cf8" };
+export const ACC = { v: "#38bdf8", f: "#f87171", p: "#a78bfa", s: "#2dd4bf", q: "#f5b73b", l: "#fb7a54", m: "#4ade80", r: "#a3e635", u: "#f472b6", w: "#60a5fa", a: "#34d399", x: "#e879f9", y: "#facc15", g: "#22d3ee", b: "#fb923c", z: "#818cf8", k: "#2fb8a6" };
 
 const ic = (d) => `<svg class="ti" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 /** Symbole 48×48 (Linie 3, Füllung 20 %) – gleiche Bauweise wie die Modulsymbole in „next“. */
 export const ICON = {
+  k: ic('<path d="M12 6h24v36l-6-4-6 4-6-4-6 4z" fill="currentColor" fill-opacity=".2"/><path d="M18 15h12M18 22h7M29 26v8M25 30h8"/>'),
   z: ic('<rect x="7" y="8" width="34" height="13" rx="4" fill="currentColor" fill-opacity=".2"/><rect x="7" y="27" width="34" height="13" rx="4" fill="currentColor" fill-opacity=".2"/><path d="M14 14.5h.2M20 14.5h.2M14 33.5h.2M20 33.5h.2M29 14.5h6M29 33.5h6"/>'),
   v: ic('<path d="M24 6L6 15l18 9 18-9z" fill="currentColor" fill-opacity=".2"/><path d="M6 24l18 9 18-9M6 33l18 9 18-9"/>'),
   f: ic('<path d="M24 7L4 41h40z" fill="currentColor" fill-opacity=".2"/><path d="M24 19v11"/><circle cx="24" cy="35" r="1.6" fill="currentColor"/>'),
@@ -53,6 +54,8 @@ SCENE.g = sz('<rect x="190" y="70" width="28" height="48" rx="6" fill="url(#szb)
 SCENE.b = sz('<rect x="196" y="22" width="84" height="96" rx="10" fill="url(#szb)"/><path d="M212 48h52M212 64h52M212 80h34"/><path d="M214 102l8 8 18-20"/><circle cx="288" cy="30" r="5" fill="currentColor" fill-opacity=".4"/>');
 /* Build 32 · Server: zwei Einschübe mit Verbindung nach oben */
 SCENE.z = sz('<rect x="176" y="46" width="120" height="30" rx="9" fill="url(#szb)"/><rect x="176" y="84" width="120" height="30" rx="9" fill="url(#szb)"/><circle cx="194" cy="61" r="3.5" fill="currentColor"/><circle cx="208" cy="61" r="3.5" fill="currentColor" opacity=".5"/><circle cx="194" cy="99" r="3.5" fill="currentColor"/><path d="M244 61h36M244 99h36" opacity=".6"/><path class="fl" d="M236 46V16M206 46V30h-40M266 46V30h40" stroke-dasharray="4 7"/>');
+/* Build 34 · Abrechnungen im Plus: Tablet mit Rechnung und Sprechblase */
+SCENE.k = sz('<rect x="172" y="28" width="112" height="82" rx="12" fill="url(#szb)"/><path d="M190 50h42M190 64h30M190 78h36M206 96h44"/><path d="M252 44h52a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8h-30l-12 11V82h-10a8 8 0 0 1-8-8V52a8 8 0 0 1 8-8z" fill="url(#szb)"/><path class="fl" d="M262 58h34M262 69h20" stroke-dasharray="5 6"/>');
 SCENE.m = SCENE.v; SCENE.u = SCENE.p; SCENE.w = SCENE.v;
 
 /** Kopf im Stil von „next“: Karte mit Akzentrand, Szene dahinter, Titel, Chips. */
@@ -68,7 +71,7 @@ export const sideTabs = (list, on) =>
   `<div class="tabs"><div class="tbrand">${LOGO}<div><b>Strom &amp; Wärme</b><small>Statistik</small></div></div>` +
   list.map(([k, href, t]) => `<a href="${href}" class="${on === k ? "on" : ""}">${t}</a>`).join("") + "</div>";
 
-const HREF = { v: "/", f: "/fehler", p: "/protokolle", m: "/module", r: "/releases", s: "/system", q: "/umfragen", l: "/release", u: "/tickets", y: "/wuensche", w: "/wochen", a: "/update", x: "/flags", g: "/rangliste", b: "/bericht", z: "/server" };
+const HREF = { v: "/", f: "/fehler", p: "/protokolle", m: "/module", r: "/releases", s: "/system", q: "/umfragen", l: "/release", u: "/tickets", y: "/wuensche", w: "/wochen", a: "/update", x: "/flags", g: "/rangliste", b: "/bericht", z: "/server", k: "/app" };
 /** Symbole der Reiter als Hintergrundbild (SVG-Datenadresse, Farbe der Reiter eingebrannt, scharf in jeder Größe). */
 const TAB_ICONS = Object.keys(HREF).map((k) => {
   const svg = ICON[k].replace('class="ti" ', "").replace('viewBox="0 0 48 48"', 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"').replaceAll("currentColor", ACC[k]);
