@@ -238,10 +238,13 @@ class HausplanDienst:
 
     def _e_akku(self, ein: dict[str, Any], _now: datetime) -> None:
         soc, _laden, cap = self._kern()._akku()  # noqa: SLF001
+        if soc is not None and not cap:   # Modul 13 kennt die Größe oft selbst (gemeldet, gemessen oder dort festgelegt)
+            b = self._mgr("batterie")
+            cap = b.cap() if b is not None else None
         if soc is not None and cap:
             ein["akku"] = {"soc": soc, "cap": cap}
         elif soc is not None:
-            self._fehlt("battery", "Größe des Akkus", "Eintragen unter Einstellungen › Haus › Energiequellen.")
+            self._fehlt("battery", "Größe des Akkus", "Eintragen unter Einstellungen › Haus › Energiequellen.", "hs:en")
 
     async def _e_auto(self, ein: dict[str, Any], now: datetime) -> None:
         w = self._mgr("wallbox")

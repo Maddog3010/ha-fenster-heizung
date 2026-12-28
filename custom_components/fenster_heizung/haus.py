@@ -455,6 +455,9 @@ class HausManager:
         if wx is not None and source != "wetter":
             wx._fc_ts = 0.0  # neue Wetter-Entität: Vorhersage neu holen
             await wx.async_config_changed()
+        hp = getattr(self._mgr("kern"), "hausplan", None)
+        if hp is not None and hp.bereit:   # sonst rechnet der Plan bis zu 15 Minuten mit den alten Werten
+            self.hass.async_create_task(hp.rechnen())
 
     # ---- Oberfläche
     def snapshot(self) -> dict[str, Any]:

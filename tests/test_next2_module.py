@@ -135,3 +135,35 @@ def test_modulblatt_aus_dem_modul_bleibt_ein_blatt(seite):
     pg.evaluate("() => { el._stOpen = false; el._render(); el._modal = { type: 'gsset' }; el._renderModal(); }")
     pg.wait_for_timeout(300)
     assert pg.evaluate("() => { const s = el.shadowRoot.querySelector('.sheet'); return !!s && !s.classList.contains('ms') && !el.shadowRoot.getElementById('stpage'); }")
+
+
+def _speicher(pg):
+    pg.evaluate("() => { const E = el._enState(); E.bmode = 'two'; E.ent = { ...E.ent, pv: 'sensor.pv', grid: 'sensor.netz', bchg: 'sensor.a', bdis: 'sensor.b' }; E.batn = 'Zendure'; E.bcap = 5.76; }")
+
+
+@pytest.mark.parametrize("g", ["iphone", "ipad"])
+def test_name_und_groesse_des_akkus_sind_zwei_beschriftete_felder(seite, g):
+    pg = seite(g)
+    _speicher(pg)
+    _auf(pg, "en")
+    r = pg.evaluate("() => [...el.shadowRoot.querySelectorAll('#stpage .enn label')].map((l) => [l.firstElementChild.textContent, l.querySelector('input').value, l.querySelector('input').getBoundingClientRect().height >= 44])")
+    assert r == [["Name", "Zendure", True], ["Nutzbare Kapazität", "5,76", True]]
+    assert _breit(pg) == []
+
+
+def test_fehlende_akkugroesse_fuehrt_vom_plan_zum_feld(seite):
+    pg = seite("ipad")
+    _speicher(pg)
+    pg.evaluate("() => { el._stOpen = false; el._render(); const b = document.createElement('button'); b.dataset.act = 'n2pnhs'; b.id = 'probe'; el.shadowRoot.getElementById('main').append(b); b.click(); }")
+    pg.wait_for_timeout(900)
+    assert pg.evaluate("() => [el._modal && el._modal.type, el.shadowRoot.activeElement && el.shadowRoot.activeElement.dataset.f]") == ["enset", "enbatc"]
+    pg.evaluate("() => { el._modal = null; el._renderModal(); el._stOpen = true; el._stA = 'hs'; el._stS = 'en'; el._render(); }")
+    pg.wait_for_timeout(300)
+    assert "5,76 kWh" in pg.evaluate("() => el.shadowRoot.querySelector('#main').innerText.replace(/\\u00a0/g, ' ')")
+
+
+def test_einzelnes_geraet_ist_kein_hausverbrauch(seite):
+    pg = seite()
+    r = pg.evaluate("""() => { const h = el._hass; el._hass = { ...h, states: { ...h.states, 'sensor.shelly_pool': { entity_id: 'sensor.shelly_pool', state: '5', attributes: { friendly_name: 'shellyplugmg3 Poolpumpe Verbrauch Tag', unit_of_measurement: 'W', device_class: 'power' } }, 'sensor.hv': { entity_id: 'sensor.hv', state: '400', attributes: { friendly_name: 'Hausverbrauch Fronius Zendure', unit_of_measurement: 'W', device_class: 'power' } } } };
+      const v = el._n2SvListe('enent|data-k="house"', ['sensor.shelly_pool', 'sensor.hv'], ''); return [v.sc[0].e, v.stufe]; }""")
+    assert r == ["sensor.hv", "sicher"]

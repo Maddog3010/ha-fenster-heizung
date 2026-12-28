@@ -81,7 +81,7 @@
       <section class="card"><h3 class="pnh">Nächste 24 Stunden<small>neu berechnet um ${this._pnUhr(D.t)} Uhr</small></h3>${leer && breit ? this._pnBild(D, false) : leer ? `<div class="n2leer">${esc(D.satz)}</div>` : breit ? this._pnBild(D, S.ohne) : this._pnListe(D)}</section></div>
       ${w ? `<div class="card raside" slot="seite"><h3>Wartet auf dein Ja</h3>${w}</div>` : ""}
       ${selbst.length ? `<div class="card raside" slot="seite"><h3>Steuert selbst</h3>${selbst.map((b) => `<div class="raz"><i aria-hidden="true">${this._pnGx(b.zeile, nz(b.zeile).typ)}</i><span><b>${esc(nz(b.zeile).name || b.titel)}</b><small>${b.ja ? "einmal zugesagt, " : ""}${this._pnLos(b) ? "läuft" : this._pnUhr(b.s)} bis ${this._pnUhr(b.e)}</small></span><button class="lnk" data-act="n2pnw" data-k="${esc(b.id)}">Warum?</button></div>`).join("")}</div>` : ""}
-      ${D.fehlt.length ? `<div class="card raside" slot="seite"><h3>Fehlt gerade</h3>${D.fehlt.map((f) => `<${f.m && adm ? `button class="raz" data-act="${/Freigaben/.test(f.u) ? "n2pnxopen" : "hzgo"}" data-k="${esc(f.m)}"` : 'div class="raz"'}><i aria-hidden="true">${this._gx(f.s, 26) || ""}</i><span><b>${esc(f.t)}</b><small>${esc(f.u)}</small></span>${f.m && adm ? "<em>›</em>" : ""}</${f.m && adm ? "button" : "div"}>`).join("")}</div>` : ""}
+      ${D.fehlt.length ? `<div class="card raside" slot="seite"><h3>Fehlt gerade</h3>${D.fehlt.map((f) => `<${f.m && adm ? `button class="raz" data-act="${/Freigaben/.test(f.u) ? "n2pnxopen" : f.m === "hs:en" ? "n2pnhs" : "hzgo"}" data-k="${esc(f.m)}"` : 'div class="raz"'}><i aria-hidden="true">${this._gx(f.s, 26) || ""}</i><span><b>${esc(f.t)}</b><small>${esc(f.u)}</small></span>${f.m && adm ? "<em>›</em>" : ""}</${f.m && adm ? "button" : "div"}>`).join("")}</div>` : ""}
       <div class="card raside" slot="seite"><h3>Freigaben</h3><div class="n2leer">${Object.values(D.zeilen).some((z) => z.stufe === "steuern") ? "Nur freigegebene Geräte schaltet der Plan selbst." : "Der Plan schaltet nichts von selbst. Er schlägt vor, du entscheidest."}</div>${adm ? `<button class="pillbtn" data-act="n2pnxopen" style="margin-top:8px">Freigaben ansehen</button>` : ""}</div></sw-modulseite>`;
   }
   _pnStopp(D, R) {
@@ -143,6 +143,10 @@
   }
   _n2PnAct(a, k) {
     const S = this._pnS(), D = this._pnStand(), B = this._pnB;
+    if (a === "n2pnhs") {   /* direkt zum Feld „Nutzbare Kapazität“ */
+      this._modal = { type: "enset", haus: true }; this._renderModal();
+      setTimeout(() => { const x = this.shadowRoot.querySelector('#modal [data-f=enbatc]'); if (x) { x.scrollIntoView({ block: "center" }); x.focus({ preventScroll: true }); } }, 350); return true;
+    }
     if (a === "n2pntag") { S.tag = +k; this._render(); return true; }
     if (a === "n2pnohne") { S.ohne = k === "1"; this._render(); return true; }
     if (a === "n2pnw") { const b = D && [...D.bloecke, ...D.wartet].find((x) => x.id === k); if (b) { this._pnB = { art: "warum", id: k, b }; this._pnNeu(); } return true; }

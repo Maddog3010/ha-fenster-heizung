@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n32] - 2026-12-28
+
+Zweiunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Der Hausplan kennt die Größe deines Akkus sofort.
+
+### Geändert
+- **Energie · Batteriespeicher:** Name und nutzbare Kapazität sind zwei beschriftete Felder. Die Größe steht auch unter Einstellungen › Haus › Energiequellen
+- **Plan · Fehlt gerade:** „Größe des Akkus“ führt jetzt direkt zum Feld
+
+### Behoben
+- **Plan:** „Größe des Akkus“ fehlte noch bis zu 15 Minuten, obwohl sie eingetragen war. Der Plan rechnet jetzt sofort neu, wenn du unter Haus oder Energie etwas änderst
+- **Plan:** Ohne Eintrag gilt die Größe aus Modul 13 Batteriespeicher, wenn sie dort bekannt ist
+- **Sensor-Vorschläge:** Einzelne Geräte wie eine Poolpumpe werden nicht mehr als Hausverbrauch vorgeschlagen
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n31 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n31] - 2026-12-27
 
 Einunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Einstellungen › System und › Module neu, eine Sicherung bringt jetzt wirklich alles zurück, und Modul 8 ausgeschaltet heißt auch: Die Laderegelung ruht.

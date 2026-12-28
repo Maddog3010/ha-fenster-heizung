@@ -13,4 +13,5 @@ const CSS_MS = `
 .mzi>*{box-sizing:border-box}.mzi>.vrow:has(>.step,>.gschips,>select,>.inp,>.seg){flex-wrap:wrap}.mzi>.vrow:has(>.step,>.gschips,>select,>.inp,>.seg)>span:first-child{flex:1 1 200px}
 .mzi>.vrow>.seg{flex:0 1 auto;min-width:min(100%,190px)}.ms>.sfv9{margin-bottom:14px}.ms .srfl{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.ms .srfl input{width:100%;box-sizing:border-box;min-height:44px}
 .ms *:is(.sftabs,.sfsec) svg{display:none}.mzi>*:is(input,select,textarea){width:calc(100% - 32px)!important}
+.enn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;padding:12px 0;border-top:1px solid var(--sw-linie)}.enn label{display:grid;gap:6px;min-width:0}.enn label>span:first-child{font-weight:650;font-size:.95rem}.enn .otxt{width:100%;box-sizing:border-box;min-height:44px;margin:0}.ennk{display:flex;align-items:center;gap:10px}.ennk .otxt{flex:1;min-width:0}.ennk i{font-style:normal;color:var(--sw-leise)}
 .msort{margin-bottom:14px}`;
