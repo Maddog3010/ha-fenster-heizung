@@ -3274,3 +3274,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket rechnet der Plan nach einer Änderung bis zu 15 Minuten mit den alten Haus-Werten."
+  - id: n2-geraetetypen
+    name: "Gerätestrom: 87 Gerätetypen mit eigenen Bildern und Suche, Karte „Programme“ entfernt"
+    art: fehler
+    modul: alle
+    kanal: next2
+    versionen: [2027.1.1n33]
+    commits:
+      next2: ["a3e18075"]
+    braucht: [n2-akkugroesse]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-28
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket gibt es nur 23 Gerätetypen und die Karte „Programme“ bleibt."
