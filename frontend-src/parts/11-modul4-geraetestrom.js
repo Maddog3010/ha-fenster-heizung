@@ -46,14 +46,15 @@
     else if (this._gsDetAct && this._gsDetAct(a, b)) return;
     else if (this._gsSzAct && this._gsSzAct(a, b)) return;
     else if (a === "gsdev") { this._gsSel = this._gsSel === k ? "" : k; this._render(); }
-    else if (a === "gstyp") { const d = G.devices[i]; if (d) { const old = GS_TYP[d.typ || this._gsTyp(d)], nw = GS_TYP[k]; if (old && d.thr === old.thr && d.end === old.end || d.thr === 20 && d.end === 5) { d.thr = nw.thr; d.end = nw.end; } d.typ = k; this._gsTp = -1; this._mdSave(); this._renderModal(); } }
+    else if (a === "gstyp") { const d = G.devices[i]; if (d) { const old = GS_TYP[d.typ || this._gsTyp(d)], nw = GS_TYP[k]; if (old && d.thr === old.thr && d.end === old.end || d.thr === 20 && d.end === 5) { d.thr = nw.thr; d.end = nw.end; } const alt = GS_TYP[this._gsTyp(d)]; if (!d.name || d.name === "Gerät" || alt && d.name === alt.n) d.name = nw.n.replace(/[<>"'&]/g, "und").slice(0, 30); if (nw.perm) d.perm = true; else if (old && old.perm) d.perm = false; d.typ = k; this._gsTp = -1; this._gsTq = ""; this._mdSave(); this._renderModal(); } }
     else if (a === "gsdopen") { const o = (this._gsOpen = this._gsOpen || new Set()); if (o.has(i)) o.delete(i); else o.add(i); this._gsTp = -1; this._renderModal(); }
-    else if (a === "gstp") { this._gsTp = this._gsTp === i ? -1 : i; this._renderModal(); }
+    else if (a === "gstp") { this._gsTp = this._gsTp === i ? -1 : i; this._gsTq = ""; this._renderModal(); }
     else if (a === "gsperm") { const d = G.devices[i]; if (d) { d.perm = !d.perm; this._mdSave(); this._renderModal(); this._gsLoad(true); } }
     else if (a === "gsrec") { const d = G.devices[i], T = d && GS_TYP[this._gsTyp(d)]; if (T) { d.thr = T.thr; d.end = T.end; this._mdSave(); this._renderModal(); } }
   }
   _gsChange(t) {
     const f = t.dataset.f, G = this._gsState(), d = G.devices[+t.dataset.i];
+    if (f === "gstpq") return true;
     if (f === "gsent" && d) { d.ent = t.value; this._mdSave(); return true; }
     if (f === "gsname" && d) { d.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 30); this._mdSave(); return true; }
     if (f === "gsnum" && d) { const v = Math.max(1, Math.min(t.dataset.k === "thr" ? 500 : 120, Math.round(parseFloat(String(t.value).replace(",", ".")) || 1))); d[t.dataset.k] = v; this._mdSave(); return true; }
@@ -115,7 +116,7 @@
       const sub = [T.n, d.ent ? esc(this._wzName(d.ent)) : `<span class="gsdw">kein Sensor</span>`, w != null ? `${run ? "läuft" : "jetzt"} ${wf(w)}` : ""].filter(Boolean).join(" · ");
       const head = `<button class="gsdhd" data-act="gsdopen" data-i="${i}" aria-expanded="${open}"><span class="gsdimg${run ? " on" : ""}">${this._gx(hd, 46, { on: run })}</span><span class="gsdtt"><b>${esc(d.name || "Neues Gerät")}</b><small>${sub}</small></span><span class="gsdch${open ? " up" : ""}">${ic("chev", 18)}</span></button>`;
       if (!open) return `<div class="gsdc2">${head}</div>`;
-      const pick = this._gsTp === i ? `<div class="gstpk">${GS_GRP.map(([g, ks]) => `<div class="gstpg"><small>${g}</small><div class="gstpr">${ks.map((k) => { const t = GS_TYP[k]; return `<button class="gstpt${typ === k ? " sel" : ""}" data-act="gstyp" data-i="${i}" data-k="${k}" aria-pressed="${typ === k}">${this._gx(this._gxAlt(k) || "plug", 40)}<span>${t.n}</span>${t.d ? `<em>${t.d}</em>` : ""}</button>`; }).join("")}</div></div>`).join("")}</div>` : "";
+      const pick = this._gsTp === i ? `<div class="gstpk"><div class="gstpq">${ic("search", 18)}<input type="search" data-f="gstpq" value="${esc(this._gsTq || "")}" placeholder="Gerätetyp suchen" aria-label="Gerätetyp suchen" autocomplete="off" spellcheck="false"></div>${GS_GRP.map(([g, ks]) => `<div class="gstpg"${ks.some((k) => this._gsTm(k)) ? "" : " hidden"}><small>${g}</small><div class="gstpr">${ks.map((k) => { const t = GS_TYP[k]; return `<button class="gstpt${typ === k ? " sel" : ""}" data-act="gstyp" data-i="${i}" data-k="${k}" aria-pressed="${typ === k}"${this._gsTm(k) ? "" : " hidden"}>${this._gx(this._gxAlt(k) || "plug", 40)}<span>${t.n.replace(/(w(?:ü)rfel|handtuch|weihnachts|hochdruck|durchlauf|heißluft|hauswasser|weinkühl|fußboden|brotback)(?=[a-zäöü])/gi, "$1\u00ad")}</span>${t.d ? `<em>${t.d}</em>` : ""}</button>`; }).join("")}</div></div>`).join("")}<p class="gstpn"${Object.keys(GS_TYP).some((k) => this._gsTm(k)) ? " hidden" : ""}>Kein passender Typ. Nimm „Gerät“ unter Sonstiges und gib ihm einen eigenen Namen.</p></div>` : "";
       const rec = d.thr !== T.thr || d.end !== T.end ? `<div class="gsrec">${ic("info", 14)}<span>Empfohlen für ${T.n}: <b>${T.thr} W</b> · <b>${T.end} min</b></span><button class="lnk" data-act="gsrec" data-i="${i}">Übernehmen</button></div>` : `<div class="gsrec ok">${ic("check", 14)}<span>Passende Werte für ${T.n}</span></div>`;
       const live = w != null ? `<div class="gslive ${run ? "on" : ""}"><i></i>Jetzt ${wf(w)} – ${run ? "über der Startschwelle, zählt als Durchlauf" : "unter der Startschwelle"}</div>` : "";
       return `<div class="gsdc2 open">${head}<div class="gsdb">
@@ -127,12 +128,20 @@
         <div class="gsdft"><button class="btn2 sm" data-act="gsdel" data-i="${i}">${ic("trash", 15)} Gerät entfernen</button></div></div></div>`;
     }).join("");
   }
+  /* Typ-Suche: Name, Beispiel und Suchwörter; gefiltert wird im Blatt, damit das Eingabefeld die Tastatur behält */
+  _gsTm(k) { const w = this._stNorm(this._gsTq || "").split(/\s+/).filter(Boolean), t = GS_TYP[k], a = w.length ? this._stNorm(`${t.n} ${t.d || ""} ${t.k || ""}`) : ""; return w.every((x) => a.includes(x)); }
+  _gsTypSuche(t) {
+    this._gsTq = t.value; const b = t.closest(".gstpk"); if (!b) return; let n = 0;
+    b.querySelectorAll(".gstpt").forEach((x) => { x.hidden = !this._gsTm(x.dataset.k); if (!x.hidden) n++; });
+    b.querySelectorAll(".gstpg").forEach((g) => { g.hidden = !g.querySelector(".gstpt:not([hidden])"); }); b.querySelector(".gstpn").hidden = n > 0;
+  }
   /* Geräte ohne Startzeit: Kühlschrank und Dauerverbraucher (Modul 4 → Gerät → „Läuft dauerhaft, nicht verschiebbar“) */
   _gsFix(d) { return !!d.perm || this._gsTyp(d) === "kuehl"; }
   _gsFixTxt(d) { return d.perm ? "Dauerverbraucher" : "läuft dauernd"; }
   _gsTyp(d) {
     if (d && GS_TYP[d.typ]) return d.typ;
     const n = String((d && d.name) || "").toLowerCase();
+    const g = GS_NAM.find(([, x]) => x.test(n)); if (g) return g[0];
     return /thermomix|k(ü|u)chenmaschine|monsieur|tm[5-7]\b/.test(n) ? "kmasch" : /cookit|kochstation|kochmaschine/.test(n) ? "kochst" : /mikro|microwave/.test(n) ? "mikro"
       : /kaffee|espresso|siebtr|coffee/.test(n) ? "kaffee" : /wasserkocher|kettle/.test(n) ? "kocher" : /fritteuse|airfryer|heißluft|heissluft/.test(n) ? "airfryer"
       : /gefrier|truhe|freezer/.test(n) ? "gefrier" : /sauger|roborock|roomba|saugrob|staub/.test(n) ? "sauger" : /b(ü|u)gel/.test(n) ? "buegel" : /klima/.test(n) ? "klima"

@@ -39,28 +39,6 @@ def _laeufe():
     return [*out, {"t": 40, "kwh": .3, "dur": 1500, "c": .1}, {"t": 41, "kwh": .001, "dur": 100}]
 
 
-# ---------------------------------------------------------------- Programme
-def test_programme_gruppen_namen_und_reihenfolge():
-    P = K.programme(_laeufe(), [])
-    assert [(p["n"], p["name"]) for p in P] == [(8, ""), (4, "")]      # der einzelne Lauf ist noch kein Programm
-    assert P[0]["kwh"] == pytest.approx(.85, abs=.03) and P[0]["eur"] == .16
-    N = K.benennen([], P[0]["kwh"], P[0]["dur"], " <b>Eco 50</b> ")
-    assert N[0]["name"] == "bEco 50/b"
-    assert [p["name"] for p in K.programme(_laeufe(), N)] == ["bEco 50/b", ""]
-    N = K.benennen(N, P[0]["kwh"], P[0]["dur"], "Eco 50")
-    assert len(N) == 1 and N[0]["name"] == "Eco 50" and K.benennen(N, P[0]["kwh"], P[0]["dur"], "") == []
-
-
-def test_laufendes_programm_erkennen():
-    P = K.programme(_laeufe(), [])
-    kurz = [p for p in _kurve(lambda x: 2000 if x < .55 else 300, 4200) if p[0] <= 2200]
-    eco = [p for p in _kurve(lambda x: 2000 if x < .2 else 120, 9000) if p[0] <= 3000]
-    assert K.erkennen(kurz, P, 2200)["i"] == 1 and K.erkennen(kurz, P, 2200)["rest"] == 2000
-    assert K.erkennen(eco, P, 3000)["i"] == 0
-    assert K.erkennen(kurz[:4], P, 300) is None                          # zu früh
-    assert K.erkennen(_kurve(lambda x: 9000, 2200), P, 2200) is None     # passt zu keinem
-
-
 # ---------------------------------------------------------------- Standby und Grundlast
 def test_standby_rangliste_und_anstieg():
     alt = {f"2026-12-{i:02d}": 3.0 for i in range(1, 15)}
@@ -123,11 +101,9 @@ def test_ziel_solarertrag():
 
 # ---------------------------------------------------------------- Oberfläche
 def stand_gs(**k):
-    P = K.programme(_laeufe(), [{"kwh": .85, "dur": 9100, "name": "Eco 50"}])
-    p = [{a: b for a, b in x.items() if a != "L"} for x in P]
-    G = [{"id": "w", "name": "Waschmaschine", "typ": "wasch", "dauer": False, "programme": p, "laeuft": {"i": 0, "name": "Eco 50", "rest": 2400, "kwh": .85}, "an": True, "sonne": None, "start": True, "bedarf": 900},
-         {"id": "s", "name": "Spülmaschine", "typ": "spuel", "dauer": False, "programme": p[1:], "laeuft": None, "an": False, "sonne": None, "start": True, "bedarf": 1100},
-         {"id": "t", "name": "Trockner", "typ": "trockner", "dauer": False, "programme": [], "laeuft": None, "an": False, "sonne": 1797778800, "start": False, "bedarf": 700}]
+    G = [{"id": "w", "name": "Waschmaschine", "typ": "wasch", "dauer": False, "an": True, "sonne": None, "start": True, "bedarf": 900},
+         {"id": "s", "name": "Spülmaschine", "typ": "spuel", "dauer": False, "an": False, "sonne": None, "start": True, "bedarf": 1100},
+         {"id": "t", "name": "Trockner", "typ": "trockner", "dauer": False, "an": False, "sonne": 1797778800, "start": False, "bedarf": 700}]
     sb = K.standby([{"id": "tv", "name": "Fernseher", "w": 9.4}, {"id": "w", "name": "Waschmaschine", "w": 1.4}, {"id": "s", "name": "Spülmaschine", "w": .9}], {"tv": {f"2026-12-{i:02d}": 3.0 for i in range(1, 15)}}, 32)
     return {"geraete": G, "standby": sb, "frei": 850, **k}
 
@@ -214,7 +190,7 @@ def _passt(pg):
 @pytest.mark.parametrize(("wo", "texte"), [
     ("ww", ["Verbrauchsmuster", "Bis Mitternacht wird üblicherweise noch einmal", "Legionellenschutz am sonnigen Tag"]),
     ("wx", ["Was das Wetter für dein Haus heißt", "Bis 54 km/h Wind", "Frost bis −3 °C", "Vorheizen hilft"]),
-    ("gs", ["Starte bei Sonne", "850 W Überschuss", "läuft: Eco 50, noch etwa 40 Min.", "Programm B", "Standby", "mehr als sonst"]),
+    ("gs", ["Starte bei Sonne", "850 W Überschuss", "läuft gerade", "Standby", "mehr als sonst"]),
     ("en", ["Grundlast", "Läuft etwas Neues durch?", "Kosten je Bereich", "Übriges Haus", "Vergleich mit dem Vorjahr", "weniger Strom als im Vorjahr"]),
     ("sp", ["Ertrag im Dezember", "voraussichtlich", "meistens dazwischen"]),
 ])
@@ -280,7 +256,7 @@ def test_ohne_adminrechte_keine_knoepfe(seite):
     assert not _t(pg, '#main [data-act="n2koso"]') and not _t(pg, '#main [data-act="n2konm"]')
 
 
-def test_starte_bei_sonne_und_programm_benennen(seite):
+def test_starte_bei_sonne_ohne_programme(seite):
     pg = seite("gs")
     pg.evaluate("() => { const i = el.shadowRoot.querySelector('[data-kob]'); i.value = '17:30'; i.dispatchEvent(new Event('change', { bubbles: true })); }")
     _klick(pg, '#main .pri[data-act="n2koso"]')
@@ -288,11 +264,7 @@ def test_starte_bei_sonne_und_programm_benennen(seite):
     assert (m["act"], m["geraet"], m["bis"]) == ("sonne", "s", "17:30")
     _klick(pg, '#main [data-act="n2koso"][data-k="t|"]')
     assert pg.evaluate("() => window.__ko.at(-1).bis") == ""
-    _klick(pg, '#main [data-act="n2konm"]', 1)
-    pg.evaluate("() => { el.shadowRoot.querySelector('[data-kon]').value = 'Kurz 30'; }")
-    _klick(pg, '#main [data-act="n2kons"]')
-    m = pg.evaluate("() => window.__ko.at(-1)")
-    assert m["act"] == "name" and m["name"] == "Kurz 30" and m["kwh"] > 1
+    assert "Programm" not in _t(pg) and not pg.locator("#main [data-act=n2konm]").count()
 
 
 def test_monat_waehlen_und_ohne_sponsor(seite):

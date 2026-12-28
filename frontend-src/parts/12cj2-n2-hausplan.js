@@ -2,7 +2,6 @@
      Ein gemeinsamer Plan für 24 Stunden (kern/hausplan.py). Diese Seite zeigt ihn als Zeitachse (schmal als Liste), was auf ein „Ja“ wartet, was
      der Plan selbst steuert und was ihm fehlt; dazu Freigaben je Gerät und der Not-Aus. Der Stand kommt über das Abo „hausplan“. */
   static PN_SYM = { ww: "boiler", heizung: "radiator", akku: "battery", auto: "car" };
-  static PN_TYP = { wasch: "washer", trockner: "dryer", spuel: "dishwasher", ebike: "bike", pool: "pool" };
   static PN_ST = { zeigen: "zeigt", vorschlagen: "schlägt vor", steuern: "steuert" };
   static PN_Q = { sonne: ["--sw-fuell-sonne,var(--sw-sonne)", "Sonne"], akku: ["--sw-fuell-gut,var(--sw-gut)", "Akku"], netz: ["--sw-fuell-schlecht,var(--sw-schlecht)", "Netz"] };
   _pnS() { return this._pn || (this._pn = { tag: 0, ohne: false }); }
@@ -17,7 +16,7 @@
   _pnUhr(t) { const d = new Date(t * 1000); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; }
   _pnLos(b) { return b.s <= Date.now() / 1000; }   /* hat die Viertelstunde schon begonnen? */
   _pnZeit(b) { return this._pnLos(b) ? `bis ${this._pnUhr(b.e)}` : `${this._pnUhr(b.s)}–${this._pnUhr(b.e)}`; }
-  _pnGx(z, typ, g = 26) { return this._gx(this.constructor.PN_SYM[z] || this.constructor.PN_TYP[typ] || "plug", g) || ""; }
+  _pnGx(z, typ, g = 26) { return this._gx(this.constructor.PN_SYM[z] || (typ && this._gxAlt(typ)) || "plug", g) || ""; }
   _pnKwh(v) { return `${num(v, v < 10 ? 1 : 0)} kWh`; }
   _pnEur(v) { return `${num(v, 2)} €`; }
   _pnText(b) {   /* zwei kurze Zeilen am Balken */

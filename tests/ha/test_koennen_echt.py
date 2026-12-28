@@ -98,20 +98,17 @@ async def test_staende_und_neustart(K):
     g.rlog = [{"d": "wm", "t": i, "kwh": .9, "dur": 6000, "c": .2} for i in range(3)]
     g.sb["wm"] = [20.0, 36000.0]
     s = K.k.stand("gs")
-    p = s["geraete"][0]["programme"][0]
-    K.k.benennen("wm", p["kwh"], p["dur"], "Eco")
-    s = K.k.stand("gs")
-    assert s["geraete"][0]["programme"][0]["name"] == "Eco" and s["standby"]["L"][0]["w"] == 2
+    assert "programme" not in s["geraete"][0] and s["standby"]["L"][0]["w"] == 2
     await K.k._abend(None)
     assert list(K.k.sb["wm"].values()) == [2.0]
     en, sp = K.k.stand("en"), K.k.stand("sp")
     assert en["grundlast"]["w"] is None and en["bereiche"] == [] and not en["sponsor"] and sp["spanne"] is None
     K.k.sonne_setzen("wm", "16:00")
-    await K.k._store.async_save(K.k._daten())
+    await K.k._store.async_save({**K.k._daten(), "namen": {"wm": [{"kwh": .9, "dur": 6000, "name": "Eco"}]}})   # alter Stand mit Programm-Namen lädt weiter
     from custom_components.fenster_heizung.kern.koennen import KoennenDienst
     neu = KoennenDienst(K.h)
     await neu.async_start()
-    assert neu.namen["wm"][0]["name"] == "Eco" and "wm" in neu.sonne
+    assert "namen" not in neu._daten() and "wm" in neu.sonne
     neu.async_stop()
 
 

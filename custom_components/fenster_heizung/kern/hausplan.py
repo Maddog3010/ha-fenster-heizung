@@ -31,7 +31,7 @@ from .protokoll import protokoll, rueckweg
 _LOGGER = logging.getLogger(__name__)
 NEU_S = 900
 PUSH_MAX, PUSH_VON, PUSH_BIS = 3, 7, 21      # Vorschläge aufs Handy: höchstens drei am Tag, nie nachts
-VERSCHIEBBAR = ("", "wasch", "trockner", "spuel", "ebike", "kmasch", "pool", "werk")   # Kochen und Fernsehen lässt sich nicht verschieben
+VERSCHIEBBAR = ("", "wasch", "trockner", "spuel", "ebike", "kmasch", "pool", "werk", "waschtro", "roller", "emobil", "akkuw", "eauto", "maeh", "whirl", "entf")   # Kochen und Fernsehen lässt sich nicht verschieben
 WW_ARTEN = ("", "stab", "wp", "brenner")
 HEIZ_ARTEN = ("", "wp", "strom", "brenner")
 COP = {"wp": 3.0, "strom": 1.0, "stab": 1.0}

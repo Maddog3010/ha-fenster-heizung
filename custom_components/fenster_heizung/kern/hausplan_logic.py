@@ -334,7 +334,7 @@ def warum(ein: dict[str, Any], b: dict[str, Any], R: _Rechner) -> dict[str, Any]
 
 def satz(ein: dict[str, Any], B: list[dict[str, Any]], kurve: dict[str, Any], R: _Rechner) -> str:
     """Ein Satz oben auf der Seite."""
-    N_ = {"ww": "Warmwasser", "auto": "das Auto", "heizung": "das Vorheizen", "akku": "den Akku", **{f"g:{g['id']}": {"wasch": "die Wäsche", "trockner": "den Trockner", "spuel": "den Abwasch"}.get(g.get("typ") or "", g["name"]) for g in ein.get("geraete") or []}}
+    N_ = {"ww": "Warmwasser", "auto": "das Auto", "heizung": "das Vorheizen", "akku": "den Akku", **{f"g:{g['id']}": {"wasch": "die Wäsche", "waschtro": "die Wäsche", "trockner": "den Trockner", "spuel": "den Abwasch"}.get(g.get("typ") or "", g["name"]) for g in ein.get("geraete") or []}}
     so = [N_.get(z, z) for z in dict.fromkeys(b["zeile"] for b in B if b["quelle"] == "sonne" and b["sonne"] >= 80 and b.get("voll", True))]
     if so:
         return "Die Sonne reicht für " + (", ".join(so[:-1]) + " und " + so[-1] if len(so) > 1 else so[0]) + "."

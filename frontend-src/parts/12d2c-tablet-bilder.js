@@ -39,12 +39,18 @@
   /* Modul 4: Art des Geräts aus seinem Typ, Scheibe (pct = Fortschritt als Ring, sonst voller Ring) und hohe Kachel-Szene */
   _tm2GsKey(d) { const t = this._gsTyp(d); return { wasch: "wm", trockner: "tr", spuel: "sp", kuehl: "kue", ofen: "of" }[t] || (TM2GS.disc[t] ? t : "sonst"); }
   _tm2GsCol(d) { return TM2GS.col[this._tm2GsKey(d)]; }
+  /* Typen ohne eigene Szene: ihr Symbol auf der neutralen Scheibe */
+  _tm2GsSym(d) { const t = this._gsTyp(d), k = t !== "sonst" && this._tm2GsKey(d) === "sonst" && this._gxAlt(t); return k ? (x, y, g) => this._gx(k, g).replace("<svg ", `<svg x="${x}" y="${y}" `) : null; }
   _tm2GsDisc(d, size = 48, pct = null) {
-    const k = this._tm2GsKey(d), s = TM2GS.disc[k], c = TM2GS.col[k], C = 2 * Math.PI * 27.6;
+    const k = this._tm2GsKey(d), y = this._tm2GsSym(d), s = y ? `<g transform="translate(226,31)"><circle r="27.6" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3.4"/><circle r="24.5" fill="#334155"/></g>${y(208, 13, 36)}` : TM2GS.disc[k], c = TM2GS.col[k], C = 2 * Math.PI * 27.6;
     const ring = pct == null ? `<g transform="translate(226,31)"><circle r="27.6" fill="none" stroke="${c}" stroke-width="3.4" opacity=".85"/></g>` : `<g transform="translate(226,31)"><circle r="27.6" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="${(Math.max(.02, Math.min(1, pct)) * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90)"/></g>`;
     return `<svg class="tm2dsc" viewBox="195 0 62 62" width="${size}" height="${size}" aria-hidden="true">${this._tm2Uid(s.replace(/@C@/g, c))}${ring}</svg>`;
   }
-  _tm2GsTall(d) { const k = this._tm2GsKey(d); return `<svg class="tm2bg tm2gbg" viewBox="0 0 262 215" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(TM2GS.tall[k].replace(/@C@/g, TM2GS.col[k]))}</svg>`; }
+  _tm2GsTall(d) {
+    const k = this._tm2GsKey(d), y = this._tm2GsSym(d);
+    if (y) return `<svg class="tm2bg tm2gbg" viewBox="0 0 262 215" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(`<defs><linearGradient id="bgS§" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1e293b"/><stop offset="1" stop-color="#475569"/></linearGradient><linearGradient id="slS§"><stop stop-color="#080a0e" stop-opacity=".9"/><stop offset=".5" stop-color="#080a0e" stop-opacity=".55"/><stop offset=".8" stop-color="#080a0e" stop-opacity="0"/></linearGradient></defs><rect width="262" height="215" fill="url(#bgS§)"/><circle cx="195" cy="90" r="70" fill="#94a3b8" opacity=".2"/><rect width="262" height="215" fill="url(#slS§)"/>`)}${y(145, 58, 100)}</svg>`;
+    return `<svg class="tm2bg tm2gbg" viewBox="0 0 262 215" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(TM2GS.tall[k].replace(/@C@/g, TM2GS.col[k]))}</svg>`;
+  }
   /* Modul 16: Himmel-Szene für die Zahlen, Scheiben (treff, korr, gest) und Dach der Anlage */
   _tm2SpSky(k) { return `<svg class="tm2bg tm2sky" viewBox="0 0 300 100" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${this._tm2Uid(TM2SP.sky[k])}</svg>`; }
   _tm2SpDisc(k, c, size = 56) {

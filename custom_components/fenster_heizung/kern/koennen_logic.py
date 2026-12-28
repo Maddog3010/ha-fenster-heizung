@@ -1,6 +1,5 @@
 """next2 N11b – neue Fähigkeiten der Module 3, 4 und 16: Rechnen ohne Home Assistant (rein, damit testbar).
 
-Programme:  Läufe eines Geräts nach Energie und Dauer gruppieren, Namen des Nutzers zuordnen, das laufende Programm an seiner Kurve erkennen.
 Standby:    Wer nimmt im Leerlauf wie viel, was kostet es im Jahr, und wer ist auffällig gestiegen?
 Grundlast:  Was das Haus nachts zwischen 1 und 5 Uhr dauernd nimmt, verglichen mit den Wochen davor.
 Bereiche:   Stromkosten eines Monats nach Auto, Geräten, Elektroheizern und Rest.
@@ -8,85 +7,13 @@ Spanne:     Wie weit die Solar-Prognose bisher danebenlag, als Band um heute und
 """
 from __future__ import annotations
 
-import re
 from datetime import date, datetime, timedelta
 from statistics import median
 from typing import Any
 
-NAME_MAX, PROG_MAX = 24, 6
-KWH_TOL, KWH_ABS, DUR_TOL, DUR_ABS = 0.18, 0.12, 0.18, 600   # so ähnlich sind zwei Läufe desselben Programms
-KENN_AB = 480            # frühestens nach 8 Minuten sagen, welches Programm läuft
 NACHT = (1, 2, 3, 4)
 SB_ALT = 28
 BAND_MIN, BAND_TAGE = 7, 30
-
-
-# ---------------------------------------------------------------- Modul 4: Programme
-def _gleich(a: dict[str, Any], kwh: float, dur: float) -> bool:
-    return abs(a["kwh"] - kwh) <= max(KWH_ABS, a["kwh"] * KWH_TOL) and abs(a["dur"] - dur) <= max(DUR_ABS, a["dur"] * DUR_TOL)
-
-
-def programme(laeufe: list[dict[str, Any]], namen: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Läufe gruppieren. Ein Programm sind mindestens zwei ähnliche Läufe. Reihenfolge: häufigstes zuerst."""
-    G: list[dict[str, Any]] = []
-    for r in laeufe:
-        kwh, dur = float(r.get("kwh") or 0), float(r.get("dur") or 0)
-        if kwh < 0.02 or dur < 300:
-            continue
-        g = min((g for g in G if _gleich(g, kwh, dur)), key=lambda g: abs(g["kwh"] - kwh) / max(g["kwh"], 0.1) + abs(g["dur"] - dur) / g["dur"], default=None)
-        if g is None:
-            G.append({"kwh": kwh, "dur": dur, "L": [r]})
-            continue
-        g["L"].append(r)
-        n = len(g["L"])
-        g["kwh"] += (kwh - g["kwh"]) / n
-        g["dur"] += (dur - g["dur"]) / n
-    G = sorted((g for g in G if len(g["L"]) >= 2), key=lambda g: (-len(g["L"]), -g["kwh"]))[:PROG_MAX]
-    frei = list(namen)
-    for g in G:
-        m = min((x for x in frei if _gleich(g, x["kwh"], x["dur"])), key=lambda x: abs(x["kwh"] - g["kwh"]), default=None)
-        if m is not None:
-            frei.remove(m)
-        kosten = [r["c"] for r in g["L"] if r.get("c") is not None]
-        g.update(name=m["name"] if m else "", n=len(g["L"]), kwh=round(g["kwh"], 2), dur=round(g["dur"]), eur=round(sum(kosten) / len(kosten), 2) if kosten else None)
-    return G
-
-
-def benennen(namen: list[dict[str, Any]], kwh: float, dur: float, name: str) -> list[dict[str, Any]]:
-    """Namen eines Programms setzen (leer = wieder ohne)."""
-    n = re.sub(r"[<>\"&]", "", name).strip()[:NAME_MAX]
-    rest = [x for x in namen if not _gleich(x, kwh, dur)]
-    return (rest + [{"kwh": round(kwh, 2), "dur": round(dur), "name": n}])[-20:] if n else rest
-
-
-def _w(cv: list[list[float]], t: float) -> float:
-    """Leistung einer Kurve ([Sekunde, Sonne, Akku, Netz]) zur Zeit t."""
-    vor = cv[0]
-    for p in cv:
-        if p[0] > t:
-            break
-        vor = p
-    return float(vor[1] + vor[2] + vor[3])
-
-
-def erkennen(live: list[list[float]], progs: list[dict[str, Any]], seit: float) -> dict[str, Any] | None:
-    """Welches Programm läuft gerade? Vergleicht die bisherige Kurve mit den gespeicherten. Unklar = None."""
-    if seit < KENN_AB or len(live) < 6:
-        return None
-    zeiten = [p[0] for p in live]
-    eigen = [float(p[1] + p[2] + p[3]) for p in live]
-    mittel = max(sum(eigen) / len(eigen), 30.0)
-    F: list[tuple[float, dict[str, Any]]] = []
-    for g in progs:
-        kurven = [r["cv"] for r in g["L"] if r.get("cv") and len(r["cv"]) >= 6]
-        if not kurven or seit > g["dur"] * 1.25:
-            continue
-        F.append((min(sum(abs(_w(k, t) - w) for t, w in zip(zeiten, eigen, strict=True)) / len(eigen) / mittel for k in kurven), g))
-    F.sort(key=lambda x: x[0])
-    if not F or F[0][0] > 0.45 or (len(F) > 1 and F[1][0] - F[0][0] < 0.08):
-        return None
-    g = F[0][1]
-    return {"i": progs.index(g), "name": g["name"], "rest": max(0, round(g["dur"] - seit)), "kwh": g["kwh"]}
 
 
 # ---------------------------------------------------------------- Modul 4: Standby

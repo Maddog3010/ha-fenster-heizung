@@ -101,6 +101,7 @@
     const e = this._catBy(path); if (e) return e.t;
     const m = /^modules\.on\.(\w+)$/.exec(path); if (m) { const x = MODS.find((y) => y.id === m[1]); if (x) return `Modul ${x.n} ${x.name}`; }
     const parts = path.split("."), A = { general: "Allgemeine Einstellungen", haus: "Haus", modules: "Module", ww: "Modul 2 Warmwasser" }[parts[0]] || parts[0];
+    if (path === "modules.gs.devices") return "Gerätestrom, Geräte:";
     return parts.length > 1 ? `${A}: ${parts.slice(1).join(" › ")}` : A;
   }
   _stNorm(s) { return String(s || "").toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").replace(/&amp;/g, "&").replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u"); }   /* „waerme“ findet „Wärme“ */

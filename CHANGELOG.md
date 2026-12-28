@@ -2,6 +2,23 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n33] - 2026-12-28
+
+Dreiunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Gerätestrom kennt jetzt 87 Gerätetypen.
+
+### Neu
+- **Gerätestrom · Gerätetypen:** 87 statt 23 Typen, jeder mit eigenem Bild und passenden Startwerten. Eine Suche findet sie schnell, auch über Wörter wie „Fritzbox“ oder „Fön“
+- **Neues Gerät:** Der gewählte Typ trägt den Namen gleich ein. Router, Server und andere Dauerläufer gelten sofort als Dauerverbraucher
+
+### Behoben
+- **Starte bei Sonne:** Jedes Gerät zeigt sein eigenes Bild statt einer Steckdose
+
+### Entfernt
+- **Gerätestrom:** Karte „Programme“ mit „Benennen“
+
+### Hinweise
+- Nur mit Sponsor Max. Update von 2027.1.1n32 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n32] - 2026-12-28
 
 Zweiunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Der Hausplan kennt die Größe deines Akkus sofort.

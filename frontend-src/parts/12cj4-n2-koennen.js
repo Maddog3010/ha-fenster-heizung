@@ -1,6 +1,6 @@
   /* ================= next2 N11b: neue Fähigkeiten der stabilen Module =================
      Gemeinsam: die Zeile „Im Hausplan“ (1, 2, 4, 8). Modul 1: Vorheizen nach Aufheizzeit, „Jetzt lüften?“. Modul 2: Verbrauchsmuster, Legionellen nach Sonne.
-     Modul 3: Grundlast, Kosten je Bereich, Vorjahr. Modul 4: Starte bei Sonne, Programme, Standby. Modul 16: Monatsertrag (Spanne in 12s-solar.js).
+     Modul 3: Grundlast, Kosten je Bereich, Vorjahr. Modul 4: Starte bei Sonne, Standby. Modul 16: Monatsertrag (Spanne in 12s-solar.js).
      Werte für 3, 4 und 16 rechnet kern/koennen.py. Alles, was schaltet, ist ab Werk aus. */
   _koS() { return this._ko || (this._ko = { c: {}, ym: "", mu: "", nm: null }); }
   _koNeu(mods) { if (this._koT) return; this._koT = setTimeout(() => { this._koT = 0; if (!this._modal && !this._stOpen && mods.includes(this._mdActive())) this._render(); }, 40); }
@@ -98,18 +98,13 @@
   /* ---- Modul 4 ---- */
   _koGs() {
     const D = this._koLade("gs"); if (!D || !D.geraete || !D.geraete.length) return "";
-    const adm = this._admin(), S = this._koS(), G = D.geraete.filter((g) => !g.dauer), sy = (g) => this.constructor.PN_TYP[g.typ] || "plug", uhr = (t) => this._pnUhr(t);
-    const dur = (s) => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} Min.`; };
+    const adm = this._admin(), S = this._koS(), G = D.geraete.filter((g) => !g.dauer), sy = (g) => this._gxAlt(this._gsTyp(g)) || "plug", uhr = (t) => this._pnUhr(t);
     const sonne = G.length ? `<section class="card"><h3 class="pnh">Starte bei Sonne</h3><p class="kosatz">Gerade ${D.frei >= 50 ? `sind ${this._koWatt(D.frei)} Überschuss frei` : "ist kein Überschuss da"}.</p>${G.map((g) => this._koZeile(sy(g), esc(g.name),
       g.an ? "läuft gerade" : g.sonne ? `wartet auf Sonne, spätestens ${uhr(g.sonne)} Uhr` : g.start ? `startet ab etwa ${this._koWatt(g.bedarf * 0.7)} Überschuss` : "ohne Fernstart: du bekommst eine Erinnerung",
       !adm || g.an ? "" : g.sonne ? `<button class="pillbtn" data-act="n2koso" data-k="${esc(g.id)}|">Abbrechen</button>` : `<span class="kozeit"><label>spätestens <input type="time" data-kob="${esc(g.id)}" value="${esc((S.bis || {})[g.id] || "16:00")}"></label><button class="pillbtn pri" data-act="n2koso" data-k="${esc(g.id)}">Los</button></span>`)).join("")}
       <p class="mut sm">Belade das Gerät vorher. Es startet, sobald der Überschuss drei Minuten lang reicht, sonst zur gewählten Uhrzeit.${G.some((g) => g.start) ? "" : " Eine Start-Taste wählst du im Hausplan unter Einstellungen."}</p></section>` : "";
-    const P = G.filter((g) => g.programme.length || g.laeuft), prog = P.length ? `<section class="card"><h3 class="pnh">Programme</h3>${P.map((g) => `<div class="kopg"><h4>${esc(g.name)}${g.laeuft ? `<em>läuft: ${esc(g.laeuft.name || `Programm ${"ABCDEF"[g.laeuft.i]}`)}, noch etwa ${dur(g.laeuft.rest)}</em>` : ""}</h4>${g.programme.map((p, i) => {
-      const k = `${g.id}|${i}`, nm = p.name || `Programm ${"ABCDEF"[i]}`;
-      return S.nm === k ? `<div class="kopz"><input type="text" maxlength="24" data-kon="1" value="${esc(p.name)}" placeholder="z. B. Eco 50" aria-label="Name für ${esc(nm)}"><button class="pillbtn pri" data-act="n2kons" data-k="${esc(k)}">Speichern</button></div>`
-        : `<div class="kopz"><span><b>${esc(nm)}</b><small>${num(p.kwh, 1)} kWh · ${dur(p.dur)}${p.eur != null ? ` · ${num(p.eur, 2)} €` : ""} · ${p.n} Läufe</small></span>${adm ? `<button class="lnk" data-act="n2konm" data-k="${esc(k)}" aria-label="${esc(nm)} benennen">${p.name ? "Ändern" : "Benennen"}</button>` : ""}</div>`; }).join("")}</div>`).join("")}</section>` : "";
     const B = D.standby, mx = Math.max(1, ...B.L.map((x) => x.w)), stand = B.L.length ? `<section class="card"><h3 class="pnh">Standby</h3><p class="kosatz">Ausgeschaltet brauchen deine Geräte zusammen ${this._koWatt(B.w)}${B.eur >= 1 ? `, das sind etwa ${num(B.eur, 0)} € im Jahr` : ""}.</p>${B.L.slice(0, 6).map((x) => `<div class="kobk"><span>${esc(x.name)}${x.mehr ? `<em>${this._koWatt(x.mehr)} mehr als sonst</em>` : ""}</span><b>${this._koWatt(x.w)} · ${num(x.eur, x.eur < 10 ? 2 : 0)} €</b><i><u style="width:${Math.max(3, x.w / mx * 100).toFixed(0)}%;--f:var(--sw-fuell-${x.mehr ? "warnung,var(--sw-warnung)" : "info,var(--sw-info)"})"></u></i></div>`).join("")}</section>` : "";
-    return `<div class="kogr">${sonne}${prog}${stand}</div>`;
+    return `<div class="kogr zwei">${sonne}${stand}</div>`;
   }
 
   /* ---- Modul 3 ---- */
@@ -153,11 +148,6 @@
       const weg = k.endsWith("|"), id = weg ? k.slice(0, -1) : k, i = [...this.shadowRoot.querySelectorAll("[data-kob]")].find((x) => x.dataset.kob === id), bis = weg ? "" : (i && i.value) || "16:00";
       S.bis = { ...(S.bis || {}), [id]: bis || "16:00" }; this._koTun({ act: "sonne", geraet: id, bis }, weg ? "Wartet nicht mehr auf Sonne" : "Wartet jetzt auf Sonne"); return true;
     }
-    if (a === "n2konm") { S.nm = k; this._render(); setTimeout(() => { const i = this.shadowRoot.querySelector("[data-kon]"); if (i) i.focus(); }, 0); return true; }
-    if (a === "n2kons") {
-      const [id, n] = k.split("|"), D = S.c.gs && S.c.gs.v, p = ((D && D.geraete.find((g) => g.id === id)) || { programme: [] }).programme[+n], i = this.shadowRoot.querySelector("[data-kon]"); if (!p || !i) { S.nm = null; this._render(); return true; }
-      this._koTun({ act: "name", geraet: id, kwh: p.kwh, dur: p.dur, name: i.value.trim() }, "Name gespeichert"); return true;
-    }
     return true;
   }
   /* change, input und keydown kommen gesammelt aus 06 */
@@ -166,8 +156,6 @@
     if (e.type === "change" && d.kom) { this._koS().ym = t.value; this._render(); }
     else if (e.type === "change" && d.kob) { const S = this._koS(); S.bis = { ...(S.bis || {}), [d.kob]: t.value }; }
     else if (e.type === "input" && d.koefr) { this._koS().ef = +t.value; this._koEfNeu(); }
-    else if (e.type === "keydown" && d.kon && e.key === "Enter") this._n2KoAct("n2kons", this._koS().nm);
-    else if (e.type === "keydown" && d.kon && e.key === "Escape") { this._koS().nm = null; this._render(); }
     else if (e.type === "keydown" && d.pg) this._wpTaste(e, t);
   }
 

@@ -962,9 +962,8 @@ def ws_waerme_get(hass: HomeAssistant, connection, msg: dict) -> None:
 
 
 @websocket_api.websocket_command({
-    vol.Required("type"): "fenster_heizung/koennen_act", vol.Required("act"): vol.In(["name", "sonne"]), vol.Required("geraet"): vol.All(str, vol.Length(max=80)),
-    vol.Optional("kwh", default=0): vol.All(vol.Coerce(float), vol.Range(min=0, max=100)), vol.Optional("dur", default=0): vol.All(vol.Coerce(float), vol.Range(min=0, max=172800)),
-    vol.Optional("name", default=""): vol.All(str, vol.Length(max=60)), vol.Optional("bis", default=""): vol.Any("", vol.Match(r"^([01]\d|2[0-3]):[0-5]\d$")),
+    vol.Required("type"): "fenster_heizung/koennen_act", vol.Required("act"): vol.In(["sonne"]), vol.Required("geraet"): vol.All(str, vol.Length(max=80)),
+    vol.Optional("bis", default=""): vol.Any("", vol.Match(r"^([01]\d|2[0-3]):[0-5]\d$")),
 })
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -974,10 +973,7 @@ async def ws_koennen_act(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_error(msg["id"], "not_ready", "Die Auswertung ist noch nicht bereit")
         return
     try:
-        if msg["act"] == "name":
-            d.benennen(msg["geraet"], msg["kwh"], msg["dur"], msg["name"])
-        else:
-            d.sonne_setzen(msg["geraet"], msg["bis"])
+        d.sonne_setzen(msg["geraet"], msg["bis"])
     except ValueError as err:
         connection.send_error(msg["id"], "invalid", str(err))
         return

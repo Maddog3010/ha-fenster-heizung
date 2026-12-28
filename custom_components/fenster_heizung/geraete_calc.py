@@ -13,7 +13,16 @@ DEFAULT_TYPICAL_W = 1500.0
 # Gerätetypen (Symbol und Startwerte im Dashboard), "" = aus dem Namen erraten
 GS_TYPES = ("", "wasch", "trockner", "spuel", "kuehl", "ofen", "pool", "pc", "tv", "werk", "sonst",
             # 2026.11.3b34: Küchen- und Hausgeräte
-            "kmasch", "kochst", "mikro", "kaffee", "kocher", "airfryer", "gefrier", "sauger", "buegel", "klima", "heiz", "ebike", "aqua")
+            "kmasch", "kochst", "mikro", "kaffee", "kocher", "airfryer", "gefrier", "sauger", "buegel", "klima", "heiz", "ebike", "aqua",
+            # 2027.1.1n33: weitere Typen (Namen und Bilder: 02-konstanten.js)
+            "waschtro", "foen", "dampf", "naeh", "kochfeld", "dunst", "toaster", "mixer", "grill",
+            "waffel", "reis", "brot", "eier", "eis", "raclette", "sprudler", "wein", "eisw",
+            "entf", "befe", "lreinig", "venti", "lueft", "wp", "boiler", "handtuch", "infra",
+            "fbh", "kamin", "upump", "hebe", "brunnen", "licht", "weihn", "kamera", "tor",
+            "whirl", "sauna", "maeh", "bewaess", "teich", "pflanz", "terra", "strahler", "hochd",
+            "gartg", "laptop", "server", "router", "konsole", "druck3", "drucker", "hifi", "beamer",
+            "lader", "eauto", "roller", "emobil", "fitness", "bett", "mediz", "kompr", "akkuw",
+            "schweiss")
 
 _ENTITY = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
 _NOTIFY = re.compile(r"^notify\.[a-z0-9_]+$")

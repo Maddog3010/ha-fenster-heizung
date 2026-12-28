@@ -1,6 +1,6 @@
 """next2 N11b – Kern-Dienst „Können“: neue Fähigkeiten der Module 3, 4 und 16 (Rechnen in koennen_logic.py).
 
-Modul 4:  Programme erkennen und benennen, „Starte bei Sonne“ (nur auf ausdrücklichen Wunsch je Gerät und Tag), Standby-Rangliste.
+Modul 4:  „Starte bei Sonne“ (nur auf ausdrücklichen Wunsch je Gerät und Tag), Standby-Rangliste.
 Modul 3:  Grundlast-Wächter, Kosten je Bereich, Vergleich mit dem Vorjahr (Sponsor).
 Modul 16: Spanne um die Prognose, Monatsertrag gegen das Vorjahr oder die letzten Wochen.
 Geschaltet wird nur bei „Starte bei Sonne“, und nur Geräte mit Start-Taste, die bereit sind. Jeder Start steht mit Grund im Protokoll.
@@ -32,7 +32,6 @@ class KoennenDienst:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self._store = SafeStore(hass, 1, f"{DOMAIN}_koennen")
-        self.namen: dict[str, list[dict[str, Any]]] = {}     # Gerät → benannte Programme
         self.sb: dict[str, dict[str, float]] = {}            # Gerät → Tag → Standby in W
         self.sonne: dict[str, dict[str, Any]] = {}           # Gerät → {"bis": Zeitstempel}
         self.gl_gemeldet = ""
@@ -43,7 +42,6 @@ class KoennenDienst:
     async def async_start(self) -> None:
         r = await self._store.async_load()
         r = r if isinstance(r, dict) else {}
-        self.namen = {str(k): [x for x in v if isinstance(x, dict) and {"kwh", "dur", "name"} <= set(x)] for k, v in (r.get("namen") or {}).items() if isinstance(v, list)}
         self.sb = {str(k): {d: float(w) for d, w in v.items()} for k, v in (r.get("sb") or {}).items() if isinstance(v, dict)}
         self.sonne = {str(k): {"bis": float(v["bis"])} for k, v in (r.get("sonne") or {}).items() if isinstance(v, dict) and isinstance(v.get("bis"), (int, float))}
         self.gl_gemeldet = str(r.get("gl") or "")
@@ -59,7 +57,7 @@ class KoennenDienst:
             self._store.async_delay_save(self._daten, 0)
 
     def _daten(self) -> dict[str, Any]:
-        return {"namen": self.namen, "sb": self.sb, "sonne": self.sonne, "gl": self.gl_gemeldet}
+        return {"sb": self.sb, "sonne": self.sonne, "gl": self.gl_gemeldet}
 
     def _mgr(self, k: str) -> Any:
         return self.hass.data.get(DOMAIN, {}).get(k)
@@ -87,32 +85,20 @@ class KoennenDienst:
         st = self.hass.states.get(eid) if eid else None
         return not eid or (st is not None and st.state == "on")
 
-    def programme(self, did: str) -> list[dict[str, Any]]:
-        g = self._mgr("geraete")
-        return L.programme([r for r in g.rlog if r.get("d") == did], self.namen.get(did, [])) if g is not None else []
-
     def stand_gs(self) -> dict[str, Any]:
-        g, jetzt = self._mgr("geraete"), dt_util.utcnow().timestamp()
+        g = self._mgr("geraete")
         if g is None:
             return {"geraete": [], "standby": {"L": [], "w": 0, "eur": 0}}
         out, sb = [], []
         for d in self._geraete():
             did, dauer = d["id"], bool(d.get("perm"))
-            P = [] if dauer else self.programme(did)
-            run = g._run.get(did)  # noqa: SLF001
-            laeuft = L.erkennen(run.get("cv") or [], P, jetzt - run["start"]) if run else None
             s = self.sonne.get(did)
-            out.append({"id": did, "name": d["name"], "typ": d.get("typ", ""), "dauer": dauer, "programme": [{k: v for k, v in p.items() if k != "L"} for p in P], "laeuft": laeuft,
-                        "an": run is not None, "sonne": s["bis"] if s else None, "start": bool(self._start_eid(did)), "bedarf": round(self._bedarf(did))})
+            out.append({"id": did, "name": d["name"], "typ": d.get("typ", ""), "dauer": dauer,
+                        "an": did in g._run,  # noqa: SLF001
+                        "sonne": s["bis"] if s else None, "start": bool(self._start_eid(did)), "bedarf": round(self._bedarf(did))})
             acc = g.sb.get(did)
             sb.append({"id": did, "name": d["name"], "typ": d.get("typ", ""), "dauer": dauer, "w": acc[0] / acc[1] * 3600 if acc and acc[1] > 21600 else None})
         return {"geraete": out, "standby": L.standby(sb, self.sb, self._ct()), "frei": round(self._frei())}
-
-    def benennen(self, did: str, kwh: float, dur: float, name: str) -> None:
-        if did not in {d["id"] for d in self._geraete()}:
-            raise ValueError("Gerät nicht gefunden")
-        self.namen[did] = L.benennen(self.namen.get(did, []), kwh, dur, name)
-        self._store.async_delay_save(self._daten, 2)
 
     # ---- Starte bei Sonne
     def _bedarf(self, did: str) -> float:

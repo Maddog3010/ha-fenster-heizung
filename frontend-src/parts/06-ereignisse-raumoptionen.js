@@ -96,7 +96,7 @@
     sr.addEventListener("pointermove", whv); sr.addEventListener("pointerdown", whv);
     const hhov = (e) => { const c = e.target.closest && e.target.closest(".hchart"); if (!c || !this._hrGeo) return; const bb = c.getBoundingClientRect(), g = this._hrGeo; this._hrHover(Math.min(1439, Math.max(0, Math.round((((e.clientX - bb.left) / bb.width) * g.W - g.L) / g.iw * 1440)))); };
     sr.addEventListener("pointermove", hhov); sr.addEventListener("pointerdown", hhov);
-    sr.addEventListener("input", (e) => this._onInput(e.target));
+    sr.addEventListener("input", (e) => (e.target.dataset && e.target.dataset.f === "gstpq" ? this._gsTypSuche(e.target) : this._onInput(e.target)));
     sr.addEventListener("input", (e) => { const t = e.target; if (t && (t.id === "tkurl" || t.id === "tkkey")) { const D = this._tkS().draft || (this._tkS().draft = {}); D[t.id] = t.value; } });   /* Tikko: Eingabe geht beim Neuaufbau der Seite nicht verloren */
     sr.addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; const g = e.target && e.target.closest && e.target.closest("g[data-act], [role=\"button\"][data-act]:not(button)"); if (!g || (e.target !== g && e.target.closest("button,a,input,select,textarea"))) return; e.preventDefault(); try { this._act(g.dataset.act, g); } catch (err) { console.error("fenster_heizung", g.dataset.act, err); } });
     sr.addEventListener("pointerdown", (e) => { this._lpt = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
@@ -109,7 +109,7 @@
       else if (t && t.getAttribute && t.getAttribute("role") === "button" && t.dataset && t.dataset.act && t.tagName !== "BUTTON" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); t.click(); } });
     sr.addEventListener("change", (e) => { const t = e.target; if (t && t.dataset && t.dataset.gapf) { const f = t.files && t.files[0]; t.value = ""; this._gaPlanLoad(f); return; } });
     sr.addEventListener("change", (e) => this._onChange(e.target));
-    ["change", "input", "keydown"].forEach((n) => sr.addEventListener(n, (e) => { const d = e.target && e.target.dataset; if (d && (d.kom || d.kob || d.kon || d.koefr || d.pg)) this._koEreignis(e); }));   /* N11b */
+    ["change", "input", "keydown"].forEach((n) => sr.addEventListener(n, (e) => { const d = e.target && e.target.dataset; if (d && (d.kom || d.kob || d.koefr || d.pg)) this._koEreignis(e); }));   /* N11b */
     sr.addEventListener("pointerdown", (e) => { if (e.target && e.target.classList && e.target.classList.contains("pgr")) this._wpZieh(e); });
     sr.addEventListener("change", (e) => { const t = e.target; if (t && t.dataset && (t.dataset.be || t.dataset.me)) this._beWahl(t); });   /* N11: Bericht, Ziele, Mitteilungen */
   }
