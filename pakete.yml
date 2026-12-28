@@ -3258,3 +3258,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket regelt Modul 8 die Wallbox auch ausgeschaltet weiter."
+  - id: n2-akkugroesse
+    name: "Hausplan kennt die Größe des Akkus sofort: neu rechnen nach Änderungen an den Haus-Werten, sonst Größe aus Modul 13, zwei Felder für Name und Kapazität, Vorschlag für den Hausverbrauch ohne Einzelgeräte"
+    art: fehler
+    modul: alle
+    kanal: next2
+    versionen: [2027.1.1n32]
+    commits:
+      next2: ["8f33c26a"]
+    braucht: [n2-module]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-28
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket rechnet der Plan nach einer Änderung bis zu 15 Minuten mit den alten Haus-Werten."
