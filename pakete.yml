@@ -1947,3 +1947,20 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Betrifft nur den Ordner statistik-worker im Repo; die Integration ändert sich nicht."
+
+  - id: statistik-worker-36
+    name: "Statistik-Worker Build 36: Update aus dem eigenen Repository der Maddog3010 Zentrale"
+    art: technik
+    modul: "Statistik-Worker"
+    kanal: next
+    versionen: [2026.12.3n53]
+    commits:
+      next: ["34dd50a4"]
+    braucht: [statistik-worker-35]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-29
+    status: offen
+    lounge: nein
+    weglassen: "Betrifft nur den Ordner statistik-worker im Repo; die Integration ändert sich nicht."
