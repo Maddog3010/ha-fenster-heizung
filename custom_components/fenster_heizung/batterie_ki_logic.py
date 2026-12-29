@@ -26,7 +26,7 @@ def sauber(raw: Any) -> dict[str, Any]:
     except (TypeError, ValueError):
         mx = 6
     return {"an": r.get("an") if r.get("an") in AN else "aus", "weg": r.get("weg") if r.get("weg") in WEGE else "api",
-            "ent": r["ent"] if isinstance(r.get("ent"), str) and re.match(r"^ai_task\.[a-z0-9_]{1,200}$", r["ent"]) else "", "max": mx,
+            "pilot": 2 if r.get("pilot") == 2 else 1, "ent": r["ent"] if isinstance(r.get("ent"), str) and re.match(r"^ai_task\.[a-z0-9_]{1,200}$", r["ent"]) else "", "max": mx,
             "wissen": {k: w[k] if isinstance(w.get(k), bool) else d for k, d in WISSEN.items()},
             "kalender": [x for x in r.get("kalender") or [] if isinstance(x, str) and re.match(r"^calendar\.[a-z0-9_]{1,200}$", x)][:8] if isinstance(r.get("kalender"), list) else [],
             "land": r.get("land") if r.get("land") in LAENDER else ""}
@@ -41,7 +41,7 @@ def _z(v: float) -> str:
 
 
 def auftrag(d: dict[str, Any]) -> str:
-    """d: jetzt (datetime), tz, plan (Ergebnis ohne KI), ein (Eingaben des Plans), cap, min, ziel, soc, tag [(Datum, Beschreibung)], wetter, haus, notizen, rueck, werkzeug."""
+    """d: jetzt (datetime), tz, plan (Ergebnis ohne KI), ein (Eingaben des Plans), cap, min, ziel, soc, tag [(Datum, Beschreibung)], wetter, haus, notizen, rueck, werkzeug, pilot (2 = Sparpilot 2: zusätzlich Grenzen)."""
     tz, P, E = d["tz"], d["plan"], d["ein"]
     zt = lambda t: datetime.fromtimestamp(t, tz).strftime("%Y-%m-%d %H:%M")  # noqa: E731
     art = {"netz": "netz", "halten": "warten"}
@@ -68,6 +68,11 @@ def auftrag(d: dict[str, Any]) -> str:
         teile.append("Deine letzten Pläne:\n" + "\n".join(f"- {x}" for x in d["rueck"]))
     muster = ('{"satz": "Kernaussage in einem kurzen Satz", "bloecke": [{"art": "netz", "von": "2026-01-31 01:00", "bis": "2026-01-31 04:30"}], '
               '"gruende": [{"titel": "Was du anders machst, mit Uhrzeit", "text": "Warum, ein Satz"}], "verstanden": [{"nr": 1, "text": "Was du aus dem Hinweis ableitest", "bis": "2026-01-31"}]}')
+    if d.get("pilot") == 2:
+        muster = muster[:-1] + ', "grenzen": {"netz_max": 40, "netz_ct": 24.0, "aufheben": [{"von": "2026-01-31 17:00", "bis": "2026-01-31 21:00", "mindestens": 60}]}}'
+        teile.append("Zusätzlich gibst du Grenzen an (Feld grenzen). Danach rechnet der Speicher alle 5 Minuten selbst neu, auch wenn es anders kommt als erwartet. Gib sie vorsichtig an, sie müssen den ganzen Tag passen:\n"
+                     "- netz_max: aus dem Netz höchstens bis so viel Prozent (lass Platz für Sonne)\n- netz_ct: aus dem Netz nur laden, wenn der Strom höchstens so viel kostet\n"
+                     "- aufheben: teure Zeiten (höchstens vier) mit dem Ladestand in Prozent, der zu ihrem Beginn mindestens da sein soll")
     teile.append(("Rufe dafür sparpilot_plan mit diesen Feldern auf:\n" if d.get("werkzeug") else "Antworte nur mit JSON in genau dieser Form, ohne weiteren Text:\n") + muster
                  + "\nUhrzeiten auf volle 15 Minuten, Abschnitte ohne Überschneidung. Höchstens vier Gründe, auf Deutsch, in einfachen Worten, mit du. Ohne Abweichung bleibt die Liste der Gründe leer.")
     return "\n\n".join(teile)
@@ -93,6 +98,26 @@ def json_aus(antwort: Any) -> dict[str, Any]:
 def _zeit(v: Any, tz: tzinfo | None) -> float:
     t = datetime.fromisoformat(str(v).strip())
     return (t if t.tzinfo else t.replace(tzinfo=tz)).timestamp()
+
+
+def grenzen(g: Any, tz: tzinfo | None) -> dict[str, Any] | None:
+    """Grenzen für Sparpilot 2 → {"netz_max": %, "netz_ct": ct | None, "aufheben": [{"von", "bis", "pct"}]}. None, wenn keine dabei sind."""
+    if not isinstance(g, dict):
+        return None
+    try:
+        mx = max(0, min(100, int(float(g["netz_max"])))) if g.get("netz_max") is not None else 100
+        ct = float(g["netz_ct"]) if g.get("netz_ct") is not None else None
+        A = []
+        for x in (g.get("aufheben") or [])[:4]:
+            s, e = _zeit(x["von"], tz), _zeit(x["bis"], tz)
+            if e <= s:
+                raise ValueError
+            A.append({"von": s, "bis": e, "pct": max(0, min(100, int(float(x["mindestens"]))))})
+        if ct is not None and not -100 < ct < 1000:
+            raise ValueError
+    except (KeyError, TypeError, ValueError, OverflowError) as err:
+        raise ValueError("Die Grenzen der KI sind nicht lesbar") from err
+    return {"netz_max": mx, "netz_ct": ct, "aufheben": sorted(A, key=lambda a: a["von"])}
 
 
 def pruefen(antwort: Any, slots: list[int], d: int, tz: tzinfo | None) -> dict[str, Any]:
@@ -124,4 +149,4 @@ def pruefen(antwort: Any, slots: list[int], d: int, tz: tzinfo | None) -> dict[s
     for v in r.get("verstanden") if isinstance(r.get("verstanden"), list) else []:
         if isinstance(v, dict) and str(v.get("nr", "")).isdigit():
             V[int(v["nr"])] = {"text": text(v.get("text"), 200), "bis": str(v["bis"])[:10] if re.match(r"^\d{4}-\d\d-\d\d", str(v.get("bis") or "")) else ""}
-    return {"arten": arten, "satz": text(r.get("satz"), 200), "gruende": G, "verstanden": V}
+    return {"arten": arten, "grenzen": grenzen(r.get("grenzen"), tz), "satz": text(r.get("satz"), 200), "gruende": G, "verstanden": V}

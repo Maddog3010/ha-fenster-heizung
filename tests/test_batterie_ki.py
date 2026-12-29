@@ -67,4 +67,4 @@ def test_sauber():
     k = K.sauber(None)
     assert k["an"] == "aus" and k["max"] == 6 and not k["wissen"]["zuhause"] and not k["wissen"]["kalender"]
     k = K.sauber({"an": "plant", "weg": "abo", "ent": "light.x", "max": 99, "kalender": ["calendar.a", "light.b", 5], "land": "XX", "wissen": {"zuhause": True, "geraete": "x"}})
-    assert k == {"an": "plant", "weg": "abo", "ent": "", "max": 12, "kalender": ["calendar.a"], "land": "", "wissen": {"zuhause": True, "kalender": False, "waerme": True, "geraete": True, "hausplan": True}}
+    assert k == {"an": "plant", "weg": "abo", "ent": "", "max": 12, "pilot": 1, "kalender": ["calendar.a"], "land": "", "wissen": {"zuhause": True, "kalender": False, "waerme": True, "geraete": True, "hausplan": True}}

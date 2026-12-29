@@ -44,6 +44,8 @@ AUTO_NACH_S = 180      # das Auto macht oft kurze Pausen
 FREMD_MAX, FREMD_S = 3, 1800
 PLAN_S = 900
 GERAET_KWH = 0.3       # ab diesem Bedarf (bisher plus Rest) zählt ein laufendes Gerät für die Zeitleiste
+PLAN2_S = 300          # Sparpilot 2 rechnet öfter neu
+WENDE = 10             # Prozentpunkte neben dem, was die KI erwartet hat: sofort neu rechnen und sagen
 VORRANG_S = 3 * 3600   # so lange geht die eigene Rechnung höchstens vor einen KI-Plan, der das Gerät noch nicht kennt
 LADE_S = 300           # so lange darf beim Netzladen nichts ankommen
 STILL_S = 600          # so lange darf der Speicher fehlen, bevor es eine Meldung gibt
@@ -114,6 +116,10 @@ class BatterieManager:
         self._geraete_key: tuple[str, ...] = ()
         self._geraet_neu = False
         self._lage_tage: dict[str, Any] = {}
+        self.eins = ""                               # was Sparpilot 1 jetzt täte (für das Sparbuch, solange Sparpilot 2 gilt)
+        self.wende: dict[str, Any] | None = None     # {"t", "soc", "soll"}: es lief anders, als die KI dachte
+        self.grenzen: dict[str, Any] | None = None   # gelten gerade (Sparpilot 2)
+        self.ist_soc: dict[int, float] = {}          # gemessener Ladestand je Viertelstunde, nur im Speicher
         self._haelt_art = ""                         # „pv“ (Überschuss lädt weiter) oder „halten“
 
     # ---- Start, Stopp, Speichern
@@ -330,7 +336,9 @@ class BatterieManager:
     def _planen(self, soc: float | None) -> None:
         """Zu jeder Viertelstunde neu. Rechnet als Vorschau auch in den anderen Betriebsarten, geschaltet wird hier nichts."""
         jetzt, c = time.time(), self.cfg["preis"]
-        if jetzt - self._plan_ts < PLAN_S and self.plan is not None and int(jetzt // 900) == int(self._plan_ts // 900):
+        self._wende_pruefen(soc, jetzt)
+        takt = PLAN2_S if self.grenzen else PLAN_S
+        if jetzt - self._plan_ts < takt and self.plan is not None and int(jetzt // 900) == int(self._plan_ts // 900):
             return
         k, d, fehlt = self._mgr("kern"), self.tr.daten(), []
 
@@ -353,7 +361,7 @@ class BatterieManager:
             fehlt.append("Ladestand des Speichers.")
         self.plan_fehlt = fehlt
         if fehlt:
-            self.plan = self.plan_ohne = self.plan_ein = None
+            self.plan = self.plan_ohne = self.plan_ein = self.grenzen = None
             return
         d0, pv = dt_util.now().replace(hour=0, minute=0, second=0, microsecond=0), {}
         for tag in (0, 1):
@@ -385,8 +393,39 @@ class BatterieManager:
         self.plan_ein, self.plan_ohne = ein, {**rest, **P.planen(ein)}
         eigen = {int(x["s"]): x["art"] for x in self.plan_ohne["kurve"]}
         arten = self._vorrang(self.ki.gilt(list(eigen), raster, eigen), eigen, jetzt)
-        self.plan = {**rest, **P.bewerten(ein, arten), "ki": True} if arten is not None else self.plan_ohne
+        self.grenzen = self.ki.grenzen(list(eigen))
+        jetzt_s = int(jetzt // raster) * raster
+        self.eins = (arten or {}).get(jetzt_s, "") if self.grenzen else ""
+        if self.grenzen:
+            self.plan = {**rest, **P.planen({**ein, "grenzen": self.grenzen}), "ki": True}
+        else:
+            self.plan = {**rest, **P.bewerten(ein, arten), "ki": True} if arten is not None else self.plan_ohne
         self._plan_ts = jetzt
+
+    def _wende_pruefen(self, soc: float | None, jetzt: float) -> None:
+        """Sparpilot 2: Ist der Akku deutlich voller oder leerer, als die KI dachte, wird sofort neu gerechnet."""
+        if soc is None:
+            return
+        q = int(jetzt // 900) * 900
+        self.ist_soc[q] = round(soc)
+        for k in [k for k in self.ist_soc if k < jetzt - 36 * 3600]:
+            del self.ist_soc[k]
+        p = self.ki.plan
+        if not self.grenzen or not p:
+            self.wende = None
+            return
+        d = int(p["d"])
+        soll = (p.get("soc") or {}).get(str(int(jetzt // d) * d))
+        if soll is None or abs(soc - soll) < WENDE:
+            if soll is not None and abs(soc - soll) < WENDE / 2:
+                self.wende = None
+            return
+        if self.wende and (self.wende["soc"] > self.wende["soll"]) == (soc > soll):
+            return
+        self.wende, self._plan_ts = {"t": jetzt, "soc": round(soc), "soll": round(soll)}, 0.0
+        if self._an() and self.cfg["modus"] == "plan":
+            protokoll(self.hass, "bt", "plan_wende", "Zeitleiste neu gerechnet", f"Akku {'voller' if soc > soll else 'leerer'} als erwartet", g="ki",
+                      satz=f"Der Akku steht bei {round(soc)} % statt {round(soll)} %. Modul 13 hat neu gerechnet, die Grenzen der KI gelten weiter.")
 
     def cap(self) -> float | None:
         """Größe des Speichers in kWh: selbst festgelegt, sonst gemessen, sonst wie gemeldet."""
@@ -451,8 +490,8 @@ class BatterieManager:
         return faktor
 
     # ---- für die KI
-    def bewerten(self, arten: dict[int, str]) -> dict[str, Any]:
-        return P.bewerten(self.plan_ein or {}, arten)
+    def bewerten(self, arten: dict[int, str], grenzen: dict[str, Any] | None = None) -> dict[str, Any]:
+        return P.planen({**(self.plan_ein or {}), "grenzen": grenzen}) if grenzen else P.bewerten(self.plan_ein or {}, arten)
 
     def ki_da(self) -> None:
         """Claude war zum ersten Mal da: Einrichtung in der Oberfläche abhaken."""
@@ -611,7 +650,8 @@ class BatterieManager:
         self.buch.zaehlen(now, tag, v, w, {
             "ct": ct["strom"], "verg": ct["einspeisung"], "bezug": bezug, "haus": (raus or 0.0) - (rein or 0.0) if raus is not None or rein is not None else (entladen or 0.0) - (laden or 0.0), "direkt": sm("sonne") or 0.0,
             "soc": lage["soc"], "cap": cap, "emin": (cap or 0) * mn / 100, "eziel": (cap or 0) * c["netz_ziel"] / 100, "raus": d["raus"] or 0.8, "lade": c["netz_w"] / 1000, "ladepv": max(1.2, c["netz_w"] / 1000), "wirk": self.wirk() / 100,
-            "gesperrt": self._grund == "auto_laedt", "modus": modus, "eingriff": "netz" if self.netz and self.netz.get("plan") else "halten" if self._grund == "preis" and not self.netz else "", "ohne_ki": jetzt if modus == "ki" else None})
+            "gesperrt": self._grund == "auto_laedt", "modus": modus, "eingriff": "netz" if self.netz and self.netz.get("plan") else "halten" if self._grund == "preis" and not self.netz else "", "ohne_ki": jetzt if modus == "ki" else None,
+            "eins": self.eins if modus == "ki" and self.grenzen else None, "quellen": self._pv_anteile()})
         self.wissen.messen(now, lage["soc"], laden, entladen, d["cap"])
         self.wissen.verluste.zaehlen(now, lage["soc"], laden, entladen, rein, raus, sm("sonne"), cap)
         if v != self._viertel:
@@ -620,6 +660,12 @@ class BatterieManager:
             r = k.register.frage("wetter.vorhersage", 1)
             x = (r.wert or [{}])[0] if r is not None and r.ok else {}
             self.wissen.wetter(tag, t.hour, x.get("temp"), x.get("bedingung"), self._tagesverbrauch)
+
+    def _pv_anteile(self) -> tuple[float, float] | None:
+        """Wie viel die beiden Solaranlagen aus den Haus-Werten gerade liefern (W), zum Aufteilen des Überschusses."""
+        E = (self._energie()[0].get("ent") or {})
+        w = tuple(max(0.0, self._w(E.get(k) or "") or 0.0) for k in ("pv", "pv2"))
+        return w if E.get("pv2") and sum(w) > 0 else None  # type: ignore[return-value]
 
     def _tagesverbrauch(self, tag: str) -> float | None:
         """kWh eines Tages ohne die Stunden, in denen das Auto lud. None, wenn Stunden fehlen."""
@@ -640,7 +686,9 @@ class BatterieManager:
         k = k[:n] if len(k) >= n else heute[:n]
         A = self.buch.auszug(zeit, k, geld, heute, lambda m: calendar.monthrange(int(m[:4]), int(m[5:7]))[1])
         tage = [v for d, v in self.verlauf.tage.items() if d.startswith(k)]
-        return {**A, "heute": heute, "energie": self.verlauf.summe(tage, self.cap()), "kauf": self.cfg["kauf"], "alles": round(sum(geld.values()), 1)}
+        en = self._energie()[0]
+        namen = [en.get("pvn") or "PV-Anlage", en.get("pv2n") or "Zweite PV-Anlage"]
+        return {**A, "namen": namen, "heute": heute, "energie": self.verlauf.summe(tage, self.cap()), "kauf": self.cfg["kauf"], "alles": round(sum(geld.values()), 1)}
 
     def verlauf_stand(self) -> dict[str, Any]:
         h = dt_util.now().date()
@@ -661,7 +709,7 @@ class BatterieManager:
         self._finden()
         await self._auto_holen()
         self._geraete_holen()
-        if self._modul_an() and (not (self.netz and self.netz.get("plan")) or not self._plan_ts):   # während der Plan lädt, bleibt er stehen
+        if self._modul_an() and (not (self.netz and self.netz.get("plan")) or not self._plan_ts or self.grenzen):   # während der Plan lädt, bleibt er stehen
             try:
                 self._planen(self.tr.lage()["soc"])
             except Exception:  # noqa: BLE001 - ohne Plan läuft alles andere weiter
@@ -983,6 +1031,7 @@ class BatterieManager:
                 "fehler": self.fehler, "ist": self.tr.ist(), "aus": lage.get("op") == "off", "soll": soll, "grund": grund, "soc": lage["soc"],
                 "geraete": lage["geraete"], "p1": {"ent": p1["ent"], "w": round(p1["w"]) if p1.get("w") is not None else None},
                 "plan": self.plan, "plan_fehlt": self.plan_fehlt, "plan_aus": self.plan_aus if self.plan_aus > time.time() else None, "weg": len([s for s in self.weg if s + 900 > time.time()]) * 15,
-                "lage": self._lage_tage, "ki": self.ki.stand(), "plan_ohne": self._kurz(self.plan_ohne) if self.plan and self.plan.get("ki") else None,
+                "lage": self._lage_tage, "ki": {**self.ki.stand(), "pilot": self.cfg["ki"]["pilot"], "grenzen": self.grenzen, "wende": self.wende, "soll": (self.ki.plan or {}).get("soc") if self.grenzen else None,
+                       "echt": {str(k): v for k, v in self.ist_soc.items()} if self.grenzen else None}, "plan_ohne": self._kurz(self.plan_ohne) if self.plan and self.plan.get("ki") else None,
                 "treiber": {"id": self.tr.id, "name": self.tr.name, "steller": self.tr.steller, "zendure": bool(self._zendure.ziele())},
                 "wallbox": bool(w is not None and w.regelt()), "auto": self.auto if self.auto and self.auto["steckt"] else None, "an_wen": self._an_wen()}

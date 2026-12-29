@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n35] - 2026-12-29
+
+Fünfunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Sparpilot 2 reagiert selbst, wenn es anders kommt als gedacht.
+
+### Neu
+- **Sparpilot 2 (wählbar):** Die KI setzt nur Grenzen (teure Zeiten mit Mindestladestand, höchster Ladestand und Preisgrenze fürs Netzladen). Modul 13 rechnet alle 5 Minuten neu, ohne zusätzliche KI-Anfragen
+- **Ladestand erwartet und echt:** neues Diagramm, mit Hinweis, wenn der Akku voller oder leerer ist als erwartet
+- **Sparbuch:** dritte Linie im Tagesverlauf (Sparpilot 1, berechnet) und „Aus dem Überschuss in den Akku“ je Solaranlage, bei gleichzeitiger Erzeugung anteilig geschätzt
+
+### Behoben
+- **Claude-Abo:** Der Haken bei Schritt 3 der Anleitung bleibt nach einem Neustart von Home Assistant
+
 ## [2027.1.1n34] - 2026-12-29
 
 Vierunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Der Sparpilot plant mit den Geräten, die gerade laufen, und meldet, wenn der Plan von Claude ausbleibt.

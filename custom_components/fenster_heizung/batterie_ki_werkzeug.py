@@ -69,6 +69,9 @@ class PlanTool(llm.Tool):
     description = "Gibt den Plan für den Batteriespeicher ab. Er wird geprüft und durchgerechnet, danach meldet das Werkzeug zurück, was gilt."
     parameters = vol.Schema({
         vol.Required("bloecke", description="Abschnitte mit art (netz, warten oder haus), von und bis als JJJJ-MM-TT HH:MM"): [vol.Schema({vol.Required("art"): str, vol.Required("von"): str, vol.Required("bis"): str})],
+        vol.Optional("grenzen", description="Nur wenn der Auftrag sie verlangt: netz_max (Prozent), netz_ct (Preisgrenze) und aufheben mit von, bis, mindestens (Prozent)"): vol.Schema({
+            vol.Optional("netz_max"): vol.Coerce(float), vol.Optional("netz_ct"): vol.Coerce(float),
+            vol.Optional("aufheben"): [vol.Schema({vol.Required("von"): str, vol.Required("bis"): str, vol.Required("mindestens"): vol.Coerce(float)})]}),
         vol.Optional("satz", description="Kernaussage in einem kurzen deutschen Satz"): str,
         vol.Optional("gruende", description="Höchstens vier Gründe mit titel und text"): [vol.Schema({vol.Required("titel"): str, vol.Required("text"): str})],
         vol.Optional("verstanden", description="Was aus den Hinweisen der Bewohner folgt: nr, text, bis"): [vol.Schema({vol.Required("nr"): int, vol.Required("text"): str, vol.Optional("bis"): str})],

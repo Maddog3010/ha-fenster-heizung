@@ -67,10 +67,10 @@
   }
   /* Verlauf eines Tages: beide Linien in ct */
   _btSLinie(D) {
-    const L = ["ve", "va"].map((f) => D[f] || []), W = L.flat().filter((v) => v != null); if (W.length < 4) return "";
+    const L = ["ve", "va", "v1"].map((f) => D[f] || []), W = L.flat().filter((v) => v != null); if (W.length < 4) return "";
     const st = [1, 2, 5, 10, 20, 50, 100, 200, 500].find((x) => (Math.max(...W, 1) - Math.min(...W, 0)) / x <= 4) || 1000, top = Math.ceil(Math.max(...W, 1) / st) * st, bot = Math.floor(Math.min(...W, 0) / st) * st, y = (v) => (100 - (v - bot) / (top - bot) * 100).toFixed(1), T = Array.from({ length: Math.round((top - bot) / st) + 1 }, (_, i) => bot + i * st);
     const pf = (A) => { let an = false; return A.map((v, i) => { if (v == null) { an = false; return ""; } const s = `${an ? "L" : "M"}${i + 1},${y(v)}`; an = true; return s; }).join(""); };
-    return `<div class="sbl"><div class="ax">${T.map((v) => `<span style="bottom:${100 - y(v)}%">${v} ct</span>`).join("")}</div><div class="pl"><div class="gl" aria-hidden="true">${T.map((v) => `<s class="${v ? "" : "n"}" style="bottom:${100 - y(v)}%"></s>`).join("")}</div><svg viewBox="0 0 96 100" preserveAspectRatio="none" role="img" aria-label="Ersparnis im Lauf des Tages"><path class="a" d="${pf(L[1])}" vector-effect="non-scaling-stroke"/><path class="o" d="${pf(L[0])}" vector-effect="non-scaling-stroke"/></svg></div>${this._btSUhr()}</div>`;
+    return `<div class="sbl"><div class="ax">${T.map((v) => `<span style="bottom:${100 - y(v)}%">${v} ct</span>`).join("")}</div><div class="pl"><div class="gl" aria-hidden="true">${T.map((v) => `<s class="${v ? "" : "n"}" style="bottom:${100 - y(v)}%"></s>`).join("")}</div><svg viewBox="0 0 96 100" preserveAspectRatio="none" role="img" aria-label="Ersparnis im Lauf des Tages"><path class="a" d="${pf(L[1])}" vector-effect="non-scaling-stroke"/>${D.v1 ? `<path class="e" d="${pf(L[2])}" vector-effect="non-scaling-stroke"/>` : ""}<path class="o" d="${pf(L[0])}" vector-effect="non-scaling-stroke"/></svg></div>${this._btSUhr()}</div>`;
   }
   _btSUhr() { return `<div class="sbu" aria-hidden="true">${[0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => `<span style="left:${(h / 24 * 100).toFixed(1)}%">${h}</span>`).join("")}</div>`; }
   _btSTeile(t) { const B = []; for (let i = 0; i < 96; i++) { const c = t[i] || " ", l = B[B.length - 1]; if (l && l.c === c) l.n++; else B.push({ c, s: i, n: 1 }); } return B; }
@@ -91,16 +91,22 @@
     let h = `<p class="btkern">${esc(this._btSSatz(S))}</p>${werte}`;
     if (Z === "tag") {
       const l = D.ve ? this._btSLinie(D) : "";
-      if (l) h += `${k("price", "Wann wurde gespart?")}<div class="mulde">${this._btSLeg([["sbo", "mit Optimierung"], ["sba", "Akku ohne Optimierung"]])}${l}</div>${Math.min(...D.ve.filter((v) => v != null)) < -2 ? `<p class="btp mut">Geht die Linie nach unten, kauft der Akku Strom. Das zahlt sich aus, wenn er ihn später zu einem höheren Preis abgibt.</p>` : ""}`;
+      if (l) h += `${k("price", "Wann wurde gespart?")}<div class="mulde">${this._btSLeg(D.v1 ? [["sbo", `Sparpilot 2 ${this._btGeld(D.e / 100)}`], ["sbei", `Sparpilot 1 ${this._btGeld(D.p / 100)}`], ["sba", `Ohne Optimierung ${this._btGeld(D.a / 100)}`]] : [["sbo", "mit Optimierung"], ["sba", "Akku ohne Optimierung"]])}${l}${D.v1 ? `<p class="btp mut">Sparpilot 1 ist berechnet: Ein gedachter Akku folgt den festen Uhrzeiten der KI.</p>` : ""}</div>${Math.min(...D.ve.filter((v) => v != null)) < -2 ? `<p class="btp mut">Geht die Linie nach unten, kauft der Akku Strom. Das zahlt sich aus, wenn er ihn später zu einem höheren Preis abgibt.</p>` : ""}`;
       if (D.t) h += `${k("schedule", "Welche Betriebsart war aktiv?")}<div class="mulde"><div class="sbg"><b>Betriebsart</b>${this._btSBand(D.b, "b", true)}<b>Akku</b>${this._btSBand(D.t, "t", true)}<span></span>${this._btSUhr()}</div>${tat}</div>`;
       const w = [["grid", "Billig gekauft, teuer vermieden", "Strom aus dem Netz, zu einer teureren Zeit verbraucht", D.wn], ["sun", "Sonne gespeichert", "Überschuss vom Dach, später im Haus verbraucht", D.ws]].filter((x) => x[3] != null && Math.abs(x[3]) >= 0.5);
       if (w.length) h += `${k("sun", "Womit wurde gespart?")}${w.map((x) => `<div class="raz"><i aria-hidden="true">${this._gx(x[0], 26) || ""}</i><span><b>${x[1]}</b><small>${x[2]}</small></span><em>${this._btGeld(x[3] / 100, true)}</em></div>`).join("")}`;
-      return wrap(h + fuss);
+      return wrap(h + this._btSQuellen(D) + fuss);
     }
     h += `${k("price", Z === "monat" ? "Was wurde jeden Tag gespart?" : "Was wurde jeden Monat gespart?")}<div class="mulde">${farb}${this._btSBalken(S)}</div>${this._btSInfo(S)}`;
     const std = this._btSStd(D.std); if (std) h += `${k("schedule", "Welche Betriebsart war aktiv?")}<div class="mulde">${std}</div>`;
     if (D.band && D.band.length) h += `${k("battery", "Was hat der Akku getan?")}<div class="mulde">${tat}<div class="sbr">${D.band.map((x) => `<b>${x.k === S.jetzt.heute ? "heute" : new Date(`${x.k}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "numeric" }).replace(".,", "").replace(",", "")}</b>${this._btSBand(x.t, "t", false)}<em>${this._btGeld(x.e / 100)}</em>`).join("")}<span></span>${this._btSUhr()}<span></span></div></div>`;
-    return wrap(h + fuss);
+    return wrap(h + this._btSQuellen(D) + fuss);
+  }
+  /* Was aus dem Überschuss in den Akku ging, je Solaranlage */
+  _btSQuellen(D) {
+    const Q = D.quellen, N = D.namen || []; if (!Q || Q[0].kwh + Q[1].kwh < 0.05) return "";
+    const F = ["var(--sw-fuell-sonne,var(--sw-sonne))", "var(--sw-warn,#f08a4b)"];
+    return `<h4 class="sbk"><i aria-hidden="true">${this._gx("sun", 28) || ""}</i>Aus dem Überschuss in den Akku</h4>${Q.map((q, i) => `<div class="raz"><i aria-hidden="true" class="btqp" style="background:${F[i]}"></i><span><b>${esc(N[i] || "")}</b><small>${num(q.kwh, 1)} kWh</small></span><em>${q.ct == null ? "" : this._btGeld(q.ct / 100, true)}</em></div>`).join("")}<div class="sbz g">${Q.map((q, i) => `<span style="flex:${q.kwh || 0.001};--b:${F[i]}"></span>`).join("")}</div><p class="btp mut">Liefern beide gleichzeitig, wird nach ihrer Leistung in dem Moment aufgeteilt. Das ist geschätzt.</p>`;
   }
   /* Tablet: gleiche Bausteine wie die anderen Tablet-Module, Diagramme von oben */
   _tm2BtHist() {
@@ -108,6 +114,7 @@
     const bar = `<div class="tm2bar bt"><div class="tm2seg" role="group" aria-label="Zeitraum">${[["tag", "Tag"], ["monat", "Monat"], ["jahr", "Jahr"]].map(([k, t]) => `<button class="${Z === k ? "sel" : ""}" aria-pressed="${Z === k}" data-act="n2bts_z" data-k="${k}">${t}</button>`).join("")}</div>${this._btSBlatt(S, da && S.jetzt.k <= D.seit.slice(0, S.jetzt.k.length))}</div>`;
     if (!da) return `${bar}${this._tm2None("chart", D ? "Noch keine Werte." : "Das Sparbuch wird geladen …", D ? "Gezählt wird, sobald Speicher und Haus ihre Leistung melden." : "")}`;
     const T = [["#a78bfa", "save"], ["#34d399", "bthome"], ["#a78bfa", "btplan"], ["#fbbf24", Z === "tag" ? "btmast" : "sun"]], tiles = this._btSWerte(S).map(([t, w, u], i) => this._tm2Tile4(t, w, "", u, T[i][0], dsc(T[i][1]))).join(""), leg = `<span class="tm2legend"><i style="background:#34d399"></i>Akku ohne Optimierung <i style="background:#a78bfa"></i>${Z === "tag" ? "mit Optimierung" : "durch die Optimierung dazu"}</span>`;
+    const eins = Z === "tag" && D.v1 ? `<p class="btp mut">Gestrichelt blau: Sparpilot 1, berechnet ${this._btGeld(D.p / 100)}.</p>` : "";
     const haupt = Z === "tag" ? (D.ve && this._btSLinie(D)) || `<p class="btp">Für diesen Tag gibt es keinen Verlauf.</p>` : this._btSBalken(S), unten = Z === "tag" ? (D.t ? `<div class="sbg"><b>Betriebsart</b>${this._btSBand(D.b, "b", true)}<b>Akku</b>${this._btSBand(D.t, "t", true)}<span></span>${this._btSUhr()}</div>` : "") : this._btSStd(D.std);
-    return `${bar}<div class="tm2sums">${tiles}</div><div class="card tm2cc btsb"><div class="tm2sh"><span>${ic("chart", 18)}${Z === "tag" ? "Wann wurde gespart?" : Z === "monat" ? "Was wurde jeden Tag gespart?" : "Was wurde jeden Monat gespart?"}</span>${leg}</div>${haupt}${unten ? `<div class="tm2sh u"><span>${ic("clock", 18)}Welche Betriebsart war aktiv?</span></div>${unten}` : ""}</div>`;
+    return `${bar}<div class="tm2sums">${tiles}</div><div class="card tm2cc btsb"><div class="tm2sh"><span>${ic("chart", 18)}${Z === "tag" ? "Wann wurde gespart?" : Z === "monat" ? "Was wurde jeden Tag gespart?" : "Was wurde jeden Monat gespart?"}</span>${leg}</div>${eins}${haupt}${unten ? `<div class="tm2sh u"><span>${ic("clock", 18)}Welche Betriebsart war aktiv?</span></div>${unten}` : ""}</div>`;
   }

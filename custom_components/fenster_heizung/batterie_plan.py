@@ -14,6 +14,7 @@ from typing import Any
 
 HALTEN_CT = 2          # Halten kostet nichts, deshalb reicht ein kleiner Vorteil
 START_CT = 1           # jeder neue Eingriff muss mindestens so viel bringen, sonst springt der Plan zwischen Viertelstunden hin und her
+FEHL_CT = 40           # Sparpilot 2: so schwer wiegt jede kWh, die zu Beginn einer teuren Zeit fehlt
 SCHON_CT = 0.4         # so viel „kostet“ es je Stunde, ganz voll zu stehen (nur beim Suchen)
 FEIN = 120             # Stufen des Ladestands beim Suchen
 MAX_H = 36
@@ -84,6 +85,11 @@ def _schritt(h: dict[str, float], a: str, E: float, o: dict[str, float]) -> tupl
     return E + lad * o["wirk"], (max(0.0, bed) + lad) * h["ct"], lad, aus, so
 
 
+def _fehlt(h: dict[str, float], E: float, o: dict[str, Any]) -> float:
+    """Aufschlag in ct, wenn zu Beginn einer teuren Zeit weniger im Akku ist als verlangt."""
+    return sum(max(0.0, soll - E) * FEHL_CT for von, soll in o["auf"] if h["s"] < von <= h["e"])
+
+
 def _lauf(H: list[dict[str, float]], o: dict[str, float], art: list[str]) -> dict[str, Any]:
     """Einen Plan durchrechnen: Kosten in ct, Ladestand am Ende jedes Schritts, geladene und zurückgehaltene kWh."""
     E, kosten = o["e0"], 0.0
@@ -107,6 +113,9 @@ def _suchen(H: list[dict[str, float]], o: dict[str, float], frei: list[bool], vo
                 E, k, lad, aus, _so = _schritt(h, a, E0, o)
                 if (a == "netz" and lad < 1e-6) or (a == "halten" and aus < 1e-6):
                     continue
+                if a == "netz" and o["netz_ct"] is not None and h["ct"] > max(0.0, o["netz_ct"]):
+                    continue
+                k += _fehlt(h, E, o)
                 if a:
                     k += (vorteil if h["ct"] >= 0 or not o["neg"] else 0.0) * lad * o["wirk"] if a == "netz" else halten * aus
                     k += START_CT if a != vor else 0.0
@@ -181,7 +190,10 @@ def _vorbereiten(ein: dict[str, Any]) -> tuple[list[dict[str, float]], dict[str,
                 h["last"] += x["kwh"] * teil / ganz
     cap = float(ein["cap"])
     o = {"cap": cap, "e0": cap * ein["soc"] / 100, "emin": min(cap * ein["soc"] / 100, cap * ein["min"] / 100), "eziel": cap * ein["ziel"] / 100, "lade": ein["lade"], "raus": ein["raus"],
-         "wirk": ein["wirk"], "ladepv": ein.get("ladepv") or ein["lade"], "pvhalt": bool(ein.get("pvhalt")), "autonetz": bool(ein.get("autonetz")), "rest": max(0.0, min(ct for _, ct in P)), "neg": bool(ein.get("neg")), "schonen": bool(ein.get("schonen"))}
+         "wirk": ein["wirk"], "ladepv": ein.get("ladepv") or ein["lade"], "pvhalt": bool(ein.get("pvhalt")), "autonetz": bool(ein.get("autonetz")), "rest": max(0.0, min(ct for _, ct in P)), "neg": bool(ein.get("neg")), "schonen": bool(ein.get("schonen")), "netz_ct": None, "auf": []}
+    if g := ein.get("grenzen"):    # Sparpilot 2: die KI setzt nur Grenzen, gerechnet wird hier
+        o["eziel"] = min(o["eziel"], cap * g["netz_max"] / 100)
+        o["netz_ct"], o["auf"] = g["netz_ct"], [(a["von"], cap * max(a["pct"], 0) / 100) for a in g["aufheben"] if a["von"] > ein["jetzt"]]
     weg = {int(x) for x in ein.get("weg") or ()}
     frei = [not any(q in weg for q in range(int(h["s"]), int(h["e"]), 900)) for h in H]
     return H, o, frei, d
@@ -193,7 +205,8 @@ def planen(ein: dict[str, Any]) -> dict[str, Any]:
     ohne = _lauf(H, o, [""] * len(H))
     art = _suchen(H, o, frei, ein["vorteil"])
     jetzt = _lauf(H, o, art)
-    if jetzt["kosten"] > ohne["kosten"] - START_CT:    # lohnt sich unterm Strich nicht
+    strafe = lambda r: sum(_fehlt(h, e, o) for h, e in zip(H, r["stand"], strict=True))  # noqa: E731
+    if jetzt["kosten"] + strafe(jetzt) > ohne["kosten"] + strafe(ohne) - START_CT:    # lohnt sich unterm Strich nicht
         art, jetzt = [""] * len(H), ohne
     return _ergebnis(H, o, art, jetzt, ohne, d)
 

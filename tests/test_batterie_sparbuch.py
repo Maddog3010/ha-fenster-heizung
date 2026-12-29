@@ -115,3 +115,25 @@ def test_speichern_und_aufraeumen():
     h.b.tage = {**alt, **h.b.tage}
     h.lauf(1, 28)
     assert sum("t" in v for v in h.b.tage.values()) == S.KURVEN and len(h.b.tage) == 113
+
+
+def test_sparpilot_1_laeuft_gedacht_mit_und_ueberschuss_je_anlage():
+    import importlib.util, pathlib
+    s = importlib.util.spec_from_file_location("fh_sb2", pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "batterie_sparbuch.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    b = m.Sparbuch()
+    x = {"ct": 30.0, "verg": 8.0, "bezug": 0.0, "haus": 500.0, "direkt": 0.0, "soc": 60, "cap": 5.0, "emin": 1.0, "eziel": 4.0, "raus": 0.8, "lade": 1.0, "ladepv": 1.2, "wirk": 0.8,
+         "gesperrt": False, "modus": "ki", "eingriff": "", "ohne_ki": None, "eins": "halten", "quellen": (300.0, 700.0)}
+    for i in range(121):
+        b.zaehlen(1000 + i * 30, "2026-12-29", 40, (0.0, 0.0, 500.0), x)    # echt: Akku versorgt das Haus, Sparpilot 1 hätte gehalten
+    for i in range(121, 241):
+        b.zaehlen(1000 + i * 30, "2026-12-29", 41, (1000.0, 0.0, 0.0), {**x, "haus": -1000.0, "direkt": 0.0})
+    A = b.auszug("tag", "2026-12-29", {}, "2026-12-29", lambda _: 31)
+    assert A["e"] > A["p"] and A["v1"][40] is not None
+    q = A["quellen"]
+    assert abs(q[1]["kwh"] / (q[0]["kwh"] + q[1]["kwh"]) - 0.7) < 0.01, q
+    n = m.Sparbuch()
+    n.laden(b.daten())
+    assert n.auszug("tag", "2026-12-29", {}, "2026-12-29", lambda _: 31) == A
+    assert b.auszug("monat", "2026-12", {}, "2026-12-29", lambda _: 31)["quellen"] == q

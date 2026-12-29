@@ -614,7 +614,13 @@ async def test_ausbleibender_plan_von_claude_meldet_sich_einmal(KI):
     await KI._takt()
     assert KI.ki.stand()["fehlt_seit"] is None
     KI.ki.laden({"plan": {"t": 100.0, "von": 0, "bis": 1, "d": 3600, "arten": [], "wer": "Claude"}})   # Stand von n33
-    assert KI.ki.geliefert == 100.0
+    assert KI.ki.geliefert == 100.0 and KI.ki.besucht == 100.0
+    KI.ki.besuch()
+    da = KI.ki.besucht
+    d = KI.ki.daten()
+    KI.ki.besucht = 0.0
+    KI.ki.laden(d)   # Neustart: der Haken bei Schritt 3 bleibt
+    assert KI.ki.besucht == da > 100.0
     await KI.tun("einstellen", {"ki": {"weg": "api", "an": "plant"}})
     assert KI.ki.geliefert == 0 and not KI.ki.ausgeblieben()
 
@@ -1002,3 +1008,27 @@ async def test_sparbuch_ueber_die_schnittstelle(B):
     m = (await hol(zeit="monat", k="2027-01"))["result"]
     assert m["summe"]["e"] == pytest.approx(t["e"], abs=.2) and m["energie"]["raus"] == pytest.approx(.6, abs=.05)
     assert len((await hol(zeit="jahr"))["result"]["liste"]) == 1 and not (await hol(zeit="tag", k="<x>"))["success"]
+
+
+async def test_sparpilot_2_grenzen_gelten_und_modul_13_rechnet(KI):
+    await KI.tun("einstellen", {"ki": {"an": "plant", "pilot": 2}})
+    await fertig(KI)
+    assert KI.cfg["ki"]["pilot"] == 2 and KI.ki.fehler == "Es fehlen die Grenzen (Feld grenzen)"    # ohne Grenzen wird nichts übernommen
+    assert "grenzen" in KI.fragen[0]["instructions"] and "aufheben" in KI.fragen[0]["instructions"]
+    KI.ki.annehmen({"bloecke": [], "grenzen": {"netz_max": 80, "netz_ct": -50}}, "Claude hat geplant")
+    KI.ki_fertig()
+    await fertig(KI)
+    s = KI.snapshot()
+    assert s["ki"]["grenzen"]["netz_ct"] == -50 and s["plan"]["ki"] and s["ki"]["pilot"] == 2 and s["ki"]["soll"]
+    assert not [b for b in s["plan"]["bloecke"] if b["art"] == "netz"]      # über der Preisgrenze: kein Netzladen
+    assert KI.netz is None
+    import json
+    json.dumps(s)
+    json.dumps([KI._daten(), KI._vdaten()])
+    KI.ki.plan["soc"] = {k: 5 for k in KI.ki.plan["soc"]}    # die KI hatte viel weniger erwartet
+    KI._plan_ts = 0.0
+    await KI._takt()
+    assert KI.wende and KI.wende["soll"] == 5
+    await KI.tun("einstellen", {"ki": {"an": "plant", "pilot": 1}})
+    await KI._takt()
+    assert KI.grenzen is None and KI.wende is None

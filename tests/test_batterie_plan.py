@@ -145,3 +145,17 @@ def test_laufendes_geraet_kommt_auf_den_verbrauch():
     a, b = ([k["last"] for k in p["kurve"]] for p in (ohne, mit))
     assert [round(y - x, 2) for x, y in zip(a, b)] == [1.0, 1.0, 0, 0, 0, 0]
     assert mit["kurve"][2]["soc"] < ohne["kurve"][2]["soc"]
+
+
+def test_grenzen_fuer_sparpilot_2():
+    p = [20] * 8 + [40] * 4 + [30] * 4
+    von = T0 + 8 * 3600
+    g = {"netz_max": 60, "netz_ct": 25.0, "aufheben": [{"von": von, "bis": von + 4 * 3600, "pct": 50}]}
+    e = ein(p, soc=20)
+    r = P.planen({**e, "grenzen": g})
+    soc = {int(k["s"]): k["soc"] for k in r["kurve"]}
+    assert soc[von - 3600] >= 48 and max(soc.values()) <= 61, soc    # zu Beginn der teuren Zeit ist genug da, nie über der Grenze
+    teuer = P.planen({**e, "grenzen": {**g, "netz_ct": 10.0}})
+    assert not [b for b in teuer["bloecke"] if b["art"] == "netz"]    # über der Preisgrenze wird nicht geladen
+    voll = P.planen({**ein(p, soc=100), "grenzen": g})
+    assert not [b for b in voll["bloecke"] if b["art"] == "netz"]     # schon voll: kein Netzladen mehr

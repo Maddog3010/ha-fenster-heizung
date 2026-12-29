@@ -63,12 +63,14 @@ class KiPlaner:
         if not isinstance(g, (int, float)):   # bis n33 nicht gemerkt: vom letzten Plan von Claude
             g = max((float(p["t"]) for p in (self.plan, self.vorschlag) if p and p.get("wer") == "Claude"), default=0.0)
         self.geliefert = float(g)
+        b = d.get("besucht")
+        self.besucht = float(b) if isinstance(b, (int, float)) else self.geliefert   # sonst fehlt nach jedem Neustart der Haken
         z = d.get("zahl")
         self.zahl = z if isinstance(z, list) and len(z) == 2 and isinstance(z[1], int) else ["", 0]
 
     def daten(self) -> dict[str, Any]:
         f = lambda p: {**p, "arten": [[s, a] for s, a in p["arten"].items()]} if p else None  # noqa: E731
-        return {"plan": f(self.plan), "vorschlag": f(self.vorschlag), "notizen": self.notizen, "zahl": self.zahl, "geliefert": self.geliefert}
+        return {"plan": f(self.plan), "vorschlag": f(self.vorschlag), "notizen": self.notizen, "zahl": self.zahl, "geliefert": self.geliefert, "besucht": self.besucht}
 
     # ---- Lage
     @property
@@ -118,6 +120,11 @@ class KiPlaner:
             return None
         return self._auf(p, slots, d, eigen)
 
+    def grenzen(self, slots: list[int]) -> dict[str, Any] | None:
+        """Sparpilot 2: die Grenzen der KI, solange ihr Plan gilt."""
+        p = self.plan
+        return p["grenzen"] if self.cfg["pilot"] == 2 and p and p.get("grenzen") and self.gilt(slots, 900, {}) is not None else None
+
     @staticmethod
     def _auf(p: dict[str, Any], slots: list[int], d: int, eigen: dict[int, str]) -> dict[int, str]:
         return {s: p["arten"].get(int((s + d / 2 - p["von"]) // p["d"]) * p["d"] + p["von"], "") if p["von"] <= s + d / 2 < p["bis"] else eigen.get(s, "") for s in slots}
@@ -141,7 +148,7 @@ class KiPlaner:
         if geraet_neu:
             return "ein Gerät läuft"
         s = int(jetzt // p["d"]) * p["d"]
-        if (soll := (p.get("soc") or {}).get(str(s))) is not None and abs(soll - ein["soc"]) >= ABWEICHUNG and p is self.plan:
+        if self.cfg["pilot"] != 2 and (soll := (p.get("soc") or {}).get(str(s))) is not None and abs(soll - ein["soc"]) >= ABWEICHUNG and p is self.plan:
             return "es läuft anders als gedacht"
         return ""
 
@@ -151,7 +158,7 @@ class KiPlaner:
             raise ValueError("Der Sparpilot hat noch keinen eigenen Plan. Es fehlt: " + (" ".join(self.m.plan_fehlt) or "ein Moment Zeit"))
         now = dt_util.now()
         N = self._notizen_frisch()
-        return K.auftrag({"jetzt": now, "tz": now.tzinfo, "plan": P, "ein": E, "cap": E["cap"], "min": E["min"], "ziel": E["ziel"], "soc": E["soc"], "tag": self._tage(now), "wetter": self.m.wetter_text(),
+        return K.auftrag({"jetzt": now, "tz": now.tzinfo, "plan": P, "ein": E, "cap": E["cap"], "min": E["min"], "ziel": E["ziel"], "soc": E["soc"], "pilot": self.cfg["pilot"], "tag": self._tage(now), "wetter": self.m.wetter_text(),
                           "haus": await self._haus(now), "notizen": [n["text"] for n in N], "rueck": self.m.rueckblick(), "werkzeug": werkzeug})
 
     def _tage(self, now: Any) -> list[tuple[str, str]]:
@@ -273,11 +280,14 @@ class KiPlaner:
             raise ValueError("Gerade gibt es keine Preise, für die geplant werden kann")
         slots, d = [int(k["s"]) for k in P["kurve"]], int(P["d"])
         r = K.pruefen(antwort, slots, d, dt_util.now().tzinfo)
-        B = self.m.bewerten(r["arten"])
+        G = r["grenzen"] if self.cfg["pilot"] == 2 else None
+        if self.cfg["pilot"] == 2 and G is None:
+            raise ValueError("Es fehlen die Grenzen (Feld grenzen)")
+        B = self.m.bewerten(r["arten"], G)
         for i, n in enumerate(self.notizen, 1):
             if v := r["verstanden"].get(i):
                 n["verstanden"], n["bis"] = v["text"], min(v["bis"], n["bis"]) if v["bis"] else n["bis"]
-        p = {"t": time.time(), "von": slots[0], "bis": slots[-1] + d, "d": d, "arten": r["arten"], "satz": r["satz"], "gruende": r["gruende"], "anlass": K.text(anlass, 60), "wer": self._name(),
+        p = {"t": time.time(), "von": slots[0], "bis": slots[-1] + d, "d": d, "arten": r["arten"], "grenzen": G, "satz": r["satz"], "gruende": r["gruende"], "anlass": K.text(anlass, 60), "wer": self._name(),
              "spart": B["spart"], "ohne": P["spart"], "soc": {str(k["s"]): k["soc"] for k in B["kurve"]}}
         if self.cfg["weg"] == "abo":
             self.geliefert = p["t"]
@@ -326,6 +336,7 @@ class KiPlaner:
         neu, self.besucht = self.besucht == 0.0, time.time()
         if neu:
             self.m.ki_da()
+        self.m._speichern()  # noqa: SLF001
 
     def zugang(self) -> dict[str, Any]:
         """Was für den Weg „abo“ eingerichtet ist: Adresse von außen und was Claude darüber noch sehen könnte."""

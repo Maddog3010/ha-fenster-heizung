@@ -718,3 +718,33 @@ def test_tablet_sparbuch_passt(seite, wh):
         h = pg.evaluate("(s) => Math.max(...[...el.shadowRoot.querySelectorAll(s)].map((n) => n.getBoundingClientRect().height))", sel)
         r = pg.evaluate("() => ['.tm2bt', '.tm2bt .btsb'].map((q) => { const n = el.shadowRoot.querySelector(q); return Math.max(n.scrollHeight - n.clientHeight, n.scrollWidth - n.clientWidth); })")
         assert h >= mind and max(r) <= 2, (z, h, r)
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_sparpilot_2_karte_und_sparbuch(seite, g):
+    S = ki_plan()
+    t0 = S["plan"]["t"]
+    s0, d = int(S["plan"]["kurve"][0]["s"]), S["plan"]["d"]
+    S["cfg"]["ki"] = K.sauber({"an": "plant", "pilot": 2})
+    S["ki"] = {**S["ki"], "pilot": 2, "grenzen": {"netz_max": 40, "netz_ct": 24.0, "aufheben": [{"von": t0 + 8 * 3600, "bis": t0 + 12 * 3600, "pct": 60}]}, "wende": {"t": t0, "soc": 100, "soll": 71},
+               "soll": {str(int(k["s"])): max(0, k["soc"] - 20) for k in S["plan"]["kurve"]}, "echt": {str(s0 - i * d): 40 + i for i in range(8)}}
+    pg = seite(S, g, tab="ki")
+    x = _t(pg, "#main .btki")[0]
+    assert "Sparpilot 2" in x and "Akku voller als erwartet" in x and "100 % statt 71 %" in x and "Grenzen der KI" in x and "60 %" in x and "24 ct" in x and len(_t(pg, "#main .btsoc path")) == 3
+    pg.locator(".btki").first.screenshot(path=f"/tmp/m/sp2_karte_{g}.png")
+    _klick(pg, '#main [data-act="n2btk_pilot"][data-k="1"]')
+    assert _acts(pg)[-1][1]["ki"]["pilot"] == 1
+    B = buch()
+    T = B["tag"]
+    T.update(v1=[None if v is None else round(v * .8, 1) for v in T["ve"]], p=round(T["e"] * .8, 1), quellen=[{"kwh": .9, "ct": 12.0}, {"kwh": 2.1, "ct": 27.0}])
+    B["monat"]["quellen"] = T["quellen"]
+    T["namen"] = B["monat"]["namen"] = ["Balkonkraftwerk", "PV-Anlage"]
+    pg = seite(stand(), g, tab="spar")
+    pg.evaluate(SETZE_V, B)
+    pg.wait_for_timeout(300)
+    assert "Aus dem Überschuss in den Akku" in _t(pg, "#main .btsb")[0]
+    _klick(pg, '#main [data-act="n2bts_z"][data-k="tag"]')
+    x = _t(pg, "#main .btsb")[0]
+    assert "Sparpilot 1" in x and "Balkonkraftwerk" in x and "PV-Anlage" in x and "Womit wurde gespart?" in x and len(_t(pg, "#main .sbl path")) == 3
+    assert pg.evaluate("() => { const n = el.shadowRoot.querySelector('.btsb'); return n.scrollWidth <= n.clientWidth + 2; }")
+    pg.locator(".btsb").first.screenshot(path=f"/tmp/m/sp2_buch_{g}.png")
