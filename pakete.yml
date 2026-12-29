@@ -3353,3 +3353,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket überdecken sich die Texte an dicht liegenden Balken im Hausplan."
+  - id: n2-tesla-fehler
+    name: "TeslaException beim Stellen eines Klimas ist kein Programmfehler"
+    art: fehler
+    modul: fh
+    kanal: next2
+    versionen: [2027.1.1n37]
+    commits:
+      next2: ["c242a775"]
+    braucht: []
+    ruhend: []
+    risiko: niedrig
+    ab_werk: an
+    getestet: 2026-12-29
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket meldet ein nicht erreichbares Tesla-Klima einen Programmfehler."
