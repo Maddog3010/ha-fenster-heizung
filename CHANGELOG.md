@@ -4,11 +4,16 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n34] - 2026-12-29
 
-Vierunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Der Sparpilot plant mit den Geräten, die gerade laufen.
+Vierunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Der Sparpilot plant mit den Geräten, die gerade laufen, und meldet, wenn der Plan von Claude ausbleibt.
 
 ### Neu
 - **Sparpilot · laufende Geräte:** Startet oder endet ein großes Gerät aus Gerätestrom, wird sofort neu gerechnet. Der erwartete Restverbrauch zählt zum Verbrauch dazu
 - **Claude und andere KI:** Ein KI-Plan von vor dem Gerätestart wartet, solange das Gerät läuft (höchstens drei Stunden). Über API fragt Modul 13 die KI neu, im Rahmen der Grenze je Tag
+- **Claude-Abo · mehrmals am Tag:** Die Anleitung zeigt, wie Claude zu mehreren Uhrzeiten plant
+- **Claude-Abo · Meldung:** Kommt 26 Stunden kein Plan von Claude, steht das im Sparpiloten und geht als Meldung aufs Handy
+
+### Geändert
+- **Aufgabentext für Claude:** Findet Claude die Werkzeuge nicht sofort, sucht es danach. Bitte den Text in deiner geplanten Aufgabe neu kopieren
 
 ### Hinweise
 - Nur mit Sponsor Max. Dauerverbraucher und kleine Geräte unter 0,3 kWh zählen wie bisher zum üblichen Verbrauch

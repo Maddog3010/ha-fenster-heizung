@@ -280,6 +280,15 @@ class BatterieManager:
                           satz=(f"{a['name']} ist angesteckt und lädt voraussichtlich ab {uhr(F[0]['s'])} Uhr {sum(f['kwh'] for f in F):.0f} kWh. Der Akku plant darum herum." if F
                                 else f"{a['name']} ist angesteckt, Modul 8 hat aber keine Ladung vor." if steckt else "Das Auto ist abgesteckt. Der Akku plant wieder ohne es."))
 
+    # ---- Sparpilot mit Claude-Abo: Plan ausgeblieben
+    async def _ki_ausbleib(self) -> None:
+        if not self._modul_an() or not self.ki.ausgeblieben():
+            self._wieder_gut("claude")
+            return
+        wann = dt_util.as_local(dt_util.utc_from_timestamp(self.ki.geliefert))
+        await self._push("claude", "Sparpilot: Kein Plan von Claude",
+                         f"Seit {wann:%d.%m.}, {wann:%H:%M} Uhr kam kein Plan. Modul 13 rechnet selbst weiter. Prüfe in Claude unter „Geplant“, ob die Aufgabe gelaufen ist.")
+
     # ---- Geräte (Modul 4)
     def _geraete_holen(self) -> None:
         """Startet oder endet ein großes Gerät, wird die Zeitleiste sofort neu gerechnet."""
@@ -664,6 +673,7 @@ class BatterieManager:
                 self._auto_neu = self._geraet_neu = False
             if self.netz and self.netz.get("plan") and self.plan and self.plan.get("ki") and not any(b["art"] == "netz" and b["s"] <= time.time() < b["e"] for b in self.plan["bloecke"]):
                 await self._netz_aus()    # die KI will jetzt nicht mehr laden
+        await self._ki_ausbleib()
         if not self._an():
             if self._lief:
                 self._lief = False
@@ -862,6 +872,7 @@ class BatterieManager:
         if neu["ki"] != self.cfg["ki"]:
             if neu["ki"]["an"] == "aus" or neu["ki"]["weg"] != self.cfg["ki"]["weg"]:
                 self.ki.plan = self.ki.vorschlag = None
+                self.ki.geliefert = 0.0
             self.ki.fehler = ""
             self.ki.neu("" if neu["ki"]["an"] == "aus" else "geänderte Einstellungen")
         self.cfg, self._plan_ts, self._haelt_bis = neu, 0.0, 0.0

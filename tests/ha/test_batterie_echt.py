@@ -593,6 +593,32 @@ async def test_dauerverbraucher_und_kleine_geraete_zaehlen_nicht(Q):
     assert Q.geraete == []
 
 
+async def test_ausbleibender_plan_von_claude_meldet_sich_einmal(KI):
+    import time as _t
+
+    an = handy(KI)
+    await KI.tun("einstellen", {"ki": {"weg": "abo", "an": "plant"}})
+    await KI._takt()
+    assert KI.ki.stand()["fehlt_seit"] is None and an == []   # noch nie geliefert: nur nicht eingerichtet
+    KI.ki.annehmen({"bloecke": []}, "Claude hat geplant")
+    assert KI.ki.geliefert > 0
+    await KI._takt()
+    assert an == []
+    KI.ki.geliefert = _t.time() - 27 * 3600
+    await KI._takt()
+    await KI._takt()
+    await KI.hass.async_block_till_done()
+    assert an == ["Sparpilot: Kein Plan von Claude"], an
+    assert KI.ki.stand()["fehlt_seit"] == KI.ki.geliefert and KI.ki.daten()["geliefert"] == KI.ki.geliefert
+    KI.ki.annehmen({"bloecke": []}, "Claude hat geplant")
+    await KI._takt()
+    assert KI.ki.stand()["fehlt_seit"] is None
+    KI.ki.laden({"plan": {"t": 100.0, "von": 0, "bis": 1, "d": 3600, "arten": [], "wer": "Claude"}})   # Stand von n33
+    assert KI.ki.geliefert == 100.0
+    await KI.tun("einstellen", {"ki": {"weg": "api", "an": "plant"}})
+    assert KI.ki.geliefert == 0 and not KI.ki.ausgeblieben()
+
+
 async def test_ki_plan_von_vor_dem_start_wartet(KI):
     await KI.tun("einstellen", {"ki": {"an": "plant"}})
     await fertig(KI)

@@ -28,6 +28,7 @@ FRIST_S = 180
 ABSTAND_S = 1200          # so lange nach einem Versuch kein neuer von selbst
 FEHLER_S = 3600
 ABWEICHUNG = 15           # Prozentpunkte Ladestand neben dem Plan: neu planen
+AUSBLEIB_H = 26           # Weg „abo“: so lange ohne Plan von Claude, dann gilt die Aufgabe als ausgefallen (täglich plus zwei Stunden Luft)
 ALT_H = 30
 MAX_NOTIZEN = 8
 API_ID = "sparpilot"   # Name der Werkzeuge in Home Assistant (batterie_ki_werkzeug.py)
@@ -42,6 +43,7 @@ class KiPlaner:
         self.fehler = ""
         self.zahl = ["", 0]                            # Tag, Anfragen
         self.laeuft = False
+        self.geliefert = 0.0                           # wann Claude zuletzt einen Plan abgegeben hat (Weg „abo“)
         self._versuch = 0.0
         self._sperre = 0.0
         self._anlass = ""
@@ -57,12 +59,16 @@ class KiPlaner:
             if isinstance(p, dict) and isinstance(p.get("arten"), list) and all(k in p for k in ("t", "von", "bis", "d")):
                 setattr(self, f, {**p, "arten": {int(s): str(a) for s, a in p["arten"]}})
         self.notizen = [n for n in d.get("notizen") or [] if isinstance(n, dict) and n.get("text") and n.get("id")][:MAX_NOTIZEN]
+        g = d.get("geliefert")
+        if not isinstance(g, (int, float)):   # bis n33 nicht gemerkt: vom letzten Plan von Claude
+            g = max((float(p["t"]) for p in (self.plan, self.vorschlag) if p and p.get("wer") == "Claude"), default=0.0)
+        self.geliefert = float(g)
         z = d.get("zahl")
         self.zahl = z if isinstance(z, list) and len(z) == 2 and isinstance(z[1], int) else ["", 0]
 
     def daten(self) -> dict[str, Any]:
         f = lambda p: {**p, "arten": [[s, a] for s, a in p["arten"].items()]} if p else None  # noqa: E731
-        return {"plan": f(self.plan), "vorschlag": f(self.vorschlag), "notizen": self.notizen, "zahl": self.zahl}
+        return {"plan": f(self.plan), "vorschlag": f(self.vorschlag), "notizen": self.notizen, "zahl": self.zahl, "geliefert": self.geliefert}
 
     # ---- Lage
     @property
@@ -273,6 +279,8 @@ class KiPlaner:
                 n["verstanden"], n["bis"] = v["text"], min(v["bis"], n["bis"]) if v["bis"] else n["bis"]
         p = {"t": time.time(), "von": slots[0], "bis": slots[-1] + d, "d": d, "arten": r["arten"], "satz": r["satz"], "gruende": r["gruende"], "anlass": K.text(anlass, 60), "wer": self._name(),
              "spart": B["spart"], "ohne": P["spart"], "soc": {str(k["s"]): k["soc"] for k in B["kurve"]}}
+        if self.cfg["weg"] == "abo":
+            self.geliefert = p["t"]
         if self.cfg["an"] == "plant":
             self.plan, self.vorschlag = p, None
             protokoll(self.hass, "bt", "ki_plan", "Die KI hat neu geplant", p["satz"] or p["wer"], g="ki", satz=" ".join([p["satz"], *(f"{g['t']}: {g['u']}" for g in p["gruende"])])[:600] or "Der Plan bleibt wie bei der normalen Rechnung.")
@@ -280,6 +288,10 @@ class KiPlaner:
             self.vorschlag = p
         self.fehler = ""
         return p
+
+    def ausgeblieben(self) -> bool:
+        """Weg „abo“: Claude hat schon geliefert, jetzt aber zu lange nicht mehr. Vor dem ersten Plan ist es nur noch nicht eingerichtet."""
+        return self.cfg["weg"] == "abo" and self.an() and self.geliefert > 0 and time.time() - self.geliefert > AUSBLEIB_H * 3600
 
     def entscheiden(self, ja: bool) -> None:
         if ja and not self.vorschlag:
@@ -338,6 +350,6 @@ class KiPlaner:
     def stand(self) -> dict[str, Any]:
         z = lambda p: {k: p.get(k) for k in ("t", "satz", "gruende", "anlass", "wer", "spart", "ohne")} if p else None  # noqa: E731
         max_ = self.erlaubt()
-        return {"max": max_, "quellen": self.quellen() if max_ else [], "ent": self._ent() if max_ else "", "name": self._name() if max_ else "", "laeuft": self.laeuft, "fehler": self.fehler, "heute": self._gezaehlt(),
+        return {"max": max_, "quellen": self.quellen() if max_ else [], "ent": self._ent() if max_ else "", "name": self._name() if max_ else "", "laeuft": self.laeuft, "fehler": self.fehler, "fehlt_seit": self.geliefert if max_ and self.ausgeblieben() else None, "heute": self._gezaehlt(),
                 "plan": z(self.plan), "vorschlag": z(self.vorschlag), "notizen": self._notizen_frisch(), "gilt": bool(self.m.plan and self.m.plan.get("ki")),
                 "zugang": self.zugang() if max_ else None}
