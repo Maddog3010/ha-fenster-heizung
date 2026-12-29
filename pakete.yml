@@ -3291,13 +3291,13 @@ pakete:
     lounge: nein
     weglassen: "Ohne dieses Paket gibt es nur 23 Gerätetypen und die Karte „Programme“ bleibt."
   - id: n2-sparpilot-geraete
-    name: "Sparpilot: laufende Geräte in der Planung, sofort neu bei Start und Ende"
+    name: "Sparpilot: laufende Geräte in der Planung, Meldung bei ausbleibendem Plan von Claude"
     art: funktion
     modul: bt
     kanal: next2
     versionen: [2027.1.1n34]
     commits:
-      next2: ["27bd6157"]
+      next2: ["27bd6157", "b88ad0d1"]
     braucht: [n2-geraetetypen]
     ruhend: []
     risiko: mittel
