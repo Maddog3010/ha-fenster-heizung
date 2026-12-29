@@ -429,3 +429,7 @@ Nur der Worker – keine Datenbank-Änderung, kein Update der Integration, des S
 - **Name** nur in der Anzeige (`NAME` in `src/navi.js`). Unverändert bleiben Ordner, Cloudflare-Name `stats-stromwaerme`, Datenbank `stats` und beide Adressen: Ein anderer Cloudflare-Name würde einen neuen Worker ohne Secrets anlegen, und die Adressen sind in allen Installationen fest eingetragen.
 - **Start** (`/`): offene Tickets aller Projekte in einer Liste, neue Fehler, wartende Ideen, Rangliste, Abstürze, alle Bereiche. Die Versionen liegen jetzt unter `/versionen`, alle anderen Adressen sind gleich.
 - **Bereiche** statt 15 einzelner Reiter: Ein neuer Reiter wird nur in `BEREICHE` (`src/navi.js`) eingetragen, dazu Farbe, Symbol, Szene und `HREF` in `src/design.js`.
+
+## Build 36: eigenes Repository
+
+Der Quelltext zieht nach `Maddog3010/maddog3010-zentrale` um (Zweig `main`). Der Reiter „Update“ kennt zwei Quellen: **Zentrale** (neues Repository, `update.yml`) und **next (alt)** (bisheriger Weg, nur für den Übergang). `main` und `beta` von `ha-fenster-heizung` entfallen, weil sie ältere Stände haben. Keine Datenbank-Änderung.

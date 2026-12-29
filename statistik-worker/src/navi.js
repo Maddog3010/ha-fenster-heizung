@@ -70,7 +70,7 @@ export function startHtml(X, week, cur) {
   const punkt = (n, t, href) => (n ? `<a class="zt" href="${href}"><b>${n}</b><span>${t}</span></a>` : "");
   const rest = punkt(w.neu, w.neu === 1 ? "neuer Fehler diese Woche" : "neue Fehler diese Woche", "/fehler?neu=1") + punkt(w.back, "Fehler wieder da", "/fehler?alle=1") + punkt(X.abst, X.abst === 1 ? "Absturz am Server" : "Abstürze am Server", "/server/abstuerze") +
     punkt(X.wuensche, X.wuensche === 1 ? "Idee wartet auf Freigabe" : "Ideen warten auf Freigabe", "/wuensche") + punkt(X.rang, X.rang === 1 ? "Eintrag der Rangliste prüfen" : "Einträge der Rangliste prüfen", "/rangliste") +
-    (neu ? `<a class="zt" href="/update"><b>↑</b><span>Build ${neu[1].build} liegt auf ${e(neu[0])} bereit</span></a>` : "");
+    (neu ? `<a class="zt" href="/update"><b>↑</b><span>Build ${neu[1].build} liegt bereit</span></a>` : "");
   const zeile = (t) => `<a class="zl" href="${t.href}"><i style="background:${PRJ[t.p][1]}"></i><span><b>${e(t.subject)}</b><small>${PRJ[t.p][0]}</small></span>${tg(ART[t.cat] || t.cat, ...(CATF[t.cat] || CATF.frage))}<em>${vor(t.updated, X.now)}</em></a>`;
   const zahlen = { u: X.offen.sw, f: w.neu + w.back, y: X.wuensche, g: X.rang, z: X.offen.srv + X.abst, k: X.offen.app, a: neu ? 1 : 0 };
   const gruppen = [...new Set(BEREICHE.map((x) => x[0]).filter(Boolean))].map((p) => `<h2>${p}</h2><div class="kg">${BEREICHE.filter((x) => x[0] === p).flatMap((x) => x[2]).map(([k, href, t, s]) =>

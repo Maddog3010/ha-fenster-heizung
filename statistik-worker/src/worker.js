@@ -28,7 +28,7 @@ import { surveyList, surveyImage, surveyAnswer, surveyForget, surveyDash, survey
 import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, issueParts, ERR_CSS, ERR_MAX_BODY, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
 import { NAME, SEITEN, tabs, startLoad, startHtml, NAVI_CSS } from "./navi.js";
 /** Build 9: Version dieses Dashboards/Workers – steht im Banner und unter /health. Bei jedem Build hochzählen. */
-export const DASH = { build: 35, patch: 0, date: "2026-12-29" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
+export const DASH = { build: 36, patch: 0, date: "2026-12-29" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
 /** Kopf jeder Seite: Projekt und Seite */
 const titelVon = (k) => { const s = SEITEN[k]; return !s ? "Strom &amp; Wärme" : s.t === "Start" ? NAME : s.pr === "Strom &amp; Wärme" ? `${s.pr} <span>${s.t}</span>` : `<span>${s.t}</span>`; };
 const dashChip = () => `<span class="chip dv" title="Version der Zentrale – nach „wrangler deploy“ prüfen, ob der neue Stand aktiv ist">Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.${DASH.date.slice(5, 7)}.${DASH.date.slice(0, 4)}</span>`;

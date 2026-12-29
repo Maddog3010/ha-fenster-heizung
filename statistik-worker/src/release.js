@@ -102,9 +102,9 @@ export function resolve(pakete, chosen) {
   return { ids: [...sel].sort(), added };
 }
 
-export async function ghDispatch(env, workflow, inputs, fetcher) {
+export async function ghDispatch(env, workflow, inputs, fetcher, ziel = "") {
   if (!env.GH_TOKEN) return "Secret GH_TOKEN fehlt im Worker";
-  const repo = env.GITHUB_REPO || "Maddog3010/ha-fenster-heizung";
+  const repo = ziel || env.GITHUB_REPO || "Maddog3010/ha-fenster-heizung";
   try {
     const res = await fetcher(`https://api.github.com/repos/${repo}/actions/workflows/${workflow}/dispatches`, {
       method: "POST",
