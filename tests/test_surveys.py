@@ -1,7 +1,7 @@
 """Tests der Umfragen: Rechenfunktionen (surveys_logic.py) und Ablauf (surveys.py) – ohne Home Assistant.
 
 Für surveys.py werden die wenigen benötigten Teile von Home Assistant und aiohttp durch kleine Attrappen ersetzt;
-der Server ist eine Attrappe, die sich wie der Worker (statistik-worker/src/umfragen.js) verhält.
+der Server ist eine Attrappe, die sich wie der Worker (Maddog3010/maddog3010-zentrale, src/umfragen.js) verhält.
 """
 from __future__ import annotations
 

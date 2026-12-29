@@ -1,7 +1,7 @@
 """Reine Rechenfunktionen der Umfragen (ohne Home Assistant, damit sie sich testen lassen).
 
 Alles, was vom Server kommt, wird hier streng geprüft und gekürzt, bevor es in die Oberfläche geht. Die Regeln für
-Antworten entsprechen denen des Workers (statistik-worker/src/umfragen.js).
+Antworten entsprechen denen des Workers (Maddog3010/maddog3010-zentrale, src/umfragen.js).
 """
 from __future__ import annotations
 
