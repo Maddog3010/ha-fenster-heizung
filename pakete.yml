@@ -3313,7 +3313,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n35]
     commits:
-      next2: ["ac3fe3a6"]
+      next2: ["ac3fe3a6", "3cdb74c3"]
     braucht: [n2-sparpilot-geraete]
     ruhend: []
     risiko: mittel
