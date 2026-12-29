@@ -165,6 +165,17 @@ def learned_need(runs: list[dict[str, Any]]) -> float | None:
     return round(median(kw), 2) if len(kw) >= NEED_RUNS else None
 
 
+def restbedarf(need: float | None, dauer: float, used: float, elapsed: float, watt: float) -> tuple[float, float]:
+    """Was ein laufendes Gerät voraussichtlich noch braucht: (kWh, Sekunden). need/dauer = gelernter Lauf (kWh, s), sonst None/0.
+    Gelernt und noch mitten im Lauf: der Rest bis zum üblichen Ende. Läuft es länger oder ist nichts gelernt: es zieht so weiter wie jetzt,
+    ohne Erfahrung eine Stunde lang, sonst eine Viertelstunde."""
+    gelernt = bool(need and dauer)
+    if gelernt and elapsed < dauer and need - used > 0.05:
+        return need - used, max(dauer - elapsed, 900.0)
+    sek = 900.0 if gelernt else 3600.0
+    return max(watt, 0.0) * sek / 3.6e6, sek
+
+
 DAILY_RUN_S = 8 * 3600  # läuft ein Gerät jeden Tag mindestens so lange und fast gleich lang, hängt es vermutlich an einer Zeitschaltuhr
 DAILY_RUNS = 4
 

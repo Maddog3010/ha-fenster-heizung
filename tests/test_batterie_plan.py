@@ -137,3 +137,11 @@ def test_viertelstunden_springen_nicht():
     p = P.planen(E)
     assert time.perf_counter() - t < 1.5 and p["spart"] > 0 and len(p["phasen"]) <= 16, len(p["phasen"])
     assert all(b["e"] - b["s"] >= 1800 for b in p["bloecke"])
+
+
+def test_laufendes_geraet_kommt_auf_den_verbrauch():
+    ohne = P.planen(ein([30] * 6, soc=80))
+    mit = P.planen(ein([30] * 6, soc=80, extra=[{"s": T0, "e": T0 + 2 * 3600, "kwh": 2.0}]))
+    a, b = ([k["last"] for k in p["kurve"]] for p in (ohne, mit))
+    assert [round(y - x, 2) for x, y in zip(a, b)] == [1.0, 1.0, 0, 0, 0, 0]
+    assert mit["kurve"][2]["soc"] < ohne["kurve"][2]["soc"]

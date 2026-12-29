@@ -43,6 +43,8 @@ PRUEF_S = 75           # so lange hat der Speicher Zeit, einen Befehl zu zeigen
 AUTO_NACH_S = 180      # das Auto macht oft kurze Pausen
 FREMD_MAX, FREMD_S = 3, 1800
 PLAN_S = 900
+GERAET_KWH = 0.3       # ab diesem Bedarf (bisher plus Rest) zählt ein laufendes Gerät für die Zeitleiste
+VORRANG_S = 3 * 3600   # so lange geht die eigene Rechnung höchstens vor einen KI-Plan, der das Gerät noch nicht kennt
 LADE_S = 300           # so lange darf beim Netzladen nichts ankommen
 STILL_S = 600          # so lange darf der Speicher fehlen, bevor es eine Meldung gibt
 
@@ -108,6 +110,9 @@ class BatterieManager:
         self.plan_ohne: dict[str, Any] | None = None   # der eigene Plan, auch wenn der der KI gilt
         self.plan_ein: dict[str, Any] | None = None    # Eingaben des letzten Plans
         self._auto_neu = False
+        self.geraete: list[dict[str, Any]] = []      # laufende große Geräte (Modul 4) mit Restbedarf
+        self._geraete_key: tuple[str, ...] = ()
+        self._geraet_neu = False
         self._lage_tage: dict[str, Any] = {}
         self._haelt_art = ""                         # „pv“ (Überschuss lädt weiter) oder „halten“
 
@@ -275,6 +280,39 @@ class BatterieManager:
                           satz=(f"{a['name']} ist angesteckt und lädt voraussichtlich ab {uhr(F[0]['s'])} Uhr {sum(f['kwh'] for f in F):.0f} kWh. Der Akku plant darum herum." if F
                                 else f"{a['name']} ist angesteckt, Modul 8 hat aber keine Ladung vor." if steckt else "Das Auto ist abgesteckt. Der Akku plant wieder ohne es."))
 
+    # ---- Geräte (Modul 4)
+    def _geraete_holen(self) -> None:
+        """Startet oder endet ein großes Gerät, wird die Zeitleiste sofort neu gerechnet."""
+        g = self._mgr("geraete")
+        try:
+            L = g.restbedarf() if g is not None else []
+        except Exception:  # noqa: BLE001 - ohne Modul 4 plant die Zeitleiste mit dem üblichen Verbrauch
+            _LOGGER.debug("Batterie: laufende Geräte nicht lesbar", exc_info=True)
+            L = []
+        if self.auto and self.auto.get("steckt"):   # das Auto kommt aus Modul 8, nicht doppelt zählen
+            L = [x for x in L if x["typ"] not in ("eauto", "emobil")]
+        self.geraete = [x for x in L if x["gesamt"] >= GERAET_KWH]
+        key = tuple(sorted(x["id"] for x in self.geraete))
+        if key == self._geraete_key:
+            return
+        neu = [x for x in self.geraete if x["id"] not in self._geraete_key]
+        self._geraete_key, self._plan_ts = key, 0.0
+        if neu:
+            self._geraet_neu = True
+            if self._an() and self.cfg["modus"] == "plan":
+                namen, kwh = " und ".join(x["name"] for x in neu), f"{sum(x['kwh'] for x in neu):.1f}".replace(".", ",")
+                protokoll(self.hass, "bt", "geraet_plan", "Zeitleiste neu gerechnet", f"{namen} läuft", g="auto",
+                          satz=f"{namen} läuft. Der Akku rechnet mit noch etwa {kwh} kWh und plant darum herum.")
+
+    def _vorrang(self, arten: dict[int, str] | None, eigen: dict[int, str], jetzt: float) -> dict[int, str] | None:
+        """Ein KI-Plan von vor dem Gerätestart weiß nichts vom Gerät: Solange es läuft, gilt die eigene Rechnung."""
+        p = self.ki.plan
+        neu = [x for x in self.geraete if p and x["start"] > p["t"] and x["kwh"] >= 0.1]
+        if arten is None or not neu:
+            return arten
+        bis = min(max(x["ende"] for x in neu), jetzt + VORRANG_S)
+        return {s: eigen.get(s, "") if s < bis else a for s, a in arten.items()}
+
     # ---- Sparpilot: Zeitleiste rechnen und umsetzen
     @staticmethod
     def _tagesende() -> float:
@@ -332,11 +370,12 @@ class BatterieManager:
             "soc": max(0.0, min(100.0, soc)), "cap": cap, "min": max(d["min"] if d["min"] is not None else 10, self.reserve()), "ziel": self.cfg["netz_ziel"],
             "lade": self.cfg["netz_w"] / 1000, "raus": d["raus"] or 0.8, "wirk": self.wirk() / 100, "vorteil": c["vorteil"], "pvf": lambda s: faktor[s >= d0.timestamp() + 86400], "neg": w9["negativ"], "schonen": w9["schonen"],
             "ladepv": max(1.2, self.cfg["netz_w"] / 1000), "pvhalt": "pv" in kann, "weg": self.weg,
+            "extra": [{"s": jetzt, "e": x["ende"], "kwh": x["kwh"]} for x in self.geraete if x["kwh"] > 0],
             "auto": (self.auto or {}).get("fenster") or [], "autohalt": self.cfg["auto_sperre"] and "halten" in kann, "autonetz": self.cfg["auto_netz"]}
         rest = {"t": jetzt, "fest": fest, "sonne": bool(pv), "gelernt": len(alle) >= 20}
         self.plan_ein, self.plan_ohne = ein, {**rest, **P.planen(ein)}
         eigen = {int(x["s"]): x["art"] for x in self.plan_ohne["kurve"]}
-        arten = self.ki.gilt(list(eigen), raster, eigen)
+        arten = self._vorrang(self.ki.gilt(list(eigen), raster, eigen), eigen, jetzt)
         self.plan = {**rest, **P.bewerten(ein, arten), "ki": True} if arten is not None else self.plan_ohne
         self._plan_ts = jetzt
 
@@ -612,6 +651,7 @@ class BatterieManager:
     async def _schritt(self) -> None:
         self._finden()
         await self._auto_holen()
+        self._geraete_holen()
         if self._modul_an() and (not (self.netz and self.netz.get("plan")) or not self._plan_ts):   # während der Plan lädt, bleibt er stehen
             try:
                 self._planen(self.tr.lage()["soc"])
@@ -619,9 +659,9 @@ class BatterieManager:
                 self.plan, self._plan_ts = None, 0.0
                 _LOGGER.exception("Batterie: Plan nicht berechnet")
             if self.plan_ein:
-                if anlass := self.ki.anlass(self.plan_ein, self._auto_neu):
+                if anlass := self.ki.anlass(self.plan_ein, self._auto_neu, self._geraet_neu):
                     self.ki.starten(anlass)
-                self._auto_neu = False
+                self._auto_neu = self._geraet_neu = False
             if self.netz and self.netz.get("plan") and self.plan and self.plan.get("ki") and not any(b["art"] == "netz" and b["s"] <= time.time() < b["e"] for b in self.plan["bloecke"]):
                 await self._netz_aus()    # die KI will jetzt nicht mehr laden
         if not self._an():

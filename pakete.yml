@@ -3276,8 +3276,8 @@ pakete:
     weglassen: "Ohne dieses Paket rechnet der Plan nach einer Änderung bis zu 15 Minuten mit den alten Haus-Werten."
   - id: n2-geraetetypen
     name: "Gerätestrom: 87 Gerätetypen mit eigenen Bildern und Suche, Karte „Programme“ entfernt"
-    art: fehler
-    modul: alle
+    art: funktion
+    modul: gs
     kanal: next2
     versionen: [2027.1.1n33]
     commits:

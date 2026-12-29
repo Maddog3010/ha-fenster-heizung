@@ -37,3 +37,15 @@ def test_luecke_im_preis_faellt_auf_festpreis_zurueck():
     """Fehlt der Preis für eine Viertelstunde (None), gilt für sie der Festpreis."""
     p = [G.pick_price(None, x, FIX) for x in (0.18, None)]
     assert p == [0.18, FIX]
+
+
+def test_restbedarf():
+    # gelernt, mitten im Lauf: Rest bis zum üblichen Ende
+    assert G.restbedarf(1.2, 5400, 0.4, 1800, 100) == (1.2 - 0.4, 3600)
+    # kurz vor dem Ende nie weniger als eine Viertelstunde
+    assert G.restbedarf(1.2, 5400, 0.4, 5300, 100)[1] == 900
+    # länger als üblich: so weiter wie jetzt, eine Viertelstunde
+    assert G.restbedarf(1.2, 5400, 1.4, 6000, 2000) == (0.5, 900)
+    # nie gemessen: eine Stunde so weiter; Pause mit 0 W zählt nichts
+    assert G.restbedarf(None, 0, 0.0, 60, 2000) == (2.0, 3600)
+    assert G.restbedarf(None, 0, 0.3, 60, 0)[0] == 0

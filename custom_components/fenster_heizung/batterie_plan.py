@@ -159,7 +159,8 @@ def _vorbereiten(ein: dict[str, Any]) -> tuple[list[dict[str, float]], dict[str,
     """ein: jetzt, preise [(Beginn, ct)], d (Raster in s, 3600 oder 900), pv {Stunde: kWh}, last {Uhrzeit: kWh je Stunde}, uhr (Zeitstempel → Uhrzeit), soc, cap, min, ziel (%), lade, raus (kW), wirk (0–1), vorteil (ct).
     Freiwillig: ladepv (kW), pvhalt (Überschuss lädt beim Halten weiter), weg (Viertelstunden, in denen der Plan nicht eingreifen soll),
     pvf (Faktor je Zeitstempel auf die Prognose), neg (bei negativen Preisen ganz voll laden), schonen (nicht lange ganz voll stehen),
-    auto [{"s", "e", "kwh"}] = Ladezeiten des Autos, autohalt (der Akku hält so lange), autonetz (Netzladen läuft trotzdem)."""
+    auto [{"s", "e", "kwh"}] = Ladezeiten des Autos, autohalt (der Akku hält so lange), autonetz (Netzladen läuft trotzdem),
+    extra [{"s", "e", "kwh"}] = was laufende Geräte noch zusätzlich brauchen."""
     P, d = ein["preise"], int(ein.get("d") or 3600)
     H: list[dict[str, float]] = []
     for i, (s, ct) in enumerate(P):
@@ -173,6 +174,11 @@ def _vorbereiten(ein: dict[str, Any]) -> tuple[list[dict[str, float]], dict[str,
         h["av"] = min(1.0, sum(d for d, _ in x if d > 0) / 3600 / h["teil"]) if halt else 0.0
         if not halt:
             h["last"] += kwh    # ohne Sperre versorgt der Akku auch das Auto
+    for x in ein.get("extra") or []:    # laufende Geräte: ihr Rest kommt auf den üblichen Verbrauch
+        ganz = x["e"] - max(x["s"], ein["jetzt"])
+        for h in H:
+            if ganz > 0 and (teil := min(x["e"], h["e"]) - max(x["s"], h["s"], ein["jetzt"])) > 0:
+                h["last"] += x["kwh"] * teil / ganz
     cap = float(ein["cap"])
     o = {"cap": cap, "e0": cap * ein["soc"] / 100, "emin": min(cap * ein["soc"] / 100, cap * ein["min"] / 100), "eziel": cap * ein["ziel"] / 100, "lade": ein["lade"], "raus": ein["raus"],
          "wirk": ein["wirk"], "ladepv": ein.get("ladepv") or ein["lade"], "pvhalt": bool(ein.get("pvhalt")), "autonetz": bool(ein.get("autonetz")), "rest": max(0.0, min(ct for _, ct in P)), "neg": bool(ein.get("neg")), "schonen": bool(ein.get("schonen"))}

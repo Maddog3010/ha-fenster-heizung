@@ -16,7 +16,7 @@ from .melden import empfaenger, senden
 from .speicher import gesamt, leistung, liste
 from .geraete_calc import (
     RUNS_KEEP, advice, best_start, clean_days, median, cover_pct, free_solar, grid_import_w, history, money, new_day,
-    period_sum, rate_eur, solar_for_house, split_power, watts, DEFAULT_TYPICAL_W,
+    period_sum, rate_eur, solar_for_house, split_power, watts, DEFAULT_TYPICAL_W, restbedarf,
     BAT_EFF_DEFAULT, bat_cost_now, bat_day_add, bat_period, bat_price, bat_solar_pct, bat_step, charge_split, clean_bd, new_bat, pick_price, looks_permanent, runs_daily, learned_need, no_sun_ahead, NO_SUN,
 )
 
@@ -535,6 +535,22 @@ class GeraeteManager:
             n = None if d.get("perm") else learned_need([r for r in self.rlog if r.get("d") == d["id"]])
             if n is not None:
                 out[d["id"]] = n
+        return out
+
+    def restbedarf(self, now: float | None = None) -> list[dict[str, Any]]:
+        """Modul 13: laufende Geräte mit dem, was sie voraussichtlich noch brauchen. Dauerverbraucher fehlen, sie stecken schon im üblichen Verbrauch."""
+        if not self.active():
+            return []
+        now, out = now or time.time(), []
+        for d in self._cfg()["devices"]:
+            did = d["id"]
+            run = self._run.get(did)
+            if run is None or d.get("perm") or looks_permanent(median(self.durs.get(did, [])), now - run["start"]):
+                continue
+            used = sum(run["e"])
+            need = learned_need([r for r in self.rlog if r.get("d") == did])
+            kwh, sek = restbedarf(need, median(self.durs.get(did, [])), used, now - run["start"], sum(self._live.get(did) or [0.0]))
+            out.append({"id": did, "name": d["name"], "typ": d.get("typ", ""), "start": run["start"], "kwh": kwh, "ende": now + sek, "gesamt": used + kwh})
         return out
 
     def runs(self, did: str) -> dict[str, Any]:

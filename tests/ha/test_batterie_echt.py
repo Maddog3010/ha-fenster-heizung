@@ -558,6 +558,59 @@ async def test_gelernter_verbrauch_ohne_auto(Q, auto):
 
 
 # ---------------------------------------------------------------- v0.9.1: Preise alle 15 Minuten
+async def _maschine(b, watt, **mehr):
+    ww = b.hass.data[D]["wasser"]
+    b.S("sensor.wm", str(watt), {"unit_of_measurement": "W"})
+    await ww.async_set_modules({**ww.modules, "gs": {"devices": [{"id": "wm", "name": "Waschmaschine", "ent": "sensor.wm", "thr": 5, "end": 1, "typ": "wasch", **mehr}]}})
+
+
+def _last(b):
+    return sum(k["last"] for k in b.plan["kurve"][:2])
+
+
+async def test_geraetestart_rechnet_sofort_neu(Q):
+    await Q.tun("steuern", {"an": True})
+    await Q.tun("modus", {"modus": "plan"})
+    await _maschine(Q, 0)
+    await vor(Q, 2)
+    ohne, ts = _last(Q), Q._plan_ts
+    Q.S("sensor.wm", "2000", {"unit_of_measurement": "W"})
+    await vor(Q, 1)
+    assert Q._plan_ts > ts and [x["id"] for x in Q.geraete] == ["wm"], (Q.geraete, Q.hass.data[D]["geraete"]._run)
+    assert _last(Q) - ohne > 1.0, (ohne, _last(Q))
+    assert "Zeitleiste neu gerechnet" in titel(Q)
+    Q.S("sensor.wm", "0", {"unit_of_measurement": "W"})
+    await vor(Q, 3)
+    assert Q.geraete == [] and abs(_last(Q) - ohne) < 0.2, (Q.geraete, ohne, _last(Q))
+
+
+async def test_dauerverbraucher_und_kleine_geraete_zaehlen_nicht(Q):
+    await _maschine(Q, 2000, perm=True)
+    await vor(Q, 2)
+    assert Q.geraete == []
+    await _maschine(Q, 40)
+    await vor(Q, 2)
+    assert Q.geraete == []
+
+
+async def test_ki_plan_von_vor_dem_start_wartet(KI):
+    await KI.tun("einstellen", {"ki": {"an": "plant"}})
+    await fertig(KI)
+    KI.antwort = {"bloecke": [ab(0, 240, "warten")]}
+    await KI.tun("fragen", {})
+    await fertig(KI)
+    slots = [int(k["s"]) for k in KI.plan["kurve"]]
+    eigen = {s: "" for s in slots}
+    arten = {s: "halten" for s in slots}
+    assert KI._vorrang(arten, eigen, KI.ki.plan["t"]) == arten   # ohne Gerät gilt der Plan der KI
+    t = KI.ki.plan["t"]
+    KI.geraete = [{"id": "wm", "name": "W", "typ": "wasch", "start": t + 60, "kwh": 1.0, "ende": t + 3600, "gesamt": 1.0}]
+    V = KI._vorrang(arten, eigen, t + 60)
+    assert all(V[s] == ("" if s < t + 3600 else "halten") for s in slots)
+    KI.geraete[0]["start"] = t - 60   # beim Planen lief es schon: die KI weiß davon
+    assert KI._vorrang(arten, eigen, t + 60) == arten
+
+
 async def test_plan_rechnet_mit_viertelstunden(Q):
     """9:00 bis 9:30 teuer, 9:30 bis 10:45 billig: Geladen wird genau dann, nicht nach dem Mittel der Stunde."""
     from datetime import timedelta

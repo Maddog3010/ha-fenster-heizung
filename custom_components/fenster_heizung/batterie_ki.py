@@ -116,7 +116,7 @@ class KiPlaner:
     def _auf(p: dict[str, Any], slots: list[int], d: int, eigen: dict[int, str]) -> dict[int, str]:
         return {s: p["arten"].get(int((s + d / 2 - p["von"]) // p["d"]) * p["d"] + p["von"], "") if p["von"] <= s + d / 2 < p["bis"] else eigen.get(s, "") for s in slots}
 
-    def anlass(self, ein: dict[str, Any], auto_neu: bool) -> str:
+    def anlass(self, ein: dict[str, Any], auto_neu: bool, geraet_neu: bool = False) -> str:
         """Warum jetzt neu geplant werden soll (leer = nicht nötig). Nur auf dem Weg „api“, beim Abo kommt Claude von selbst."""
         jetzt, p = time.time(), self.plan if self.cfg["an"] == "plant" else self.vorschlag or self.plan
         if not self.an() or self.cfg["weg"] != "api" or self.laeuft or not self._ent() or jetzt < self._sperre or self._gezaehlt() >= self.cfg["max"]:
@@ -132,6 +132,8 @@ class KiPlaner:
             return "neue Strompreise"
         if auto_neu:
             return "das Auto"
+        if geraet_neu:
+            return "ein Gerät läuft"
         s = int(jetzt // p["d"]) * p["d"]
         if (soll := (p.get("soc") or {}).get(str(s))) is not None and abs(soll - ein["soc"]) >= ABWEICHUNG and p is self.plan:
             return "es läuft anders als gedacht"
@@ -181,6 +183,8 @@ class KiPlaner:
                 out.append(f"Geplant: {n}, {uhr(b['s'])} bis {uhr(b['e'])}" + (f", etwa {float(b['kwh']):.1f} kWh" if b.get("kwh") else ""))
         if w["geraete"] and (G := q("geraete.laufend")):
             out.append(f"Gerade laufen {len(G)} große Geräte mit zusammen {sum(int(g.get('watt') or 0) for g in G)} W")
+        if w["geraete"]:   # ohne Namen: nur Menge und Ende
+            out += [f"Ein laufendes Gerät braucht noch etwa {x['kwh']:.1f} kWh bis {uhr(x['ende'])}, im erwarteten Verbrauch schon enthalten" for x in self.m.geraete if x["kwh"] >= 0.1][:6]
         if w["kalender"] and self.cfg["kalender"]:
             out += await self._termine(now)
         return out

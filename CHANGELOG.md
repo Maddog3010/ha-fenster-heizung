@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n34] - 2026-12-29
+
+Vierunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Der Sparpilot plant mit den Geräten, die gerade laufen.
+
+### Neu
+- **Sparpilot · laufende Geräte:** Startet oder endet ein großes Gerät aus Gerätestrom, wird sofort neu gerechnet. Der erwartete Restverbrauch zählt zum Verbrauch dazu
+- **Claude und andere KI:** Ein KI-Plan von vor dem Gerätestart wartet, solange das Gerät läuft (höchstens drei Stunden). Über API fragt Modul 13 die KI neu, im Rahmen der Grenze je Tag
+
+### Hinweise
+- Nur mit Sponsor Max. Dauerverbraucher und kleine Geräte unter 0,3 kWh zählen wie bisher zum üblichen Verbrauch
+- Update von 2027.1.1n33 über die Update-Anzeige in Home Assistant, danach Home Assistant neu starten.
+
 ## [2027.1.1n33] - 2026-12-28
 
 Dreiunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Gerätestrom kennt jetzt 87 Gerätetypen.
