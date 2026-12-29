@@ -18,7 +18,7 @@ from test_fehler import L, _stub_ha
 
 ID = "7f3c1e9a-4b2d-4c5e-9a1f-2d8b6e0c3a41"
 NOW = datetime(2026, 12, 1, 8, 30)
-WORKER = pathlib.Path(__file__).resolve().parents[1] / "statistik-worker"
+VERTRAG = pathlib.Path(__file__).with_name("protokoll_vertrag.json")   # dieselbe Datei prüft die Zentrale (Maddog3010/maddog3010-zentrale, test/test_build37.js)
 
 
 def _st(proto=True, skip=()):
@@ -185,16 +185,13 @@ def test_tick_sends_the_file_after_the_random_hour_only():
     asyncio.run(run())
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="Node fehlt")
-def test_python_file_passes_the_worker_validator_and_is_cleaned_twice():
+def test_python_file_matches_the_contract_with_the_zentrale():
+    """Schlägt das fehl, hat sich das Format geändert: neue Datei auch in die Zentrale übernehmen, sonst weist sie Protokolle ab."""
     st = _st()
     L.log_add(st, _entry(), "2026-12-01T08:15", ["Warnung eins", "Warnung zwei"])
     L.log_add(st, {**_entry(fp="cccccccccccc", msg="Fehler <adresse> in sensor.*"), "src": "oberflaeche", "mod": "Weihnachts-Theme", "chain": []}, "2026-12-01T08:20")
     f = L.build_log(st, "2026.12.1b5", "2026.11.3", ["mu", "ev"], NOW)
-    js = ("import { validLog } from './src/protokoll.js'; let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const p=validLog(JSON.parse(s));"
-          "console.log(JSON.stringify(p&&{n:p.entries.length,mods:p.mods,ctx:p.entries[0].ctx}))})")
-    out = subprocess.run(["node", "--input-type=module", "-e", js], input=json.dumps(f), capture_output=True, text=True, cwd=WORKER, check=True).stdout
-    assert json.loads(out) == {"n": 2, "mods": ["ev", "mu"], "ctx": ["Warnung eins", "Warnung zwei"]}
+    assert json.loads(json.dumps(f)) == json.loads(VERTRAG.read_text(encoding="utf-8"))
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node fehlt")

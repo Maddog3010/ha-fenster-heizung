@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "id": "7f3c1e9a-4b2d-4c5e-9a1f-2d8b6e0c3a41",
+ "day": "2026-12-01",
+ "version": "2026.12.1b5",
+ "channel": "beta",
+ "ha": "2026.11.3",
+ "mods": [
+  "ev",
+  "mu"
+ ],
+ "entries": [
+  {
+   "t": "2026-12-01T08:15",
+   "fp": "0123456789ab",
+   "src": "backend",
+   "mod": "Modul 17",
+   "kind": "KeyError",
+   "where": "addons/muell/logic.py:88 _read",
+   "msg": "KeyError: 'date'",
+   "n": 1,
+   "chain": [
+    "addons/muell/logic.py:88 _read",
+    "addons/muell/manager.py:41 refresh"
+   ],
+   "ctx": [
+    "Warnung eins",
+    "Warnung zwei"
+   ]
+  },
+  {
+   "t": "2026-12-01T08:20",
+   "fp": "cccccccccccc",
+   "src": "oberflaeche",
+   "mod": "Weihnachts-Theme",
+   "kind": "KeyError",
+   "where": "addons/muell/logic.py:88 _read",
+   "msg": "Fehler <adresse> in sensor.*",
+   "n": 1
+  }
+ ]
+}

@@ -620,7 +620,7 @@ Zusätzlich kann man das **Tagesprotokoll** erlauben (eigene Frage, nur mit eing
 
 **Deine Rechte und Kontrolle:** Unter **Einstellungen → System → Versions-Statistik** kannst du jederzeit ausschalten, die genaue Meldung ansehen, die Kennung erneuern und **deine Daten auf dem Server löschen**. Beim Ausschalten wird der Server gebeten, die Kennung zu vergessen. Fragen oder Löschwünsche: support@stromwaerme.dev. Die Zahlen sind Untergrenzen (nur Teilnehmende zählen) und zeigen Trends, keine absolute Nutzerzahl.
 
-Der Dienst ist offen: `statistik-worker/` (Cloudflare Worker, Anleitung in `docs/Anleitung_Statistik-Cloudflare-Worker.pdf`) und alternativ `statistik-server/` (eigener Container, z. B. Proxmox).
+Der Dienst ist offen: [maddog3010-zentrale](https://github.com/Maddog3010/maddog3010-zentrale) (Cloudflare Worker mit Anleitung) und alternativ `statistik-server/` (eigener Container, z. B. Proxmox).
 
 ---
 
