@@ -3337,3 +3337,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket überdecken sich die Schilder bei dicht liegenden Ladefenstern."
+  - id: n2-pn-balkentext
+    name: "Hausplan: Texte an schmalen Balken überdecken sich nicht"
+    art: fehler
+    modul: pn
+    kanal: next2
+    versionen: [2027.1.1n36]
+    commits:
+      next2: ["449b37d4"]
+    braucht: []
+    ruhend: []
+    risiko: niedrig
+    ab_werk: an
+    getestet: 2026-12-29
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket überdecken sich die Texte an dicht liegenden Balken im Hausplan."
