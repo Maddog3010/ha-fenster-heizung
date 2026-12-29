@@ -3306,3 +3306,18 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket plant der Sparpilot nur mit dem üblichen Verbrauch."
+  - id: n2-sparpilot-2
+    name: "Sparpilot 2: KI setzt Grenzen, Modul 13 rechnet neu; Sparbuch-Vergleich und Überschuss je Anlage"
+    art: funktion
+    modul: bt
+    kanal: next2
+    versionen: [2027.1.1n35]
+    commits:
+      next2: ["ac3fe3a6"]
+    braucht: [n2-sparpilot-geraete]
+    ruhend: []
+    risiko: mittel
+    ab_werk: aus
+    getestet: 2026-12-29
+    status: offen
+    lounge: nein
