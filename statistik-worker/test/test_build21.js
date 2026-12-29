@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { generateKeyPairSync, createSign } from "node:crypto";
 import worker, { DASH } from "../src/worker.js";
 import { ACC, ICON, SCENE, THEME_VARS, THEME_CSS, themeOf, sparkSvg } from "../src/design.js";
-import { TABS } from "../src/fehler.js";
+import { TABS } from "../src/navi.js";
 import { shim } from "./d1shim.js";
 
 const schema = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");

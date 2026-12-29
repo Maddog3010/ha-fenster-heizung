@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { generateKeyPairSync, createSign } from "node:crypto";
 import worker, { DASH } from "../src/worker.js";
 import { berichtCompute, berichtHtml, berichtText, berichtLoad, BERICHT_CSS } from "../src/bericht.js";
-import { TABS } from "../src/fehler.js";
+import { TABS } from "../src/navi.js";
 import { shim } from "./d1shim.js";
 
 const schema = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
@@ -18,7 +18,7 @@ const dget = (env, path, t = tok) => worker.fetch(new Request(`https://dash.x.de
 const DAY = 86400000, S = (ms) => new Date(ms).toISOString().slice(0, 10), today = S(Date.now()), ago = (n) => S(Date.now() - n * DAY);
 
 assert.ok(DASH.build >= 26);
-assert.ok(TABS.find((t) => t[0] === "b" && t[3] === true), "Reiter Bericht ist sichtbar");
+assert.ok(TABS.find((t) => t[0] === "b"), "Reiter Bericht ist sichtbar");
 
 const base = { today, from: ago(6), active: 80, activePrev: 100, neu: 5, neuPrev: 9, weg: 30, tiers: { sponsor: 4, max: 2, none: 74 }, tiersPrev: { sponsor: 3, max: 2 },
   versions: [["2026.12.2", 60]], reporters: 40, withErr: 10, reportersPrev: 50, withErrPrev: 5, newErrors: [], openErrors: 0, rang: null, answers: 3, flagsOff: [], cron: { day: today, time: "03:17:02", ok: true } };

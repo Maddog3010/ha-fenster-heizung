@@ -1,4 +1,4 @@
-// Statistik-Worker für „Strom & Wärme“ – Versions-Statistik, Fehlerberichte und Umfragen auf Cloudflare Workers + D1.
+// Maddog3010 Zentrale (Ordner und Cloudflare-Name weiter „statistik-worker“ / „stats-stromwaerme“) – Versions-Statistik, Fehlerberichte und Umfragen auf Cloudflare Workers + D1.
 //
 //   stats.stromwaerme.dev  Eingang:   POST /v1/ping, /v1/forget, /v1/errors, /v1/errors/forget, /v1/surveys/answer, /v1/surveys/forget
 //                                     und GET /v1/surveys (ab Build 14). Heraus gehen nur veröffentlichte Umfragen (Test-Umfragen nur
@@ -25,10 +25,13 @@ import { UPD_MAX_BODY, UPD_CSS, updIngest, updDash, updAuto } from "./update.js"
 import { THEME_VARS, THEME_CSS, THEME_BTN, banHtml, sparkSvg, themeOf } from "./design.js";
 import { TIERS, sponsorLoad, sponsorHtml, sponsorCsvRows, SPONSOR_CSV_HEAD } from "./sponsor.js";
 import { surveyList, surveyImage, surveyAnswer, surveyForget, surveyDash, surveyCleanup, SURVEY_CSS, ANSWER_MAX_BODY } from "./umfragen.js";
-import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, issueParts, ERR_CSS, ERR_MAX_BODY, tabs, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
+import { haMatrixHtml, versionErrPart, versionErrHtml, pc1, dbErrMerge, dbErrSplit, errOwnStatus, validErrors, dbErrors, dbErrForget, dbErrCleanup, errLoad, errLoadOne, errRender, errRenderOne, issueParts, ERR_CSS, ERR_MAX_BODY, validStatus, dbErrStatus, loadReleases, releaseMarks, markSvg, weekHtml, laggards, lagHtml } from "./fehler.js";
+import { NAME, SEITEN, tabs, startLoad, startHtml, NAVI_CSS } from "./navi.js";
 /** Build 9: Version dieses Dashboards/Workers – steht im Banner und unter /health. Bei jedem Build hochzählen. */
-export const DASH = { build: 34, patch: 0, date: "2026-12-27" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
-const dashChip = () => `<span class="chip dv" title="Version des Statistik-Workers – nach „wrangler deploy“ prüfen, ob der neue Stand aktiv ist">Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.${DASH.date.slice(5, 7)}.${DASH.date.slice(0, 4)}</span>`;
+export const DASH = { build: 35, patch: 0, date: "2026-12-29" };   // patch = Korrektur innerhalb eines Builds (Anzeige „Build 13.1“)
+/** Kopf jeder Seite: Projekt und Seite */
+const titelVon = (k) => { const s = SEITEN[k]; return !s ? "Strom &amp; Wärme" : s.t === "Start" ? NAME : s.pr === "Strom &amp; Wärme" ? `${s.pr} <span>${s.t}</span>` : `<span>${s.t}</span>`; };
+const dashChip = () => `<span class="chip dv" title="Version der Zentrale – nach „wrangler deploy“ prüfen, ob der neue Stand aktiv ist">Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.${DASH.date.slice(5, 7)}.${DASH.date.slice(0, 4)}</span>`;
 const banChips = (today) => `<span class="chips">${THEME_BTN}${dashChip()}<span class="chip">nur du · Stand ${e(today)}</span></span>`;
 export const SCHEMAS = [1, 2, 3, 4];   // Schema 1: ohne Module · Schema 2: mit Modulliste · Schema 3 (Build 6): dazu HA-Version „2026.11“ · Schema 4 (Build 20): dazu die Sponsor-Stufe
 export const MODULES = { ww: "2 Warmwasser", en: "3 Energie", gs: "4 Gerätestrom", lu: "5 Lüftung", rb: "6 Rollläden", wp: "7 Wärmepumpe", ev: "8 E-Auto", wx: "9 Wetter", ga: "10 Garten", sf: "11 Sicherheit", pl: "12 Pool & Sauna", bt: "13 Batterie", dt: "14 Stromtarif", wa: "15 Wartung", sp: "16 Prognose", ef: "19 Hausfluss" };
@@ -362,8 +365,8 @@ export function render(r, retention = "180", x = {}) {
   const legend = r.week_versions.map((v, k) => `<span><i style="background:${VCOL[k]}"></i>${e(v)}</span>`).join("");
   const t50 = r.t50 !== null ? `${r.t50} Tage` : "–";
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Strom &amp; Wärme · Statistik</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${LOG_CSS}${THEME_CSS}</style></head><body><div class="w">
-${banHtml("v", "Welche Version ist im Einsatz? · anonym · Version und Module", banChips(r.today))}${tabs("v")}${x.week ? weekHtml(x.week) : ""}
+<meta name="robots" content="noindex"><title>Versionen · ${NAME}</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${LOG_CSS}${THEME_CSS}${NAVI_CSS}</style></head><body><div class="w">
+${banHtml("v", "Welche Version ist im Einsatz? · anonym · Version und Module", banChips(r.today), titelVon("v"))}${tabs("v")}${x.week ? weekHtml(x.week) : ""}
 <div class="k"><div class="c"><div class="t">Aktive Installationen</div><div class="n">${r.a30}</div><div class="s">30 Tage · ${r.a7} in den letzten 7 Tagen · ${r.yday} gestern</div>${sparkSvg(r.weeks.map((w) => Object.values(w.counts).reduce((a, b) => a + b, 0) + w.other))}</div>
 <div class="c"><div class="t">Neu diese Woche</div><div class="n">+${r.new7}</div><div class="s">${r.inactive} Installationen seit &gt;14 Tagen inaktiv</div></div>
 <div class="c"><div class="t">Auf neuester Version</div><div class="n">${r.newest_share} %</div><div class="s">${e(r.newest || "–")}</div></div>
@@ -401,7 +404,7 @@ export function versionHtml(R) {
   const pts = R.days.map((x, k) => `${k * 20 + 10},${f1(80 - (x.n / mx) * 70)}`).join(" ");
   const chart = R.days.some((x) => x.n) ? `<svg viewBox="0 -14 600 112" role="img" aria-label="Verbreitung">${R.d0 && xOf(R.d0) != null ? markSvg([{ v: R.v, d: R.d0 }], xOf, -4, 80, -6) : ""}<polyline points="${pts}" fill="none" stroke="#3987e5" stroke-width="2.5"/><text x="2" y="92" fill="var(--mut)" font-size="9">${fd(R.days[0].d)}</text><text x="598" y="92" fill="var(--mut)" font-size="9" text-anchor="end">heute · ${R.days.at(-1).n}</text></svg>` : '<div class="empty">Keine Versions-Meldungen in den letzten 30 Tagen.</div>';
   const haT = R.ha.length ? `<table class="mini">${R.ha.slice(0, 6).map((x) => `<tr><td>${e(x.ha)}</td><td class="num">${x.n} Inst.</td></tr>`).join("")}</table>` : '<div class="empty">Keine Angaben (erst ab 2026.11.5b1).</div>';
-  return `<div class="c"><div class="flt"><a href="/">← Versionen</a><a href="/fehler">Fehler</a></div>
+  return `<div class="c"><div class="flt"><a href="/versionen">← Versionen</a><a href="/fehler">Fehler</a></div>
     <div class="vh"><h2>${e(R.v)}</h2><span class="tg" style="background:${R.ch === "beta" ? "var(--obg);color:var(--otx)" : "var(--bbg);color:var(--btx)"}">${R.ch === "beta" ? "Beta" : "Stabil"}</span>${X ? `<span class="tg" style="background:${a[0]};color:${a[1]}">${e(X.amp)}</span><span class="u" style="margin:0">${e(X.why)}</span>` : ""}</div>
     <div class="u" style="margin-top:4px">${R.d0 ? `zuerst gemeldet am ${e(R.d0)} · seit ${R.live} ${R.live === 1 ? "Tag" : "Tagen"}` : "Erscheinungstag unbekannt"}${R.newer.length ? ` · neuere Versionen: ${R.newer.slice(-3).map((x) => `<a class="lga" href="/version/${encodeURIComponent(x)}">${e(x)}</a>`).join(", ")}` : " · neueste Version"}</div></div>
   <div class="vk"><div class="c"><div class="t">Installationen</div><div class="n">${R.inst}</div><div class="s">${R.share} % aller ${R.a30} aktiven (30 Tage)</div></div>
@@ -588,8 +591,8 @@ async function ingest(req, env, url) {
 }
 
 const page = (title, body, today, week = null, tab = "f", sub = "Fehlerberichte · freiwillig · bereinigt", foot = "Nur Installationen, die Fehlerberichte eingeschaltet haben. Berichte älter als 90 Tage werden gelöscht.") => `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${title}</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}${tab === "u" ? SURVEY_CSS + TICKET_CSS : ""}${tab === "a" ? UPD_CSS : ""}${tab === "r" ? RADAR_CSS : ""}${tab === "x" ? FLAGS_CSS : ""}${tab === "f" ? DET_CSS : ""}${tab === "g" ? RANG_CSS : ""}${tab === "b" ? BERICHT_CSS : ""}${tab === "z" || tab === "k" ? SERVER_CSS : ""}${THEME_CSS}</style></head><body><div class="w">
-${banHtml(tab, sub, banChips(today))}${tabs(tab)}${weekHtml(week)}${body}
+<meta name="robots" content="noindex"><title>${title.replace(" · Strom &amp; Wärme", "")} · ${NAME}</title><style>${THEME_VARS}${CSS}${ERR_CSS}${CSV_CSS}${SYS_CSS}${tab === "q" ? SURVEY_CSS : ""}${tab === "l" ? REL_CSS : ""}${tab === "u" ? SURVEY_CSS + TICKET_CSS : ""}${tab === "a" ? UPD_CSS : ""}${tab === "r" ? RADAR_CSS : ""}${tab === "x" ? FLAGS_CSS : ""}${tab === "f" ? DET_CSS : ""}${tab === "g" ? RANG_CSS : ""}${tab === "b" ? BERICHT_CSS : ""}${tab === "z" || tab === "k" || tab === "h" ? SERVER_CSS : ""}${THEME_CSS}${NAVI_CSS}</style></head><body><div class="w">
+${banHtml(tab, sub, banChips(today), titelVon(tab))}${tabs(tab)}${weekHtml(week)}${body}
 <div class="f">${foot}</div></div></body></html>`;
 /* Build 13: Hinweis „Datenbank unvollständig“ unter dem Banner aller Reiter */
 const withWarn = (s, checks) => { const w = warnHtml(checks); return w ? s.replace('<div class="tabs">', `${w}<div class="tabs">`) : s; };
@@ -611,7 +614,7 @@ async function dashboard(req, env, url) {
   const sv = /^\/server(?:\/([a-z0-9/.]{0,60}))?$/.exec(url.pathname);   /* Build 32 */
   const ap = /^\/app(?:\/([a-z0-9/.]{0,20}))?$/.exec(url.pathname);   /* Build 34 */
   const post = req.method === "POST" && (sv || ap || (fm && fm[1]) || (um && !um[2]) || rl || ul || fg || rg || wl || (tm && !tm[2]));
-  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && !fm && !vm && !sm && !um && !lm && !rl && !ul && !rr && !fg && !rg && !bb && !wl && !tm && !sv && !ap && !(xm && EXPORTS.includes(xm[1])) && url.pathname !== "/theme")) return json(404, { ok: false });
+  if ((req.method !== "GET" && !post) || (url.pathname !== "/" && url.pathname !== "/versionen" && !fm && !vm && !sm && !um && !lm && !rl && !ul && !rr && !fg && !rg && !bb && !wl && !tm && !sv && !ap && !(xm && EXPORTS.includes(xm[1])) && url.pathname !== "/theme")) return json(404, { ok: false });
   if (!(await verifyAccess(req.headers.get("cf-access-jwt-assertion"), env))) return new Response("Zugriff verweigert", { status: 403, headers: { "cache-control": "no-store" } });
   if (url.pathname === "/theme") {   /* Build 21: Hell/Dunkel merken (nur Cookie, kein Skript) */
     const to = url.searchParams.get("to"), ref = req.headers.get("referer") || "";
@@ -623,7 +626,7 @@ async function dashboard(req, env, url) {
   const today = S(Date.now());
   if (sm) {   /* Build 13 · Reiter System */
     const X = await sysLoad(env.DB, today, env), wk = (await errLoad(env.DB, today, 7)).week;
-    return html(withWarn(page("System · Strom &amp; Wärme", sysHtml(X, DASH), today, wk, "s", "Zustand des Statistik-Workers", "Zähler ohne Kennungen, 400 Tage aufbewahrt. Was eine Cloudflare-Regel vor dem Worker abweist, wird hier nicht gezählt."), X.checks));
+    return html(withWarn(page("System · Strom &amp; Wärme", sysHtml(X, DASH), today, wk, "s", "Zustand der Zentrale", "Zähler ohne Kennungen, 400 Tage aufbewahrt. Was eine Cloudflare-Regel vor dem Worker abweist, wird hier nicht gezählt."), X.checks));
   }
   if (lm) {   /* Build 15 · Reiter Protokolle: nur lesen; die Datei wird nie als HTML ausgeliefert */
     if (lm[1]) {
@@ -741,7 +744,7 @@ async function dashboard(req, env, url) {
     const v = decodeURIComponent(vm[1]);
     if (!VER_RE.test(v)) return json(404, { ok: false });
     const R = await versionReport(env.DB, v, today);
-    return R ? html(withWarn(page(`${e(v)} · Strom &amp; Wärme`, versionHtml(R), today, R.week, "", "Release-Bericht · eine Version auf einen Blick", "Installationen aus der Versions-Statistik, Fehlerquote und fehlerfreie Tage aus den Fehlerberichten (nur mit Zustimmung)."), chk)) : html(page("Version · Strom &amp; Wärme", `<div class="c"><div class="empty">Zu ${e(v)} gibt es keine Meldungen.</div></div>`, today, null, ""), 404);
+    return R ? html(withWarn(page(`${e(v)} · Strom &amp; Wärme`, versionHtml(R), today, R.week, "v", "Release-Bericht · eine Version auf einen Blick", "Installationen aus der Versions-Statistik, Fehlerquote und fehlerfreie Tage aus den Fehlerberichten (nur mit Zustimmung)."), chk)) : html(page("Version · Strom &amp; Wärme", `<div class="c"><div class="empty">Zu ${e(v)} gibt es keine Meldungen.</div></div>`, today, null, ""), 404);
   }
   if (fm && fm[1]) {
     const D = await errLoadOne(env.DB, fm[1], today);
@@ -757,6 +760,10 @@ async function dashboard(req, env, url) {
     return html(withWarn(page("Fehler · Strom &amp; Wärme", det + errRender(er, q), today, er.week), chk));
   }
   if (xm) return exportCsv(env.DB, xm[1], today);
+  if (url.pathname === "/") {   /* Build 35 · Startseite über alle Projekte */
+    const X = await startLoad(env.DB, today, Math.floor(Date.now() / 1000)), wk = (await errLoad(env.DB, today, 7)).week;
+    return html(withWarn(page("Start", startHtml(X, wk, DASH), today, null, "h", "Alle Projekte auf einen Blick", "Nur für dich sichtbar (Cloudflare Access)."), chk));
+  }
   const r = await loadAndCompute(env.DB, today), er = await errLoad(env.DB, today, 7);
   await snapToday(env.DB, today, r, er.reife.list);   /* Build 10: Tageswert speichern (einmal am Tag reicht, mehrfach schadet nicht) */
   const ex = await build10Data(env.DB, today), sp = await sponsorLoad(env.DB, today);   /* Build 20 */

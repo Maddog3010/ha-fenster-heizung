@@ -235,7 +235,7 @@ console.log("Build-14-Ablauf OK");
   assert.equal((await dpost(e3, "/umfragen/neu", { ...F, act: "save" })).status, 303);
   assert.equal((await post(e3, "/v1/surveys/answer", "kaputt")).status, 400);
   h = await (await dget(e3, "/system")).text(); assert.ok(h.includes("surveys 1") && h.includes(">Umfragen</th>"));
-  assert.equal((await dget(e3, "/")).status, 200);
+  assert.equal((await dget(e3, "/versionen")).status, 200);
   console.log("Build-14-Migration OK");
 }
 console.log("Build-14-Tests OK");

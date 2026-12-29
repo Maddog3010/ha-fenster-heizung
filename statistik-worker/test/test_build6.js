@@ -184,7 +184,7 @@ const rows = (groups, hits) => F.errCompute(groups, hits, today, 30).rows;
   assert.ok(fl.includes("Beta 11.5b1 · nicht freigeben"), "Ampel im Wochenblick (neuer offener Fehler)");
   assert.ok(fl.indexOf("Release-Reife") < fl.indexOf("Fehler · letzte"), "Release-Reife oben");
   assert.ok(!(await (await dget(env, "/fehler?ver=2026.11.5b1")).text()).includes("Release-Reife"), "im Versions-Filter nur die Liste");
-  const home = await (await dget(env, "/")).text();
+  const home = await (await dget(env, "/versionen")).text();
   assert.ok(home.includes("Home Assistant") && home.includes("100 % auf 2026.11 oder neuer") && home.includes("· nicht freigeben"));
   console.log("Build-6-Dashboard OK");
 }

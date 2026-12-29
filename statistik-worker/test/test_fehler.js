@@ -67,7 +67,7 @@ assert.equal(l.status, 200); const lt = await l.text(); assert.ok(lt.includes("F
 assert.equal((await dget(env, "/fehler/a1b2c3d4e5f6")).status, 200);
 assert.equal((await dget(env, "/fehler/000000000000")).status, 404);
 assert.equal((await dget(env, "/fehler/../etc")).status, 404);
-assert.ok((await (await dget(env, "/")).text()).includes('href="/fehler"'), "Reiter im Versions-Dashboard");
+assert.ok((await (await dget(env, "/versionen")).text()).includes('href="/fehler"'), "Reiter im Versions-Dashboard");
 assert.equal((await worker.fetch(new Request("https://stats.x.dev/fehler"), env)).status, 404, "Eingang gibt nichts heraus");
 
 // Löschen und Aufräumen
@@ -156,7 +156,7 @@ console.log("Fehler-Tests OK");
   assert.ok(F.errRenderOne(d).includes("stroke-dasharray") && F.errRenderOne(d).includes("neue Version erschienen"));
   // Dashboard: Wochenblick oben, Nachzügler-Karte, Filter-Parameter geprüft
   await post(env, "/v1/ping", { schema: 1, id: ID(), version: "2026.11.4.2", channel: "stable" });
-  const home = await (await dget(env, "/")).text();
+  const home = await (await dget(env, "/versionen")).text();
   assert.ok(home.includes("Diese Woche") && home.includes("Nachzügler mit bekanntem Fehler") && home.includes("1 aktive Installationen"));
   const fl = await (await dget(env, "/fehler?ver=2026.11.4.3b3")).text();
   assert.ok(fl.includes("/fehler/222222222222") && !fl.includes("/fehler/111111111111"));

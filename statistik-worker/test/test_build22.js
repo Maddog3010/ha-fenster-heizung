@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { generateKeyPairSync, createSign } from "node:crypto";
 import worker, { DASH } from "../src/worker.js";
 import { radarCompute, radarHtml, RADAR_CSS } from "../src/radar.js";
-import { TABS } from "../src/fehler.js";
+import { TABS } from "../src/navi.js";
 import { shim } from "./d1shim.js";
 
 const schema = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
@@ -18,7 +18,7 @@ const dget = (env, path, t = tok) => worker.fetch(new Request(`https://dash.x.de
 const DAY = 86400000, S = (ms) => new Date(ms).toISOString().slice(0, 10), today = S(Date.now()), ago = (n) => S(Date.now() - n * DAY);
 
 assert.ok(DASH.build >= 22);
-assert.ok(TABS.find((t) => t[0] === "r" && t[3] === true), "Reiter Releases ist sichtbar");
+assert.ok(TABS.find((t) => t[0] === "r"), "Reiter Releases ist sichtbar");
 
 // ---- Rechnung: 20 Installationen, A seit 10 Tagen, B seit 4 Tagen; B-Anteil 10, 30, 50, 70, 90 %
 const A = "2026.12.1", B = "2026.12.2", dl = [];
@@ -51,7 +51,7 @@ assert.ok(warn.notes.some((n) => n.t === "warn" && n.m.includes("Hotfix prüfen"
 let env = mk();
 assert.equal((await dget(env, "/releases", null)).status, 403, "nur hinter Access");
 let h = await (await dget(env, "/releases")).text();
-assert.ok(h.includes("Noch keine Versionen gemeldet") && h.includes('<a href="/releases" class="on">Releases</a>') && !/<script/i.test(h));
+assert.ok(h.includes("Noch keine Versionen gemeldet") && h.includes('<a href="/releases" class="on">Radar</a>') && !/<script/i.test(h));
 env = mk();
 for (const x of dl) await env.DB.prepare("INSERT INTO daily(day,id,version,channel) VALUES(?,?,?,?)").bind(x.day, x.id, x.version, "stable").run();
 for (let i = 0; i < 20; i++) await env.DB.prepare("INSERT INTO installs(id,first_day,last_day,version,channel,last_ts) VALUES(?,?,?,?,?,?)").bind("i" + i, ago(10), today, i < 18 ? B : A, "stable", Date.now()).run();

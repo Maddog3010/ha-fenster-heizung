@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { generateKeyPairSync, createSign } from "node:crypto";
 import worker, { DASH } from "../src/worker.js";
 import * as Y from "../src/system.js";
-import { TABS } from "../src/fehler.js";
+import { TABS } from "../src/navi.js";
 import { shim } from "./d1shim.js";
 
 const schema = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
@@ -22,7 +22,7 @@ const ID = () => crypto.randomUUID();
 assert.ok(DASH.build >= 13);
 
 // Reiter-Reihenfolge wie im Konzept, sichtbar nur gebaute
-assert.deepEqual(TABS.map((t) => t[2]), ["Server", "Abrechnungen", "Versionen", "Fehler", "Protokolle", "Module", "Releases", "System", "Umfragen", "Release", "Update", "Flags", "Rangliste", "Bericht", "Wünsche", "Tickets", "Wochen"]);
+assert.deepEqual(TABS.map((t) => t[2]), ["Start", "Tickets", "Fehler", "Protokolle", "Versionen", "Radar", "Wochenbericht", "Umfragen", "Wünsche", "Rangliste", "Release-Plan", "Fernschalter", "Server", "Abrechnungen", "System", "Update"]);
 assert.deepEqual(Y.kindOf("/v1/ping", 200), "ping:ok"); assert.equal(Y.kindOf("/v1/errors", 429), "err:429"); assert.equal(Y.kindOf("/v1/errors/forget", 200), "forget:ok"); assert.equal(Y.kindOf("/x", 404), "andere:404");
 
 // Zählen im Eingang (mit und ohne ctx.waitUntil)
@@ -51,8 +51,8 @@ assert.deepEqual(Y.kindOf("/v1/ping", 200), "ping:ok"); assert.equal(Y.kindOf("/
     assert.ok(h.includes(t), t);
   assert.ok(!h.includes("Datenbank unvollständig") && !h.includes(">fehlt<"), "alles da");
   assert.ok(h.includes('href="/system" class="on"'), "Reiter aktiv");
-  const home = await (await dget(env, "/")).text();
-  assert.ok(home.indexOf(">Fehler</a>") < home.indexOf(">System</a>") && !home.includes(">Module</a>"), "Reihenfolge, noch nicht gebaute fehlen");
+  const home = await (await dget(env, "/versionen")).text();
+  assert.ok(home.indexOf(">Fehler</a>") < home.indexOf(">System &amp; Update</a>") && !home.includes(">Module</a>"), "Reihenfolge, noch nicht gebaute fehlen");
   assert.equal((await dget(env, "/system", null)).status, 403, "nur hinter Access");
   const X = await Y.sysLoad(env.DB, today, { CF_VERSION_METADATA: { id: "abcdef1234567", timestamp: "2026-11-24T20:10:00Z" } });
   assert.ok(Y.sysHtml(X, DASH).includes("Cloudflare-Version abcdef12 (2026-11-24 20:10)"));

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { generateKeyPairSync, createSign } from "node:crypto";
 import worker, { DASH } from "../src/worker.js";
 import { flagsPublic, flagsHtml, FLAG_MAX } from "../src/flags.js";
-import { TABS } from "../src/fehler.js";
+import { TABS } from "../src/navi.js";
 import { shim } from "./d1shim.js";
 
 const schema = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
@@ -20,7 +20,7 @@ const post = (fields, { t = tok, origin = "https://dash.x.dev", path = "/flags" 
 const pub = async () => { const r = await worker.fetch(new Request("https://stats.x.dev/v1/flags"), env); return { r, j: await r.json() }; };
 
 assert.ok(DASH.build >= 23);
-assert.ok(TABS.find((t) => t[0] === "x" && t[3] === true && t[2] === "Flags"));
+assert.ok(TABS.find((t) => t[0] === "x" && t[2] === "Fernschalter"));
 
 // ---- öffentlich: leer, kurz zwischenspeicherbar, kein POST
 let p = await pub();
@@ -33,7 +33,7 @@ assert.equal((await get("/flags", null)).status, 403);
 assert.equal((await post({ act: "save", name: "wallbox_kwh", off: "on" }, { t: null })).status, 403);
 assert.equal((await post({ act: "save", name: "wallbox_kwh", off: "on" }, { origin: "https://boese.example" })).status, 403);
 let h = await (await get("/flags")).text();
-assert.ok(h.includes("Fernschalter") && h.includes("Noch kein Schalter") && h.includes('class="on">Flags'));
+assert.ok(h.includes("Fernschalter") && h.includes("Noch kein Schalter") && h.includes('class="on">Fernschalter'));
 assert.ok(!/<script/i.test(h), "kein Skript");
 
 // ---- anlegen, abschalten, ausliefern

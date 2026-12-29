@@ -5,7 +5,7 @@ import { generateKeyPairSync, createSign } from "node:crypto";
 import worker, { DASH } from "../src/worker.js";
 import { RANG_KAT, RANG_GEHEIM, PUNKTE, STUFEN_PUNKTE } from "../src/rang_katalog.js";
 import { rangValid, rangIngest as rangIngestRaw, rangCleanup, nameOk, cleanName, autoName, rangIndex, RANG_MAX_BODY, MIN_GAP_MS, KEEP_DAYS } from "../src/rang.js";
-import { TABS } from "../src/fehler.js";
+import { TABS } from "../src/navi.js";
 import { shim } from "./d1shim.js";
 import { makeKey, fakeFetch, TEST_PUB } from "./rangkey.js";
 const rangIngest = (DB, p, d, t) => rangIngestRaw(DB, p, d, t, { pub: TEST_PUB, fetcher: fakeFetch() });
@@ -32,7 +32,7 @@ let clock = T0;
 const sub = (i, o, path = "/v1/rang/submit") => { clock += MIN_GAP_MS + 1000; return rangIngest(DB, path, msg(i, o), clock); };
 
 assert.ok(DASH.build >= 25);
-assert.ok(TABS.find((t) => t[0] === "g" && t[3] === true && t[2] === "Rangliste"));
+assert.ok(TABS.find((t) => t[0] === "g" && t[2] === "Rangliste"));
 
 // ---- Katalog stimmt mit der Integration überein (129 sichtbare, 36 geheime; Höchstpunkte 19.620 und 1.670)
 assert.equal(Object.keys(RANG_KAT).length, 129);

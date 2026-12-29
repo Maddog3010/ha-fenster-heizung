@@ -39,7 +39,7 @@ const P = (o) => ({ schema: 3, id: ID(), version: "2026.11.5b2", channel: "beta"
   assert.equal((await post(env, p)).status, 200, "Meldung scheitert nie an der fehlenden Spalte");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM installs WHERE id=?").get(p.id).n, 1);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM daily WHERE id=?").get(p.id).n, 1);
-  assert.ok((await (await dget(env, "/")).text()).includes("migrate-build11.sql"));
+  assert.ok((await (await dget(env, "/versionen")).text()).includes("migrate-build11.sql"));
   env.DB.exec(migrate);
   assert.ok(env.DB.raw.prepare("PRAGMA table_info(daily)").all().some((c) => c.name === "modules"));
 }
@@ -67,7 +67,7 @@ const P = (o) => ({ schema: 3, id: ID(), version: "2026.11.5b2", channel: "beta"
 {
   const env = mkenv();
   for (let i = 0; i < 4; i++) await post(env, P({ modules: i < 3 ? ["ev"] : ["ev", "wx"] }));
-  const h = await (await dget(env, "/")).text();
+  const h = await (await dget(env, "/versionen")).text();
   assert.ok(h.includes("Modul-Nutzung im Verlauf") && h.includes("8 E-Auto") && h.includes("100 %") && h.includes("25 %"));
   const c = new TextDecoder().decode(await (await dget(env, "/export/modulverlauf.csv")).arrayBuffer());
   assert.ok(c.split("\r\n")[0].includes("Woche ab") && c.includes("8 E-Auto;") && c.includes(";100"));

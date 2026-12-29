@@ -48,7 +48,7 @@ await dbCleanup(env.DB, 180, Date.now());
 assert.equal(env.DB.raw.prepare("SELECT count(*) n FROM installs").get().n, 0);
 
 // Dashboard: Zugriff nur mit gültigem Access-Token
-const dget = (env, tok) => worker.fetch(new Request("https://dash.x.dev/", { headers: tok ? { "cf-access-jwt-assertion": tok } : {} }), env);
+const dget = (env, tok) => worker.fetch(new Request("https://dash.x.dev/versionen", { headers: tok ? { "cf-access-jwt-assertion": tok } : {} }), env);
 assert.equal((await dget(env)).status, 403, "ohne Token");
 assert.equal((await dget(env, "a.b.c")).status, 403, "Müll-Token");
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });

@@ -1,4 +1,4 @@
-# Statistik-Worker (Cloudflare) – Versions-Statistik, Fehlerberichte und Umfragen für „Strom & Wärme“
+# Maddog3010 Zentrale (Ordner `statistik-worker`, Cloudflare Worker „stats-stromwaerme“)
 
 Alternative zum Proxmox-Server in `../statistik-server/`: gleiche Schnittstelle (`POST /v1/ping`, `POST /v1/forget`),
 gleiche Auswertung, aber auf Cloudflare Workers + D1. Das Dashboard liegt auf `dash.stromwaerme.dev` hinter Cloudflare Access;
@@ -421,3 +421,11 @@ Der Support läuft über Tickets im Worker; Telegram meldet nur noch „Neues Ti
 - **Abwesend-Text:** Der Text aus dem Reiter „Tickets“ erscheint auch in der App.
 - **Neue Tabellen** `app_inst`, `app_tickets`, `app_msgs` (`migrate-build34.sql`; der Update-Knopf spielt sie selbst ein). Gelöstes räumt der nächtliche Lauf nach 180 Tagen ab.
 - Test: `node test/test_build34.js`.
+
+## Build 35: Maddog3010 Zentrale – neue Gliederung und Startseite
+
+Nur der Worker – keine Datenbank-Änderung, kein Update der Integration, des Servers oder der App.
+
+- **Name** nur in der Anzeige (`NAME` in `src/navi.js`). Unverändert bleiben Ordner, Cloudflare-Name `stats-stromwaerme`, Datenbank `stats` und beide Adressen: Ein anderer Cloudflare-Name würde einen neuen Worker ohne Secrets anlegen, und die Adressen sind in allen Installationen fest eingetragen.
+- **Start** (`/`): offene Tickets aller Projekte in einer Liste, neue Fehler, wartende Ideen, Rangliste, Abstürze, alle Bereiche. Die Versionen liegen jetzt unter `/versionen`, alle anderen Adressen sind gleich.
+- **Bereiche** statt 15 einzelner Reiter: Ein neuer Reiter wird nur in `BEREICHE` (`src/navi.js`) eingetragen, dazu Farbe, Symbol, Szene und `HREF` in `src/design.js`.

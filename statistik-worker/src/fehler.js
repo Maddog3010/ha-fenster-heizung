@@ -2,7 +2,6 @@
 // Gleicher Fehler bei vielen Nutzern = eine Zeile (Fingerabdruck fp). Die Integration bereinigt vorher; der Worker prüft jedes
 // Feld noch einmal, schneidet Unbekanntes ab und entfernt Adressen, falls doch welche durchrutschen. Keine IP-Adressen gespeichert.
 
-import { sideTabs } from "./design.js";
 export const ERR_SCHEMAS = [1, 2, 3, 4];   // Schema 4 (Build 12): je Fehler „dev“ (Gerätearten) und „chain“ (bis 3 Stellen im eigenen Code) ·   // Schema 3 (Build 7): „known“ = schon gesendete Fehler, Antwort mit deren Status ·   // Schema 2 (Build 6): auch ohne Fehler („0 Fehler“), dazu „mods“ = aktive Module
 export const ERR_MAX_BODY = 64 * 1024;
 export const ERR_MIN_GAP = 3600;      // höchstens 1 Bericht pro Kennung und Stunde
@@ -338,10 +337,6 @@ export const ERR_CSS = `.tabs{display:flex;gap:6px;margin:10px 0;overflow-x:auto
 @media(max-width:700px){.et .hide{display:none}.kv{grid-template-columns:1fr}}`;
 const spark = (a, w = 84, h = 18) => { const mx = Math.max(1, ...a); return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${a.map((v, i) => `<rect x="${(i * w) / a.length + 0.5}" y="${h - (v / mx) * (h - 2) - 1}" width="${w / a.length - 1.5}" height="${(v / mx) * (h - 2) + 1}" rx="1" fill="${v ? "var(--red)" : "var(--line)"}"/>`).join("")}</svg>`; };
 const tag = (t) => { const x = TAG[t] || TAG.bekannt; return `<span class="tg" style="background:${x[1]};color:${x[2]}">${x[0]}</span>`; };
-/** Reiter in fester Reihenfolge (Konzept „neue Reiter“). Sichtbar sind nur die schon gebauten. */
-export const TABS = [["z", "/server", "Server", true], ["k", "/app", "Abrechnungen", true], ["v", "/", "Versionen", true], ["f", "/fehler", "Fehler", true], ["p", "/protokolle", "Protokolle", true], ["m", "/module", "Module", false], ["r", "/releases", "Releases", true],
-  ["s", "/system", "System", true], ["q", "/umfragen", "Umfragen", true], ["l", "/release", "Release", true], ["a", "/update", "Update", true], ["x", "/flags", "Flags", true], ["g", "/rangliste", "Rangliste", true], ["b", "/bericht", "Bericht", true], ["y", "/wuensche", "Wünsche", true], ["u", "/tickets", "Tickets", true], ["w", "/wochen", "Wochen", false]];
-export const tabs = (on) => sideTabs(TABS.filter((t) => t[3]), on);
 const fd = (d) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : "");
 
 export function errRender(r, q = {}) {

@@ -67,13 +67,13 @@ assert.ok(DASH.build >= 10);
   assert.equal(bf[0].day, day(40)); assert.equal(bf.at(-1).day, day(1)); assert.equal(bf.length, 40);
   assert.deepEqual([bf.at(-1).a30, bf.at(-1).beta], [6, 2]); assert.equal(bf.find((x) => x.day === day(20)).a30, 3);
   assert.ok(bf.every((x) => x.src === "r" && x.quote === null));
-  let h = await (await dget(env, "/")).text();   // Startseite schreibt den Tageswert und rechnet beim ersten Mal nach
+  let h = await (await dget(env, "/versionen")).text();   // Startseite schreibt den Tageswert und rechnet beim ersten Mal nach
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM snap").get().n, 41);
   const t = env.DB.raw.prepare("SELECT * FROM snap WHERE day=?").get(today);
   assert.deepEqual([t.a30, t.beta, t.newest, t.src], [6, 2, "2026.11.5b1", "t"]);
   assert.ok(h.includes("Langzeit-Verlauf") && h.includes("40 Tage nachgerechnet") && h.includes("<path") && h.includes("Verloren nach Update") && h.includes("Treue neuer Installationen"));
   assert.ok(h.includes(`Dashboard Build ${DASH.build}`));
-  await dget(env, "/");
+  await dget(env, "/versionen");
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM snap").get().n, 41, "zweiter Aufruf: kein Duplikat");
   env.DB.raw.prepare("INSERT INTO snap(day,a30,src) VALUES(?,?,?)").run(day(800), 1, "t");
   await worker.scheduled({}, env, { waitUntil: (p) => p }).catch(() => {});
@@ -83,8 +83,8 @@ assert.ok(DASH.build >= 10);
   assert.ok(Z.langzeitHtml([{ day: today, a30: 1, beta: 0 }], []).includes("Sammelt ab heute"));
   assert.ok(Z.langzeitHtml(null, []).includes("migrate-build10.sql"));
   const old = mkenv(schema.replace(/-- Build 10[\s\S]*$/, ""));
-  assert.equal((await dget(old, "/")).status, 200, "ohne Tabelle läuft die Startseite");
-  assert.ok((await (await dget(old, "/")).text()).includes("migrate-build10.sql"));
+  assert.equal((await dget(old, "/versionen")).status, 200, "ohne Tabelle läuft die Startseite");
+  assert.ok((await (await dget(old, "/versionen")).text()).includes("migrate-build10.sql"));
   console.log("Build-10-Langzeit OK");
 
   // ---------------------------------------------------------------- S10 Export

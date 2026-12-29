@@ -23,7 +23,7 @@ const ID = () => crypto.randomUUID();
 assert.ok(DASH.build >= 9);
 const hj = await (await worker.fetch(new Request("https://stats.x.dev/health"), env)).json();
 assert.deepEqual(hj, { ok: true, build: DASH.build, patch: DASH.patch || 0, date: DASH.date });
-assert.ok((await (await dget("/")).text()).includes(`Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.`), "Banner Versionen");
+assert.ok((await (await dget("/versionen")).text()).includes(`Dashboard Build ${DASH.build}${DASH.patch ? "." + DASH.patch : ""} · ${DASH.date.slice(8, 10)}.`), "Banner Versionen");
 assert.ok((await (await dget("/fehler")).text()).includes(`Dashboard Build ${DASH.build}`), "Banner Fehler");
 console.log("Build-9-Banner OK");
 
@@ -84,7 +84,7 @@ assert.ok(h.includes("Stabil") && h.includes("neuere Versionen") && h.includes("
 assert.equal((await dget("/version/2026.11.9")).status, 404, "unbekannte Version");
 assert.equal((await dget("/version/abc")).status, 404);
 assert.equal((await dget("/version/2026.11.5b1", null)).status, 403, "nur hinter Access");
-const home = await (await dget("/")).text();
+const home = await (await dget("/versionen")).text();
 assert.ok(home.includes('<a href="/version/2026.11.4.5">'), "Versionen aktuell verlinkt");
 assert.ok((await (await dget("/fehler")).text()).includes('href="/version/2026.11.5b1"'), "Wochenblick und Reife verlinkt");
 console.log("Build-9-Release-Bericht OK");
