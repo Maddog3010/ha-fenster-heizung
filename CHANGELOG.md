@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2.10] - 2026-12-29
+
+Ein nicht erreichbares Tesla-Klima zählt nicht mehr als Programmfehler.
+
+### Behoben
+- **Modul 1 · TeslaException beim Stellen:** Führt die Tesla-Integration einen Befehl nicht aus (zum Beispiel weil das Auto nicht erreichbar ist), versucht Strom & Wärme es später noch einmal, statt einen Programmfehler zu melden
+
 ## [2026.12.2.9] - 2026-12-24
 
 Seiten bleiben beim Lesen stehen, Schalter reagieren sofort und Module springen nicht mehr weg.

@@ -155,3 +155,13 @@ def test_restore_suppress_release_and_stop_clear_pending_retries():
     for name in ("_restore", "_suppress", "_release", "async_stop"):
         part = src.split(f"async def {name}(self", 1)[1].split("\n    async def ", 1)[0].split("\n    def ", 1)[0]
         assert "self._retry_clear()" in part, name
+
+
+def test_fremde_cloud_fehler_gelten_als_geraetefehler():
+    tree = ast.parse((ROOT / "heater.py").read_text(encoding="utf-8"))
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "geraetefehler")
+    env: dict[str, Any] = {"HomeAssistantError": HomeAssistantError}
+    exec(compile(ast.fix_missing_locations(ast.Module(body=[ast.ImportFrom(module="__future__", names=[ast.alias(name="annotations")], level=0), fn], type_ignores=[])), "heater_teil", "exec"), env)  # noqa: S102
+    for name in ("TadoException", "TeslaException"):
+        assert env["geraetefehler"](type(name, (Exception,), {})())
+    assert not env["geraetefehler"](ValueError("x"))

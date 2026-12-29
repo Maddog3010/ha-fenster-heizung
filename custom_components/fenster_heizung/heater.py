@@ -69,8 +69,8 @@ def geraetefehler(err: BaseException) -> bool:
     """True, wenn das Gerät oder seine Integration den Befehl nicht ausführen konnte (Funk, Hub, Cloud) – kein Programmfehler."""
     if isinstance(err, (HomeAssistantError, TimeoutError, OSError)):
         return True
-    # Manche Integrationen werfen eigene Fehler durch, z. B. TadoException, wenn die Cloud nicht erreichbar ist
-    return type(err).__name__ == "TadoException" or "Max retries exceeded" in str(err)
+    # Manche Integrationen werfen eigene Fehler durch, z. B. TadoException oder TeslaException, wenn Cloud oder Auto nicht erreichbar sind
+    return type(err).__name__ in ("TadoException", "TeslaException") or "Max retries exceeded" in str(err)
 _ON_MODES = ("heat", "auto", "heat_cool")
 SENSOR_STALE = timedelta(hours=2)  # Raumsensor ohne neuen Wert: Zusatzheizung aus
 CMD_GRACE_S = 90  # so lange darf ein Gerät nach einem Befehl noch den alten Zustand melden
