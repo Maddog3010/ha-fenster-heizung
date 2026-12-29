@@ -33,10 +33,14 @@
     const ct = K.ct, lo = Math.min(...ct), hi = Math.max(...ct), sp = hi - lo;
     const preis = ct.map((c, i) => `<i style="height:${(28 + (sp > 0.5 ? (c - lo) / sp : 0.4) * 72).toFixed(0)}%" class="${sp > 3 && c <= lo + sp * 0.2 ? "g" : sp > 3 && c >= hi - sp * 0.2 ? "t" : ""}${K.da[i] ? "" : " o"}" title="${this._pnUhr(V + i * 3600)} Uhr: ${num(c, 1)} ct"></i>`).join("");
     const Q = ohne ? D.ohne : D.bloecke, zeile = (z) => {
-      const B = Q.filter((b) => b.zeile === z.id);
-      return `<div class="pnl"><div class="pnn">${this._pnGx(z.id, z.typ)}<span><b>${esc(z.name)}</b><small class="st-${z.stufe}">${ohne ? (z.id === "akku" ? "zeigt" : "wie gewohnt") : X.PN_ST[z.stufe]}</small></span></div><div class="pns">${B.map((b) => {
-        const l = pos(b.s), r = pos(b.e), w = r - l, eng = w < 13, [t, u] = ohne && b.zeile !== "akku" ? [this._pnKwh(b.kwh), this._pnZeit(b)] : this._pnText(b), li = eng && l > 74;
-        return `<${ohne ? "div" : `button data-act="n2pnw" data-k="${esc(b.id)}"`} class="pnb${eng ? " eng" : ""}${li ? " li" : ""}${b.frei || ohne || b.zeile === "akku" ? "" : " vor"}" style="left:${l.toFixed(2)}%;width:${Math.max(1.2, w).toFixed(2)}%;--f:var(${ohne && b.zeile !== "akku" ? "--sw-leise" : X.PN_Q[b.quelle][0]})" ${ohne ? "" : `aria-label="${esc(`${b.titel}, ${this._pnZeit(b)}, ${this._pnKwh(b.kwh)}. Warum?`)}"`}><span><b>${t}</b><small>${u}</small></span></${ohne ? "div" : "button"}>`; }).join("")}</div></div>`; };
+      const B = Q.filter((b) => b.zeile === z.id).sort((a, b) => a.s - b.s), eng13 = (b) => pos(b.e) - pos(b.s) < 13;
+      /* Schmale Balken: der Text daneben bekommt nur den freien Platz bis zum Nachbarn (zwischen zwei schmalen geteilt), sonst überdecken sich die Texte */
+      const R = []; B.forEach((b, i) => { const v = B[i - 1], n = B[i + 1], l = pos(b.s), r = pos(b.e);
+        const links = Math.max(0, l - (v ? pos(v.e) : 0)) / (v && eng13(v) && !R[i - 1].li ? 2 : 1), rechts = Math.max(0, (n ? pos(n.s) : 100) - r), li = eng13(b) && rechts < 20 && links > rechts;
+        R.push({ li, platz: li ? links : rechts / (n && eng13(n) ? 2 : 1) }); });
+      return `<div class="pnl"><div class="pnn">${this._pnGx(z.id, z.typ)}<span><b>${esc(z.name)}</b><small class="st-${z.stufe}">${ohne ? (z.id === "akku" ? "zeigt" : "wie gewohnt") : X.PN_ST[z.stufe]}</small></span></div><div class="pns">${B.map((b, i) => {
+        const l = pos(b.s), r = pos(b.e), w = r - l, eng = w < 13, [t, u] = ohne && b.zeile !== "akku" ? [this._pnKwh(b.kwh), this._pnZeit(b)] : this._pnText(b), { li, platz } = R[i];
+        return `<${ohne ? "div" : `button data-act="n2pnw" data-k="${esc(b.id)}"`} class="pnb${eng ? " eng" : ""}${li ? " li" : ""}${b.frei || ohne || b.zeile === "akku" ? "" : " vor"}" style="left:${l.toFixed(2)}%;width:${Math.max(1.2, w).toFixed(2)}%;--f:var(${ohne && b.zeile !== "akku" ? "--sw-leise" : X.PN_Q[b.quelle][0]})" ${ohne ? "" : `aria-label="${esc(`${b.titel}, ${this._pnZeit(b)}, ${this._pnKwh(b.kwh)}. Warum?`)}"`}><span${eng ? ` style="width:${platz.toFixed(2)}cqw"` : ""}><b>${t}</b><small>${u}</small></span></${ohne ? "div" : "button"}>`; }).join("")}</div></div>`; };
     return `<div class="pnbild" role="group" aria-label="Plan für die nächsten 24 Stunden">
       <div class="pnl"><div class="pnn">${this._gx("sun", 26) || ""}<span><b>Sonne</b><small>${sum > 0.2 ? `${num(sum * 0.75, 0)}–${num(sum * 1.25, 0)} kWh` : "fehlt"}</small></span></div><div class="pns so">${sonne}</div></div>
       ${D.zeilen.map(zeile).join("")}

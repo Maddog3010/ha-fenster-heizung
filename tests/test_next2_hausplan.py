@@ -239,6 +239,22 @@ def test_heute_zeigt_den_hausplan(seite, g):
     assert pg.evaluate("() => el._mdActive()") == "pn"
 
 
+@pytest.mark.parametrize("zeiten", [((18, 22), (23, 24)), ((2, 3), (3.5, 4.5)), ((19, 20), (22.5, 23.5))])
+def test_texte_an_den_balken_ueberdecken_sich_nicht(seite, zeiten):
+    S = stand()
+    b = S["bloecke"][0]
+    S["bloecke"] = [{**b, "id": f"a{i}", "zeile": "akku", "quelle": q, "kwh": 2.8, "s": int(S["von"] + a * 3600), "e": int(S["von"] + e * 3600)} for i, ((a, e), q) in enumerate(zip(zeiten, ("sonne", "akku")))]
+    S["zeilen"] = [{"id": "akku", "name": "Akku", "stufe": "zeigen", "typ": ""}]
+    pg = seite()
+    pg.evaluate("(S) => { el._pnD = S; el._render(); }", S)
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => [...el.shadowRoot.querySelectorAll('#main .pnbild .pnb')].flatMap((p) => { const s = p.querySelector('span'), n = p.parentElement.getBoundingClientRect();
+      return [...s.children].filter((c) => c.offsetParent).slice(0, 1).map(() => { const q = document.createRange(); q.selectNodeContents(s); const x = q.getBoundingClientRect(), c = s.getBoundingClientRect(); return [Math.max(x.left, c.left), Math.min(x.right, c.right), c.left >= n.left - 1 && c.right <= n.right + 1]; }); })""")
+    r.sort()
+    assert all(x[2] for x in r) and all(a[1] <= c[0] + 1 for a, c in zip(r, r[1:])), r
+    pg.screenshot(path=f"/tmp/m/hp_{int(zeiten[0][0])}.png")
+
+
 @pytest.mark.parametrize("name", ["trueb", "teuer"])
 def test_andere_tage_werden_gezeichnet(seite, name):
     pg = seite(name=name)

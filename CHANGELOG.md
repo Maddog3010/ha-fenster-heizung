@@ -8,6 +8,7 @@ Sechsunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max.
 
 ### Behoben
 - **Batteriespeicher, Zeitleiste:** Liegen zwei Ladefenster des Autos dicht beieinander, überdecken sich die Schilder „Auto lädt“ nicht mehr. Sie teilen sich jetzt ein Schild; die genauen Zeiten stehen darüber.
+- **Hausplan („Heute“ und „Plan“):** Die Texte an schmalen Balken überdecken sich nicht mehr. Ist daneben kein Platz, bleibt nur der Balken; ein Tipp darauf zeigt wie bisher die Einzelheiten.
 
 ## [2027.1.1n35] - 2026-12-29
 
