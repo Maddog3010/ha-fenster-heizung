@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n36] - 2026-12-29
+
+Sechsunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max.
+
+### Behoben
+- **Batteriespeicher, Zeitleiste:** Liegen zwei Ladefenster des Autos dicht beieinander, überdecken sich die Schilder „Auto lädt“ nicht mehr. Sie teilen sich jetzt ein Schild; die genauen Zeiten stehen darüber.
+
 ## [2027.1.1n35] - 2026-12-29
 
 Fünfunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Sparpilot 2 reagiert selbst, wenn es anders kommt als gedacht.

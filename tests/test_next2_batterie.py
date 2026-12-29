@@ -614,6 +614,18 @@ def test_auto_in_der_zeitleiste(seite, g):
     assert pg.evaluate("() => { const n = el.shadowRoot.querySelector('.btpl'); return n.scrollWidth <= n.clientWidth + 2; }")
 
 
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+@pytest.mark.parametrize(("start", "n"), [((17, 19.25), 1), ((3, 19), 2)])
+def test_auto_schilder_ueberdecken_sich_nicht(seite, g, start, n):
+    S = auto_plan()
+    t0 = 1797667200 // 3600 * 3600
+    S["auto"]["fenster"] = [{"s": int(t0 + a * 3600), "e": int(t0 + a * 3600 + d), "kwh": 9.0} for a, d in zip(start, (6300, 2700))]
+    pg = seite(S, g, tab="plan")
+    r = pg.evaluate("() => [...el.shadowRoot.querySelectorAll('#main .btzr.auto em')].map((e) => { const b = e.parentElement.getBoundingClientRect(); return [b.left, b.right]; })")
+    assert len(r) == n and all(a[1] <= b[0] for a, b in zip(r, r[1:])), r
+    pg.screenshot(path=f"/tmp/m/auto_{g}_{n}.png")
+
+
 def test_auto_ohne_ladung(seite):
     A = {"steckt": True, "laedt": False, "name": "ID.4", "art": "off", "fenster": [], "abfahrt": None, "ziel": None, "geschaetzt": False}
     for art, t in (("off", "steht auf Aus"), ("fertig", "fertig geladen"), ("pv", "nicht genug Sonne")):
