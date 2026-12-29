@@ -3290,3 +3290,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket gibt es nur 23 Gerätetypen und die Karte „Programme“ bleibt."
+  - id: n2-sparpilot-geraete
+    name: "Sparpilot: laufende Geräte in der Planung, sofort neu bei Start und Ende"
+    art: funktion
+    modul: bt
+    kanal: next2
+    versionen: [2027.1.1n34]
+    commits:
+      next2: ["27bd6157"]
+    braucht: [n2-geraetetypen]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-29
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket plant der Sparpilot nur mit dem üblichen Verbrauch."
