@@ -3321,3 +3321,19 @@ pakete:
     getestet: 2026-12-29
     status: offen
     lounge: nein
+  - id: n2-btz-autoschild
+    name: "Zeitleiste Batteriespeicher: Schilder „Auto lädt“ überdecken sich nicht"
+    art: fehler
+    modul: bt
+    kanal: next2
+    versionen: [2027.1.1n36]
+    commits:
+      next2: ["d271ebda"]
+    braucht: []
+    ruhend: []
+    risiko: niedrig
+    ab_werk: an
+    getestet: 2026-12-29
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket überdecken sich die Schilder bei dicht liegenden Ladefenstern."
