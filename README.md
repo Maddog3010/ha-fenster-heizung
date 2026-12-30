@@ -128,7 +128,7 @@ Die Vorabversion gibt es für **Sponsor Max** im Next-Kanal (siehe [Versionen un
 | ☀️ **Modul 16 · Eigene Prognose** | Neue Quelle mit Wetter von Open-Meteo (ohne Konto), bis zu 8 Anlagen mit mehreren Flächen und optional lernender Verschattung |
 | 🐷 **Modul 3 · Sparschwein 2.0** | Genauer gerechnet und aufgeschlüsselt, auch für die Zeit vor der Aufzeichnung in Home Assistant |
 | 🌧️ **Modul 9 und 10 · Wetterstation** | Regen-Melder (nass/trocken) und Regenmenge in mm. Modul 9 erinnert beim Regenbeginn ans offene Fenster, Modul 10 rechnet mit dem gemessenen Regen |
-| 💶 **Modul 14 · Stabil 1.0** | Stromtarif mit Preisen in Viertelstunden, Tibber direkt, bestes Fenster je Gerät und Preisalarm |
+| 💶 **Modul 14 · Stabil 1.0** | Stromtarif mit Preisen in Viertelstunden, Tibber oder Octopus Energy direkt, bestes Fenster je Gerät und Preisalarm |
 | 🏠 **Alle Module · Start-Knopf** | Ein Tipp in der Kopfleiste führt zurück zur Startseite |
 | 🚦 **Fernschalter** | Umfragen und Versions-Meldung lassen sich ohne neues Release abschalten (`GET /v1/flags`) |
 | 🔧 **Aus den Hotfixes 2026.12.1.x** | Automarken in Modul 8, „Läuft dauerhaft“ in Modul 4, Akku-Schwelle je Melder, Startempfehlung in Modul 16, Preisdiagramm in Modul 14 |
@@ -254,7 +254,7 @@ Eine neue Funktion hebt die Modulversion um 0.1 und setzt den Build auf 1. Eine 
 | 11 | **Rauch- & Sicherheitsmelder** | Stabil 1.0 | Haus-Szene, Alarm mit Stufen und „Verstanden“, Melder-Karten, Batterie-Prognose, Melder je Raum, Notfall-Blatt mit Fluchtweg, Wartung mit Jahresband, Abfahrt-Prüfung, Quellen-Wächter, Wochen-Selbsttest |
 | 12 | Pool & Sauna | In Entwicklung 0.1 | Konzept, Reiter „Jetzt“ |
 | 13 | Batteriespeicher | Beta 0.9.2 (neue Oberfläche) | Zendure oder anderer Speicher: Sparpilot nach Strompreis, Sonne und Wetter, Sparbuch, auf Wunsch Planung durch eine KI |
-| 14 | **Dynamischer Stromtarif** | Stabil 1.0 | Tibber direkt oder Preis-Sensor, Viertelstunden heute und morgen, Preisband mit Woche, bestes Fenster je Gerät, Preisalarm, „Lohnt sich dein Tarif?“ |
+| 14 | **Dynamischer Stromtarif** | Stabil 1.0 | Tibber oder Octopus Energy direkt oder Preis-Sensor, Viertelstunden heute und morgen, Preisband mit Woche, bestes Fenster je Gerät, Preisalarm, „Lohnt sich dein Tarif?“ |
 | 15 | Wartung & Erinnerungen | In Entwicklung 0.2 | Echte Termine (Schornsteinfeger, Filter, Wartung), auf Wunsch mit den Daten aus Modul 11 |
 | 16 | **Solar-Prognose** | Stabil 1.0 | Sonnenbogen, Prognose gegen Ertrag je Stunde, korrigierte Prognose, Eigene Prognose mit Open-Meteo, Anlagen einzeln, Sensoren für Automationen |
 | 17 | **Müllabfuhr** | Stabil 1.0 | Straßen-Szene, bis zu 10 Abfallarten, Erinnerung mit Knöpfen, Reinholen, Wer ist dran, Verlauf, Sensor je Abfallart, Einrichtungs-Hilfe |
@@ -429,7 +429,7 @@ go-e Charger und KEBA KeContact (auch SolarEdge EV Charger, BMW, Audi) lokal im 
 <summary><b>14 · Stromtarif und 16 · Solar-Prognose</b> (beide Stabil 1.0)</summary>
 <br>
 
-- **Dynamischer Stromtarif:** Preise heute und morgen in Viertelstunden aus Tibber oder einem Preis-Sensor (Nord Pool, EPEX Spot, aWATTar, Octopus …), Preisband mit Wochenansicht, bestes Fenster je Gerät aus Modul 4, Preisalarm, Hinweis bei negativen Preisen auf der Startseite und **„Lohnt sich dein Tarif?“** – dein Netzbezug je Stunde mit den echten Preisen gegen einen Festpreis, je Monat und Jahr. Das Ergebnis erscheint, sobald ein eigener Vergleichspreis eingetragen ist und mindestens 7 Tage Daten vorliegen. Sieben Sensoren und das Ereignis `fenster_heizung_tarif` für Automationen.
+- **Dynamischer Stromtarif:** Preise heute und morgen in Viertelstunden aus Tibber, Octopus Energy (Deutschland) oder einem Preis-Sensor (Nord Pool, EPEX Spot, aWATTar …), Preisband mit Wochenansicht, bestes Fenster je Gerät aus Modul 4, Preisalarm, Hinweis bei negativen Preisen auf der Startseite und **„Lohnt sich dein Tarif?“** – dein Netzbezug je Stunde mit den echten Preisen gegen einen Festpreis, je Monat und Jahr. Das Ergebnis erscheint, sobald ein eigener Vergleichspreis eingetragen ist und mindestens 7 Tage Daten vorliegen. Sieben Sensoren und das Ereignis `fenster_heizung_tarif` für Automationen.
 - Anleitung: [Anleitung_Modul14_Stromtarif.pdf](docs/Anleitung_Modul14_Stromtarif.pdf)
 - **Solar-Prognose:** heute und morgen als Sonnenbogen, Prognose und Ertrag je Stunde, beste Zeit mit Geräten, korrigierte Prognose, Treffer-Kalender, Anlagen einzeln und fünf Sensoren für Automationen. Quelle: Forecast.Solar, Solcast, Open-Meteo oder ein eigener Sensor. Modul 2, 3, 4 und 8 nutzen sie. Die **Startempfehlung** erscheint nur, wenn die Sonne mindestens die Hälfte des Bedarfs je Lauf deckt.
 - **Eigene Prognose (neu in 2026.12.2):** neue Quelle neben „Automatisch“ und „Eigener Sensor“. Das Wetter (Strahlung und Temperatur, drei Tage voraus) kommt von Open-Meteo.com, ohne Konto und ohne Schlüssel, Abruf höchstens alle 30 Minuten, gerechnet wird in Home Assistant. Bis zu 8 Anlagen mit Name, Verlusten (Vorgabe 14 %), optional einer Wechselrichter-Grenze und mehreren Flächen. Mit einem Ertragssensor lernt die Prognose die **Verschattung** (zum Beispiel durch einen Baum) nach dem Stand der Sonne, das dauert Wochen bis Monate. Zwei Forecast.Solar-Einträge für zwei Balkonkraftwerke zählen jetzt beide mit.
@@ -772,7 +772,7 @@ Modul 1 zeigt einen Hinweis mit **Zurückholen**, solange die Messräume noch in
 An einer Stelle für alle Module: **Einstellungen → Haus** (Energiequellen, Preise & Tarif, Wetterquelle).
 
 **Werden Daten an einen Server geschickt?**
-Nur an die Dienste, die du selbst einrichtest (Wetter, Strompreis, Tibber, bei „Eigene Prognose“ Open-Meteo.com). Für den Update-Hinweis, die Abstimmung und die Sponsor-Sperrliste fragt die Integration GitHub. Dazu kommen die freiwillige Versions-Statistik, der Abruf der Umfragen und der Fernschalter, wie oben beschrieben. Ist eine Testversion installiert und GitHub nicht erreichbar, holt sie die Uhrzeit vom Versionsdienst von Home Assistant (version.home-assistant.io).
+Nur an die Dienste, die du selbst einrichtest (Wetter, Strompreis, Tibber, Octopus Energy, bei „Eigene Prognose“ Open-Meteo.com). Für den Update-Hinweis, die Abstimmung und die Sponsor-Sperrliste fragt die Integration GitHub. Dazu kommen die freiwillige Versions-Statistik, der Abruf der Umfragen und der Fernschalter, wie oben beschrieben. Ist eine Testversion installiert und GitHub nicht erreichbar, holt sie die Uhrzeit vom Versionsdienst von Home Assistant (version.home-assistant.io).
 
 **Wo melde ich Fehler und Wünsche?**
 Als [Issue auf GitHub](https://github.com/Maddog3010/ha-fenster-heizung/issues), am besten mit Version und dem Protokoll aus Einstellungen → System → Geräte prüfen („Kopieren“).

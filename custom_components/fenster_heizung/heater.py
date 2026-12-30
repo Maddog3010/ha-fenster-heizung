@@ -28,6 +28,7 @@ from .const import (
 )
 from .speicher import soc_jetzt, soc_sensoren
 from .preisdienst import preis
+from .stromanbieter import ZEITREIHE
 from .pvlogic import (
     FROST_AWAY,
     FROST_CONFIRM,
@@ -607,7 +608,7 @@ class PvManager:
         """Aktueller Preis aus Modul 14, nur mit dynamischem Tarif (Tibber oder Preis-Sensor)."""
         tm = self.hass.data.get(DOMAIN, {}).get("tarif")
         try:
-            if tm is None or not tm.active() or tm.src not in ("tibber", "sensor"):
+            if tm is None or not tm.active() or tm.src not in ZEITREIHE:
                 return None
             return tm.at()
         except Exception:  # noqa: BLE001 - ohne Preis wird trotzdem geheizt
@@ -618,7 +619,7 @@ class PvManager:
         cfg = self._frost_cfg()
         ct = self.tarif_ct()
         tm = self.hass.data.get(DOMAIN, {}).get("tarif")
-        dyn = bool(tm is not None and tm.active() and getattr(tm, "src", "") in ("tibber", "sensor"))
+        dyn = bool(tm is not None and tm.active() and getattr(tm, "src", "") in ZEITREIHE)
         return {**cfg, "tarif": dyn, "ct": None if ct is None else round(ct, 2), "teuer": self._price_high(cfg, ct)}
 
     @staticmethod

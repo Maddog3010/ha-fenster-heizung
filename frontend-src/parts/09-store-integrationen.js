@@ -84,7 +84,7 @@
   }
   _stoCat() {
     const H = this._hass, E = H.entities || {}, S = H.states, ids = Object.keys(S), byDom = (d) => ids.filter((k) => (E[k] || {}).platform === d);
-    const wb = this._wbSnap(), c = wb.cfg, T = this._tb(), det = this._sfList(), out = [];
+    const wb = this._wbSnap(), c = wb.cfg, T = this._tb(), OC = this._oc(), det = this._sfList(), out = [];
     const X = { xsense: ["Cloud", "Community"], zha: ["Lokal", "Offiziell"], mqtt: ["Lokal", "Offiziell"], homematicip_cloud: ["Cloud", "Offiziell"], fritzbox: ["Lokal", "Offiziell"], zwave_js: ["Lokal", "Offiziell"], matter: ["Lokal", "Offiziell"], tuya: ["Cloud", "Offiziell"], ecowitt: ["Lokal", "Offiziell"], tempest: ["Lokal", "Offiziell"], met: ["Cloud", "Offiziell"], dwd_weather_warnings: ["Cloud", "Offiziell"], nina: ["Cloud", "Offiziell"], meteoalarm: ["Cloud", "Offiziell"] };
     const goeOn = !!c.ip && !this._wbNoCard(c), haOn = this._wbHa(c) && this._wbOn(c), kbOn = this._wbKeba(c) && !!c.ip;
     out.push({ id: "goe", n: "go-e Charger", sub: "Wallbox", cat: "auto", c: "#0ea5e9", i: "energy", mid: "ev", mods: ["Modul 8"], on: goeOn, bad: goeOn && !wb.ok, top: 1, act: "iggoe", conn: "Lokal", src: "Direkt",
@@ -103,6 +103,10 @@
       st: T.connected ? `${T.home || "Zuhause"}${T.price_now != null ? " · jetzt " + num(T.price_now, 1) + " ct/kWh" : ""}` : "", desc: "Stundenpreise direkt von Tibber, ohne zusätzliche Integration.",
       feats: ["Strompreise von heute und morgen (ab etwa 13 Uhr)", "Ladeplanung in Modul 8 zur günstigsten Zeit", "Preise als Stunde, Viertelstunde oder Preisstufe"],
       steps: ["Auf developer.tibber.com anmelden und einen Zugriffstoken erstellen", "Hier „Einrichten“ tippen und den Token eintragen", "Verbindung testen und speichern"], note: "Der Token wird nur in Home Assistant gespeichert und nur an api.tibber.com gesendet. Es werden nur Strompreise abgerufen." });
+    out.push({ id: "octopus", n: "Octopus Energy", sub: "Stromtarif", cat: "tarif", c: "#5840ff", i: "energy", mid: "ev", mods: ["Modul 8", "Modul 14"], on: !!OC.connected, bad: !!OC.connected && !!OC.error, top: 1, act: "igoc", conn: "Cloud", src: "Beta",
+      st: OC.connected ? OC.error || `${OC.home || "Verbunden"}${OC.price_now != null ? " · jetzt " + num(OC.price_now, 1) + " ct/kWh" : ""}` : "", desc: "Strompreise direkt aus deinem Octopus-Vertrag in Deutschland, ohne zusätzliche Integration.",
+      feats: ["Dynamischer Tarif: Preise von heute und morgen, sobald Octopus sie veröffentlicht", "Tarife mit günstigen Uhrzeiten, zum Beispiel nachts", "Ladeplanung in Modul 8, beste Startzeiten und Kosten in den anderen Modulen", "Preise als Stunde oder Viertelstunde"],
+      steps: ["Ein Kundenkonto bei Octopus Energy Deutschland mit laufendem Stromvertrag", "Hier „Einrichten“ tippen, E-Mail und Passwort des Kundenkontos eintragen", "Verbindung testen, bei mehreren Zählern den richtigen Vertrag wählen und speichern"], note: "Die Zugangsdaten bleiben in Home Assistant und gehen nur an die Schnittstelle von Octopus (api.oeg-kraken.energy). Abgerufen werden nur Vertrag und Preise. Bei „Intelligent Octopus“ steuert Octopus das Laden selbst – dann darf Modul 8 die Wallbox nicht zusätzlich nach Plan schalten." });
     const W = { warn: ["Amtliche Warnungen mit Stufe 1 bis 4 in Modul 9", "Meldung aufs Handy und Aktionen bei Warnung"], weather: ["Wetter und Vorhersage für Modul 9 und die Kopfkarte", "Vorwarnung aus der Stundenvorhersage"], station: ["Wind, Regen und Temperatur direkt vor Ort", "Genauer als eine Vorhersage für Sturmwarnungen"] };
     const WL = { warn: "Warnungen", weather: "Wetter", station: "Wetterstation" };
     for (const x of this._igWxCatalog()) { const n = byDom(x.d).length, cx = X[x.d] || ["Cloud", "Offiziell"];
@@ -156,7 +160,7 @@
     return `<button class="stofe" data-act="stodet" data-k="${esc(x.id)}"><span class="stobig">${ic(x.i, 44)}</span><span class="stofx"><em>${x.id === "xsense" ? "Neu · Modul 11" : "Empfohlen · " + esc(x.mods[0])}</em><b>${esc(x.n)}${x.id === "xsense" ? " Rauchmelder" : ""}</b><span>${esc(x.id === "xsense" ? "Rauch- und CO-Melder aus der X-Sense-Cloud ins Dashboard holen. Alarm, Batterie und Prüf-Erinnerung inklusive." : x.desc)}</span><i class="stobt">Ansehen</i></span></button>`;
   }
   _igRender() {
-    this._wbLoad(); this._tbLoad(); this._sfxLoad();
+    this._wbLoad(); this._tbLoad(); this._ocLoad(); this._sfxLoad();
     const sr = this.shadowRoot, mainEl = sr.getElementById("main"), ae = sr.activeElement;
     if (ae && mainEl.contains(ae) && (ae.tagName === "SELECT" || ae.classList.contains("stoq"))) return; /* offene Auswahl und Suchfeld nicht durch das automatische Aktualisieren stören */
     const prevOpen = [...mainEl.querySelectorAll("details")].map((d) => d.open), st = this._sto0(), cat = this._stoCat();
@@ -168,7 +172,7 @@
         <button class="pillbtn" data-act="stoset" aria-label="Store anzeigen">${ic("sliders", 16)}<span class="bl">Anzeige</span></button>
         <button class="pillbtn pri" data-act="igback">${ic("check", 16)}<span class="bl">Fertig</span></button></div>
       <div class="wrap"><div class="sxw stow">
-        <label class="stosr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="stoq" type="search" data-f="stoq" value="${esc(st.q)}" placeholder="Suchen, z. B. Tibber, Rauchmelder, Wetter" aria-label="Suchen" autocomplete="off" spellcheck="false"></label>
+        <label class="stosr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="stoq" type="search" data-f="stoq" value="${esc(st.q)}" placeholder="Suchen, z. B. Tibber, Octopus, Rauchmelder, Wetter" aria-label="Suchen" autocomplete="off" spellcheck="false"></label>
         <div class="stoch">${chips.map(([k, t]) => `<button class="${st.c === k ? "on" : ""}" data-act="stoc" data-k="${k}" aria-pressed="${st.c === k}">${t}</button>`).join("")}</div>
         <div id="stofe">${this._stoFeat()}</div>
         <div id="stogrid">${this._stoGrid()}</div>
@@ -272,6 +276,66 @@
       .finally(() => { this._tbBusy = false; if (this._igOpen || this._wbVisible()) this._render(); });
   }
   _tb() { return (this._tbD && this._tbD.d) || {}; }
+  /* Octopus Energy: Vertrag und Preise über die Kundenschnittstelle */
+  _ocLoad(force) {
+    if (!this._hass || this._ocBusy) return;
+    if (!force && this._ocD && Date.now() - this._ocD.ts < 20000) return;
+    this._ocBusy = true;
+    this._hass.callWS({ type: "fenster_heizung/oc_get" }).then((r) => { this._ocD = { d: r || {}, ts: Date.now() }; }).catch(() => { this._ocD = { d: {}, ts: Date.now() }; })
+      .finally(() => { this._ocBusy = false; if (this._igOpen || this._wbVisible()) this._render(); });
+  }
+  _oc() { return (this._ocD && this._ocD.d) || {}; }
+  /* Direkt verbundene Anbieter mit wechselnden Preisen und der, den Modul 8 gerade nutzt */
+  _anbieter() {
+    const T = this._tb(), O = this._oc(), da = [];
+    if (T.connected) da.push({ id: "tibber", n: "Tibber", home: T.home || "Zuhause", res: T.res || "h" });
+    if (O.connected && O.art !== "fest") da.push({ id: "octopus", n: "Octopus Energy", home: O.home || "", res: O.res || "h" });
+    const w = this._wb().planSrc, t = this._tfD && this._tfD.d && this._tfD.d.cfg && this._tfD.d.cfg.src;
+    return { da, jetzt: da.find((x) => x.id === w) || da.find((x) => x.id === t) || da[0] || null };
+  }
+  _ocWahl(I) { const L = (I.ocTest && I.ocTest.homes) || (I.oc.email || I.oc.pw ? [] : this._oc().homes) || []; return { L, v: L.find((x) => x.id === I.oc.home) || L[0] || null }; }
+  _igOcModal() {
+    const I = this._igS, d = I.oc, t = I.ocTest, O = this._oc(), { L, v } = this._ocWahl(I), inp = (f, ty, w, ph, l, ac) => `<input class="osel" type="${ty}" data-f="${f}" maxlength="200" value="${esc(w)}" placeholder="${esc(ph)}" aria-label="${l}" autocomplete="${ac}" autocapitalize="none" spellcheck="false" style="margin-bottom:8px">`;
+    const bis = v && v.min != null ? ` · heute ${num(v.min, 1)} bis ${num(v.max, 1)} ct/kWh` : "", kasten = (ok, b, s) => `<div class="otr"><span class="oav" style="width:36px;height:36px;background:${ok ? "#22c55e" : "#f87171"}">${ic(ok ? "check" : "alert", 18)}</span><div class="opi"><b>${b}</b><small>${s}</small></div></div>`;
+    const ART = { dyn: "Dynamischer Tarif", fenster: "Preise nach Uhrzeit", fest: "Fester Preis", leer: "Noch ohne Preise" };
+    const ok = !!v && v.art !== "fest" && ((t && t.ok) || O.connected);
+    return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true" aria-label="Octopus Energy">
+      <div class="sh"><div><b>Octopus Energy</b><span>Strompreise aus deinem Vertrag · Deutschland</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div class="lsec">${ic("shield", 15)}Kundenkonto</div>
+      ${inp("igocmail", "email", d.email, O.connected ? `Gespeichert: ${O.user || ""}` : "E-Mail deines Octopus-Kontos", "E-Mail", "off")}${inp("igocpw", "password", d.pw, O.connected ? "Gespeichert – zum Ändern neu eingeben" : "Passwort deines Octopus-Kontos", "Passwort", "off")}
+      <div class="mut sm">Es sind dieselben Zugangsdaten wie auf der Octopus-Webseite und in der App. Einen eigenen Schlüssel wie bei Tibber gibt es dafür nicht.</div>
+      <div class="foot2" style="margin:10px 0"><button class="btn2" data-act="igoctest" ${I.busy ? "disabled" : ""}>${ic("check", 16)} ${I.busy ? "Prüfe …" : "Verbindung testen"}</button></div>
+      ${t && !t.ok ? kasten(false, "Keine Verbindung", esc(t.error || "Keine Antwort von Octopus")) : !t && O.connected && O.error ? kasten(false, "Zuletzt fehlgeschlagen", esc(O.error)) : ""}
+      ${v ? kasten(true, t ? "Verbindung steht" : "Verbunden", `${esc(v.tarif)} · ${ART[v.art] || ""}${v.price_now != null ? ` · jetzt ${num(v.price_now, 1)} ct/kWh` : ""}${bis}${v.art === "dyn" ? ` · morgen ${v.tomorrow ? "vorhanden" : "noch nicht veröffentlicht"}` : ""}`) : ""}
+      ${L.length > 1 ? `<div class="lsec">${ic("energy", 15)}Vertrag wählen</div><div class="gschips">${L.map((h) => `<button class="gsch ${v.id === h.id ? "sel" : ""}" data-act="igochome" data-k="${esc(h.id)}" aria-pressed="${v.id === h.id}">${esc(h.name)}</button>`).join("")}</div>` : ""}
+      ${v && v.fenster && v.fenster.length ? `<div class="lsec">${ic("clock", 15)}Deine Preise nach Uhrzeit</div>${v.fenster.map((f) => `<div class="vrow"><span>${esc(f.name)}<small class="mut" style="display:block">${f.zeit.length ? f.zeit.map((z) => esc(z) + " Uhr").join(", ") : "übrige Zeit"}</small></span><b>${num(f.ct, 1)} ct/kWh</b></div>`).join("")}` : ""}
+      ${v && v.art === "fest" ? `<div class="gst on">${ic("info", 15)}<span>Dein Tarif kostet rund um die Uhr gleich viel. Für die Planung nach Preis bringt die Verbindung nichts. Trage den Preis als Festpreis unter Einstellungen → Haus → Preise &amp; Tarif ein.</span></div>` : ""}
+      ${v && v.selbst ? `<div class="gst on">${ic("alert", 15)}<span><b>Octopus steuert hier das Laden selbst.</b> Lass in Modul 8 die Planung aus, sonst schalten beide gegeneinander. Zeiten, die Octopus zusätzlich freigibt, kennt Strom &amp; Wärme nicht.</span></div>` : ""}
+      ${v && v.art !== "fest" ? `<div class="lsec" style="margin-top:12px">${ic("chart", 15)}Preisauflösung</div>
+      <div class="tbvar" style="grid-template-columns:repeat(2,1fr)">${[["h", "Stundenmittel", "Ein Preis pro Stunde. Übersichtlich, mit weniger Schaltvorgängen."], ["q", "Viertelstunden", "Die genauen Preise von Octopus. Der Plan nutzt auch kurze Preistäler."]].map(([k, n, x]) => `<button class="${d.res === k ? "sel" : ""}" data-act="igocres" data-k="${k}" aria-pressed="${d.res === k}"><svg viewBox="0 0 120 44" width="100%" height="44" aria-hidden="true">${this._tbMini(k)}</svg><b>${n}</b><small>${x}</small></button>`).join("")}</div>` : ""}
+      <div class="gst">${ic("info", 15)}E-Mail und Passwort liegen nur in deinem Home Assistant und gehen nur an die Schnittstelle von Octopus. In den Sicherungen von Strom &amp; Wärme stehen sie nie. Abgerufen werden nur Vertrag und Preise.</div>
+      <div class="foot2" style="margin-top:14px">${O.connected ? `<button class="btn2 dng" data-act="igocrm">${ic("trash", 16)} Entfernen</button>` : `<button class="btn2" data-act="close">Abbrechen</button>`}<button class="btn2 pri" data-act="igocsave" ${ok && !I.busy ? "" : "disabled"}>Speichern</button></div></div>`;
+  }
+  _igOcAct(a, b) {
+    const I = this._igS, zu = () => { const h = this._modal && this._modal.heim; this._modal = h ? { type: h } : null; this._renderModal(); return h; };
+    if (a === "igoc") { const O = this._oc(); I.oc = { email: "", pw: "", home: O.home_id || "", res: O.res || "h" }; I.ocTest = null; I.busy = false; this._modal = { type: "igoc" }; this._renderModal(); this._ocLoad(true); return; }
+    if (!I.oc) return;
+    if (a === "igoctest") {
+      const f = (n) => { const x = this.shadowRoot.querySelector(`[data-f="${n}"]`); return x ? x.value : ""; }, d = I.oc; d.email = f("igocmail").trim(); d.pw = f("igocpw");
+      I.busy = true; I.ocTest = null; this._renderModal();
+      this._hass.callWS({ type: "fenster_heizung/oc_test", email: d.email, pw: d.pw }).then((r) => { if (I.oc !== d) return; I.ocTest = r; const L = (r && r.homes) || []; if (r && r.ok && !L.some((h) => h.id === d.home)) d.home = (L[0] || {}).id || ""; })
+        .catch(() => { if (I.oc === d) I.ocTest = { ok: false, error: "Keine Antwort von Home Assistant" }; }).finally(() => { I.busy = false; if (this._modal && this._modal.type === "igoc") this._renderModal(); });
+    }
+    else if (a === "igocres") { I.oc.res = b.dataset.k; this._renderModal(); }
+    else if (a === "igochome") { I.oc.home = b.dataset.k; this._renderModal(); }
+    else if (a === "igocsave" || a === "igocrm") {
+      const d = I.oc, rm = a === "igocrm", neu = I.ocTest && I.ocTest.ok && d.email && d.pw, w = this._ocWahl(I).v;
+      this._hass.callWS({ type: "fenster_heizung/oc_set", ...(rm ? { email: "", pw: "" } : neu ? { email: d.email, pw: d.pw } : {}), home: rm ? "" : (w && w.id) || d.home, res: d.res })
+        .then((r) => { this._ocD = { d: r || {}, ts: Date.now() }; this._toast(rm ? "Octopus Energy entfernt" : "Octopus Energy gespeichert"); this._render(); }).catch(() => this._toast("Octopus Energy konnte nicht gespeichert werden"));
+      I.oc = { email: "", pw: "", home: "", res: "h" }; I.ocTest = null;
+      if (zu()) setTimeout(() => this._tfLoad(true), 1500);
+    }
+  }
   _tbMini(k) {
     const pr = [20, 19, 17, 15, 14, 14, 15, 18, 24, 30, 33, 31, 27, 22, 18, 16, 16, 18, 24, 28, 25, 21, 19, 18]; // Beispielverlauf
     if (k === "h") return pr.filter((_, i) => i % 4 === 0).map((v, i) => `<rect x="${3 + i * 19.5}" y="${42 - v}" width="16" height="${v}" rx="2" fill="#f59e0b"/>`).join("");
@@ -404,6 +468,7 @@
   _igAct(a, b) {
     const I = this._igS || (this._igS = { draft: { ip: "" }, test: null, busy: false, tb: { token: "", home: "", res: "h" }, tbTest: null });
     if (!I.tb) I.tb = { token: "", home: "" };
+    if (a.startsWith("igoc")) return this._igOcAct(a, b);
     if (a === "igopen") { this._igOpen = true; this._stOpen = false; this._sto = { q: "", c: "all" }; this._modal = null; this._renderModal(); this._render(); }
     else if (a === "igback") { this._igOpen = false; this._render(); }
     else if (a === "iggoe") { I.draft = { ip: this._wb().ip }; I.test = null; this._modal = { type: "iggoe" }; this._renderModal(); }
@@ -439,6 +504,6 @@
     else if (a === "igwbsave") { const d = I.wbha.draft; this._wbSave({ wbx: { kind: "ha", plat: d.plat, name: (d.name || "").trim(), ent: d.ent, ph: d.ph }, ...(this._wb().ip ? { ip: "", enabled: false } : {}) }, true); this._modal = null; this._renderModal(); this._render(); this._toast("Wallbox gespeichert"); }
     else if (a === "igwbrm") { this._wbSave({ wbx: { kind: "goe", plat: "", name: "", ent: {}, ph: 3 }, enabled: false, mode: "off" }, true); this._modal = null; this._renderModal(); this._render(); this._toast("Wallbox entfernt"); }
   }
-  _igChange(t) { const I = this._igS; if (I && I.wbha && t.dataset.f === "igwe") { I.wbha.draft.ent = { ...I.wbha.draft.ent, [t.dataset.k]: t.value }; I.wbha.test = null; return true; } if (I && I.wbha && t.dataset.f === "igwbn") { I.wbha.draft.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 40); return true; } if (I && I.kb && t.dataset.f === "igkbip") { I.kb.draft.ip = t.value; I.kb.test = null; return true; } if (I && I.kb && t.dataset.f === "igkbn") { I.kb.draft.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 40); return true; } if (I && t.dataset.f === "igip") { I.draft.ip = t.value; I.test = null; return true; } if (I && t.dataset.f === "igtbtok") { I.tb.token = t.value; I.tbTest = null; if (this._modal && this._modal.type === "igtb") this._renderModal(); return true; } return false; }
+  _igChange(t) { const I = this._igS; if (I && I.wbha && t.dataset.f === "igwe") { I.wbha.draft.ent = { ...I.wbha.draft.ent, [t.dataset.k]: t.value }; I.wbha.test = null; return true; } if (I && I.wbha && t.dataset.f === "igwbn") { I.wbha.draft.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 40); return true; } if (I && I.kb && t.dataset.f === "igkbip") { I.kb.draft.ip = t.value; I.kb.test = null; return true; } if (I && I.kb && t.dataset.f === "igkbn") { I.kb.draft.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 40); return true; } if (I && t.dataset.f === "igip") { I.draft.ip = t.value; I.test = null; return true; } if (I && I.oc && t.dataset.f === "igocmail") { I.oc.email = t.value.trim(); return true; } if (I && I.oc && t.dataset.f === "igocpw") { I.oc.pw = t.value; return true; } if (I && t.dataset.f === "igtbtok") { I.tb.token = t.value; I.tbTest = null; if (this._modal && this._modal.type === "igtb") this._renderModal(); return true; } return false; }
 
   /* Modul 8: Heute, Schnellstart, Hausanschluss-Schutz, Benachrichtigungen */

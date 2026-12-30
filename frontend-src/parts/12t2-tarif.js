@@ -143,7 +143,7 @@
     const row = (k, v) => `<div><span class="mut">${k}</span><b>${v}</b></div>`;
     return `<div class="card"><h2>${ic("sliders", 18)}Woher die Preise kommen</h2><div class="spsrc">
       ${row("Quelle", esc(S.src_name || "–") + (C.src === "auto" ? " · automatisch" : ""))}${row("Auflösung", res)}
-      ${row("Preis", S.boerse ? `Endpreis aus Börsenpreis + ${this._tfCt(C.add, 2)} ct, ${num(C.vat, 0)} % MwSt.` : S.src === "tibber" ? "Endpreis von Tibber" : "wie geliefert")}
+      ${row("Preis", S.boerse ? `Endpreis aus Börsenpreis + ${this._tfCt(C.add, 2)} ct, ${num(C.vat, 0)} % MwSt.` : S.src === "tibber" || S.src === "octopus" ? `Endpreis von ${S.src === "tibber" ? "Tibber" : "Octopus"}` : "wie geliefert")}
       ${row("Gespeicherte Tage", `${S.hist_days || 0} von 400`)}${C.nne.on ? row("Netzentgelt", `zeitvariabel · ${C.nne.ht_from}–${C.nne.ht_to} Uhr +${this._tfCt(C.nne.ht_ct)} ct`) : ""}
       ${S.note ? `<div class="spsrcw">${ic("alert", 14)}${esc(S.note)}</div>` : ""}</div></div>`;
   }
@@ -152,10 +152,10 @@
     const S = this._tf(), adm = this._hass.user && this._hass.user.is_admin;
     const n2 = !!(this._n2DtAn && this._n2DtAn()), W = (h) => (n2 ? this._n2DtPage({ S, adm, leer: h }) : h);
     if (!this._tfD) return W(`<div class="card empty">${ic("chart", 30)}<div style="margin-top:8px">Preise werden geladen …</div></div>`);
-    if (S.error || !S.src) return W(`${this._betaBox("Modul 14 holt die Preise jetzt selbst – direkt von Tibber oder aus einem Preis-Sensor.")}<div class="card empty">${ic("chart", 30)}
-      <div style="margin-top:8px"><b>Noch keine Strompreise.</b><br>Verbinde Tibber unter Einstellungen → Integrationen oder wähle einen Preis-Sensor mit Preisliste (Tibber, Nord Pool, EPEX Spot, aWATTar, Octopus …). Ohne beides gilt der Festpreis aus den Haus-Werten.</div>
+    if (S.error || !S.src) return W(`${this._betaBox("Modul 14 holt die Preise jetzt selbst – direkt von Tibber oder Octopus Energy oder aus einem Preis-Sensor.")}<div class="card empty">${ic("chart", 30)}
+      <div style="margin-top:8px"><b>Noch keine Strompreise.</b><br>Verbinde Tibber oder Octopus Energy im Store oder wähle einen Preis-Sensor mit Preisliste (Tibber, Nord Pool, EPEX Spot, aWATTar …). Ohne beides gilt der Festpreis aus den Haus-Werten.</div>
       ${adm ? `<button class="btn2 pri" style="margin-top:12px" data-act="tfxopen">${ic("sliders", 16)} Quelle wählen</button>` : ""}</div>`);
-    if (S.src === "fix") return W(`${this._betaBox("Mit einem Festpreis gibt es keine günstigen Zeiten. Verbinde Tibber oder wähle einen Preis-Sensor.")}
+    if (S.src === "fix") return W(`${this._betaBox("Mit einem Festpreis gibt es keine günstigen Zeiten. Verbinde Tibber oder Octopus Energy oder wähle einen Preis-Sensor.")}
       <div class="card"><h2>${ic("bolt", 18)}Festpreis</h2><div class="wxtiles tftiles"><div class="wxtl" style="--tc:#2dd4bf"><div class="wxtn">Arbeitspreis</div><div class="wxtv">${this._tfCt(S.now.ct)}<small>ct/kWh</small></div><div class="wxts">aus den Haus-Werten</div></div></div>
       ${adm ? `<button class="btn2" style="margin-top:12px" data-act="tfxopen">${ic("sliders", 16)} Quelle wählen</button>` : ""}</div>${this._tfSrcCard(S)}`);
     if (n2) return this._n2DtPage({ S, adm });
@@ -229,6 +229,7 @@
     if (a === "tfxview") { this._tfView = k; this._render(); return; }
     if (a === "tfxtab") { this._tfTab = k; this._renderModal(); return; }
     if (a === "tfxsrc") { this._tfPatch((c) => { c.src = k; }); return; }
+    if (a === "tfxoct") { if (this._stDrGuard()) return; this._act("igoc", b); if (this._modal) this._modal.heim = "tfset"; return; }
     if (a === "tfxtib") { if (this._stDrGuard()) return; this._act("igtb", b); if (this._modal) this._modal.heim = "tfset"; return; }
     if (a === "tfxruhe") { if (this._stDrGuard()) return; this._modal = null; this._renderModal(); this._stOpen = true; this._act("mdsta", { dataset: { k: "me" } }); return; }
     if (a === "tfxdc") { this._tfDc = !this._tfDc; this._renderModal(); return; }
@@ -335,16 +336,18 @@
     const hero = `<section class="card stcard dsk tfh"><div class="t"><span class="big">${this._tfCt(S.now.ct)} <small>ct/kWh</small></span><span class="cs">${pille(S.src && S.src !== "fix", S.src ? `${esc(S.src_name || "")} · aktiv` : "Keine Preise")}${S.now.ct != null && S.now.lv ? pille(0, this._tfName(this._tfLv(S.now.ct, avg, C) || S.now.lv)) : ""}${avgT ? pille(0, `Ø heute ${avgT}`) : ""}</span></div>${S.note ? `<p>${esc(S.note)}</p>` : ""}${this._tfBand(S, { h: 120, res: C.res })}</section>`;
     let body = "";
     if (tab === "q") {
-      const found = S.found || [], sens = found.filter((f) => f.id !== "tibber"), tib = found.find((f) => f.id === "tibber"), std = tib && /Std|Stunden/.test(tib.res);
+      const found = S.found || [], sens = found.filter((f) => f.id !== "tibber" && f.id !== "octopus"), oct = found.find((f) => f.id === "octopus"), tib = found.find((f) => f.id === "tibber"), std = tib && /Std|Stunden/.test(tib.res);
       const gew = C.sensor ? sens.find((f) => f.id === C.sensor) || { id: C.sensor, name: this._wzName(C.sensor), boerse: S.sens && S.sens.id === C.sensor ? S.sens.boerse : false } : S.sens && !(S.sens.id && this._tfD && this._tfD.d && this._tfD.d.cfg && this._tfD.d.cfg.sensor) ? S.sens : null;
       const O = [["", "Aus den Haus-Werten oder Modul 1"], ...sens.map((f) => [f.id, `${f.name} · ${f.res}`]), ...(C.sensor && !sens.some((f) => f.id === C.sensor) ? [[C.sensor, `${this._wzName(C.sensor)} · gerade ohne Preisliste`]] : [])];
       const q = (k, t, u) => `<button class="dsrad ${C.src === k ? "on" : ""}" role="radio" aria-checked="${C.src === k}" data-act="tfxsrc" data-k="${k}"><i></i><span><b>${t}</b><small>${u}</small></span>${S.src === k ? pille(1, "Aktiv") : ""}</button>`;
       const art = C.boerse === "on" || (C.boerse === "auto" && gew && gew.boerse);
-      body = K(kopf("price", "#fbbf24", "Preisquelle", "Fällt sie aus, springt die nächste ein") + `<div role="radiogroup" aria-label="Preisquelle">${q("auto", "Automatisch", "Tibber, sonst Preis-Sensor, sonst Festpreis")}${q("tibber", "Tibber direkt", tib ? `Verbunden · ${std ? "Stundenpreise" : "Viertelstunden-Preise"}` : "Nicht verbunden")}${q("sensor", "Preis-Sensor", gew ? esc(gew.name) : sens.length ? "Noch keiner gewählt" : "Kein passender gefunden")}${q("fix", "Festpreis", S.fix_ct != null ? `${this._tfCt(S.fix_ct)} ct aus Haus › Preise &amp; Tarif` : "Noch keiner unter Haus › Preise &amp; Tarif eingetragen")}</div>`
+      body = K(kopf("price", "#fbbf24", "Preisquelle", "Fällt sie aus, springt die nächste ein") + `<div role="radiogroup" aria-label="Preisquelle">${q("auto", "Automatisch", oct && !tib ? "Octopus Energy, sonst Preis-Sensor, sonst Festpreis" : "Tibber, sonst Preis-Sensor, sonst Festpreis")}${q("tibber", "Tibber direkt", tib ? `Verbunden · ${std ? "Stundenpreise" : "Viertelstunden-Preise"}` : "Nicht verbunden")}${q("octopus", "Octopus Energy direkt", oct ? `Verbunden · ${/Std|Stunden/.test(oct.res) ? "Stundenpreise" : "Viertelstunden-Preise"}` : "Nicht verbunden")}${q("sensor", "Preis-Sensor", gew ? esc(gew.name) : sens.length ? "Noch keiner gewählt" : "Kein passender gefunden")}${q("fix", "Festpreis", S.fix_ct != null ? `${this._tfCt(S.fix_ct)} ct aus Haus › Preise &amp; Tarif` : "Noch keiner unter Haus › Preise &amp; Tarif eingetragen")}</div>`
           + (tib ? "" : Z("Tibber", "Mit deinem Zugriffstoken, ohne weitere Integration", btn("tfxtib", "Verbinden")))
+          + (oct ? "" : Z("Octopus Energy", "Mit den Zugangsdaten deines Kundenkontos", btn("tfxoct", "Verbinden")))
           + (sens.length || C.sensor ? Z("Sensor", sens.length ? `${sens.length} ${sens.length === 1 ? "passender" : "passende"} mit Preisliste gefunden` : "Gerade liefert keiner eine Preisliste", feld(wahl("tfxsens", "", C.sensor, O, "Preis-Sensor"))) : Z("", "Als Preis-Sensor taugt jeder Sensor mit einer Preisliste für heute und morgen, zum Beispiel von Nord Pool, EPEX Spot oder aWATTar.", ""))
           + (gew ? Z("Dieser Sensor liefert", C.boerse === "auto" ? (gew.boerse ? "Erkannt: Börsenpreis. Aufschläge und Steuer kommen dazu (Reiter „Preis“)" : "Erkannt: Endpreis. Es kommt nichts mehr dazu") : art ? "Aufschläge und Steuer kommen dazu (Reiter „Preis“)" : "Es kommt nichts mehr dazu", this._dsSeg("Dieser Sensor liefert", "tfxbo", C.boerse, [["auto", "Automatisch"], ["on", "Börsenpreis"], ["off", "Endpreis"]])) : ""))
         + K(kopf("schedule", "#60a5fa", "Preisband") + (S.src === "tibber" && S.res >= 3600 ? Z("Auflösung", "Tibber liefert gerade Stundenwerte. 15 Minuten gibt es erst nach dem Umstellen bei Tibber", btn("tfxtib", "Tibber umstellen"))
+          : S.src === "octopus" && S.res >= 3600 ? Z("Auflösung", "Octopus liefert gerade Stundenmittel. 15 Minuten stellst du in der Verbindung um", btn("tfxoct", "Umstellen"))
           : S.res >= 3600 ? Z("Auflösung", S.src === "fix" ? "Beim Festpreis gibt es keine Auflösung" : "Diese Quelle liefert nur Stundenwerte", "")
           : Z("Auflösung", "Gespeichert werden immer die Viertelstunden", this._dsSeg("Auflösung", "tfxres", C.res, [["q", "15 Min."], ["h", "Stunden"]]))));
       const L = S.datacheck || [], bad = L.filter((x) => x.st !== "ok").length, auf = this._tfDc || bad;
@@ -355,7 +358,7 @@
       body = K(kopf("bolt", "#facc15", "Stufen", `Gemessen am Schnitt des Tages${avgT ? `, heute ${avgT}` : ""}`)
           + `<div class="tfsk" aria-hidden="true"><div><span style="background:${this._tfCol("cheap")}">Günstig</span><span style="background:#64748b">Normal</span><span style="background:${this._tfCol("dear")}">Teuer</span></div>${avg != null ? `<p><span>bis ${this._tfCt(avg - C.down)} ct</span><span>ab ${this._tfCt(avg + C.up)} ct</span></p>` : ""}</div>`
           + Z("Günstig ab", "unter dem Schnitt", step("down", C.down, "ct", 0.5, this._tfCt(C.down))) + Z("Teuer ab", "über dem Schnitt. Unter 0 ct gilt immer „negativ“", step("up", C.up, "ct", 0.5, this._tfCt(C.up))))
-        + K(kopf("store", "#fb923c", "Endpreis aus Börsenpreis", noetig ? "Dein Sensor liefert den Börsenpreis. Das hier kommt dazu" : S.src === "tibber" ? "Gerade nicht nötig: Tibber liefert schon den Endpreis" : "Nur nötig, wenn dein Sensor den Börsenpreis liefert")
+        + K(kopf("store", "#fb923c", "Endpreis aus Börsenpreis", noetig ? "Dein Sensor liefert den Börsenpreis. Das hier kommt dazu" : S.src === "tibber" ? "Gerade nicht nötig: Tibber liefert schon den Endpreis" : S.src === "octopus" ? "Gerade nicht nötig: Octopus liefert schon den Endpreis" : "Nur nötig, wenn dein Sensor den Börsenpreis liefert")
           + Z("Aufschläge netto", "Netzentgelt, Umlagen, Stromsteuer, Konzessionsabgabe, Anbieter", step("add", C.add, "ct", 0.1, this._tfCt(C.add, 2))) + Z("Mehrwertsteuer", `10 ct Börse → ${this._tfCt((10 + C.add) * (1 + C.vat / 100))} ct`, step("vat", C.vat, "%", 1, num(C.vat, 0))), true)
         + K(kopf("schedule", "#60a5fa", "Netzentgelt nach Uhrzeit", "§ 14a, Modul 3. Nur wenn du es beim Netzbetreiber gewählt hast", sw("tfxnne", N.on, "Netzentgelt nach Uhrzeit"))
           + (N.on ? Z("Hochtarif", N.ht_from === N.ht_to ? "Von und bis sind gleich: gilt nie" : "Kommt auf den Preis drauf", feld(std("ht_from") + std("ht_to") + step("ht_ct", N.ht_ct, "ct", 0.1, this._tfCt(N.ht_ct, 2)))) + Z("Niedertarif", N.nt_from === N.nt_to ? "Von und bis sind gleich: gilt nie" : "Meist ein Abzug", feld(std("nt_from") + std("nt_to") + step("nt_ct", N.nt_ct, "ct", 0.1, this._tfCt(N.nt_ct, 2)))) : ""), true)

@@ -29,6 +29,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .stromanbieter import NAMEN, ZEITREIHE
 from .melden import empfaenger, senden
 
 _LOGGER = logging.getLogger(__name__)
@@ -36,7 +37,7 @@ _LOGGER = logging.getLogger(__name__)
 SIGNAL_TARIF = f"{DOMAIN}_tarif_update"
 TICK_S = 60
 HIST_DAYS = 400
-SRC_NAMES = {"tibber": "Tibber", "sensor": "Preis-Sensor", "fix": "Festpreis"}
+SRC_NAMES = {**NAMEN, "sensor": "Preis-Sensor", "fix": "Festpreis"}
 START_KEYS = ("start", "start_time", "startsAt", "starts_at", "from", "valid_from", "time", "begin", "datetime")
 END_KEYS = ("end", "end_time", "endsAt", "ends_at", "till", "to", "valid_to")
 VAL_KEYS = ("value", "price", "total", "price_ct_per_kwh", "price_per_kwh", "value_inc_vat", "marketprice", "price_eur_per_kwh", "price_ct")
@@ -73,7 +74,7 @@ def _f(v: Any, lo: float, hi: float, d: float) -> float:
 
 def clean_cfg(raw: Any) -> dict[str, Any]:
     d, r = default_cfg(), raw if isinstance(raw, dict) else {}
-    d["src"] = r.get("src") if r.get("src") in ("auto", "tibber", "sensor", "fix") else "auto"
+    d["src"] = r.get("src") if r.get("src") in ("auto", *NAMEN, "sensor", "fix") else "auto"
     s = r.get("sensor")
     d["sensor"] = s if isinstance(s, str) and s.startswith("sensor.") and len(s) < 200 else ""
     d["boerse"] = r.get("boerse") if r.get("boerse") in ("auto", "on", "off") else "auto"
@@ -599,7 +600,7 @@ class TarifManager:
         return rows or None
 
     def kern_verlauf_fein(self, stunden: float = 48.0) -> list[dict[str, Any]] | None:
-        """Wie kern_verlauf, aber in Viertelstunden, wenn Tibber sie liefert. Auch dann, wenn sonst mit Stundenmitteln gerechnet wird."""
+        """Wie kern_verlauf, aber in Viertelstunden, wenn Tibber oder Octopus sie liefert. Auch dann, wenn sonst mit Stundenmitteln gerechnet wird."""
         return self.kern_verlauf(stunden, True)
 
     def kern_preis(self, sparte: str = "strom", mit_grundpreis: bool = False) -> dict[str, Any] | None:
@@ -668,11 +669,13 @@ class TarifManager:
         await self._tick(None)
 
     def found(self) -> list[dict[str, Any]]:
-        """Für die Einstellungen: welche Quellen es gibt (Tibber, Preis-Sensoren mit Zeitreihe)."""
+        """Für die Einstellungen: welche Quellen es gibt (Tibber, Octopus, Preis-Sensoren mit Zeitreihe)."""
         out = []
-        tb = self.hass.data.get(DOMAIN, {}).get("tibber")
-        if tb is not None and getattr(tb, "connected", False):
-            out.append({"id": "tibber", "name": "Tibber (direkt verbunden)", "res": "15 Min." if getattr(tb, "res", "h") == "q" else "Stunden"})
+        for k, name in NAMEN.items():
+            tb = self.hass.data.get(DOMAIN, {}).get(k)
+            if tb is None or not getattr(tb, "connected", False):
+                continue
+            out.append({"id": k, "name": f"{name} (direkt verbunden)", "res": "15 Min." if getattr(tb, "res", "h") == "q" else "Stunden"})
         now = dt_util.now()
         for st in self.hass.states.async_all("sensor"):
             a = st.attributes or {}
@@ -686,14 +689,14 @@ class TarifManager:
                 break
         return out
 
-    async def _from_tibber(self) -> list[dict[str, Any]]:
-        tb = self.hass.data.get(DOMAIN, {}).get("tibber")
+    async def _from_direkt(self, k: str) -> list[dict[str, Any]]:
+        tb = self.hass.data.get(DOMAIN, {}).get(k)
         if tb is None or not getattr(tb, "connected", False):
             return []
         try:
             c = await tb.async_prices()
         except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Tarif/Tibber: %s", err)
+            _LOGGER.debug("Tarif/%s: %s", k, err)
             return []
         rows = [(p["start"], float(p["ct"])) for p in (c or {}).get("prices") or [] if p.get("start") is not None and p.get("ct") is not None]
         self._roh = [(p["start"], float(p["ct"])) for p in (c or {}).get("fein") or []]
@@ -725,13 +728,13 @@ class TarifManager:
         return [{"s": int(start.timestamp()), "d": int((start + timedelta(days=2)).timestamp() - start.timestamp()), "ct": round(ct, 4)}]
 
     async def _load(self) -> None:
-        order = {"auto": ("tibber", "sensor", "fix"), "tibber": ("tibber", "sensor", "fix"), "sensor": ("sensor", "tibber", "fix"), "fix": ("fix",)}[self.cfg["src"]]
+        order = {"auto": (*NAMEN, "sensor", "fix"), "tibber": ("tibber", "sensor", "fix"), "octopus": ("octopus", "sensor", "fix"), "sensor": ("sensor", *NAMEN, "fix"), "fix": ("fix",)}[self.cfg["src"]]
         series, src, name, boerse, note = [], "", "", False, ""
         self._roh = []
         for o in order:
-            if o == "tibber":
-                series = await self._from_tibber()
-                name = "Tibber"
+            if o in NAMEN:
+                series = await self._from_direkt(o)
+                name = NAMEN[o]
             elif o == "sensor":
                 series, boerse, ent = self._from_sensor()
                 st = self.hass.states.get(ent) if ent else None
@@ -747,7 +750,7 @@ class TarifManager:
             series = [{**x, "ct": end_price(x["ct"], self.cfg), "b": x["ct"]} for x in series]
         if self.cfg["nne"]["on"] and src != "fix":
             series = [{**x, "ct": round(x["ct"] + nne_add(x["s"], self.cfg), 4)} for x in series]
-        fein = to_series(sorted(self._roh, key=lambda r: r[0].timestamp()), 1.0) if src == "tibber" and self._roh else []
+        fein = to_series(sorted(self._roh, key=lambda r: r[0].timestamp()), 1.0) if src in NAMEN and self._roh else []
         self.fein = [{**x, "ct": round(x["ct"] + nne_add(x["s"], self.cfg), 4)} for x in fein] if self.cfg["nne"]["on"] else fein
         self.series, self.src, self.src_name, self.boerse, self.note = series, src, name, boerse, note
 
@@ -1057,7 +1060,7 @@ class TarifManager:
         n_today = (day_stats(ser, today) or {}).get("n", 0)
         g = gaps(ser) if self.src != "fix" else 0
         out = [
-            {"k": "src", "t": "Quelle", "st": "ok" if self.src in ("tibber", "sensor") else "warn" if self.src == "fix" else "bad",
+            {"k": "src", "t": "Quelle", "st": "ok" if self.src in ZEITREIHE else "warn" if self.src == "fix" else "bad",
              "v": (self.src_name or "keine") + (" · " + self.note if self.note else "") if self.src else "Keine Preise gefunden"},
             {"k": "res", "t": "Auflösung", "st": "ok" if ser else "bad", "v": ("15 Minuten" if res and res <= 900 else "Stunden" if res else "–") + (f" · {n_today} Werte heute" if n_today else "")},
             {"k": "tm", "t": "Preise für morgen", "st": "ok" if tm else ("ok" if dt_util.now().hour < 14 else "warn") if self.src != "fix" else "ok",

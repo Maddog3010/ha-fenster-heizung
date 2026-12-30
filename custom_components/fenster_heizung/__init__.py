@@ -52,6 +52,7 @@ from .wetter import WetterManager
 from .wasser import WasserManager
 from .heater import HeaterRoom, PvManager, geraetefehler
 from .presence import PresenceManager
+from .octopus import OctopusManager
 from .tibber import TibberManager
 from .extbackup import ExtBackup
 from .tikko import TikkoManager
@@ -1667,6 +1668,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if "tibber" not in store:
         store["tibber"] = TibberManager(hass)
         await store["tibber"].async_start()
+    if "octopus" not in store:
+        store["octopus"] = OctopusManager(hass)
+        await store["octopus"].async_start()
     if "extbak" not in store:
         store["extbak"] = ExtBackup(hass)
         await store["extbak"].async_start()
@@ -2002,6 +2006,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             if sfm is not None:
                 sfm.async_stop()
             hass.data.get(DOMAIN, {}).pop("tibber", None)
+            hass.data.get(DOMAIN, {}).pop("octopus", None)
             hass.data.get(DOMAIN, {}).pop("tikko", None)
             ebm = hass.data.get(DOMAIN, {}).pop("extbak", None)
             if ebm is not None:

@@ -36,7 +36,7 @@
       ${d.heat ? `<span class="mxht ${d.heat}">${ic("flame", 11)}${esc(d.heat)}</span>` : ""}</div>`; };
     return `<div class="lgt mxw" style="--c:#38bdf8">${head}<div class="mxdays">${W.days.map(cell).join("")}</div>
       ${(W.tips || []).length ? `<div class="mxtips">${W.tips.map((t) => `<span>${ic("check", 13)}${esc(t)}</span>`).join("")}</div>` : ""}
-      <div class="lgnote2">${W.src && W.src.sun ? "Sonne heute und morgen aus Modul 16, danach geschätzt aus der Bewölkung (≈)" : "Sonne geschätzt aus der Bewölkung (≈), bezogen auf deinen besten Tag"}${W.src && W.src.price ? " · Preise aus Tibber, soweit schon bekannt" : ""}. Heizbedarf aus der Außentemperatur.</div></div>`;
+      <div class="lgnote2">${W.src && W.src.sun ? "Sonne heute und morgen aus Modul 16, danach geschätzt aus der Bewölkung (≈)" : "Sonne geschätzt aus der Bewölkung (≈), bezogen auf deinen besten Tag"}${W.src && W.src.price ? " · Preise vom Stromanbieter, soweit schon bekannt" : ""}. Heizbedarf aus der Außentemperatur.</div></div>`;
   }
   _mxWa() {
     const S = this._mxW, adm = this._admin();

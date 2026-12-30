@@ -37,7 +37,7 @@ LABELS = {
     "wallbox": "Modul 8 Wallbox", "wallbox_stats": "Modul 8 Statistik", "batterie": "Modul 13 Batteriespeicher", "beschattung": "Modul 6 Rollläden", "solar": "Modul 16 Solar-Prognose",
     "wetter": "Modul 9 Wetter", "entfeuchter": "Modul 1 Luftentfeuchter", "heizer": "Modul 1 Elektroheizer", "sicherheit": "Modul 11 Sicherheit", "raeume": "Räume", "wartung": "Modul 15 Wartung", "muell": "Modul 17 Müllabfuhr",
     "hausfluss": "Modul 19 Hausfluss", "erfolge": "Sponsor-Lounge: Erfolge", "tags": "Tags & Karten", "tablets": "Tablet-Modus", "labs": "Labs",
-    "tibber": "Tibber", "diag": "Diagnose", "haus": "Haus (Energiequellen, Preise, Wetterquelle)", "messwerk": "Messwerk", "briefing": "Sponsor Max: Morgen-Briefing", 
+    "tibber": "Tibber", "octopus": "Octopus Energy", "diag": "Diagnose", "haus": "Haus (Energiequellen, Preise, Wetterquelle)", "messwerk": "Messwerk", "briefing": "Sponsor Max: Morgen-Briefing", 
 }
 
 
@@ -236,7 +236,7 @@ def label(key: str) -> str:
 
 
 GROUPS = (("Räume", "rooms"), ("Module", "mods"), ("System", "sys"))
-SYS = {"layout", "general", "presence", "haus", "messwerk", "diag", "tablets", "labs", "tags", "tibber", "saetze", "profil", "hausplan", "meldestelle", "koennen", "n2_user", "away", "advent", "saison"}
+SYS = {"layout", "general", "presence", "haus", "messwerk", "diag", "tablets", "labs", "tags", "tibber", "octopus", "saetze", "profil", "hausplan", "meldestelle", "koennen", "n2_user", "away", "advent", "saison"}
 
 
 def describe(hass: HomeAssistant, key: str) -> tuple[str, str]:

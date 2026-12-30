@@ -63,7 +63,7 @@
     if (q) return this._syUnter(`${esc(q.n)} zurückholen?`, `Stand vom ${esc(q.t)}`, `<p>Das ersetzt den jetzigen Stand von „${esc(q.n)}“. Danach lädt sich Strom &amp; Wärme von selbst neu.</p><div class="syb">${this._syKnopf("Zurückholen", "bakyes", true)}${this._syKnopf("Abbrechen", "bakno")}</div>`, "bakno");
     const datei = this._dsKarte(this._dsKopf("copy", "#60a5fa", "Sicherung als Datei", "", "Alles in einer Datei")
       + `<div class="sych">${["Räume und Heizpläne", "Alle Module", "Haus und Preise", "Regeln", "Haus-Profile", "Mitteilungen", "Aussehen", "Tablets", "Tags"].map((x) => `<span>${x}</span>`).join("")}</div>
-      <div class="syb">${this._syKnopf("Datei speichern", "bk", true)}${this._syKnopf("Datei einlesen", "rs")}</div><input type="file" accept="application/json,.json" data-f="rsfile" hidden>` + this._dsZeile("", "Nie dabei: Sponsor-Schlüssel, Tibber-Token, Tikko-Zugang und Passwörter."));
+      <div class="syb">${this._syKnopf("Datei speichern", "bk", true)}${this._syKnopf("Datei einlesen", "rs")}</div><input type="file" accept="application/json,.json" data-f="rsfile" hidden>` + this._dsZeile("", "Nie dabei: Sponsor-Schlüssel, Tibber-Token, Octopus-Zugang, Tikko-Zugang und Passwörter."));
     return this._dsBlatt("Sichern &amp; Wiederherstellen", this._sySichKopf(m) + datei + this._syAblage(m) + this._syStaende(m));
   }
   _syAblage(m) {

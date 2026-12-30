@@ -20,6 +20,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .stromanbieter import dienst
 from .melden import empfaenger, senden
 
 _LOGGER = logging.getLogger(__name__)
@@ -193,11 +194,11 @@ class BriefingManager:
     async def _price(self, D: dict) -> str | None:
         now = dt_util.now()
         kt = self._kern(D, "tarif.tagestief")
-        if kt is not None and kt["quelle"] == "tibber":  # Pilot: Preisreihe über den Kern, gleiche Tibber-Preise wie im Preisdienst
+        if kt is not None and kt["quelle"] in ("tibber", "octopus"):  # Pilot: Preisreihe über den Kern, gleiche Tibber-Preise wie im Preisdienst
             start, ct = dt_util.as_local(dt_util.utc_from_timestamp(kt["s"])), kt["ct"]
             return f"€ Strom am günstigsten ab {start:%H:%M} Uhr ({_num(ct)} ct)"
-        tm = D.get("tibber")
-        if tm is None or not getattr(tm, "connected", False):
+        tm = dienst(self.hass)
+        if tm is None:
             return None
         c = await tm.async_prices()
         if not c or not c.get("prices"):

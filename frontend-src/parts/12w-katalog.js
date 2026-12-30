@@ -76,7 +76,7 @@
       { id: "layout.start.qa", t: "Schnellaktionen", p: "Darstellung › Startseite „Heute“", k: "schnellaktionen knöpfe aktionen befehle", go: ["hzopen"], h: "Bis zu 8 feste Aktionen auf „Heute“ und am Wand-Tablet mit Modulkacheln." },
       { id: "layout.start.bat", t: "Leere Batterien melden ab", p: "Darstellung › Startseite „Heute“", k: "batterie akku schwach leer schwelle prozent nie melden", go: ["hzopen"], v: () => `${this._hzCfg().bat} %`, n: "%", h: "Fensterkontakte, Melder und andere Geräte. Hausspeicher und Auto zählen nicht mit." },
       { id: "tablet", t: "Tablet-Modus", p: "Dieses Gerät", k: "tablet fully kiosk pin wandtablet", lv: "dev", go: ["tmopen"], v: () => onoff(this._tmOn()), h: "Nur für diesen Browser: Vollbild für ein Wandtablet mit PIN und Ruhemodus." },
-      { id: "store", t: "Store & Integrationen", p: "Erweiterungen", k: "store integration dienst tibber go-e forecast", go: ["igopen"] },
+      { id: "store", t: "Store & Integrationen", p: "Erweiterungen", k: "store integration dienst tibber octopus go-e forecast", go: ["igopen"] },
       { id: "labs", t: "Labs", p: "Erweiterungen", k: "labs experimentell test", go: ["labopen"] },
       { id: "mods", t: "Module ein- und ausschalten", p: "Module", k: "module verwalten ein aus einschalten ausschalten", go: ["mdsta", "md"] },
       { id: "general.updates", t: "Update-Hinweise", p: "System › Versionen & Updates", k: "update version hinweis", go: ["mver"], v: () => onoff(g().updates !== false) },

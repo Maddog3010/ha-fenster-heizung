@@ -346,7 +346,7 @@ def sf(c: dict[str, Any]) -> list[dict[str, Any]]:
 
 def dt(c: dict[str, Any]) -> list[dict[str, Any]]:
     a, jn = c["alarm"], [[True, "ja"], [False, "nein"]]
-    return [satz("Der Preis kommt ", f("src", "wahl", opt=[["auto", "automatisch aus dem Haus"], ["tibber", "von Tibber"], ["sensor", "aus einem Fühler"], ["fix", "als Festpreis aus dem Haus"]]), "."),
+    return [satz("Der Preis kommt ", f("src", "wahl", opt=[["auto", "automatisch aus dem Haus"], ["tibber", "von Tibber"], ["octopus", "von Octopus Energy"], ["sensor", "aus einem Fühler"], ["fix", "als Festpreis aus dem Haus"]]), "."),
             *([satz("Den Preis liefert ", f("sensor", "fuehler", rolle="preis", domains=["sensor"]), ".")] if c["src"] == "sensor" else []),
             satz("Als günstigste Zeit gelten ", f("win_h", "zahl", einheit="Std.", min=1, max=8, step=1), " am Stück."),
             satz("Bei billigem Strom melden: ", f("alarm.below.on", "wahl", opt=jn), *([", unter ", f("alarm.below.ct", "zahl", einheit="ct", min=-20, max=100, step=1)] if a["below"]["on"] else []), "."),

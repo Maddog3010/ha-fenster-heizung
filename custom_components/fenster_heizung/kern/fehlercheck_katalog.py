@@ -185,7 +185,7 @@ MODULE: dict[str, list[tuple[str, str, str, str]]] = {
     ],
     "dt": [
         ("fehlen", "Preise fehlen", "xmf", "keine leer"),
-        ("morgen", "Preise für morgen fehlen", "x", "tibber 13 uhr"),
+        ("morgen", "Preise für morgen fehlen", "x", "tibber octopus 13 uhr"),
         ("falsch", "Preis stimmt nicht", "xmv", "cent aufschlag"),
         ("fenster", "Günstige Zeit ist falsch", "xm", "beste stunden"),
         ("alarm", "Preisalarm kommt nicht", "bxv", "melden grenze"),

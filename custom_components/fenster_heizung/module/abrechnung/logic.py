@@ -1621,12 +1621,12 @@ def stats_readings(rows: list[tuple[datetime, float]], factor: float = 1.0) -> l
 UNIT_F = {"kWh": 1.0, "Wh": 0.001, "MWh": 1000.0, "m³": 1.0, "m3": 1.0, "L": 0.001}
 
 
-def strom_from_haus(cid: str, today: date, dyn: bool, price_ct: float, meters: list[str]) -> dict[str, Any] | None:
+def strom_from_haus(cid: str, today: date, dyn: bool, price_ct: float, meters: list[str], anbieter: str = "Tibber") -> dict[str, Any] | None:
     """Stromvertrag aus den Haus-Werten (Festpreis) bzw. mit Tibber dynamisch (Tibber-Preis ist schon der Endpreis, Aufschlag 0).
     Grundpreis und Abschlag kennt kein Modul – sie bleiben 0 und werden danach eingetragen."""
     b = date(today.year, 1, 1).isoformat()
-    p = {"ab": b, "mode": "dyn", "auf": 0.0, "gp": 0.0, "ust": 19.0, "note": "Tibber-Endpreis"} if dyn else {"ab": b, "ap": round(price_ct, 4), "gp": 0.0, "ust": 19.0, "note": "aus den Haus-Werten"}
-    return clean_contract({"id": cid, "sparte": "strom", "anbieter": "Tibber" if dyn else "", "tarif": "dynamisch" if dyn else "aus den Haus-Werten", "beginn": b, "abr": "01-01",
+    p = {"ab": b, "mode": "dyn", "auf": 0.0, "gp": 0.0, "ust": 19.0, "note": f"{anbieter}: Endpreis"} if dyn else {"ab": b, "ap": round(price_ct, 4), "gp": 0.0, "ust": 19.0, "note": "aus den Haus-Werten"}
+    return clean_contract({"id": cid, "sparte": "strom", "anbieter": anbieter if dyn else "", "tarif": "dynamisch" if dyn else "aus den Haus-Werten", "beginn": b, "abr": "01-01",
                            "zahl": "monat" if dyn else "jahr", "meters": meters, "periods": [p]})
 
 

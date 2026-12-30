@@ -21,6 +21,7 @@ from .backup import SafeStore
 from .verlauf import merke
 from .const import DOMAIN
 from .melden import empfaenger, senden
+from .stromanbieter import NAMEN, direkt
 from .speicher import gesamt, leistung, liste, soc_jetzt
 from .geraete_calc import grid_import_w, rate_eur, watts
 from . import keba
@@ -451,17 +452,19 @@ class WallboxManager:
                     return None
         return None
 
-    def _tibber(self) -> Any:
-        return self.hass.data.get(DOMAIN, {}).get("tibber")
+    def _direkt(self) -> tuple[str, Any] | None:
+        """(Name, Dienst) des direkt verbundenen Anbieters: Tibber oder Octopus Energy."""
+        x = direkt(self.hass, self.cfg["planSrc"])
+        return (NAMEN[x[0]], x[1]) if x else None
 
-    def _use_tibber(self) -> bool:
-        tb = self._tibber()
-        return bool(tb is not None and tb.connected and self.cfg["planSrc"] != "sensor")
+    def _use_direkt(self) -> tuple[str, Any] | None:
+        return self._direkt() if self.cfg["planSrc"] != "sensor" else None
 
     def _price_now(self, now: Any) -> float | None:
-        """Aktueller Preis in ct/kWh: von Tibber, sonst aus dem Preis-Sensor von Modul 1."""
-        if self._use_tibber():
-            v = self._tibber().current_ct(now)
+        """Aktueller Preis in ct/kWh: vom Anbieter (Tibber, Octopus), sonst aus dem Preis-Sensor von Modul 1."""
+        an = self._use_direkt()
+        if an is not None:
+            v = an[1].current_ct(now)
             if v is not None:
                 return v
         return self._price_ct()
@@ -470,9 +473,9 @@ class WallboxManager:
         """Strompreis für den Chip im Banner (v0.9 Build 4): ct/kWh, Stufe und Quelle.
         Zuerst der Preis, mit dem die Regelung rechnet; sonst der Preisdienst (Modul 20, Haus-Werte, auch Festpreis)."""
         now = dt_util.now()
-        ct, src, lvl = self._price_now(now), "", ""
+        ct, src, lvl, an = self._price_now(now), "", "", self._use_direkt()
         if ct is not None:
-            src = "Tibber" if self._use_tibber() and self._tibber().current_ct(now) is not None else "Preis-Sensor"
+            src = an[0] if an is not None and an[1].current_ct(now) is not None else "Preis-Sensor"
         else:
             try:
                 kern = self.hass.data.get(DOMAIN, {}).get("kern")
@@ -486,13 +489,13 @@ class WallboxManager:
                 p = None
             if not p or p.get("ct") is None:
                 return None
-            ct, src = float(p["ct"]), {"modul20": "Vertrag", "tibber": "Tibber", "haus": "Haus-Werte"}.get(p.get("src"), "")
+            ct, src = float(p["ct"]), {"modul20": "Vertrag", **NAMEN, "haus": "Haus-Werte"}.get(p.get("src"), "")
             if not p.get("dyn"):
                 return {"ct": round(ct, 1), "lvl": "fix", "src": "Festpreis" if src == "Haus-Werte" else src}
         if self.cfg["priceOn"] and ct <= self.cfg["priceMax"]:
             lvl = "billig"
-        elif src == "Tibber":
-            c = self._tibber()._cache or {}
+        elif an is not None and src == an[0]:
+            c = an[1]._cache or {}
             day = [p["ct"] for p in c.get("prices") or [] if p["start"].astimezone(now.tzinfo).date() == now.date()]
             if len(day) >= 4:
                 avg = sum(day) / len(day)
@@ -666,7 +669,7 @@ class WallboxManager:
         return out
 
     async def _hist_prices(self, hours: list[int]) -> dict[int, tuple[float, str]]:
-        """Damalige Strompreise je Stunde (ct/kWh): Vertrag aus Modul 20, Tibber, Verlauf des Preis-Sensors, Festpreis."""
+        """Damalige Strompreise je Stunde (ct/kWh): Vertrag aus Modul 20, Tibber oder Octopus, Verlauf des Preis-Sensors, Festpreis."""
         out: dict[int, tuple[float, str]] = {}
         if not hours:
             return out
@@ -682,15 +685,15 @@ class WallboxManager:
                 except Exception:  # noqa: BLE001
                     break
         start, end = datetime.fromtimestamp(min(hours), tz), datetime.fromtimestamp(max(hours) + 3600, tz)
-        tb = self._tibber()
-        if tb is not None and tb.connected and any(h not in out for h in hours):
+        an = self._direkt()
+        if an is not None and any(h not in out for h in hours):
             try:
-                hist = await tb.async_history(start, end)
+                hist = await an[1].async_history(start, end)
             except Exception:  # noqa: BLE001
                 hist = {}
             for h in hours:
                 if h not in out and h in hist:
-                    out[h] = (hist[h], "Tibber")
+                    out[h] = (hist[h], an[0])
         pvc = {**self._pv_cfg(), **(self._haus().get("price") or {})}
         eid = pvc.get("price_sensor") if pvc.get("price_mode") == "entity" else ""
         if eid and any(h not in out for h in hours):
@@ -1277,11 +1280,12 @@ class WallboxManager:
 
     async def _price_list(self, now: Any) -> tuple[list[dict[str, Any]], str, str]:
         """Preise je Stunde oder Viertelstunde: (Liste, Quelle, Auflösung h/q/lvl)."""
-        if self._use_tibber():
-            tb = self._tibber()
+        an = self._use_direkt()
+        if an is not None:
+            tb = an[1]
             d = await tb.async_prices()
             if d and d.get("prices"):
-                return d["prices"], "Tibber" + (f" · {tb.view()['home']}" if tb.view().get("home") else ""), tb.res
+                return d["prices"], an[0] + (f" · {tb.view()['home']}" if tb.view().get("home") else ""), tb.res
         pvc = self._pv_cfg()
         ent = pvc.get("price_sensor")
         st = self.hass.states.get(ent) if ent else None

@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .stromanbieter import NAMEN, ZEITREIHE, dienst, direkt
 
 SPARTEN = ("strom", "gas", "wasser", "einspeisung")
 
@@ -32,15 +33,16 @@ def _num(hass: HomeAssistant, eid: str) -> float | None:
 
 
 def tibber_ct(hass: HomeAssistant, when: datetime) -> float | None:
-    tb = hass.data.get(DOMAIN, {}).get("tibber")
+    """Preis des direkt verbundenen Anbieters (Tibber oder Octopus Energy)."""
+    tb = dienst(hass)
     try:
-        return tb.current_ct(when) if tb is not None and tb.connected else None
+        return tb.current_ct(when) if tb is not None else None
     except Exception:  # noqa: BLE001 - der Preisdienst darf nie stören
         return None
 
 
 def preis(hass: HomeAssistant, sparte: str = "strom", when: datetime | None = None, mit_grundpreis: bool = False) -> dict[str, Any] | None:
-    """Preis der Sparte zum Zeitpunkt: {"ct": Cent je Einheit (brutto), "unit": "kWh" | "m³", "src": "modul20" | "tibber" | "haus", "name": …}.
+    """Preis der Sparte zum Zeitpunkt: {"ct": Cent je Einheit (brutto), "unit": "kWh" | "m³", "src": "modul20" | "tibber" | "octopus" | "haus", "name": …}.
     None, wenn keine Quelle einen Preis kennt (z. B. Gas ohne Vertrag)."""
     if sparte not in SPARTEN:
         return None
@@ -59,14 +61,15 @@ def preis(hass: HomeAssistant, sparte: str = "strom", when: datetime | None = No
     if sparte == "strom":
         tm = store.get("tarif")  # Modul 14: gemeinsame Zeitreihe (Tibber, Preis-Sensor, Endpreis)
         try:
-            ct = tm.at(when) if tm is not None and tm.src in ("tibber", "sensor") else None
+            ct = tm.at(when) if tm is not None and tm.src in ZEITREIHE else None
         except Exception:  # noqa: BLE001
             ct = None
         if ct is not None:
             return {"ct": round(ct, 4), "unit": "kWh", "src": "tarif", "name": f"Modul 14 · {tm.src_name}", "dyn": True}
         ct = tibber_ct(hass, when)
         if ct is not None:
-            return {"ct": round(ct, 4), "unit": "kWh", "src": "tibber", "name": "Tibber", "dyn": True}
+            k = (direkt(hass) or ("tibber", None))[0]
+            return {"ct": round(ct, 4), "unit": "kWh", "src": k, "name": NAMEN[k], "dyn": True}
         ct = _num(hass, hp.get("price_sensor", "")) if hp.get("price_mode") == "entity" else None
         if ct is None and hp.get("price") is not None:
             ct = float(hp["price"])

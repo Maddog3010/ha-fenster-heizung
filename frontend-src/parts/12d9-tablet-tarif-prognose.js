@@ -6,7 +6,7 @@
     this._tfLoad();
     const S = this._tf(), adm = this._admin(), set = (k, l) => (adm ? `<button class="btn2" data-act="tm2g" data-g="tfxopen" data-k="${k}">${ic("lock", 16)}${l}</button>` : "");
     if (!this._tfD) return this._tm2None("chart", "Preise werden geladen …");
-    if (S.error || !S.src) return `<div class="card empty tm2none">${ic("chart", 44)}<div>Noch keine Strompreise.</div><small>Verbinde Tibber oder wähle einen Preis-Sensor mit Preisliste.</small>${set("q", "Quelle wählen")}</div>`;
+    if (S.error || !S.src) return `<div class="card empty tm2none">${ic("chart", 44)}<div>Noch keine Strompreise.</div><small>Verbinde Tibber oder Octopus Energy oder wähle einen Preis-Sensor mit Preisliste.</small>${set("q", "Quelle wählen")}</div>`;
     if (S.src === "fix") return `<div class="card empty tm2none">${ic("bolt", 44)}<div>Festpreis: ${this._tfCt(S.now.ct)} ct/kWh</div><small>Mit einem Festpreis gibt es keine günstigen Zeiten.</small>${set("q", "Quelle wählen")}</div>`;
     const t = this._tm2Tab("dt");
     return t === "dev" ? this._tm2DtDevs(S) : t === "check" ? this._tm2DtCheck(S) : this._tm2DtPrices(S);

@@ -27,6 +27,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .stromanbieter import dienst
 from .melden import empfaenger, senden
 
 _LOGGER = logging.getLogger(__name__)
@@ -385,8 +386,8 @@ class WaechterManager:
             ref = max(sol.values())
         # Preisniveau aus Tibber (so weit bekannt: heute, morgen)
         lvl: dict[str, str] = {}
-        tm = D.get("tibber")
-        if tm is not None and getattr(tm, "connected", False):
+        tm = dienst(self.hass)
+        if tm is not None:
             try:
                 c = await tm.async_prices()
                 by: dict[str, list[float]] = {}

@@ -667,7 +667,7 @@ async def _uebernehmen(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, A
         from .backup import stores as _stores
         for full, st in _stores(hass).items():
             key = full[len(DOMAIN) + 1:] if full.startswith(DOMAIN + "_") else full
-            if key in ("sponsor", "tibber", "extbak", "tikko", "layout") or len(key) > 20 or not isinstance(raw.get(key), (dict, list)):
+            if key in ("sponsor", "tibber", "octopus", "extbak", "tikko", "layout") or len(key) > 20 or not isinstance(raw.get(key), (dict, list)):
                 continue
             if await st.async_stage(raw[key]):
                 staged += 1
@@ -1991,6 +1991,47 @@ async def ws_tb_set(hass: HomeAssistant, connection, msg: dict) -> None:
     if wb is not None:
         wb._fc = None
     connection.send_result(msg["id"], tb.view())
+
+
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/oc_get"})
+@websocket_api.async_response
+async def ws_oc_get(hass: HomeAssistant, connection, msg: dict) -> None:
+    oc = hass.data.get(DOMAIN, {}).get("octopus")
+    if oc is not None and oc.connected:
+        await oc.async_prices()
+    v = oc.view() if oc is not None else {"connected": False}
+    if not connection.user.is_admin:  # Konto- und Zählernummer gehen nur den Admin etwas an
+        v = {k: x for k, x in v.items() if k not in ("user", "homes", "home_id")}
+    connection.send_result(msg["id"], v)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/oc_test", vol.Optional("email", default=""): str, vol.Optional("pw", default=""): str})
+@websocket_api.async_response
+async def ws_oc_test(hass: HomeAssistant, connection, msg: dict) -> None:
+    oc = hass.data.get(DOMAIN, {}).get("octopus")
+    if oc is None:
+        connection.send_error(msg["id"], "not_ready", "Octopus Energy ist noch nicht bereit")
+        return
+    connection.send_result(msg["id"], await oc.async_test(msg["email"], msg["pw"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({
+    vol.Required("type"): "fenster_heizung/oc_set", vol.Optional("email"): str, vol.Optional("pw"): str, vol.Optional("home", default=""): str, vol.Optional("res", default="h"): str,
+})
+@websocket_api.async_response
+async def ws_oc_set(hass: HomeAssistant, connection, msg: dict) -> None:
+    oc = hass.data.get(DOMAIN, {}).get("octopus")
+    if oc is None:
+        connection.send_error(msg["id"], "not_ready", "Octopus Energy ist noch nicht bereit")
+        return
+    await oc.async_set(msg.get("email"), msg.get("pw"), msg["home"], msg["res"])
+    await oc.async_prices()
+    wb = hass.data.get(DOMAIN, {}).get("wallbox")
+    if wb is not None:
+        wb._fc = None
+    connection.send_result(msg["id"], oc.view())
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wx_get"})
@@ -3884,7 +3925,7 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_raumregeln_get, ws_raumregeln_set, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
         ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_mond, ws_raetsel_fund, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_rangliste, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,
-        ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_mess, ws_wb_get, ws_wb_set, ws_away_get, ws_away_set, ws_wb_test, ws_wb_keba_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_once, ws_plan_heute, ws_eb_tage, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
+        ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_mess, ws_wb_get, ws_wb_set, ws_away_get, ws_away_set, ws_wb_test, ws_wb_keba_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_once, ws_plan_heute, ws_eb_tage, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_oc_get, ws_oc_test, ws_oc_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
         ws_wt_get, ws_wt_save, ws_wt_act, ws_wt_gar, ws_wt_gar_addr, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_raeume_get, ws_raeume_karten, ws_raeume_tag, ws_raeume_belegung, ws_raeume_daten, ws_raeume_act, ws_raeume_plan, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_abo, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set, ws_ef_live,
         ws_tm_get, ws_tm_hello, ws_tm_set, ws_tm_test, ws_tm_check, ws_tm_pin, ws_tm_reset, ws_tm_del, ws_lf_get, ws_lf_set, ws_lf_cmd,
         ws_mess_rescue_get, ws_mess_rescue, ws_mess_rescue_ignore, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_fehlercheck, ws_stats, ws_surveys, ws_ef_link, ws_ebuch, ws_energiebuch_get, ws_energiebuch_auswertung, ws_energiebuch_merken, ws_energiebuch_buchungen, ws_energiebuch_set,

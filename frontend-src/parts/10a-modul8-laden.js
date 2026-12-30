@@ -59,8 +59,8 @@
   }
   /* Einrichtungs-Check im Register Einstellungen */
   _wbCheck() {
-    this._wbFcLoad(); this._tbLoad();
-    const s = this._wbSnap(), c = s.cfg, i = s.info, w = s.want || {}, F = this._wbFcD && this._wbFcD.data, TB = this._tb(), cards = (i && i.cards) || [];
+    this._wbFcLoad(); this._tbLoad(); this._ocLoad();
+    const s = this._wbSnap(), c = s.cfg, i = s.info, w = s.want || {}, F = this._wbFcD && this._wbFcD.data, AN = this._anbieter().jetzt, cards = (i && i.cards) || [];
     const noCard = c.vehicles.filter((x) => !x.ids.length);
     const R = [
       [s.ok ? "ok" : "bad", "Wallbox verbunden", s.ok ? `${esc(this._wbName())} antwortet${i.ctrl === false ? ", aber ohne Schalter: nur Anzeige" : ""}.` : "Keine Antwort von der Wallbox.", "wb", "Prüfen"],
@@ -73,7 +73,7 @@
       ...Object.entries(s.socEst || {}).map(([vid, e]) => ["warn", `Ladestand ${esc((c.vehicles.find((x) => x.id === vid) || {}).name || "")} veraltet`, `Letzter Wert ${num(e.sensor, 0)} % vor ${num(e.min, 0)} Min. Seither ${num(e.kwh, 1)} kWh geladen, Schätzung ${num(e.soc, 0)} % – sie gilt für das Ladelimit.`]),
       [c.guard && c.guard.on ? "ok" : "opt", "Hausanschluss-Schutz (optional)", c.guard && c.guard.on ? `An: höchstens ${c.guard.maxA} A je Phase für Haus und Wallbox zusammen.` : "Empfohlen bei 11- oder 22-kW-Wallboxen: drosselt die Wallbox, bevor die Hauptsicherung auslöst.", "wb", "Einrichten"],
       ...(s.check && s.check.t ? [[s.check.ok ? "ok" : "warn", "Datenprüfung der Ladestatistik", s.check.ok ? (s.check.fixed ? `Beim Start ${s.check.fixed} Fahrzeug-Werte an die Ladungen angeglichen.` : "Beim Start geprüft, ohne Befund.") : "Die Prüfung beim Start ist fehlgeschlagen. Details im Protokoll von Home Assistant."]] : []),
-      [TB.connected ? "ok" : "opt", "Strompreis (optional)", TB.connected ? "Tibber ist verbunden." : "Für die Planung nach Preis: Tibber unter Einstellungen → Integrationen verbinden oder einen Preis-Sensor in Modul 1 wählen."],
+      [AN ? "ok" : "opt", "Strompreis (optional)", AN ? `${AN.n} ist verbunden.` : "Für die Planung nach Preis: Tibber oder Octopus Energy unter Einstellungen → Integrationen verbinden oder einen Preis-Sensor in Modul 1 wählen."],
       [F && F.fs && F.fs.found ? "ok" : "opt", "PV-Prognose (optional)", F && F.fs && F.fs.found ? (F.fs.m16 ? "Kommt aus Modul 16 (Solar-Prognose)." : "Forecast.Solar wurde erkannt.") : "Für die Planung nach Sonne: Modul 16 einschalten oder Forecast.Solar in Home Assistant einrichten."],
     ];
     const need = R.filter((r) => r[0] !== "opt"), done = need.filter((r) => r[0] === "ok").length, all = need.length && done === need.length;

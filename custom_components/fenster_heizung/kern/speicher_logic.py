@@ -46,6 +46,7 @@ KATALOG: dict[str, tuple[str, str]] = {
     "mess_ignore": (EINFACH, "Messräume, für die „Nicht mehr fragen“ gewählt wurde – steuert nur den Hinweis (2026.12.2.7)"),
     "sponsor": (GEHEIM, "privater Schlüssel und Sponsor-Schlüssel"),
     "extbak": (GEHEIM, "Passwort des externen Backups"),
+    "octopus": (GEHEIM, "E-Mail und Passwort des Octopus-Kontos (Strompreise)"),
     "tikko": (GEHEIM, "Adresse und Schlüssel der Tikko-Verbindung"),
 }
 

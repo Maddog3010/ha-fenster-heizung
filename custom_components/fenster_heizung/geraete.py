@@ -12,6 +12,7 @@ from homeassistant.util import dt as dt_util
 
 from .backup import SafeStore
 from .const import DOMAIN
+from .stromanbieter import ZEITREIHE, dienst
 from .melden import empfaenger, senden
 from .speicher import gesamt, leistung, liste
 from .geraete_calc import (
@@ -175,7 +176,7 @@ class GeraeteManager:
         """Aktueller Strompreis (€/kWh) aus Modul 14, wenn dort ein dynamischer Tarif läuft (Tibber oder Preis-Sensor, z. B. Octopus in
         Viertelstunden). Ohne dynamischen Tarif oder ohne Wert für diese Viertelstunde: None, dann gilt der Festpreis."""
         tm = self.hass.data.get(DOMAIN, {}).get("tarif")
-        if tm is None or not tm.active() or getattr(tm, "src", "") not in ("tibber", "sensor"):
+        if tm is None or not tm.active() or getattr(tm, "src", "") not in ZEITREIHE:
             return None
         ct = tm.at()
         return None if ct is None else float(ct) / 100
@@ -345,9 +346,9 @@ class GeraeteManager:
             self._fc, self._fc_src = out, "Modul 16"
         else:
             self._fc, self._fc_src = self._avg_fc(), "avg7" if self.pvh else ""
-        tm = self.hass.data.get(DOMAIN, {}).get("tibber")
+        tm = dienst(self.hass)
         self._px = {}
-        if tm is not None and getattr(tm, "connected", False):
+        if tm is not None:
             try:
                 c = await tm.async_prices()
                 acc: dict[int, list[float]] = {}

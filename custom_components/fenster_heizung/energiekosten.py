@@ -21,6 +21,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .stromanbieter import ZEITREIHE, dienst
 from .geraete_calc import rate_eur
 
 _LOGGER = logging.getLogger(__name__)
@@ -143,7 +144,7 @@ def strom_ct(hass: HomeAssistant, when: datetime) -> float | None:
     basis = None
     tm = hass.data.get(DOMAIN, {}).get("tarif")
     try:
-        basis = tm.at(when) if tm is not None and tm.src in ("tibber", "sensor") else None
+        basis = tm.at(when) if tm is not None and tm.src in ZEITREIHE else None
     except Exception:  # noqa: BLE001
         basis = None
     if basis is None:
@@ -160,7 +161,7 @@ def strom_ct(hass: HomeAssistant, when: datetime) -> float | None:
 
 
 async def verlauf(hass: HomeAssistant, tage: list[str]) -> Callable[[str, int], float | None]:
-    """Damalige Stundenpreise für die Tage: Verlauf aus Modul 14, Lücken aus Tibber, dann aus der Statistik des Preis-Sensors.
+    """Damalige Stundenpreise für die Tage: Verlauf aus Modul 14, Lücken von Tibber oder Octopus, dann aus der Statistik des Preis-Sensors.
     Der heutige Preis wird nie für vergangene Stunden eingesetzt."""
     from .tarif import hour_prices  # noqa: PLC0415
     store = hass.data.get(DOMAIN, {})
@@ -177,12 +178,12 @@ async def verlauf(hass: HomeAssistant, tage: list[str]) -> Callable[[str, int], 
         a = datetime.fromisoformat(min(fehlt)).replace(tzinfo=tz)
         b = min(datetime.fromisoformat(max(fehlt)).replace(tzinfo=tz) + timedelta(days=1), dt_util.now())
         dazu_h: dict[int, float] = {}
-        tb = store.get("tibber")
-        if tb is not None and getattr(tb, "connected", False):
+        tb = dienst(hass)
+        if tb is not None:
             try:
                 dazu_h = await tb.async_history(a, b)
             except Exception as err:  # noqa: BLE001
-                _LOGGER.debug("Stromkosten: Tibber-Verlauf: %s", err)
+                _LOGGER.debug("Stromkosten: Verlauf des Anbieters: %s", err)
         eid = _haus_preis(hass).get("price_sensor") or ""
         if eid and len(dazu_h) < (b - a).total_seconds() / 3600 - 1:
             try:

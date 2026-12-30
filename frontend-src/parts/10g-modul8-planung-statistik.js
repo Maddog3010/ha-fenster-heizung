@@ -2,11 +2,11 @@
      A12 Ladeplan als ein Band (Sonne als Fläche, Preis als Streifen, Ladefenster, Abfahrt) · A13 Statistik mit Tag/Woche/Monat/Jahr wie Modul 3/4
      B4 geschätzter Ladestand für Autos ohne Sensor. Der Plan kommt fertig aus dem Backend (B1). */
   _evPlanNew(d) {
-    this._wbFcLoad(); this._tbLoad();
+    this._wbFcLoad(); this._tbLoad(); this._ocLoad();
     const F = this._wbFcD && this._wbFcD.data, c = this._wb(), adm = this._admin();
     if (!F) return `<div class="card empty">${this._gx("forecast", 40)}<div class="sm" style="margin-top:8px">Vorhersage wird geladen …</div></div>`;
     const H = F.hours || [], PL = F.plan || { ok: false }, SL = (F.slot_min || 60) / 60, now = Date.now();
-    if (!H.length) return `<div class="card empty">${this._gx("forecast", 40)}<div style="margin:8px 0 4px;font-weight:700">Keine Vorhersage verfügbar</div><div class="sm">Wähle einen Preis (Tibber oder Preis-Sensor) und eine PV-Prognose (Modul 16 oder Forecast.Solar).</div></div>${this._wbPlan(d, true)}`;
+    if (!H.length) return `<div class="card empty">${this._gx("forecast", 40)}<div style="margin:8px 0 4px;font-weight:700">Keine Vorhersage verfügbar</div><div class="sm">Wähle einen Preis (Tibber, Octopus Energy oder Preis-Sensor) und eine PV-Prognose (Modul 16 oder Forecast.Solar).</div></div>${this._wbPlan(d, true)}`;
     const tm = (t) => t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), dl = PL.deadline ? new Date(PL.deadline) : null;
     const shown = H.map((h, i) => ({ ...h, i, t: new Date(h.t) })).filter((x) => x.t.getTime() + SL * 36e5 > now).slice(0, Math.round(30 / SL)), n = shown.length;
     const W = this._evNarrow() ? 440 : 1000, Hh = 230, pl = 12, pr = 12, top = 30, base = 178, bw = (W - pl - pr) / Math.max(1, n);

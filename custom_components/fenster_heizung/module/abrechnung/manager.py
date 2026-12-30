@@ -20,6 +20,7 @@ from homeassistant.util import dt as dt_util
 from custom_components.fenster_heizung.modul_basis import ModulFehler, FestesModul
 from custom_components.fenster_heizung.const import DOMAIN, PANEL_URL
 from custom_components.fenster_heizung.melden import empfaenger, senden
+from custom_components.fenster_heizung.stromanbieter import NAMEN, dienst, direkt
 
 from . import logic as L
 
@@ -104,9 +105,9 @@ class Modul(FestesModul):
 
     # ---- Preis-Anbieter für den Preisdienst des Kerns
     def _dyn_ct(self, when: datetime) -> float | None:
-        tb = self.hass.data.get(DOMAIN, {}).get("tibber")
+        tb = dienst(self.hass)
         try:
-            return tb.current_ct(when) if tb is not None and tb.connected else None
+            return tb.current_ct(when) if tb is not None else None
         except Exception:  # noqa: BLE001
             return None
 
@@ -157,7 +158,7 @@ class Modul(FestesModul):
         today = _now().date()
         c = L.active_contract(self.data["contracts"], "strom", today)
         p = L.period_at(c, today) if c else None
-        tb, eb = st.get("tibber"), st.get("ebuch")
+        tb, eb = dienst(self.hass), st.get("ebuch")
         if self._dyn["busy"] or not p or p.get("mode") != "dyn" or tb is None or eb is None or not getattr(tb, "connected", False):
             if not (p and p.get("mode") == "dyn"):
                 self._dyn.update(t=time.time(), res=None)
@@ -912,12 +913,12 @@ class Modul(FestesModul):
             out.append({"k": key, "g": "zaehler", "t": nm, "s": f"{self._fname(eid)} · Monatsstände aus der Statistik" if ok else ("Sensor misst nicht in kWh" if eid else "In Modul 3 unter Haus → Energiequellen kein Zähler gewählt"),
                         "src": "Modul 3 · Energiequellen", "ok": ok, "on": ok, "eid": eid, "unit": u})
         if "strom" not in sps:
-            tb = d.get("tibber")
-            dyn = bool(tb is not None and getattr(tb, "connected", False))
+            an = direkt(self.hass)
+            dyn, anb = an is not None, NAMEN[an[0]] if an else ""
             fix = pr.get("price_mode", "fix") == "fix"
             ok = dyn or (fix and float(pr.get("price") or 0) > 0)
-            out.append({"k": "vs", "g": "vertrag", "t": "Stromvertrag", "s": "Tibber dynamisch · Endpreis von Tibber" if dyn else f"Festpreis {L._n(float(pr.get('price') or 0), 2)} ct/kWh" if ok else "Preis kommt aus einem Sensor – bitte selbst anlegen",
-                        "src": "Modul 14 · Tibber" if dyn else "Haus-Werte", "ok": ok, "on": ok, "dyn": dyn, "ct": float(pr.get("price") or 0)})
+            out.append({"k": "vs", "g": "vertrag", "t": "Stromvertrag", "s": f"{anb} · Endpreis des Anbieters" if dyn else f"Festpreis {L._n(float(pr.get('price') or 0), 2)} ct/kWh" if ok else "Preis kommt aus einem Sensor – bitte selbst anlegen",
+                        "src": f"Modul 14 · {anb}" if dyn else "Haus-Werte", "ok": ok, "on": ok, "dyn": dyn, "anb": anb, "ct": float(pr.get("price") or 0)})
         if "einspeisung" not in sps:
             ok = pr.get("feed_mode", "fix") == "fix" and float(pr.get("feed") or 0) > 0
             out.append({"k": "ve", "g": "vertrag", "t": "Einspeisevergütung", "s": f"{L._n(float(pr.get('feed') or 0), 2)} ct/kWh" if ok else "Keine feste Vergütung in den Haus-Werten",
@@ -960,7 +961,7 @@ class Modul(FestesModul):
         by_art = lambda a: [m["id"] for m in self.data["meters"] if m["art"] == a][:1]  # noqa: E731
         for x in sel:
             if x["k"] == "vs":
-                c = L.strom_from_haus("c" + secrets.token_hex(3), today, x["dyn"], x["ct"], by_art("strom_bezug"))
+                c = L.strom_from_haus("c" + secrets.token_hex(3), today, x["dyn"], x["ct"], by_art("strom_bezug"), x.get("anb") or "Tibber")
             elif x["k"] == "ve":
                 c = L.einsp_from_haus("c" + secrets.token_hex(3), today, x["ct"], by_art("strom_einsp"))
             elif x["k"] == "gas":
