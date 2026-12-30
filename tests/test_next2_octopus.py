@@ -125,6 +125,6 @@ def test_modul8_und_modul14_kennen_octopus(seite):
     assert r == ["octopus", "tibber", "octopus", 1]
 
 
-def test_tibber_und_octopus_nennen_modul_8_und_14(seite):
+def test_tibber_und_octopus_nennen_ihre_module(seite):
     pg = seite([DYN])
-    assert pg.evaluate("() => ['tibber', 'octopus'].map((i) => el._stoCat().find((x) => x.id === i).mods.join())") == ["Modul 8,Modul 14"] * 2
+    assert pg.evaluate("() => ['tibber', 'octopus'].map((i) => el._stoCat().find((x) => x.id === i).mods.join())") == ["Modul 8,Modul 13,Modul 14"] * 2

@@ -43,27 +43,27 @@
     const Z = "Zigbee-Integration (ZHA oder Zigbee2MQTT) einrichten und das Thermostat anlernen";
     const T3 = "In den Raumeinstellungen unter „Fenster & Thermostate“ das Thermostat auswählen, das Profil wird automatisch erkannt";
     return {
-      tado: { n: "tado°", sub: "Thermostate · Cloud", c: "#f97316", d: "tado", conn: "Cloud", src: "Offiziell", desc: "Heizkörper- und Raumthermostate über die tado-Cloud, mit Zeitplan aus der tado-App.",
+      tado: { n: "tado°", sub: "Thermostate · Cloud", c: "#f97316", d: "tado", conn: "Cloud", src: "Offiziell", konto: "tado-Konto nötig", desc: "Heizkörper- und Raumthermostate über die tado-Cloud, mit Zeitplan aus der tado-App.",
         feats: ["Heizung beim Lüften ausschalten und danach auf den Zeitplan zurück", "Zeitplan der tado-App bleibt erhalten", "Zieltemperatur und Heizstatus im Dashboard"],
-        quirks: [["Zurück zum Zeitplan", "Eine geänderte Temperatur wirkt bei tado als manuelle Übersteuerung. Nach dem Lüften wird deshalb die Automatik erneut gesetzt, damit wieder der Zeitplan gilt."], ["Echtes Aus", "Beim Lüften wird das Thermostat ausgeschaltet, nicht nur abgesenkt."], ["Eigene Fensterfunktion", "tado erkennt offene Fenster teils selbst. Wenn du Fenstersensoren nutzt, ist es sinnvoll, diese Funktion in der tado-App auszuschalten, damit sich beides nicht in die Quere kommt."], ["Zeitlich begrenzt ändern", "Die tado-Aktion „Climate-Timer“ setzt eine Temperatur für eine Dauer, danach gilt wieder der Zeitplan."], ["Cloud", "Befehle laufen über die tado-Cloud und können einige Sekunden brauchen. Die Verzögerung für „Fenster offen“ nicht zu kurz wählen."]],
-        steps: ["Unten „Einrichten“ tippen, Home Assistant öffnet die tado-Einrichtung", "Mit dem tado-Konto anmelden", T3], note: "" },
-      hmip: { n: "Homematic IP", sub: "Thermostate · Access Point", c: "#0ea5e9", d: "homematicip_cloud", conn: "Cloud", src: "Offiziell", desc: "Heizkörperthermostate (z. B. HmIP-eTRV) über den Homematic-IP-Access-Point.",
+        quirks: [["Zurück zum Zeitplan", "Eine geänderte Temperatur wirkt bei tado als manuelle Übersteuerung. Nach dem Lüften wird deshalb die Automatik erneut gesetzt, damit wieder der Zeitplan gilt."], ["Echtes Aus", "Beim Lüften wird das Thermostat ausgeschaltet, nicht nur abgesenkt."], ["Eigene Fensterfunktion", "tado erkennt offene Fenster teils selbst. Wenn du Fenstersensoren nutzt, ist es sinnvoll, diese Funktion in der tado-App auszuschalten, damit sich beides nicht in die Quere kommt."], ["Zeitlich begrenzt ändern", "Die tado-Aktion „Climate-Timer“ setzt eine Temperatur für eine Dauer, danach gilt wieder der Zeitplan."], ["Begrenzte Abrufe", "Seit Januar 2026 erlaubt tado nur noch eine feste Zahl an Abrufen pro Tag, je nach Abo. Ist sie verbraucht, kommen bis zum nächsten Zurücksetzen (12 Uhr) keine Werte und Befehle mehr an. In der tado-Integration lässt sich der Abstand der Abfragen vergrößern."], ["tado X", "Die neuen tado-X-Geräte gehen nicht über diese Integration. Sie lassen sich über Matter in Home Assistant einbinden."], ["Cloud", "Befehle laufen über die tado-Cloud und können einige Sekunden brauchen. Die Verzögerung für „Fenster offen“ nicht zu kurz wählen."]],
+        steps: ["Oben „Einrichten“ tippen, Home Assistant öffnet die tado-Einrichtung", "Mit dem tado-Konto anmelden", T3], note: "" },
+      hmip: { n: "Homematic IP", sub: "Thermostate · Access Point", c: "#0ea5e9", d: "homematicip_cloud", conn: "Cloud", src: "Offiziell", konto: "Access Point nötig", desc: "Heizkörperthermostate (z. B. HmIP-eTRV) über den Homematic-IP-Access-Point.",
         feats: ["Heizung beim Lüften auf die kleinste Temperatur und danach zurück auf Automatik", "Zeitprofile des Geräts bleiben erhalten", "Boost und Normal als Voreinstellung nutzbar"],
         quirks: [["Kein echtes Aus", "Die Thermostate kennen nur Automatik und Manuell. „Ausschalten“ setzt darum die kleinste Temperatur des Geräts (meist um 5 °C)."], ["Zurück zum Zeitplan", "Nach dem Lüften wird die Automatik erneut gesetzt, statt die alte Temperatur als manuelle Einstellung zu setzen."], ["Verknüpfung im Gerät", "Mit einem Homematic-IP-Fensterkontakt kann das Thermostat selbst absenken. Nutze entweder die Verknüpfung in der Homematic-IP-App oder Strom & Wärme, nicht beides für dasselbe Fenster."], ["Funk-Begrenzung", "Homematic IP darf nur begrenzt oft senden (Duty Cycle). Viele Befehle in kurzer Zeit werden verzögert."]],
-        steps: ["Unten „Einrichten“ tippen und die Homematic-IP-Integration hinzufügen", "Am Access Point die Taste drücken, wenn Home Assistant danach fragt", T3], note: "" },
-      fritz: { n: "AVM FRITZ!DECT", sub: "Thermostate · FRITZ!Box", c: "#ef4444", d: "fritzbox", conn: "Lokal", src: "Offiziell", desc: "FRITZ!DECT 301 und 302 sowie Comet DECT an der FRITZ!Box, ohne Cloud.",
+        steps: ["Oben „Einrichten“ tippen und die Homematic-IP-Integration hinzufügen", "Kennung und PIN des Access Points eintragen, dann die blaue Taste drücken, wenn Home Assistant danach fragt", T3], note: "" },
+      fritz: { n: "FRITZ!Smart Thermo", sub: "Thermostate · FRITZ!Box", c: "#ef4444", d: "fritzbox", conn: "Lokal", src: "Offiziell", desc: "FRITZ!Smart Thermo 301 und 302 (früher FRITZ!DECT 301 und 302) an der FRITZ!Box, ohne Cloud.",
         feats: ["Heizung beim Lüften ausschalten und danach zurück", "Läuft lokal über die FRITZ!Box", "Komfort- und Spar-Temperatur als Voreinstellung"],
-        quirks: [["Eigene Fenstererkennung", "FRITZ!DECT-Thermostate erkennen einen Temperatursturz selbst als offenes Fenster. Das kann mit den Fenstersensoren zusammenfallen, schadet aber nicht."], ["Aus möglich", "Das Thermostat lässt sich ausschalten. Die FRITZ!Box setzt dafür den Aus-Wert des Geräts."], ["Zurück zum Zeitplan", "Falls das Thermostat im Automatikbetrieb lief, wird die Automatik nach dem Lüften erneut gesetzt."], ["Aktualität", "Die Werte kommen von der FRITZ!Box und können einige Sekunden alt sein."]],
-        steps: ["Unten „Einrichten“ tippen, Home Assistant sucht die FRITZ!Box", "Einen FRITZ!Box-Benutzer mit Berechtigung für Smart Home verwenden", T3], note: "" },
-      shelly: { n: "Shelly TRV", sub: "Thermostate · lokal", c: "#2563eb", d: "shelly", conn: "Lokal", src: "Offiziell", desc: "Shelly-Heizkörperthermostate, direkt im Heimnetz.",
+        quirks: [["Eigene Fenstererkennung", "Die FRITZ!-Thermostate erkennen einen Temperatursturz selbst als offenes Fenster. Das kann mit den Fenstersensoren zusammenfallen, schadet aber nicht."], ["Aus möglich", "Das Thermostat lässt sich ausschalten. Die FRITZ!Box setzt dafür den Aus-Wert des Geräts."], ["Zurück zum Zeitplan", "Falls das Thermostat im Automatikbetrieb lief, wird die Automatik nach dem Lüften erneut gesetzt."], ["Aktualität", "Die Werte kommen von der FRITZ!Box und können einige Sekunden alt sein."]],
+        steps: ["Oben „Einrichten“ tippen, Home Assistant sucht die FRITZ!Box", "Einen FRITZ!Box-Benutzer mit Berechtigung für Smart Home verwenden", T3], note: "" },
+      shelly: { n: "Shelly TRV", sub: "Thermostate · lokal", c: "#2563eb", d: "shelly", conn: "Lokal", src: "Offiziell", desc: "Shelly TRV und Shelly BLU TRV im Heimnetz, ohne Cloud.",
         feats: ["Heizung beim Lüften auf die kleinste Temperatur und danach zurück", "Ventilstellung im Blick", "Optional mit externem Raumfühler"],
         quirks: [["Kein echtes Aus", "Das Gerät hat keinen eigenen Aus-Zustand. „Ausschalten“ bedeutet die kleinste Temperatur (meist 4 °C)."], ["Verzögerte Werte", "Bei Batteriegeräten kommen Werte und Befehle teils erst nach einigen Minuten an. Die Verzögerung für „Fenster offen“ nicht zu kurz wählen."], ["Externer Fühler", "Mit einem externen Raumfühler misst das Thermostat nicht mehr direkt am Heizkörper und regelt genauer."]],
-        steps: ["Unten „Einrichten“ tippen und die Shelly-Integration hinzufügen", "Thermostat im selben Netz (BLU TRV über ein Shelly-Gateway)", T3], note: "" },
-      aqara: { n: "Aqara E1", sub: "Thermostat · Zigbee", c: "#14b8a6", d: "zha", conn: "Lokal", src: "Zigbee", desc: "Aqara Radiator Thermostat E1 über Zigbee (ZHA oder Zigbee2MQTT).",
+        steps: ["Oben „Einrichten“ tippen und die Shelly-Integration hinzufügen", "Thermostat im selben Netz (BLU TRV über ein Shelly-Gateway)", T3], note: "" },
+      aqara: { n: "Aqara E1", sub: "Thermostat · Zigbee", c: "#14b8a6", d: "zha", conn: "Lokal", src: "Offiziell", desc: "Aqara Radiator Thermostat E1 über Zigbee (ZHA oder Zigbee2MQTT).",
         feats: ["Heizung beim Lüften ausschalten und danach zurück", "Temperaturbereich 5 bis 30 °C", "Läuft lokal, ohne Cloud"],
         quirks: [["Echtes Aus", "Das Thermostat kennt Aus und Heizen. Beim Lüften wird es ausgeschaltet."], ["Eigene Fenstererkennung", "Die eingebaute Fenstererkennung kann zusätzlich eingreifen. Mit Fenstersensoren in Strom & Wärme ist es sinnvoll, sie im Gerät auszuschalten."], ["Kalibrieren", "Nach dem Einbau einmal kalibrieren, damit das Ventil sauber fährt."], ["Kindersicherung", "Ist sie an, sind die Tasten am Gerät gesperrt, die Steuerung über Home Assistant geht weiter."]],
         steps: [Z, "Zum Anlernen den Mittelring etwa 10 Sekunden gedrückt halten", T3], note: "" },
-      danfoss: { n: "Danfoss Ally", sub: "Thermostat · Zigbee", c: "#dc2626", d: "zha", conn: "Lokal", src: "Zigbee", desc: "Danfoss Ally Heizkörperthermostat über Zigbee (ZHA oder Zigbee2MQTT).",
+      danfoss: { n: "Danfoss Ally", sub: "Thermostat · Zigbee", c: "#dc2626", d: "zha", conn: "Lokal", src: "Offiziell", desc: "Danfoss Ally Heizkörperthermostat über Zigbee (ZHA oder Zigbee2MQTT).",
         feats: ["Heizung beim Lüften auf die kleinste Temperatur und danach zurück", "Temperaturbereich 5 bis 35 °C", "Läuft lokal, ohne Cloud"],
         quirks: [["Kein echtes Aus", "Das Thermostat kennt nur Heizen. „Ausschalten“ setzt darum die kleinste Temperatur (5 °C)."], ["Eigene Fensterfunktion", "Das Thermostat kann ein offenes Fenster selbst erkennen. Mit Fenstersensoren in Strom & Wärme ist es sinnvoll, diese Funktion im Gerät auszuschalten."], ["Heizkörper verdeckt", "Ist der Heizkörper verdeckt (Vorhang, Möbel), den Raumfühler-Modus einstellen, sonst misst das Thermostat zu warm."], ["Externer Raumfühler", "Ein externer Fühler muss regelmäßig neu gemeldet werden, sonst fällt das Thermostat auf den eigenen Fühler zurück."]],
         steps: [Z, "Heizkörper-Einbau mit dem mitgelieferten Adapter, danach Anpassungslauf abwarten", T3], note: "" },
@@ -82,60 +82,100 @@
     const P = this._hsProfiles(), ids = [...new Set((list || []).map((e) => this._hsOf(e)).filter(Boolean))]; if (!ids.length) return "";
     return ids.map((id) => { const x = P[id]; return `<details class="ohint hsn"><summary><span class="hsd" style="background:${x.c}"></span>${esc(x.n)} erkannt · Besonderheiten (${x.quirks.length})</summary><ul class="stoul">${x.quirks.map(([t, d]) => `<li><b>${esc(t)}:</b> ${esc(d)}</li>`).join("")}</ul></details>`; }).join("");
   }
+  /* ===== Katalog: jeder Eintrag am STO_STAND gegen Home Assistant und die Seiten der Dienste geprüft =====
+     mids = Module, die den Dienst nutzen · konto = was man zum Einrichten braucht · on = wird genutzt · da = in Home Assistant eingerichtet, aber ohne passendes Gerät */
   _stoCat() {
-    const H = this._hass, E = H.entities || {}, S = H.states, ids = Object.keys(S), byDom = (d) => ids.filter((k) => (E[k] || {}).platform === d);
-    const wb = this._wbSnap(), c = wb.cfg, T = this._tb(), OC = this._oc(), det = this._sfList(), out = [];
-    const X = { xsense: ["Cloud", "Community"], zha: ["Lokal", "Offiziell"], mqtt: ["Lokal", "Offiziell"], homematicip_cloud: ["Cloud", "Offiziell"], fritzbox: ["Lokal", "Offiziell"], zwave_js: ["Lokal", "Offiziell"], matter: ["Lokal", "Offiziell"], tuya: ["Cloud", "Offiziell"], ecowitt: ["Lokal", "Offiziell"], tempest: ["Lokal", "Offiziell"], met: ["Cloud", "Offiziell"], dwd_weather_warnings: ["Cloud", "Offiziell"], nina: ["Cloud", "Offiziell"], meteoalarm: ["Cloud", "Offiziell"] };
+    const H = this._hass, E = H.entities || {}, S = H.states, ids = Object.keys(S), comps = new Set((H.config && H.config.components) || []), byDom = (d, dom) => ids.filter((k) => (E[k] || {}).platform === d && (!dom || k.startsWith(dom + ".")));
+    const wb = this._wbSnap(), c = wb.cfg, T = this._tb(), OC = this._oc(), det = this._sfList(), out = [], ein = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+    const HA = "Oben „Einrichten“ tippen, Home Assistant öffnet die Einrichtung", GH = (n) => [`Die Community-Integration über den Marketplace laden (Einstellungen → Marketplace, bis Home Assistant 2026.10: HACS) und Home Assistant neu starten. Die Seite dazu öffnet „Anleitung“`, `Unter Geräte & Dienste „${n}“ hinzufügen`];
     const goeOn = !!c.ip && !this._wbNoCard(c), haOn = this._wbHa(c) && this._wbOn(c), kbOn = this._wbKeba(c) && !!c.ip;
-    out.push({ id: "goe", n: "go-e Charger", sub: "Wallbox", cat: "auto", c: "#0ea5e9", i: "energy", mid: "ev", mods: ["Modul 8"], on: goeOn, bad: goeOn && !wb.ok, top: 1, act: "iggoe", conn: "Lokal", src: "Direkt",
-      st: goeOn ? (wb.ok ? `${(wb.info && wb.info.type) || "go-e Charger"} · ${c.ip}` : `${c.ip} · ${wb.error || "keine Antwort"}`) : "", desc: "Wallbox direkt im Heimnetz lesen und steuern, ohne Cloud.",
-      feats: ["Laden nach Sonne, Strompreis und Abfahrtszeit planen", "Status, Leistung und Ladestand direkt sehen", "Läuft lokal im Heimnetz, ohne Cloud"],
+    out.push({ id: "goe", n: "go-e Charger", sub: "Wallbox", cat: "auto", c: "#0ea5e9", i: "energy", mids: ["ev"], on: goeOn, bad: goeOn && !wb.ok, top: 1, act: "iggoe", conn: "Lokal", src: "Direkt", konto: "", k: "goe gemini home",
+      st: goeOn ? (wb.ok ? `${(wb.info && wb.info.type) || "go-e Charger"} · ${c.ip}` : `${c.ip} · ${wb.error || "keine Antwort"}`) : "", desc: "Wallbox direkt im Heimnetz lesen und steuern, ohne Cloud und ohne weitere Integration.",
+      feats: ["Laden mit Sonne, nach Strompreis und bis zur Abfahrtszeit", "Preissperre und Hausanschluss-Schutz", "Umschalten zwischen 1 und 3 Phasen", "Fahrzeug an der RFID-Karte erkennen"],
       steps: ["In der go-e-App: Einstellungen → Verbindung → API-Einstellungen → „Zugriff auf lokale HTTP API“ einschalten", "Dem go-e im Router eine feste IP-Adresse geben", "Hier „Einrichten“ tippen, IP-Adresse eintragen und die Verbindung testen"], note: "Die lokale API v2 gibt es nur bei neueren Geräten. Der go-e Charger Gemini unterstützt sie." });
-    out.push({ id: "wbha", n: "Andere Wallbox", sub: "Wallbox über Home Assistant", cat: "auto", c: "#14b8a6", i: "energy", mid: "ev", mods: ["Modul 8"], on: haOn, bad: haOn && !wb.ok, top: 1, act: "igwbha", conn: "Lokal", src: "Beta",
-      st: haOn ? `${c.wbx.name || (wb.info && wb.info.type) || "Wallbox"}${wb.ok ? "" : " · " + (wb.error || "keine Antwort")}` : "", desc: "Jede Wallbox mit Home-Assistant-Integration regeln: Easee, Zaptec, Wallbox, KEBA, Alfen, openWB, OCPP und weitere.",
-      feats: ["Laden mit Sonne, nach Preis und Abfahrtszeit wie bei der go-e", "Integration wird gesucht, Entitäten werden vorgeschlagen", "Ohne Kartenleser: Fahrzeug fest zuordnen"],
-      steps: ["Die Integration deiner Wallbox in Home Assistant einrichten (Geräte & Dienste)", "Hier „Einrichten“ tippen und die gefundene Wallbox wählen", "Vorschläge prüfen: Schalter „Laden an/aus“ und Ladestrom sind wichtig", "Testen und speichern, dann in Modul 8 die Laderegelung einschalten"], note: "Beta: Wie schnell eine Wallbox reagiert, hängt von ihrer Integration ab. Nach jedem Befehl wartet die Regelung bis zu 90 Sekunden auf die Rückmeldung." });
-    out.push({ id: "keba", n: "KEBA KeContact", sub: "Wallbox · auch SolarEdge, BMW, Audi", cat: "auto", c: "#e11d48", i: "energy", mid: "ev", mods: ["Modul 8"], on: kbOn, bad: kbOn && !wb.ok, top: 1, act: "igkeba", conn: "Lokal", src: "Beta",
+    out.push({ id: "wbha", n: "Andere Wallbox", sub: "Wallbox über Home Assistant", cat: "auto", c: "#14b8a6", i: "energy", mids: ["ev"], on: haOn, bad: haOn && !wb.ok, top: 1, act: "igwbha", conn: "Je nach Gerät", src: "Beta", konto: "", k: `easee zaptec pulsar alfen openwb ocpp v2c peblar nrgkick smartevse heidelberg tesla evcc webasto abl ${(wb.known || []).join(" ")}`,
+      st: haOn ? `${c.wbx.name || (wb.info && wb.info.type) || "Wallbox"}${wb.ok ? "" : " · " + (wb.error || "keine Antwort")}` : "", desc: "Wallboxen mit Home-Assistant-Integration regeln: Easee, Zaptec, Wallbox Pulsar, Alfen, openWB, Tesla, evcc, OCPP und weitere.",
+      feats: ["Laden mit Sonne, nach Strompreis und bis zur Abfahrtszeit", "Preissperre und Hausanschluss-Schutz", "Die Integration wird gesucht, passende Entitäten werden vorgeschlagen", "Ohne Kartenleser: Fahrzeug fest zuordnen"],
+      steps: ["Die Integration deiner Wallbox in Home Assistant einrichten (Geräte & Dienste)", "Hier „Einrichten“ tippen und die gefundene Wallbox wählen", "Vorschläge prüfen: Zum Regeln braucht es einen Schalter „Laden an/aus“, für „Sonne“ auch den Ladestrom", "Testen und speichern, dann in Modul 8 die Laderegelung einschalten"], note: "Beta: Wie schnell eine Wallbox reagiert, hängt von ihrer Integration ab. Nach jedem Befehl wartet die Regelung bis zu 90 Sekunden auf die Rückmeldung." });
+    out.push({ id: "keba", n: "KEBA KeContact", sub: "Wallbox · auch SolarEdge, BMW, Audi", cat: "auto", c: "#e11d48", i: "energy", mids: ["ev"], on: kbOn, bad: kbOn && !wb.ok, top: 1, act: "igkeba", conn: "Lokal", src: "Direkt · Beta", konto: "", k: "porsche p20 p30",
       st: kbOn ? (wb.ok ? `${(wb.info && wb.info.type) || "KEBA"} · ${c.ip}` : `${c.ip} · ${wb.error || "keine Antwort"}`) : "", desc: "KEBA P20/P30 direkt im Heimnetz lesen und steuern, ohne Cloud. Gilt auch für Keba-Wallboxen unter anderem Namen (SolarEdge EV Charger, BMW, Audi, Porsche).",
       feats: ["Freigabe und Ladestrom direkt an der Wallbox", "Laden mit Sonne, nach Preis, Abfahrtszeit, Preissperre und Hausanschluss-Schutz", "Gesperrte Wallbox erkennen und mit einem Tipp freigeben"],
-      steps: ["An der KEBA den DIP-Schalter 1.3 auf ON stellen (UDP-Schnittstelle) – nur durch eine Elektrofachkraft, Wallbox dazu stromlos schalten", "Der KEBA im Router eine feste IP-Adresse geben", "Die Home-Assistant-Integration „KEBA KeContact“ entfernen, falls vorhanden – beide brauchen denselben Port 7090 – und Home Assistant neu starten", "Hier „Einrichten“ tippen, IP-Adresse eintragen und die Verbindung testen"], note: "Beta: Nur ein System darf die KEBA steuern. Regelt zusätzlich z. B. die SolarEdge-App, evcc oder eine Automation, geben sich beide gegensätzliche Befehle." });
-    out.push({ id: "tibber", n: "Tibber", sub: "Stromtarif", cat: "tarif", c: "#6366f1", i: "energy", mid: "ev", mods: ["Modul 8", "Modul 14"], on: !!T.connected, top: 1, act: "igtb", conn: "Cloud", src: "Offiziell",
-      st: T.connected ? `${T.home || "Zuhause"}${T.price_now != null ? " · jetzt " + num(T.price_now, 1) + " ct/kWh" : ""}` : "", desc: "Stundenpreise direkt von Tibber, ohne zusätzliche Integration.",
-      feats: ["Strompreise von heute und morgen (ab etwa 13 Uhr)", "Ladeplanung in Modul 8 zur günstigsten Zeit", "Preisband, bestes Startfenster je Gerät und Preisalarm in Modul 14", "Preise als Stunde, Viertelstunde oder Preisstufe"],
+      steps: ["An der KEBA den DIP-Schalter 1.3 auf ON stellen (UDP-Schnittstelle) – nur durch eine Elektrofachkraft, Wallbox dazu stromlos schalten", "Der KEBA im Router eine feste IP-Adresse geben", "Die Home-Assistant-Integration „Keba Charging Station“ entfernen, falls vorhanden – beide brauchen denselben Port 7090 – und Home Assistant neu starten", "Hier „Einrichten“ tippen, IP-Adresse eintragen und die Verbindung testen"], note: "Beta: Nur ein System darf die KEBA steuern. Regelt zusätzlich z. B. die SolarEdge-App, evcc oder eine Automation, geben sich beide gegensätzliche Befehle." });
+    const TF = ["Ladeplanung in Modul 8 zur günstigsten Zeit", "Speicher in Modul 13 nach Preis laden und halten", "Preisband, bestes Startfenster je Gerät und Preisalarm in Modul 14"], TM = ["ev", "bt", "dt"];
+    out.push({ id: "tibber", n: "Tibber", sub: "Stromtarif", cat: "tarif", c: "#6366f1", i: "energy", mids: TM, on: !!T.connected, bad: !!T.connected && !!T.error, top: 1, act: "igtb", conn: "Cloud", src: "Direkt", konto: "Tibber-Konto nötig", k: "strompreis dynamisch börse",
+      st: T.connected ? (typeof T.error === "string" && T.error) || `${T.home || "Zuhause"}${T.price_now != null ? " · jetzt " + num(T.price_now, 1) + " ct/kWh" : ""}` : "", desc: "Endpreise in Viertelstunden oder Stunden direkt von Tibber, ohne weitere Integration.",
+      feats: ["Strompreise von heute und morgen (ab etwa 13 Uhr)", ...TF, "Preise als Stunde, Viertelstunde oder Preisstufe"],
       steps: ["Auf developer.tibber.com anmelden und einen Zugriffstoken erstellen", "Hier „Einrichten“ tippen und den Token eintragen", "Verbindung testen und speichern"], note: "Der Token wird nur in Home Assistant gespeichert und nur an api.tibber.com gesendet. Es werden nur Strompreise abgerufen." });
-    out.push({ id: "octopus", n: "Octopus Energy", sub: "Stromtarif", cat: "tarif", c: "#5840ff", i: "energy", mid: "ev", mods: ["Modul 8", "Modul 14"], on: !!OC.connected, bad: !!OC.connected && !!OC.error, top: 1, act: "igoc", conn: "Cloud", src: "Beta",
-      st: OC.connected ? OC.error || `${OC.home || "Verbunden"}${OC.price_now != null ? " · jetzt " + num(OC.price_now, 1) + " ct/kWh" : ""}` : "", desc: "Strompreise direkt aus deinem Octopus-Vertrag in Deutschland, ohne zusätzliche Integration.",
-      feats: ["Dynamischer Tarif: Preise von heute und morgen, sobald Octopus sie veröffentlicht", "Tarife mit günstigen Uhrzeiten, zum Beispiel nachts", "Ladeplanung in Modul 8 zur günstigsten Zeit", "Preisband, bestes Startfenster je Gerät und Preisalarm in Modul 14", "Preise als Stunde oder Viertelstunde"],
+    out.push({ id: "octopus", n: "Octopus Energy", sub: "Stromtarif", cat: "tarif", c: "#5840ff", i: "energy", mids: TM, on: !!OC.connected, bad: !!OC.connected && !!OC.error, top: 1, neu: 1, act: "igoc", conn: "Cloud", src: "Direkt · Beta", konto: "Octopus-Konto nötig", k: "strompreis dynamisch dynamicoctopus go heat intelligent kraken",
+      st: OC.connected ? OC.error || `${OC.home || "Verbunden"}${OC.price_now != null ? " · jetzt " + num(OC.price_now, 1) + " ct/kWh" : ""}` : "", desc: "Strompreise direkt aus deinem Octopus-Vertrag in Deutschland, ohne weitere Integration.",
+      feats: ["Dynamischer Tarif: Preise von heute und morgen, sobald Octopus sie veröffentlicht", "Tarife mit günstigen Uhrzeiten, zum Beispiel nachts", ...TF, "Preise als Stunde oder Viertelstunde"],
       steps: ["Ein Kundenkonto bei Octopus Energy Deutschland mit laufendem Stromvertrag", "Hier „Einrichten“ tippen, E-Mail und Passwort des Kundenkontos eintragen", "Verbindung testen, bei mehreren Zählern den richtigen Vertrag wählen und speichern"], note: "Die Zugangsdaten bleiben in Home Assistant und gehen nur an die Schnittstelle von Octopus (api.oeg-kraken.energy). Abgerufen werden nur Vertrag und Preise. Bei „Intelligent Octopus“ steuert Octopus das Laden selbst – dann darf Modul 8 die Wallbox nicht zusätzlich nach Plan schalten." });
-    const W = { warn: ["Amtliche Warnungen mit Stufe 1 bis 4 in Modul 9", "Meldung aufs Handy und Aktionen bei Warnung"], weather: ["Wetter und Vorhersage für Modul 9 und die Kopfkarte", "Vorwarnung aus der Stundenvorhersage"], station: ["Wind, Regen und Temperatur direkt vor Ort", "Genauer als eine Vorhersage für Sturmwarnungen"] };
+    const ep = byDom("epex_spot").length;
+    out.push({ id: "epex_spot", d: "epex_spot", n: "EPEX Spot", sub: "Börsenpreis", cat: "tarif", c: "#0f766e", i: "chart", mids: TM, on: ep > 0, top: 1, neu: 1, hacs: "https://github.com/mampfes/ha_epex_spot", conn: "Cloud", src: "Community", konto: "Meist ohne Konto", k: "awattar smard energyforecast entsoe energy-charts nord pool nordpool börsenpreis dynamisch",
+      st: ep ? `${ein(ep, "Entität", "Entitäten")} in Home Assistant` : "", desc: "Börsenpreise für jeden anderen dynamischen Tarif, zum Beispiel von SMARD.de, aWATTar oder Energy-Charts.",
+      feats: ["Preise von heute und morgen für Deutschland und Österreich", "Modul 14 rechnet Aufschläge und Steuer zum Endpreis dazu", ...TF],
+      steps: [...GH("EPEX Spot"), "Quelle wählen: SMARD.de, aWATTar und Energy-Charts gehen ohne Anmeldung", "In Modul 14 unter Einstellungen → Quelle den Sensor wählen und im Reiter „Preis“ die Aufschläge eintragen"],
+      note: "Von der Community gepflegt. Die offizielle Integration „Nord Pool“ passt hier nicht: Sie gibt nur den aktuellen Preis weiter, keine Preisliste für den Tag." });
+    const W = { warn: ["Amtliche Warnungen mit Stufe 1 bis 4 in Modul 9", "Meldung aufs Handy und Aktionen bei Warnung"], weather: ["Wetter und Vorhersage für Modul 9 und die Wetter-Anzeige", "Vorwarnung aus der Vorhersage"], station: ["Wind, Regen und Temperatur direkt vor Ort", "Genauer als eine Vorhersage für Sturmwarnungen"] };
     const WL = { warn: "Warnungen", weather: "Wetter", station: "Wetterstation" };
-    for (const x of this._igWxCatalog()) { const n = byDom(x.d).length, cx = X[x.d] || ["Cloud", "Offiziell"];
-      out.push({ id: x.d, d: x.d, n: x.n, sub: WL[x.k], cat: "wetter", c: x.c, i: x.i, mid: "wx", mods: ["Modul 9"], on: n > 0, top: x.top, conn: cx[0], src: cx[1], st: n ? `${n} ${n === 1 ? "Entität" : "Entitäten"} · genutzt von Modul 9` : "", desc: x.t, feats: W[x.k],
-        steps: ["Unten „Einrichten“ tippen, Home Assistant öffnet die Einrichtung", "Dienst hinzufügen und die Angaben eintragen", "Modul 9 erkennt ihn automatisch. Bei mehreren Quellen wählst du die Zuordnung unter Einstellungen → Modul 9"], note: "" }); }
-    const anyX = ids.some((k) => (E[k] || {}).platform === "xsense");
-    for (const x of this._igSfCatalog()) { const n = det.filter((y) => (y.src || (E[y.id] || {}).platform) === x.d).length, up = n > 0 || (x.d === "xsense" && anyX), cx = X[x.d] || ["Cloud", "Offiziell"], isx = x.d === "xsense";
-      out.push({ id: x.d, d: x.d, n: x.n, sub: "Melder", cat: "sicherheit", c: x.c, i: x.i, mid: "sf", mods: ["Modul 11"], on: up, top: x.top, feat: isx, hacs: x.hacs, conn: cx[0], src: cx[1], st: up ? (n ? `${n} Melder · genutzt von Modul 11` : "Verbunden, aber noch ohne Melder") : "", desc: x.t,
+    for (const x of this._igWxCatalog()) { const n = byDom(x.d).length;
+      out.push({ id: x.d, d: x.d, n: x.n, sub: WL[x.k], cat: "wetter", c: x.c, i: x.i, mids: ["wx"], on: n > 0, da: comps.has(x.d), top: x.top, hacs: x.hacs, conn: x.lok ? "Lokal" : "Cloud", src: x.hacs ? "Community" : "Offiziell", konto: x.konto || "", k: x.s || "", st: n ? `${ein(n, "Entität", "Entitäten")} · genutzt von Modul 9` : "", desc: x.t, feats: W[x.k],
+        steps: [...(x.hacs ? GH(x.n) : [HA, x.how || "Den Ort bestätigen und speichern"]), "Modul 9 erkennt den Dienst automatisch. Bei mehreren Quellen wählst du die Zuordnung unter Einstellungen → Modul 9"], note: x.note || "" }); }
+    const SO = [["forecast_solar", "Forecast.Solar", "Ertrag deiner Anlage aus Lage, Neigung und Leistung. Eine Dachfläche ist kostenlos.", "", 1, "", ["Neigung, Ausrichtung und Leistung der Anlage eintragen"], "Mehrere Dachflächen brauchen ein bezahltes Konto bei Forecast.Solar. Kostenlos für mehrere Flächen: Open-Meteo Solar Forecast."],
+      ["open_meteo_solar_forecast", "Open-Meteo Solar Forecast", "Ertrag mehrerer Dachflächen aus den Wetterdaten von Open-Meteo, kostenlos.", "", 1, "https://github.com/rany2/ha-open-meteo-solar-forecast", ["Je Dachfläche Lage, Neigung, Ausrichtung und Leistung eintragen"], "Von der Community gepflegt."],
+      ["solcast_solar", "Solcast", "Sehr genaue Prognose aus Satellitenbildern, mit Schätzung für gute und schlechte Tage.", "Schlüssel nötig", 0, "https://github.com/BJReplay/ha-solcast-solar", ["Auf solcast.com ein kostenloses Konto für Privatanlagen anlegen, das Dach eintragen und den API-Schlüssel kopieren", "Schlüssel in der Integration eintragen"], "Kostenlos sind zwei Dachflächen und zehn Abrufe am Tag. Von der Community gepflegt."]];
+    for (const [d, n, desc, konto, top, hacs, st, note] of SO) { const z = byDom(d).length;
+      out.push({ id: d, d, n, sub: "Solar-Prognose", cat: "solar", c: "#f59e0b", i: "sun", mids: ["ev", "bt", "sp"], on: z > 0, da: comps.has(d), top, neu: 1, hacs, conn: "Cloud", src: hacs ? "Community" : "Offiziell", konto, k: "pv photovoltaik prognose ertrag sonne", st: z ? `${ein(z, "Entität", "Entitäten")} · genutzt von Modul 16` : "", desc,
+        feats: ["Ertrag heute und morgen je Stunde in Modul 16, verglichen mit deinem echten Ertrag", "Laden mit Sonne planen in Modul 8", "Speicher in Modul 13 vorausschauend füllen"], steps: [...(hacs ? GH(n) : [HA]), ...st, "Modul 16 erkennt die Prognose automatisch"], note }); }
+    const ze = byDom("zendure_ha").length;
+    out.push({ id: "zendure_ha", d: "zendure_ha", n: "Zendure", sub: "Batteriespeicher", cat: "solar", c: "#ea580c", i: "battery", mids: ["bt"], on: ze > 0, da: comps.has("zendure_ha"), top: 1, neu: 1, hacs: "https://github.com/Zendure/Zendure-HA", conn: "Cloud und lokal", src: "Community", konto: "Zendure-Konto nötig", k: "hyper 2000 solarflow hub ace aio sf800 sf2400 akku speicher balkonkraftwerk", st: ze ? `${ein(ze, "Entität", "Entitäten")} · genutzt von Modul 13` : "",
+      desc: "Hyper 2000, SolarFlow, Hub, Ace und AIO: Modul 13 liest den Speicher und kann ihn über den Zendure Manager steuern.",
+      feats: ["Laden, Halten und Entladen nach Strompreis, Sonne und Wetter", "Sparbuch: was der Speicher wirklich gespart hat", "Ladestand und Leistung auch in der Energie-Übersicht und im Hausfluss"],
+      steps: [...GH("Zendure"), "Zugang mit dem Token aus der Zendure-App einrichten und den Netzzähler (P1) wählen, damit der Zendure Manager regeln kann", "In Modul 13 unter Einstellungen den Speicher „Zendure“ wählen"], note: "Braucht mindestens Home Assistant 2026.9. Speicher anderer Hersteller steuert Modul 13 über „Eigener Speicher“: Dort ordnest du die passenden Entitäten selbst zu." });
+    const KI = [["anthropic", "Claude", "Anthropic", "#d97706"], ["openai_conversation", "ChatGPT", "OpenAI", "#10a37f"], ["google_generative_ai_conversation", "Google Gemini", "Google", "#2563eb"], ["ollama", "Ollama", "eigener Rechner", "#475569"]];
+    for (const [d, n, v, col] of KI) { const z = byDom(d, "ai_task").length, lok = d === "ollama";
+      out.push({ id: d, d, n, sub: `KI für den Sparpilot · ${v}`, cat: "solar", c: col, i: "robot", mids: ["bt"], on: z > 0, da: comps.has(d), top: 0, neu: 1, conn: lok ? "Lokal" : "Cloud", src: "Offiziell", konto: lok ? "" : "Schlüssel nötig", k: "ki ai künstliche intelligenz sparpilot llm", st: z ? "Als KI-Aufgabe in Home Assistant bereit" : "",
+        desc: lok ? "Eine KI auf dem eigenen Rechner plant den Speicher mit. Nichts verlässt dein Netz." : `${n} plant den Speicher mit: Preise, Sonne und Verbrauch des nächsten Tages.`,
+        feats: ["Die KI schlägt den Tagesplan für den Speicher vor", "Der Plan geht durch dieselbe Prüfung wie der eigene von Modul 13", "Ohne brauchbare Antwort gilt der eigene Plan"],
+        steps: [...(lok ? ["Ollama auf einem Rechner im Heimnetz installieren und ein Modell laden"] : [`Beim Anbieter (${v}) einen API-Schlüssel erstellen und ein Ausgabenlimit setzen`]), HA, "In Modul 13 unter Einstellungen → Sparpilot die KI wählen"], note: `Nur mit Sponsor Max.${lok ? "" : " Die Abfragen kosten beim Anbieter Geld, meist nach Verbrauch. Ein Abo für die Chat-App reicht dafür nicht."}${d === "anthropic" ? " Mit einem Claude-Abo geht auch der andere Weg: Claude fragt Modul 13. Die Anleitung steht in den Einstellungen von Modul 13." : ""}` }); }
+    const anyX = byDom("xsense").length > 0;
+    for (const x of this._igSfCatalog()) { const n = det.filter((y) => (y.src || (E[y.id] || {}).platform) === x.d).length, isx = x.d === "xsense";
+      out.push({ id: x.id || x.d, d: x.d, n: x.n, sub: "Melder", cat: "sicherheit", c: x.c, i: x.i, mids: ["sf"], on: n > 0, da: comps.has(x.d) || (isx && anyX), top: x.top, hacs: x.hacs, conn: x.cloud ? "Cloud" : "Lokal", src: x.hacs ? "Community" : "Offiziell", konto: x.konto || "", k: "rauchmelder wassermelder co gas " + (x.s || ""), st: n ? `${n} Melder · genutzt von Modul 11` : "", desc: x.t,
         feats: ["Alarm aufs Handy und Aktionen (Licht, Ventil, Sirene)", "Batteriestand und Erreichbarkeit im Blick", "Erinnerung an die regelmäßige Prüfung"],
-        steps: isx ? ["Community-Integration im Marketplace (Einstellungen → Marketplace → „Über Link hinzufügen“, bis Home Assistant 2026.10: HACS → Benutzerdefinierte Repositories) hinzufügen, die Adresse steht hinter „Anleitung“", "Home Assistant neu starten und unter Geräte & Dienste „X-Sense“ hinzufügen, besser mit einem zweiten Konto, mit dem du nur die Melder teilst", "Fertig: Die Melder erscheinen in Modul 11, mit Batterie und, wenn vorhanden, Testknopf"] : ["Unten „Einrichten“ tippen und den Dienst in Home Assistant hinzufügen", "Melder anlernen", "Modul 11 erkennt alle Melder (Rauch, CO, Gas, Wasser, Hitze) automatisch"],
-        note: isx ? "Inoffiziell und cloud-basiert, von der Community gepflegt. Nach Home-Assistant-Updates kann sie kurz ausfallen. Die Melder selbst alarmieren auch ohne Home Assistant weiter." : "" }); }
+        steps: isx ? [...GH("X-Sense"), "Am besten mit einem zweiten X-Sense-Konto anmelden, mit dem du nur die Melder teilst", "Fertig: Die Melder erscheinen in Modul 11, mit Batterie und, wenn vorhanden, Testknopf"] : [HA, "Melder anlernen", "Modul 11 erkennt alle Melder (Rauch, CO, Gas, Wasser, Hitze) automatisch"],
+        note: isx ? "Die Integration ist umgezogen: Neue Versionen gibt es nur noch unter github.com/Wheemer/ha-xsense, sie brauchen Home Assistant 2026.12.2 oder neuer. Wer noch die alte Quelle (Jarnsen) hat, findet den Umstieg hinter „Anleitung“. Inoffiziell und cloud-basiert: Nach Home-Assistant-Updates kann sie kurz ausfallen. Die Melder selbst alarmieren auch ohne Home Assistant weiter." : x.note || "" }); }
     const hp = this._hsProfiles(), cnt = {}; ids.filter((k) => k.startsWith("climate.")).forEach((k) => { const id = this._hsOf(k); if (id) cnt[id] = (cnt[id] || 0) + 1; });
     for (const id of Object.keys(hp)) { const x = hp[id], n = cnt[id] || 0;
-      out.push({ id: "hs_" + id, d: x.d, n: x.n, sub: x.sub, cat: "heizung", c: x.c, i: "thermo", mid: "fh", mods: ["Modul 1"], on: n > 0, top: 1, nodot: 1, conn: x.conn, src: x.src, st: n ? `${n} ${n === 1 ? "Thermostat" : "Thermostate"} in Home Assistant gefunden` : "", desc: x.desc, feats: x.feats, quirks: x.quirks, steps: x.steps, note: x.note }); }
-    if (this._muOn()) { const n = ids.filter((k) => (E[k] || {}).platform === "waste_collection_schedule").length;
-      out.push({ id: "wcs", d: "waste_collection_schedule", n: "Abfallkalender", sub: "waste_collection_schedule", cat: "haus", c: "#16a34a", i: "trash", mid: "mu", mods: ["Modul 17"], on: n > 0, top: 1, hacs: "https://github.com/mampfes/hacs_waste_collection_schedule", conn: "Cloud", src: "Community", st: n ? `${n} ${n === 1 ? "Entität" : "Entitäten"} · genutzt von Modul 17` : "",
+      out.push({ id: "hs_" + id, d: x.d, n: x.n, sub: x.sub, cat: "heizung", c: x.c, i: "thermo", mids: ["fh"], on: n > 0, da: comps.has(x.d), top: 1, conn: x.conn, src: x.src, konto: x.konto || "", k: "thermostat heizkörper", st: n ? `${ein(n, "Thermostat", "Thermostate")} in Home Assistant gefunden` : "", desc: x.desc, feats: x.feats, quirks: x.quirks, steps: x.steps, note: x.note }); }
+    { const n = byDom("waste_collection_schedule").length;
+      out.push({ id: "wcs", d: "waste_collection_schedule", n: "Abfallkalender", sub: "Waste Collection Schedule", cat: "haus", c: "#16a34a", i: "trash", mids: ["mu"], on: n > 0, da: comps.has("waste_collection_schedule"), top: 1, hacs: "https://github.com/mampfes/hacs_waste_collection_schedule", conn: "Cloud", src: "Community", konto: "", k: "müll müllabfuhr restmüll biotonne entsorger", st: n ? `${ein(n, "Entität", "Entitäten")} · genutzt von Modul 17` : "",
         desc: "Holt die Abholtermine deines Entsorgers in einen Kalender von Home Assistant. Dafür gibt es Hunderte Anbieter.",
         feats: ["Termine für Restmüll, Bio, Papier und Gelben Sack als Kalender", "Modul 17 zeigt sie an und erinnert am Vorabend", "Kennt viele Entsorger in Deutschland, Österreich und der Schweiz"],
-        steps: ["Community-Integration im Marketplace (Einstellungen → Marketplace → „Über Link hinzufügen“, bis Home Assistant 2026.10: HACS → Benutzerdefinierte Repositories) hinzufügen, die Adresse steht hinter „Anleitung“", "Home Assistant neu starten und unter Geräte & Dienste „Waste Collection Schedule“ hinzufügen, dann den Entsorger wählen", "Fertig: Der Kalender erscheint automatisch in Modul 17, oder du wählst ihn in den Einstellungen des Moduls"],
-        note: "Inoffiziell, von der Community gepflegt. Der Eintrag erscheint nur, solange das Lab „Müllabfuhr“ eingeschaltet ist. Ausgeschaltet verschwindet er hier wieder, die Integration selbst bleibt in Home Assistant, bis du sie dort entfernst." }); }
-    out.forEach((x) => { x.tag = x.src === "Community" ? "Inoffiziell" : x.conn === "Cloud" ? "Konto nötig" : "In HA einrichten"; });
+        steps: [...GH("Waste Collection Schedule"), "Den Entsorger und die Adresse wählen", "Fertig: Der Kalender erscheint automatisch in Modul 17, oder du wählst ihn in den Einstellungen des Moduls"], note: "Von der Community gepflegt. Dein Entsorger ist nicht dabei? Modul 17 nimmt jeden Kalender aus Home Assistant, auch einen von Hand gepflegten." }); }
+    const RO = [["roborock", "Roborock", "Saugroboter aus der Roborock-App, mit Karte und Räumen.", "Roborock-Konto nötig", "", "Mit dem Konto der Roborock-App anmelden", "Einrichtung und Karten laufen über die Cloud, Befehle meist direkt im Heimnetz."],
+      ["dreame_vacuum", "Dreame", "Saugroboter von Dreame, Mova und einigen Xiaomi-Modellen, mit Karte.", "Konto nötig", "https://github.com/Tasshack/dreame-vacuum", "Mit dem Konto der Hersteller-App anmelden", "Von der Community gepflegt."]];
+    for (const [d, n, desc, konto, hacs, wie, note] of RO) { const z = byDom(d, "vacuum").length;
+      out.push({ id: d, d, n, sub: "Saugroboter", cat: "haus", c: "#0891b2", i: "robot", mids: ["saugroboter"], on: z > 0, da: comps.has(d), top: 1, neu: 1, hacs, conn: "Cloud und lokal", src: hacs ? "Community" : "Offiziell", konto, k: "staubsauger wischroboter mova xiaomi", st: z ? `${ein(z, "Roboter", "Roboter")} · genutzt von Modul 21` : "", desc,
+        feats: ["Räume antippen und reinigen lassen", "Karte, Status und Verschleißteile auf einen Blick", "Verbrauchte Teile rechtzeitig sehen"], steps: [...(hacs ? GH("Dreame Vacuum") : [HA]), wie, "Modul 21 erkennt den Roboter automatisch"], note: note + " Modul 21 ist noch in Entwicklung." }); }
+    const aktiv = new Set(this._mdList().map((m) => m.id)), nr = (id) => (MODS.find((m) => m.id === id) || {}).n;
+    out.forEach((x) => { x.mods = x.mids.map((m) => `Modul ${nr(m)}`); x.modt = "Modul " + x.mids.map(nr).join(", ").replace(/, (\d+)$/, " und $1"); x.aktiv = x.mids.some((m) => aktiv.has(m)); x.da = !x.on && !!x.da; x.tag = x.konto || "Ohne Konto"; });
     return out;
+  }
+  /* Was einem eingeschalteten Modul noch fehlt: [Kategorie, empfohlener Eintrag, Text]. Freiwilliges (Tarif, Melder-Marke) zählt nicht als Lücke. */
+  _stoLuecken(cat) {
+    const an = new Set(this._mdList().map((m) => m.id)), hat = (f) => cat.some((x) => x.on && f(x)), S = this._hass.states, L = [];
+    if (an.has("ev") && this._wbD && !hat((x) => x.cat === "auto")) L.push(["auto", "wbha", "Modul 8 braucht eine Wallbox", "Zwei Marken gehen direkt, viele weitere über Home Assistant."]);
+    if (an.has("wx") && !Object.keys(S).some((k) => k.startsWith("weather."))) L.push(["wetter", "open_meteo", "Modul 9 fehlt ein Wetterdienst", "Open-Meteo ist kostenlos und braucht kein Konto."]);
+    if (an.has("wx") && !hat((x) => x.sub === "Warnungen")) L.push(["wetter", "dwd_weather_warnings", "Modul 9 fehlen amtliche Warnungen", "Der Deutsche Wetterdienst liefert sie kostenlos und ohne Konto."]);
+    if (an.has("sp") && this._spD && this._spD.d && !this._spD.d.error && !this._spD.d.found && !hat((x) => x.sub === "Solar-Prognose")) L.push(["solar", "forecast_solar", "Modul 16 fehlt eine Solar-Prognose", "Forecast.Solar ist für eine Dachfläche kostenlos."]);
+    return L;
   }
   /* N6.2b: Der Punkt „Store hat etwas zu tun“ kommt erst mit dem Nachladepaket (ein bis zwei Sekunden nach dem Start) */
   _stoTodoJetzt() { return swLazyDa("methoden") ? this._stoTodo() : 0; }
   _stoTodo() {
     if (!this._hass || !this._admin()) return 0;
     if (this._stoT && Date.now() - this._stoT.ts < 4000) return this._stoT.n;
-    let n = 0; try { const ml = this._mdList().map((m) => m.id); n = this._stoCat().filter((x) => !x.on && x.top && !x.nodot && ml.includes(x.mid)).length; } catch (_) { /* egal */ }
+    let n = 0; try { n = this._stoLuecken(this._stoCat()).length; } catch (_) { /* egal */ }
     this._stoT = { ts: Date.now(), n }; return n;
   }
   /* Kopf: kleine Knöpfe Chat und E-Mail (ersetzt die runden Store-/Labs-Symbole; Store und Labs liegen in der Modul-Leiste) */
@@ -144,27 +184,32 @@
     return `<span class="kcbar"><button class="pillbtn kc" data-act="supopen" aria-label="Support-Tickets" title="Support-Tickets"><span aria-hidden="true">💬</span>${n ? `<i class="sdot">${n}</i>` : ""}</button><button class="pillbtn kc" data-act="supmail" aria-label="E-Mail an support@stromwaerme.dev" title="E-Mail"><span aria-hidden="true">✉️</span></button></span>`;
   }
   _stoCard(x) {
-    return `<button class="stoc" data-act="stodet" data-k="${esc(x.id)}"><span class="stot"><span class="stoi" style="background:${x.c}">${ic(x.i, 24)}</span><span class="ston"><b>${esc(x.n)}</b><small>${esc(x.sub)} · ${esc(x.mods.join(", "))}</small></span></span><span class="stod">${esc(x.on ? x.st : x.desc)}</span><span class="stof">${x.on ? `<span class="stos ${x.bad ? "bad" : "ok"}">● ${x.bad ? "Nicht erreichbar" : "Verbunden"}</span><em>Ansehen</em>` : `<span class="stos wn">${esc(x.tag)}</span><em class="pri">Einrichten</em>`}</span></button>`;
+    return `<button class="stoc" data-act="stodet" data-k="${esc(x.id)}"><span class="stot"><span class="stoi" style="background:${x.c}">${ic(x.i, 24)}</span><span class="ston"><b>${esc(x.n)}${x.neu && !x.on ? `<i class="stneu">Neu</i>` : ""}</b><small>${esc(x.sub)} · ${esc(x.modt)}</small></span></span><span class="stod">${esc(x.on ? x.st : x.desc)}</span><span class="stof">${x.on ? `<span class="stos ${x.bad ? "bad" : "ok"}">● ${x.bad ? "Nicht erreichbar" : "Verbunden"}</span><em>Ansehen</em>` : x.da ? `<span class="stos nt">In Home Assistant vorhanden</span><em>Ansehen</em>` : `<span class="stos ${x.konto && x.konto !== "Meist ohne Konto" ? "wn" : "nt"}">${esc(x.tag)}</span><em class="pri">Einrichten</em>`}</span></button>`;
   }
   _stoGrid() {
-    const { q, c } = this._sto0(), cat = this._stoCat(), all = q || c !== "all";
-    const hay = (x) => (x.n + " " + x.sub + " " + x.desc + " " + x.mods.join(" ") + " " + x.cat + " " + (x.quirks ? x.quirks.map((q) => q[0]).join(" ") : "")).toLowerCase();
-    const vis = cat.filter((x) => (c === "all" || c === "on" ? c === "on" ? x.on : true : x.cat === c) && (!q || hay(x).includes(q.toLowerCase())) && (all || x.on || x.top));
-    const on = vis.filter((x) => x.on), off = vis.filter((x) => !x.on);
-    if (!vis.length) return `<div class="card empty">${ic("puzzle", 30)}<div style="margin-top:8px">Nichts gefunden. Wünsche kannst du auf GitHub melden.</div></div>`;
-    return `${on.length ? `<h3 class="stoh">Verbunden<small>${on.length} ${on.length === 1 ? "Dienst" : "Dienste"}</small></h3><div class="stog">${on.map((x) => this._stoCard(x)).join("")}</div>` : ""}${off.length ? `<h3 class="stoh">${c === "all" && !q ? "Entdecken" : "Weitere Dienste"}<small>${c === "all" && !q ? "Passend zu deinen Modulen" : off.length + " Treffer"}</small></h3><div class="stog">${off.map((x) => this._stoCard(x)).join("")}</div>` : ""}`;
+    const { q, c, mehr } = this._sto0(), cat = this._stoCat(), W = (q || "").toLowerCase().split(/\s+/).filter(Boolean);
+    const hay = (x) => `${x.n} ${x.sub} ${x.desc} ${x.mods.join(" ")} ${x.cat} ${x.k || ""} ${x.konto} ${x.src} ${x.conn}${x.quirks ? " " + x.quirks.map((y) => y[0]).join(" ") : ""}`.toLowerCase();
+    const alle = cat.filter((x) => (c === "all" ? true : c === "on" ? x.on : x.cat === c) && W.every((w) => hay(x).includes(w))), frei = q || c !== "all" || mehr;
+    const vis = alle.filter((x) => frei || x.on || (x.top && x.aktiv && !x.da)), on = vis.filter((x) => x.on), da = vis.filter((x) => x.da), off = vis.filter((x) => !x.on && !x.da), rest = alle.length - vis.length;
+    const gr = (t, u, L) => (L.length ? `<h3 class="stoh">${t}<small>${u}</small></h3><div class="stog">${L.map((x) => this._stoCard(x)).join("")}</div>` : "");
+    const HIN = { heizung: "Deins ist nicht dabei? Modul 1 regelt jedes Thermostat, das Home Assistant kennt. Hier stehen die Hersteller mit eigenen Besonderheiten.", sicherheit: "Modul 11 erkennt jeden Melder, den Home Assistant als Rauch-, CO-, Gas-, Hitze- oder Wassermelder führt, egal von welcher Marke.", solar: "Ohne Dienst geht es auch: Modul 16 kann den Ertrag selbst berechnen („Eigene Prognose“ in seinen Einstellungen).", tarif: "Du hast einen Festpreis? Dann brauchst du hier nichts. Trage ihn unter Einstellungen → Haus → Preise & Tarif ein." };
+    const hin = !q && HIN[c] ? `<div class="mut sm" style="margin:2px 4px">${esc(HIN[c])}</div>` : "";
+    if (!vis.length) return `<div class="card empty">${ic("puzzle", 30)}<div style="margin-top:8px">${c === "on" && !q ? "Noch kein Dienst verbunden." : "Nichts gefunden. Wünsche kannst du uns über den Support schreiben."}</div></div>`;
+    return `${hin}${gr("Verbunden", this._stoZahl(on.length, "Dienst", "Dienste"), on)}${gr(c === "all" && !q && !mehr ? "Passend zu deinen Modulen" : "Weitere Dienste", this._stoZahl(off.length, "Dienst", "Dienste"), off)}${gr("Schon in Home Assistant", "noch ohne passendes Gerät für Strom &amp; Wärme", da)}${rest > 0 && !q && c === "all" ? `<button class="btn2" data-act="stomehr" style="margin:6px auto 0">Alle ${alle.length} Dienste zeigen</button>` : ""}`;
   }
   _stoFeat() {
     const { q, c } = this._sto0(); if (q || c !== "all") return "";
-    const cat = this._stoCat(), x = ["xsense", "tibber", "nina"].map((id) => cat.find((y) => y.id === id)).find((y) => y && !y.on); if (!x) return "";
-    return `<button class="stofe" data-act="stodet" data-k="${esc(x.id)}"><span class="stobig">${ic(x.i, 44)}</span><span class="stofx"><em>${x.id === "xsense" ? "Neu · Modul 11" : "Empfohlen · " + esc(x.mods[0])}</em><b>${esc(x.n)}${x.id === "xsense" ? " Rauchmelder" : ""}</b><span>${esc(x.id === "xsense" ? "Rauch- und CO-Melder aus der X-Sense-Cloud ins Dashboard holen. Alarm, Batterie und Prüf-Erinnerung inklusive." : x.desc)}</span><i class="stobt">Ansehen</i></span></button>`;
+    const cat = this._stoCat(), l = this._stoLuecken(cat)[0], tar = cat.some((x) => x.cat === "tarif" && x.on), x = cat.find((y) => y.id === (l ? l[1] : "octopus"));
+    if (!x || x.on || (!l && (tar || !x.aktiv))) return "";
+    return `<button class="stofe" data-act="stodet" data-k="${esc(x.id)}"><span class="stobig">${ic(x.i, 44)}</span><span class="stofx"><em>${l ? "Fehlt noch" : "Neu im Store · " + esc(x.modt)}</em><b>${esc(l ? l[2] : x.n)}</b><span>${esc(l ? l[3] : x.desc)}</span><i class="stobt">Ansehen</i></span></button>`;
   }
+  _stoZahl(n, a, b) { return `${n} ${n === 1 ? a : b}`; }
   _igRender() {
-    this._wbLoad(); this._tbLoad(); this._ocLoad(); this._sfxLoad();
+    this._wbLoad(); this._tbLoad(); this._ocLoad(); this._sfxLoad(); if (this._mdState().on.sp) this._spLoad();
     const sr = this.shadowRoot, mainEl = sr.getElementById("main"), ae = sr.activeElement;
     if (ae && mainEl.contains(ae) && (ae.tagName === "SELECT" || ae.classList.contains("stoq"))) return; /* offene Auswahl und Suchfeld nicht durch das automatische Aktualisieren stören */
     const prevOpen = [...mainEl.querySelectorAll("details")].map((d) => d.open), st = this._sto0(), cat = this._stoCat();
-    const chips = [["all", "Alle"], ["on", `Verbunden (${cat.filter((x) => x.on).length})`], ["tarif", "Strom & Tarife"], ["auto", "Elektroauto"], ["heizung", "Heizung"], ["wetter", "Wetter"], ["sicherheit", "Sicherheit"], ...(cat.some((x) => x.cat === "haus") ? [["haus", "Haus"]] : [])];
+    const chips = [["all", "Alle"], ["on", `Verbunden (${cat.filter((x) => x.on).length})`], ["tarif", "Strom & Tarife"], ["solar", "Solar & Speicher"], ["auto", "Elektroauto"], ["heizung", "Heizung"], ["wetter", "Wetter"], ["sicherheit", "Sicherheit"], ["haus", "Haus"]];
     const keep = mainEl.querySelector(".wrap") ? mainEl.scrollTop : 0;
     mainEl.innerHTML = `
       <div class="bar${this._narrow ? " nar" : ""}">${this._narrow ? `<button class="ib0" data-act="menu" aria-label="Menü">${ic("menu", 24)}</button>` : ""}
@@ -172,11 +217,11 @@
         <button class="pillbtn" data-act="stoset" aria-label="Store anzeigen">${ic("sliders", 16)}<span class="bl">Anzeige</span></button>
         <button class="pillbtn pri" data-act="igback">${ic("check", 16)}<span class="bl">Fertig</span></button></div>
       <div class="wrap"><div class="sxw stow">
-        <label class="stosr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="stoq" type="search" data-f="stoq" value="${esc(st.q)}" placeholder="Suchen, z. B. Tibber, Octopus, Rauchmelder, Wetter" aria-label="Suchen" autocomplete="off" spellcheck="false"></label>
+        <label class="stosr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="stoq" type="search" data-f="stoq" value="${esc(st.q)}" placeholder="Suchen, z. B. Octopus, Easee, Rauchmelder" aria-label="Suchen" autocomplete="off" spellcheck="false"></label>
         <div class="stoch">${chips.map(([k, t]) => `<button class="${st.c === k ? "on" : ""}" data-act="stoc" data-k="${k}" aria-pressed="${st.c === k}">${t}</button>`).join("")}</div>
         <div id="stofe">${this._stoFeat()}</div>
         <div id="stogrid">${this._stoGrid()}</div>
-        <div class="mut sm" style="margin:6px 4px 0">Der Store ist ein Katalog: Er zeigt, was zu deinen Modulen passt, erkennt, was in Home Assistant schon läuft, und führt dich durch die Einrichtung.</div>
+        <div class="mut sm" style="margin:6px 4px 0">Der Store ist ein Katalog: Er zeigt, was zu deinen Modulen passt, erkennt, was in Home Assistant schon läuft, und führt dich durch die Einrichtung. Stand der Einträge: ${STO_STAND}.</div>
       </div></div>`;
     const ds = [...mainEl.querySelectorAll("details")]; if (prevOpen.length === ds.length) ds.forEach((d, n) => { d.open = prevOpen[n]; });
     const inp = mainEl.querySelector(".stoq"); if (inp) inp.addEventListener("input", () => { this._sto0().q = inp.value.trim(); const g = sr.getElementById("stogrid"), f = sr.getElementById("stofe"); if (g) g.innerHTML = this._stoGrid(); if (f) f.innerHTML = this._stoFeat(); });
@@ -184,32 +229,42 @@
   _stoModal() {
     const m = this._modal, x = this._stoCat().find((y) => y.id === m.id); if (!x) return `<div class="ov" data-act="close"></div>`;
     const adm = this._admin(), add = `/config/integrations/dashboard/add?domain=${x.d}`, man = `/config/integrations/integration/${x.d}`;
-    const btn = x.act ? `<button class="btn2 pri" data-act="stogo" data-k="${x.act}">${x.on ? "Verwalten" : "Einrichten"}</button>` : (adm ? `<a class="btn2 pri" href="${x.on ? man : add}" target="_blank" rel="noopener">${x.on ? "Verwalten" : "Einrichten"}</a>${!x.on && x.hacs ? `<a class="btn2" href="${x.hacs}" target="_blank" rel="noopener">Anleitung</a>` : ""}` : "");
+    const btn = x.act ? `<button class="btn2 pri" data-act="stogo" data-k="${x.act}">${x.on ? "Verwalten" : "Einrichten"}</button>` : (adm ? (x.hacs && !x.on && !x.da && (this._stoMf || {})[x.d] !== true
+      ? `<a class="btn2 pri" href="${x.hacs}" target="_blank" rel="noopener">Anleitung</a>${(this._stoMf || {})[x.d] === false ? "" : `<a class="btn2" href="${add}" target="_blank" rel="noopener">Einrichten</a>`}`
+      : `<a class="btn2 pri" href="${x.on || x.da ? man : add}" target="_blank" rel="noopener">${x.on || x.da ? "Verwalten" : "Einrichten"}</a>${x.hacs ? `<a class="btn2" href="${x.hacs}" target="_blank" rel="noopener">Anleitung</a>` : ""}`) : "");
     return `<div class="ov" data-act="close"></div><div class="sheet wide stosh" role="dialog" aria-modal="true">
-      <div class="stohd"><span class="stoi big" style="background:${x.c}">${ic(x.i, 38)}</span><div><b>${esc(x.n)}</b><small>${esc(x.sub)}${x.src === "Community" ? " · Community" : ""}</small><div class="stoact">${btn}${x.on ? `<span class="stos ${x.bad ? "bad" : "ok"}">● ${x.bad ? "Nicht erreichbar" : "Verbunden"}</span>` : ""}</div></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div class="stohd"><span class="stoi big" style="background:${x.c}">${ic(x.i, 38)}</span><div><b>${esc(x.n)}</b><small>${esc(x.sub)}${x.src === "Community" ? " · Community" : ""}</small><div class="stoact">${btn}${x.on ? `<span class="stos ${x.bad ? "bad" : "ok"}">● ${x.bad ? "Nicht erreichbar" : "Verbunden"}</span>` : x.da ? `<span class="stos nt">In Home Assistant vorhanden</span>` : ""}</div></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       ${x.on && x.st ? `<div class="mut sm" style="margin:0 0 8px">${esc(x.st)}</div>` : ""}
-      <div class="stofa"><div><b>${esc(x.mods.join(", "))}</b><small>wird genutzt von</small></div><div><b>${esc(x.conn)}</b><small>Verbindung</small></div><div><b>${esc(x.src === "Direkt" ? "Direkt" : x.src)}</b><small>Quelle</small></div></div>
+      <div class="stofa"><div><b>${esc(x.tag)}</b><small>Zugang</small></div><div><b>${esc(x.conn)}</b><small>Verbindung</small></div><div><b>${esc(x.src)}</b><small>Quelle</small></div></div>
+      ${x.da ? `<div class="mut sm" style="margin:-4px 0 12px">Die Integration ist in Home Assistant schon eingerichtet, es gibt dort aber noch kein passendes Gerät für ${esc(x.modt)}.</div>` : ""}
+      <div class="lsec">${ic("puzzle", 15)}Wird genutzt von</div><div class="gschips">${x.mids.map((m) => MODS.find((y) => y.id === m)).filter(Boolean).map((m) => `<span class="gsch">Modul ${m.n} · ${esc(m.name)}</span>`).join("")}</div>
       <div class="lsec">${ic("check", 15)}Was du bekommst</div><ul class="stoul">${x.feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
-      ${x.mid === "ev" ? `<button class="btn2" data-act="igwbinfo" style="margin:4px 0 6px">${ic("info", 16)} Welche Wallbox passt?</button>` : ""}
+      ${x.cat === "auto" ? `<button class="btn2" data-act="igwbinfo" style="margin:4px 0 6px">${ic("info", 16)} Welche Wallbox passt?</button>` : ""}
       ${x.quirks ? `<div class="lsec">${ic("sliders", 15)}Besonderheiten dieses Herstellers</div><ul class="stoul stoq2">${x.quirks.map(([t, d]) => `<li><b>${esc(t)}:</b> ${esc(d)}</li>`).join("")}</ul>` : ""}
       <div class="lsec">${ic("tools", 15)}So geht es</div>${x.steps.map((t, n) => `<div class="stost"><b>${n + 1}</b><span>${esc(t)}</span></div>`).join("")}
       ${x.note ? `<div class="stowarn">${ic("info", 16)}<span>${esc(x.note)}</span></div>` : ""}
       ${x.quirks ? `<div class="mut sm" style="margin-top:10px">Die Hinweise stammen aus Herstellerangaben und Erfahrungen der Community. Bitte am eigenen Gerät prüfen, Firmware und Integration können sich unterscheiden.</div>` : ""}
       <div class="foot2" style="margin-top:12px"><button class="btn2" data-act="close">Schließen</button></div></div>`;
   }
+  /* Community-Integration schon geladen? Erst dann führt „Einrichten“ in Home Assistant weiter */
+  _stoInst(id) {
+    const x = this._stoCat().find((y) => y.id === id); if (!x || !x.hacs || x.on || x.da || !this._admin()) return;
+    this._hass.callWS({ type: "manifest/get", integration: x.d }).then((r) => !!(r && r.domain)).catch(() => false).then((ok) => { this._stoMf = { ...(this._stoMf || {}), [x.d]: ok }; if (this._modal && this._modal.type === "stodet" && this._modal.id === id) this._renderModal(); });
+  }
   _stoSetModal() {
     const t = this._stoCfg();
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
       <div class="sh"><div><b>Store anzeigen</b><span>gilt für alle Nutzer</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="mut sm" style="margin:0 0 8px">Der Store bleibt immer unter Einstellungen → Allgemein erreichbar. Hier schaltest du die zusätzlichen Zugänge einzeln ein oder aus.</div>
-      <div class="ltog"><span><b>Store-Symbol im Kopf</b><br><small class="mut">Puzzle-Symbol neben den Einstellungen, mit Zähler für Dienste, die noch fehlen</small></span><button class="sw ${t.icon ? "on" : ""}" data-act="stotog" data-k="icon" aria-pressed="${t.icon}" aria-label="Store-Symbol im Kopf"></button></div>
+      <div class="ltog"><span><b>Store-Symbol im Kopf</b><br><small class="mut">Puzzle-Symbol neben den Einstellungen, mit Punkt, wenn einem Modul noch ein Dienst fehlt</small></span><button class="sw ${t.icon ? "on" : ""}" data-act="stotog" data-k="icon" aria-pressed="${t.icon}" aria-label="Store-Symbol im Kopf"></button></div>
       <div class="ltog"><span><b>Tab „Store“ in der Modul-Leiste</b><br><small class="mut">Ersetzt den gestrichelten Tab „Erweitern“ am Ende der Leiste</small></span><button class="sw ${t.tab ? "on" : ""}" data-act="stotog" data-k="tab" aria-pressed="${t.tab}" aria-label="Tab Store in der Modul-Leiste"></button></div>
       <div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
   }
   _stoAct(a, b) {
     const k = b.dataset.k;
-    if (a === "stoc") { this._sto0().c = k; this._render(); }
-    else if (a === "stodet") { this._modal = { type: "stodet", id: k }; this._renderModal(); }
+    if (a === "stoc") { this._sto0().c = k; this._sto0().mehr = false; this._render(); }
+    else if (a === "stomehr") { this._sto0().mehr = true; this._render(); }
+    else if (a === "stodet") { this._modal = { type: "stodet", id: k }; this._renderModal(); this._stoInst(k); }
     else if (a === "stogo") { this._igAct(k, b); }
     else if (a === "stoset") { this._modal = { type: "stoset" }; this._renderModal(); }
     else if (a === "stotog") { const t = this._stoCfg(); this._cfg.layout.store = { ...t, [k]: !t[k] }; this._saveLayout(); this._render(); this._renderModal(); }
@@ -217,19 +272,21 @@
   /* Integrationen für Wetter und Warnungen: Dienste mit Status. Eingerichtete Dienste nutzt Modul 9 automatisch (Zuordnung nur bei mehreren). */
   _wxOffAny() { const E = this._hass.entities || {}; return Object.keys(this._hass.states).some((k) => ["dwd_weather_warnings", "nina", "meteoalarm"].includes((E[k] || {}).platform)); }
   _igWxCatalog() {
+    const KEY = "Beim Anbieter ein kostenloses Konto anlegen, den API-Schlüssel kopieren und hier eintragen", ST = "station wind regen temperatur";
     return [
-      { d: "dwd_weather_warnings", n: "Deutscher Wetterdienst (DWD)", t: "Amtliche Unwetterwarnungen für deinen Landkreis", k: "warn", c: "#ef4444", i: "shield", top: 1 },
-      { d: "nina", n: "NINA Bevölkerungsschutz", t: "Warnungen von Bund und Ländern (Unwetter, Hochwasser, Gefahren)", k: "warn", c: "#f97316", i: "alert", top: 1 },
-      { d: "meteoalarm", n: "MeteoAlarm", t: "Europäische Wetterwarnungen", k: "warn", c: "#eab308", i: "shield" },
-      { d: "met", n: "Met.no", t: "Wetter und Vorhersage, kostenlos und ohne Anmeldung", k: "weather", c: "#0ea5e9", i: "cloud", top: 1 },
-      { d: "openweathermap", n: "OpenWeatherMap", t: "Wetter und Vorhersage, Schlüssel nötig", k: "weather", c: "#0ea5e9", i: "cloud" },
-      { d: "open_meteo", n: "Open-Meteo", t: "Wetter und Stundenvorhersage, kostenlos", k: "weather", c: "#0ea5e9", i: "cloud" },
-      { d: "accuweather", n: "AccuWeather", t: "Wetter und Vorhersage, Schlüssel nötig", k: "weather", c: "#0ea5e9", i: "cloud" },
-      { d: "pirateweather", n: "Pirate Weather", t: "Wetter und Stundenvorhersage, Schlüssel nötig", k: "weather", c: "#0ea5e9", i: "cloud" },
-      { d: "tomorrowio", n: "Tomorrow.io", t: "Wetter und Vorhersage, Schlüssel nötig", k: "weather", c: "#0ea5e9", i: "cloud" },
-      { d: "ecowitt", n: "Ecowitt", t: "Eigene Wetterstation: Wind, Regen, Temperatur vor Ort", k: "station", c: "#64748b", i: "fan" },
-      { d: "netatmo", n: "Netatmo", t: "Eigene Wetterstation: Temperatur, Regen, Wind", k: "station", c: "#64748b", i: "fan" },
-      { d: "tempest", n: "WeatherFlow Tempest", t: "Eigene Wetterstation: Wind, Regen, Blitze", k: "station", c: "#64748b", i: "fan" },
+      { d: "dwd_weather_warnings", n: "Deutscher Wetterdienst (DWD)", t: "Amtliche Unwetterwarnungen für deinen Landkreis", k: "warn", c: "#ef4444", i: "shield", top: 1, s: "unwetter", how: "Die Warnregion oder ein Gerät mit Standort wählen" },
+      { d: "nina", n: "NINA Bevölkerungsschutz", t: "Warnungen von Bund und Ländern (Unwetter, Hochwasser, Gefahren)", k: "warn", c: "#f97316", i: "alert", top: 1, s: "katwarn mowas bbk", how: "Deine Stadt oder deinen Landkreis wählen" },
+      { d: "meteoalarm", n: "MeteoAlarm", t: "Wetterwarnungen aus ganz Europa, zum Beispiel für Österreich und die Schweiz", k: "warn", c: "#eab308", i: "shield", how: "Land und Region wählen" },
+      { d: "open_meteo", n: "Open-Meteo", t: "Wetter und Vorhersage für jeden Ort, kostenlos und ohne Anmeldung", k: "weather", c: "#0ea5e9", i: "cloud", top: 1 },
+      { d: "met", n: "Met.no", t: "Wetter und Vorhersage vom norwegischen Wetterdienst, kostenlos und ohne Anmeldung", k: "weather", c: "#0ea5e9", i: "cloud", top: 1 },
+      { d: "openweathermap", n: "OpenWeatherMap", t: "Wetter und Vorhersage mit eigenem Schlüssel", k: "weather", c: "#0ea5e9", i: "cloud", konto: "Schlüssel nötig", how: KEY, note: "Ein neuer Schlüssel wird erst nach 10 Minuten bis 2 Stunden aktiv." },
+      { d: "accuweather", n: "AccuWeather", t: "Wetter und Vorhersage mit eigenem Schlüssel", k: "weather", c: "#0ea5e9", i: "cloud", konto: "Schlüssel nötig", how: "Auf developer.accuweather.com registrieren, eine Anwendung anlegen und den API-Schlüssel hier eintragen" },
+      { d: "tomorrowio", n: "Tomorrow.io", t: "Wetter und Vorhersage mit eigenem Schlüssel", k: "weather", c: "#0ea5e9", i: "cloud", konto: "Schlüssel nötig", how: KEY },
+      { d: "pirateweather", n: "Pirate Weather", t: "Wetter und Stundenvorhersage mit eigenem Schlüssel, Community-Integration", k: "weather", c: "#0ea5e9", i: "cloud", konto: "Schlüssel nötig", hacs: "https://github.com/Pirate-Weather/pirate-weather-ha", note: "Von der Community gepflegt." },
+      { d: "ecowitt", n: "Ecowitt", t: "Eigene Wetterstation: Wind, Regen, Temperatur vor Ort", k: "station", c: "#64748b", i: "fan", lok: 1, top: 1, s: ST + " ws90 froggit", how: "Die angezeigte Adresse in der Station unter „DIY Upload Servers → Customized“ eintragen" },
+      { d: "netatmo", n: "Netatmo", t: "Eigene Wetterstation: Temperatur, Regen, Wind", k: "station", c: "#64748b", i: "fan", konto: "Netatmo-Konto nötig", s: ST, how: "Mit dem Netatmo-Konto anmelden" },
+      { d: "weatherflow", n: "WeatherFlow Tempest", t: "Eigene Wetterstation direkt im Heimnetz: Wind, Regen, Blitze", k: "station", c: "#64748b", i: "fan", lok: 1, s: ST + " blitz", how: "Die Station wird im selben Netz automatisch gefunden", note: "Station und Home Assistant müssen im selben Netz sein." },
+      { d: "weatherflow_cloud", n: "WeatherFlow Tempest Cloud", t: "Tempest über die Cloud, zusätzlich mit Vorhersage", k: "station", c: "#64748b", i: "fan", konto: "Schlüssel nötig", s: ST, how: "Im Tempest-Konto einen persönlichen Zugriffstoken erstellen und hier eintragen" },
     ];
   }
   /* Zuordnung der Wetter-Quellen: gehört zu Modul 9 und steht in dessen Einstellungen */
@@ -257,14 +314,15 @@
   }
   _igSfCatalog() {
     return [
-      { d: "xsense", n: "X-Sense", t: "Rauch-, CO-, Hitze- und Wassermelder über die X-Sense-Basisstation. Inoffizielle Community-Integration (Marketplace), nutzt die X-Sense-Cloud.", c: "#e11d48", i: "flame", top: 1, hacs: "https://github.com/Jarnsen/ha-xsense-component_test" },
-      { d: "zha", n: "Zigbee (ZHA)", t: "Zigbee-Melder direkt über Home Assistant, ohne Cloud", c: "#f59e0b", i: "shield", top: 1 },
-      { d: "mqtt", n: "Zigbee2MQTT / MQTT", t: "Melder über Zigbee2MQTT oder MQTT-Bridges", c: "#a855f7", i: "shield", top: 1 },
-      { d: "homematicip_cloud", n: "Homematic IP", t: "Rauch- und Wassermelder von Homematic IP", c: "#0ea5e9", i: "shield", top: 1 },
-      { d: "fritzbox", n: "AVM FRITZ!SmartHome", t: "FRITZ!DECT-Geräte und Melder an der FRITZ!Box", c: "#ef4444", i: "shield" },
-      { d: "zwave_js", n: "Z-Wave JS", t: "Z-Wave-Rauch- und CO-Melder", c: "#14b8a6", i: "shield" },
-      { d: "matter", n: "Matter", t: "Melder über Matter", c: "#64748b", i: "shield" },
-      { d: "tuya", n: "Tuya / Smart Life", t: "Rauch- und Wassermelder von Tuya-Marken, Cloud nötig", c: "#f97316", i: "shield" },
+      { d: "xsense", n: "X-Sense", t: "Rauch-, CO-, Hitze- und Wassermelder über die X-Sense-Basisstation und die X-Sense-Cloud.", c: "#e11d48", i: "flame", top: 1, cloud: 1, konto: "X-Sense-Konto nötig", hacs: "https://github.com/Wheemer/ha-xsense" },
+      { d: "zha", n: "Zigbee (ZHA)", t: "Zigbee-Melder direkt über Home Assistant, ohne Cloud", c: "#f59e0b", i: "shield", top: 1, note: "Dafür braucht Home Assistant einen Zigbee-Stick oder ein Zigbee-Gateway." },
+      { d: "mqtt", n: "Zigbee2MQTT / MQTT", t: "Melder über Zigbee2MQTT oder andere MQTT-Geräte", c: "#a855f7", i: "shield", top: 1, s: "z2m mosquitto", note: "Dafür braucht es einen MQTT-Broker, zum Beispiel die App „Mosquitto broker“, und für Zigbee einen Stick." },
+      { d: "homematicip_cloud", n: "Homematic IP", t: "Rauch- und Wassermelder von Homematic IP am Access Point", c: "#0ea5e9", i: "shield", top: 1, cloud: 1, konto: "Access Point nötig", s: "hmip swsd" },
+      { id: "sf_shelly", d: "shelly", n: "Shelly", t: "Rauch-, Gas- und Wassermelder von Shelly im Heimnetz", c: "#2563eb", i: "shield", s: "plus smoke flood" },
+      { d: "zwave_js", n: "Z-Wave", t: "Z-Wave-Melder für Rauch, CO, Gas, Hitze und Wasser", c: "#14b8a6", i: "shield", note: "Dafür braucht Home Assistant einen Z-Wave-Stick." },
+      { d: "matter", n: "Matter", t: "Melder mit Matter, zum Beispiel über Thread, von vielen Marken", c: "#64748b", i: "shield", s: "thread" },
+      { d: "deconz", n: "deCONZ", t: "Zigbee-Melder über Phoscon und ConBee-Stick", c: "#0d9488", i: "shield", s: "phoscon conbee dresden zigbee" },
+      { d: "tuya", n: "Tuya / Smart Life", t: "Rauch-, Gas- und Wassermelder von Tuya-Marken über die Cloud", c: "#f97316", i: "shield", cloud: 1, konto: "Tuya-Konto nötig" },
     ];
   }
   /* Tibber: Strompreise direkt über die Tibber-Schnittstelle */
@@ -391,7 +449,7 @@
         ${row("KEBA KeContact", "P20/P30 · auch SolarEdge EV Charger, BMW, Audi, Porsche · UDP, DIP-Schalter 1.3 · Beta", cap(true, "An/Aus") + cap(true, "Strom") + cap(false, "Phasen") + cap(false, "RFID") + cap(true, "Energie"))}</div>
       <div class="wbig"><div class="wbih"><b>Über Home Assistant</b>${lvl("Je nach Integration", "l2")}</div><div class="mut sm">Die Wallbox braucht eine eigene HA-Integration. Der Assistent unter „Andere Wallbox“ erkennt diese und schlägt die Entitäten vor:</div>
         <div class="wbnames">${known.map((n) => `<span>${esc(n)}</span>`).join("")}</div>
-        <div class="mut sm" style="margin-top:8px">Regeln geht nur, wenn die Integration einen <b>Schalter</b> (Laden an/aus) und eine <b>Zahl</b> für den Ladestrom anbietet. Sonst zeigt Modul 8 die Wallbox nur an. Die HA-Integration „KEBA KeContact“ kann das nicht – für die KEBA gibt es den direkten Anschluss.</div></div>
+        <div class="mut sm" style="margin-top:8px">Regeln geht nur, wenn die Integration einen <b>Schalter</b> (Laden an/aus) und eine <b>Zahl</b> für den Ladestrom anbietet. Sonst zeigt Modul 8 die Wallbox nur an. Die HA-Integration „Keba Charging Station“ kann das nicht – für die KEBA gibt es den direkten Anschluss.</div></div>
       <div class="wbig"><div class="wbih"><b>Jede andere Wallbox</b>${lvl("Von Hand", "l3")}</div><div class="mut sm">Unter „Andere Wallbox“ die Entitäten selbst wählen – siehe „Meine ist nicht dabei“.</div></div>
       <div class="mut sm" style="margin-top:6px">${cap(true, "grün")} geht · ${cap(false, "durchgestrichen")} geht nicht · „Phasen“ = automatische Umschaltung 1↔3</div>`;
     else if (tab === "how") body = `
@@ -402,7 +460,7 @@
       ${row("Energie je Ladung", "Für Ladestatistik und Kosten.", cap(true, "go-e") + cap(true, "KEBA") + cap(null, "HA: Sensor"))}
       <div class="mut sm" style="margin-top:8px">Sonne, Strompreis, Preissperre, Ladeplan, Abfahrtszeit und Hausanschluss-Schutz gehen mit jeder Wallbox, die Laden an/aus und Ladestrom kann.</div>`;
     else body = `
-      <div class="stost"><b>1</b><span>Prüfe, ob es für deine Wallbox eine Home-Assistant-Integration gibt (HACS oder Einstellungen → Geräte &amp; Dienste) und richte sie ein.</span></div>
+      <div class="stost"><b>1</b><span>Prüfe, ob es für deine Wallbox eine Home-Assistant-Integration gibt (Marketplace oder Einstellungen → Geräte &amp; Dienste) und richte sie ein.</span></div>
       <div class="stost"><b>2</b><span>Öffne im Store „Andere Wallbox“. Wird sie nicht erkannt, wähle die Entitäten selbst: einen Schalter für Laden an/aus, eine Zahl für den Ladestrom, optional Leistung, Status und Energie.</span></div>
       <div class="stost"><b>3</b><span>Gibt es keinen Schalter oder keine Zahl, gehen auch eigene Helfer (<code>input_boolean</code> + <code>input_number</code>) mit einer Automation, die sie an die Wallbox weitergibt.</span></div>
       <div class="stost"><b>4</b><span>Klappt es nicht oder soll deine Wallbox direkt unterstützt werden: Schreib uns über den Support im Menü, mit Hersteller, Modell und der verwendeten Integration.</span></div>`;

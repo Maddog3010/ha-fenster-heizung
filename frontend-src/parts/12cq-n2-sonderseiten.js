@@ -6,8 +6,8 @@
   _n2SonderInfo(art) {
     const B = (titel, wert, vergleich, art2 = "info", einheit = "") => ({ titel, wert: String(wert), einheit, art: art2, vergleich });
     if (art === "store") {
-      const c = this._stoCat(), on = c.filter((x) => x.on).length;
-      return { symbol: "store", titel: "Store", satz: `${c.length} Dienste im Katalog, ${on} davon schon mit Home Assistant verbunden.`, bilanz: [B("Dienste", c.length, "im Katalog"), B("Verbunden", on, on ? "erkannt in Home Assistant" : "noch keiner", on ? "gut" : "info"), B("Noch offen", c.length - on, "zum Einrichten")] };
+      const c = this._stoCat(), on = c.filter((x) => x.on).length, l = this._stoLuecken(c).length;
+      return { symbol: "store", titel: "Store", satz: `${c.length} Dienste im Katalog, ${on} davon verbunden.`, bilanz: [B("Dienste", c.length, "im Katalog"), B("Verbunden", on, on ? "erkannt in Home Assistant" : "noch keiner", on ? "gut" : "info"), B("Fehlt noch", l, l ? "für deine Module" : "nichts, alles da", l ? "warnung" : "gut")] };
     }
     if (art === "labs") {
       const c = this._labCat(), n = this._labCount();
