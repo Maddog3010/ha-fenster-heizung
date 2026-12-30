@@ -123,3 +123,8 @@ def test_modul8_und_modul14_kennen_octopus(seite):
       el._tbD = { d: { connected: false } }; el._ocD = o("dynamicOctopus"); const a = el._anbieter().jetzt.id; el._tbD = o("Zuhause"); const b = el._anbieter().jetzt.id;
       const alt = el._wb; el._wb = () => ({ planSrc: "octopus" }); const c = el._anbieter().jetzt.id; el._wb = alt; el._ocD.d.art = "fest"; return [a, b, c, el._anbieter().da.length]; }""")
     assert r == ["octopus", "tibber", "octopus", 1]
+
+
+def test_tibber_und_octopus_nennen_modul_8_und_14(seite):
+    pg = seite([DYN])
+    assert pg.evaluate("() => ['tibber', 'octopus'].map((i) => el._stoCat().find((x) => x.id === i).mods.join())") == ["Modul 8,Modul 14"] * 2
