@@ -3369,3 +3369,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket meldet ein nicht erreichbares Tesla-Klima einen Programmfehler."
+  - id: n2-sparpilot-3
+    name: "Sparpilot 3 (Test): gedachte Linie im Sparbuch"
+    art: funktion
+    modul: bt
+    kanal: next2
+    versionen: [2027.1.1n37]
+    commits:
+      next2: ["40ce405d"]
+    braucht: [n2-sparpilot-2]
+    ruhend: []
+    risiko: niedrig
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket fehlt die Vergleichslinie für Sparpilot 3."
