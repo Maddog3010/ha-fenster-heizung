@@ -8,6 +8,7 @@ Siebenunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: alle S
 
 ### Neu
 - **Sparpilot 3 (Test):** Er schaltet noch nichts und läuft nur gedacht im Sparbuch mit (gepunktete gelbe Linie). Er rechnet die Einspeisevergütung, wenig, normal und viel Sonne und den Verschleiß des Akkus mit (angenommen 4 ct je kWh, im Betrag nicht abgezogen)
+- **Kachel „Strom aus dem Netz“:** Sie sagt jetzt dazu, dass der Netzstrom des ganzen Hauses gemeint ist, mit dem Laden des Akkus und, falls hier eines lädt, mit dem Auto
 - **Alle Sparpiloten im Sparbuch:** Die Tageslinie zeigt Sparpilot 1, 2 und 3 und „Ohne Optimierung“. Durchgezogen ist, wer wirklich schaltet, gestrichelt ist berechnet. Damit Sparpilot 2 auch neben Sparpilot 1 mitlaufen kann, liefert die KI ihre Grenzen jetzt immer mit; die Linien starten mit dem nächsten Plan der KI
 
 ### Behoben

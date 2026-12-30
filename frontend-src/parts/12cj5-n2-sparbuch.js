@@ -45,7 +45,7 @@
   }
   _btSWerte(S) {
     const Z = S.zeit, D = S.jetzt.d, s = this._btSSumme(S), E = D.energie || {}, L = [["Gespart", this._btGeld(s.e), E.raus > 0.004 ? `${this._btKwh(E.raus)} kWh ins Haus` : ""], ["Akku ohne Optimierung", this._btGeld(s.a), "reine Automatik, berechnet"], ["Durch Optimierung", this._btGeld(s.o, true), s.ki != null ? `davon KI ${this._btGeld(s.ki, true)}` : s.e > 0.05 && s.o > 0 ? `${num(s.o / s.e * 100, 0)} % der Ersparnis` : "macht der Sparpilot"]];
-    if (Z === "tag") L.push(["Strom aus dem Netz", D.netz == null ? "–" : `${num(D.netz / 100, 2)} €`, D.netz == null ? "nicht gezählt" : `ohne Akku ${num((D.netz + D.e) / 100, 2)} €`]);
+    if (Z === "tag") L.push(["Strom aus dem Netz", D.netz == null ? "–" : `${num(D.netz / 100, 2)} €`, D.netz == null ? "nicht gezählt" : `ganzes Haus mit ${D.auto ? "Auto und " : ""}Akku-Laden<br>ohne Akku ${num((D.netz + D.e) / 100, 2)} €`]);
     else if (Z === "jahr" && D.kauf) L.push(["Akku bezahlt", `${num(Math.max(0, D.alles) / D.kauf, 0)} %`, `von ${num(D.kauf, 0)} €, seit Beginn`]);
     else { const b = D.liste.reduce((a, x) => (!a || x.e > a.e ? x : a), null); L.push([Z === "monat" ? "Bester Tag" : "Bester Monat", b && b.e > 0.5 ? this._btGeld(b.e / 100) : "–", b && b.e > 0.5 ? (Z === "monat" ? this._btSNenn("tag", b.k) : new Date(`${b.k}-01T12:00:00`).toLocaleDateString("de-DE", { month: "long" })) : ""]); }
     return L;

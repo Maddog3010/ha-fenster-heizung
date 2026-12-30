@@ -702,6 +702,10 @@ class BatterieManager:
         n = {"tag": 10, "monat": 7, "jahr": 4}[zeit]
         k = k[:n] if len(k) >= n else heute[:n]
         A = self.buch.auszug(zeit, k, geld, heute, lambda m: calendar.monthrange(int(m[:4]), int(m[5:7]))[1])
+        try:    # lädt hier ein Auto mit? Dann nennt die Kachel „Strom aus dem Netz“ es
+            A["auto"] = bool((w := self._mgr("wallbox")) is not None and w.lade_stunden())
+        except Exception:  # noqa: BLE001
+            A["auto"] = False
         tage = [v for d, v in self.verlauf.tage.items() if d.startswith(k)]
         en = self._energie()[0]
         namen = [en.get("pvn") or "PV-Anlage", en.get("pv2n") or "Zweite PV-Anlage"]

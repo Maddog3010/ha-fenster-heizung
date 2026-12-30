@@ -384,7 +384,7 @@ def test_sparbuch(seite, g):
     assert "Freitag, 18. Dezember: 85 ct gespart, davon 13 ct" in _t(pg, "#main .btsb .btzi")[0]
     _klick(pg, '#main [data-act="n2bts_auf"]')
     x = _t(pg, "#main .btsb")[0]
-    assert "Am Freitag, 18. Dezember hast du 85 ct gespart." in x and "Billig gekauft, teuer vermieden" in x and "ohne Akku 4,97" in x and len(_t(pg, "#main .sbl path")) == 2 and pg.evaluate(passt)
+    assert "Am Freitag, 18. Dezember hast du 85 ct gespart." in x and "Billig gekauft, teuer vermieden" in x and "ohne Akku 4,97" in x and "ganzes Haus mit Akku-Laden" in x and len(_t(pg, "#main .sbl path")) == 2 and pg.evaluate(passt)
     _klick(pg, '#main [data-act="n2bts_z"][data-k="jahr"]')
     x = _t(pg, "#main .btsb")[0]
     assert len(_t(pg, "#main .sbb .pl > button")) == 12 and "Akku bezahlt" in x and "von 1.050 €" in x and pg.evaluate(passt)
