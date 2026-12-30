@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n40   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n41   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3449,3 +3449,83 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket meldet das Raumblatt während der Fensterpause fälschlich eine Änderung von Hand. Die Regelung ist nicht betroffen."
+  - id: n2-energiebuch
+    name: "Energiebuch: Seite mit den Stromkosten nach Modulen"
+    art: funktion
+    modul: eb
+    kanal: next2
+    versionen: [2027.1.1n41]
+    commits:
+      next2: ["2844b9d2"]
+    braucht: [n2-kosten-je-stunde]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket gibt es das Energiebuch nicht. Die anderen Energiebuch-Pakete bauen darauf auf."
+  - id: n2-energiebuch-pdf
+    name: "Energiebuch: Bericht als PDF für Monat und Jahr"
+    art: funktion
+    modul: eb
+    kanal: next2
+    versionen: [2027.1.1n41]
+    commits:
+      next2: ["4e45c13e"]
+    braucht: [n2-energiebuch]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket fehlt der PDF-Bericht im Energiebuch."
+  - id: n2-energiebuch-auswertung
+    name: "Energiebuch: eigene Auswertungen mit Vergleich und Merken"
+    art: funktion
+    modul: eb
+    kanal: next2
+    versionen: [2027.1.1n41]
+    commits:
+      next2: ["22df391d"]
+    braucht: [n2-energiebuch-pdf]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket fehlt der Reiter „Auswertung“."
+  - id: n2-energiebuch-buchungen
+    name: "Energiebuch: Buchungen, weitere Kosten, Module 1 und 2, Karte auf „Heute“"
+    art: funktion
+    modul: eb
+    kanal: next2
+    versionen: [2027.1.1n41]
+    commits:
+      next2: ["9a231cc2"]
+    braucht: [n2-energiebuch-auswertung]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket fehlen Buchungen, Gas, Wasser, Grundpreis und die Karte auf „Heute“."
+  - id: n2-energiebuch-monate
+    name: "Energiebuch: Monatssummen dauerhaft, entgangene Vergütung, Meldung am Monatsanfang, Bericht mit denselben Kosten"
+    art: funktion
+    modul: eb
+    kanal: next2
+    versionen: [2027.1.1n41]
+    commits:
+      next2: ["3a6385b1", "7452afb9"]
+    braucht: [n2-energiebuch-buchungen]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket fallen Werte nach 800 Tagen weg, und der Bericht rechnet die Stromkosten selbst."
