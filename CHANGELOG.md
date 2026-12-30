@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n37] - 2026-12-30
+
+Siebenunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Sparpilot 3 läuft zur Probe mit.
+
+### Neu
+- **Sparpilot 3 (Test):** Er schaltet noch nichts und läuft nur gedacht im Sparbuch mit (gepunktete gelbe Linie). Er rechnet die Einspeisevergütung, wenig, normal und viel Sonne und den Verschleiß des Akkus mit (angenommen 4 ct je kWh, im Betrag nicht abgezogen)
+
+### Behoben
+- **Modul 1 · TeslaException beim Stellen:** Führt die Tesla-Integration einen Befehl nicht aus, versucht Strom & Wärme es später noch einmal, statt einen Programmfehler zu melden
+
 ## [2027.1.1n36] - 2026-12-29
 
 Sechsunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max.

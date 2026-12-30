@@ -159,3 +159,13 @@ def test_grenzen_fuer_sparpilot_2():
     assert not [b for b in teuer["bloecke"] if b["art"] == "netz"]    # über der Preisgrenze wird nicht geladen
     voll = P.planen({**ein(p, soc=100), "grenzen": g})
     assert not [b for b in voll["bloecke"] if b["art"] == "netz"]     # schon voll: kein Netzladen mehr
+
+
+def test_sparpilot_3_verguetung_und_verschleiss():
+    h = 3600
+    ein = {"jetzt": 1000 * h, "preise": [((1000 + i) * h, 30.0) for i in range(6)], "d": h, "pv": {(1000 + i) * h: 2.0 for i in range(3)}, "last": {}, "uhr": lambda t: t,
+           "soc": 20, "cap": 5.0, "min": 10, "ziel": 90, "lade": 1.0, "raus": 0.8, "wirk": 0.8, "vorteil": 2, "pvf": lambda s: 1.0}
+    assert "export" not in P.sparpilot3(ein).values() and "export" not in [x["art"] for x in P.planen(ein)["kurve"]]
+    assert "export" in P.sparpilot3({**ein, "verg": 29.0, "verschleiss": P.VERSCHLEISS_CT}).values()   # einspeisen bringt mehr als speichern
+    billig = {**ein, "pv": {}, "preise": [((1000 + i) * h, 20.0 if i < 2 else 30.0) for i in range(6)]}
+    assert "netz" in P.sparpilot3(billig).values() and "netz" not in P.sparpilot3({**billig, "verschleiss": 10}).values()

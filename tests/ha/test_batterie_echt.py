@@ -1029,6 +1029,8 @@ async def test_sparpilot_2_grenzen_gelten_und_modul_13_rechnet(KI):
     KI._plan_ts = 0.0
     await KI._takt()
     assert KI.wende and KI.wende["soll"] == 5
+    await KI.hass.async_block_till_done()
+    assert KI.drei in ("", "netz", "halten", "export")    # Sparpilot 3 rechnet nur mit
     await KI.tun("einstellen", {"ki": {"an": "plant", "pilot": 1}})
     await KI._takt()
     assert KI.grenzen is None and KI.wende is None

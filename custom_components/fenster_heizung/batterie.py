@@ -119,6 +119,7 @@ class BatterieManager:
         self.eins = ""                               # was Sparpilot 1 jetzt täte (für das Sparbuch, solange Sparpilot 2 gilt)
         self.wende: dict[str, Any] | None = None     # {"t", "soc", "soll"}: es lief anders, als die KI dachte
         self.grenzen: dict[str, Any] | None = None   # gelten gerade (Sparpilot 2)
+        self.drei: str | None = None                 # was Sparpilot 3 jetzt täte (nur für das Sparbuch)
         self.ist_soc: dict[int, float] = {}          # gemessener Ladestand je Viertelstunde, nur im Speicher
         self._haelt_art = ""                         # „pv“ (Überschuss lädt weiter) oder „halten“
 
@@ -361,7 +362,7 @@ class BatterieManager:
             fehlt.append("Ladestand des Speichers.")
         self.plan_fehlt = fehlt
         if fehlt:
-            self.plan = self.plan_ohne = self.plan_ein = self.grenzen = None
+            self.plan = self.plan_ohne = self.plan_ein = self.grenzen = self.drei = None
             return
         d0, pv = dt_util.now().replace(hour=0, minute=0, second=0, microsecond=0), {}
         for tag in (0, 1):
@@ -396,11 +397,24 @@ class BatterieManager:
         self.grenzen = self.ki.grenzen(list(eigen))
         jetzt_s = int(jetzt // raster) * raster
         self.eins = (arten or {}).get(jetzt_s, "") if self.grenzen else ""
+        if self.ki.erlaubt():
+            verg = ((k._preis("einspeisung") or {}).get("ct") if k is not None else 0) or 0  # noqa: SLF001
+            self.hass.async_create_task(self._drei_rechnen({**ein, "grenzen": self.grenzen, "verg": verg, "verschleiss": P.VERSCHLEISS_CT}, jetzt_s))
+        else:
+            self.drei = None
         if self.grenzen:
             self.plan = {**rest, **P.planen({**ein, "grenzen": self.grenzen}), "ki": True}
         else:
             self.plan = {**rest, **P.bewerten(ein, arten), "ki": True} if arten is not None else self.plan_ohne
         self._plan_ts = jetzt
+
+    async def _drei_rechnen(self, ein: dict[str, Any], jetzt_s: int) -> None:
+        """Sparpilot 3 rechnet drei Sonnen-Fälle, das dauert ein paar Zehntelsekunden: nicht in der Ereignisschleife."""
+        try:
+            self.drei = (await self.hass.async_add_executor_job(P.sparpilot3, ein)).get(jetzt_s, "")
+        except Exception:  # noqa: BLE001
+            self.drei = None
+            _LOGGER.debug("Batterie: Sparpilot 3 nicht gerechnet", exc_info=True)
 
     def _wende_pruefen(self, soc: float | None, jetzt: float) -> None:
         """Sparpilot 2: Ist der Akku deutlich voller oder leerer, als die KI dachte, wird sofort neu gerechnet."""
@@ -651,7 +665,7 @@ class BatterieManager:
             "ct": ct["strom"], "verg": ct["einspeisung"], "bezug": bezug, "haus": (raus or 0.0) - (rein or 0.0) if raus is not None or rein is not None else (entladen or 0.0) - (laden or 0.0), "direkt": sm("sonne") or 0.0,
             "soc": lage["soc"], "cap": cap, "emin": (cap or 0) * mn / 100, "eziel": (cap or 0) * c["netz_ziel"] / 100, "raus": d["raus"] or 0.8, "lade": c["netz_w"] / 1000, "ladepv": max(1.2, c["netz_w"] / 1000), "wirk": self.wirk() / 100,
             "gesperrt": self._grund == "auto_laedt", "modus": modus, "eingriff": "netz" if self.netz and self.netz.get("plan") else "halten" if self._grund == "preis" and not self.netz else "", "ohne_ki": jetzt if modus == "ki" else None,
-            "eins": self.eins if modus == "ki" and self.grenzen else None, "quellen": self._pv_anteile()})
+            "eins": self.eins if modus == "ki" and self.grenzen else None, "quellen": self._pv_anteile(), "drei": self.drei if modus in ("plan", "ki") else None})
         self.wissen.messen(now, lage["soc"], laden, entladen, d["cap"])
         self.wissen.verluste.zaehlen(now, lage["soc"], laden, entladen, rein, raus, sm("sonne"), cap)
         if v != self._viertel:
