@@ -9,6 +9,7 @@ Quellen, jeweils Tageswerte mit dem Preis von damals:
   Weitere Geräte  Verbraucher-Kacheln im Hausfluss, die in keinem anderen Modul stehen: aus der Statistik von Home Assistant je Stunde
                   gerechnet und als Tageswert im Energiebuch aufgehoben
   Übriges Haus    was danach übrig bleibt
+Tageswerte bleiben 800 Tage. Fertige Monate werden mit allen Geräten aufgehoben (monate_sichern), damit auch ältere Jahre vergleichbar bleiben.
 Regeln: nur Netzstrom kostet, jede kWh zählt einmal, der Rest bleibt sichtbar.
 """
 from __future__ import annotations
@@ -28,7 +29,7 @@ _LOGGER = logging.getLogger(__name__)
 SEITEN = ("bottom", "top", "left", "right")
 _AUTO_BILD = re.compile(r"car|wallbox", re.I)
 _AUTO_NAME = re.compile(r"\b(auto|e-?auto|wallbox|laden|ladestation|elektroauto)\b", re.I)
-_PV, _BAT, _NET, _EXP, _IMP, _NB = 0, 1, 2, 3, 6, 9   # Stellen in energiebuch.FIELDS
+_PV, _BAT, _NET, _EXP, _IMP, _PVB, _NB = 0, 1, 2, 3, 6, 7, 9   # Stellen in energiebuch.FIELDS
 FERTIG_NACH_H = 2     # so lange nach Mitternacht kann die Statistik des Vortags noch nachkommen
 MAX_NACHTRAG_TAGE = 62
 AUTO_TYPEN = ("eauto",)
@@ -156,24 +157,28 @@ def stunden_zu_tag(kwh: dict[int, float], hours: dict[str, list[float]], khours:
 
 def _tage(start: str, end: str) -> list[str]:
     a, b = date.fromisoformat(start), date.fromisoformat(end)
-    return [(a + timedelta(days=i)).isoformat() for i in range(max(0, min((b - a).days, 800)))]
+    return [(a + timedelta(days=i)).isoformat() for i in range(max(0, min((b - a).days, 4000)))]
 
 
 def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, list[float]], voll_ab: str, auto: dict[str, dict[str, Any]] | None,
           gs_days: dict[str, dict[str, list[float]]], gs_devs: list[dict[str, Any]], kacheln: dict[str, dict[str, list[float]]], quellen: list[dict[str, Any]],
-          vor: float = 0.0) -> dict[str, Any]:
-    """Die Übersicht für start (inkl.) bis end (exkl.). voll_ab: erster Tag, den das Energiebuch von Anfang an gezählt hat."""
-    haus = dict.fromkeys(("bez", "ver", "voll", "imp", "exp", "use", "est", "nb", "offen"), 0.0)
+          vor: float = 0.0, feed: Any = None) -> dict[str, Any]:
+    """Die Übersicht für start (inkl.) bis end (exkl.). voll_ab: erster Tag, den das Energiebuch von Anfang an gezählt hat.
+
+    feed(Tag) → Vergütung in €/kWh: Dann zählt eigener Solarstrom mit der Vergütung, die er beim Einspeisen gebracht hätte (haus["entg"]).
+    Die Summe aller Zeilen ist damit immer haus["bez"] + haus["entg"]."""
+    haus = dict.fromkeys(("bez", "ver", "voll", "imp", "exp", "use", "est", "nb", "offen", "entg"), 0.0)
     kn = ("bez", "ver", "voll", "imp", "exp", "use", "est")
     g_auto = {}
     g = {i: {} for i in GRUPPEN}
     rows, akku, rest, rest_kwh, akku_kwh, ohne = [], 0.0, 0.0, 0.0, 0.0, 0
+    akku_e = rest_e = 0.0
     namen = {str(d.get("id")): d for d in gs_devs}
     weg = {i for i, d in namen.items() if auto is not None and d.get("typ") in AUTO_TYPEN}   # das Auto zählt in Modul 8
 
     def dazu(g: dict[str, list[float]], k: str, kwh: float, eur: float, pv: float = 0.0, bat: float = 0.0) -> None:
         r = g.setdefault(k, [0.0] * 5)
-        for i, x in enumerate((kwh, eur, pv, bat, (pv + bat) * wert)):   # wert: was eine kWh an diesem Tag im Schnitt gekostet hätte
+        for i, x in enumerate((kwh, eur + pv * fd, pv, bat, (pv + bat) * wert - pv * fd)):   # wert: was eine kWh an diesem Tag im Schnitt gekostet hätte
             r[i] += x
         eigen[0] += pv
         eigen[1] += bat
@@ -183,9 +188,10 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
     for d in _tage(start, end):
         k, v = kdays.get(d), days.get(d)
         wert, eigen = (k[2] / k[5] if k[5] > 0.0005 else k[0] / k[3] if k[3] > 0.0005 else 0.0) if k else 0.0, [0.0, 0.0, 0.0]
+        fd = max(0.0, float(feed(d))) if feed is not None else 0.0
         a = (auto or {}).get(d) or {}
         ak, ae = float(a.get("grid", 0.0)), float(a.get("cost", 0.0))
-        sk, se = dict.fromkeys(GRUPPEN, 0.0), dict.fromkeys(GRUPPEN, 0.0)
+        sk, se, sg = dict.fromkeys(GRUPPEN, 0.0), dict.fromkeys(GRUPPEN, 0.0), dict.fromkeys(GRUPPEN, 0.0)
         fz = a.get("veh") or {}
         summe = sum(float(v.get("kwh", 0.0)) for v in fz.values())
         for n, f in fz.items():
@@ -195,16 +201,18 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
             if i in weg:
                 continue
             sk["gs"], se["gs"] = sk["gs"] + r[2], se["gs"] + r[3]
+            sg["gs"] += r[0]
             dazu(g["gs"], i, r[2], r[3], r[0], r[1])
         for q in quellen:
             r = (kacheln.get(d) or {}).get(q["key"])
             if r:
                 i = q.get("z", "ef")
                 sk[i], se[i] = sk[i] + r[2], se[i] + r[3]
+                sg[i] += r[0]
                 dazu(g[i], q["key"], r[2], r[3], r[0], r[1])
         ok = bool(k and v and d >= voll_ab)
         m, mk = ae + sum(se.values()), ak + sum(sk.values())
-        c = 0.0
+        c = e_bt = e_rest = 0.0
         if ok:
             for i, n in enumerate(kn):
                 haus[n] += k[i]
@@ -214,13 +222,16 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
             akku, akku_kwh = akku + c, akku_kwh + v[_NB]
             rest += k[0] - c - m
             rest_kwh += v[_IMP] - v[_NB] - mk
+            e_bt, e_rest = v[_PVB] * fd, max(0.0, v[_PV] - eigen[0]) * fd
+            akku_e, rest_e = akku_e + e_bt, rest_e + e_rest
             for i, x in enumerate((v[_PV], v[_BAT], k[2] - k[0] + c)):
                 rest_eigen[i] += x - eigen[i]
         elif m > 0.005 or mk > 0.05:
             ohne += 1
             haus["bez"] += m
             haus["imp"] += mk
-        rows.append({"d": d, "ok": ok, "w": [round(x, 4) for x in (ae, *(se[i] for i in GRUPPEN), c, max(0.0, k[0] - c - m) if ok else 0.0)]})
+        haus["entg"] += eigen[0] * fd + e_bt + e_rest
+        rows.append({"d": d, "ok": ok, "w": [round(x, 4) for x in (ae + float(a.get("pv", 0.0)) * fd * bool(fz), *(se[i] + sg[i] * fd for i in GRUPPEN), c + e_bt, max(0.0, k[0] - c - m) + e_rest if ok else 0.0)]})
 
     def zeile(i: str, g: dict[str, list[float]], name: Any, bild: Any = None) -> dict[str, Any]:
         teile = [{"id": k, "name": name(k), "bild": bild(k) if bild else "", "kwh": round(r[0], 3), "eur": round(r[1], 4), "pv": round(r[2], 3), "bat": round(r[3], 3), "spar": round(r[4], 4)} for k, r in g.items() if sum(r) > 0.005]
@@ -234,14 +245,71 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
     for i in GRUPPEN[1:]:
         if any(q.get("z", "ef") == i for q in quellen):
             z.append(zeile(i, g[i], lambda k: qn[k]["name"], lambda k: qn[k]["image"]))
-    if akku_kwh > 0.05:
-        z.append({"id": "bt", "kwh": round(akku_kwh, 3), "eur": round(akku, 4), "teile": []})
+    if akku_kwh > 0.05 or akku_e > 0.005:
+        z.append({"id": "bt", "kwh": round(akku_kwh, 3), "eur": round(akku + akku_e, 4), "teile": []})
     if z and z[0]["id"] == "ev":
         z[0]["vor"] = round(min(vor, sum(float(((auto or {}).get(d) or {}).get(q, 0.0)) for d in _tage(start, end) for q in ("pv", "grid"))), 3)
     toleranz = max(0.05, abs(haus["bez"]) * 0.01)
     mehr = round(-rest, 2) if rest < -toleranz else 0.0
     return {"start": start, "end": end, "haus": {k: round(x, 4) for k, x in haus.items()}, "zeilen": z,
-            "rest": {"kwh": round(max(0.0, rest_kwh), 3), "eur": round(max(0.0, rest), 4), "pv": round(max(0.0, rest_eigen[0]), 3), "bat": round(max(0.0, rest_eigen[1]), 3), "spar": round(rest_eigen[2], 4)}, "mehr": mehr, "ohne": ohne, "tage": rows}
+            "rest": {"kwh": round(max(0.0, rest_kwh), 3), "eur": round(max(0.0, rest) + rest_e, 4), "pv": round(max(0.0, rest_eigen[0]), 3), "bat": round(max(0.0, rest_eigen[1]), 3), "spar": round(rest_eigen[2] - rest_e, 4)}, "mehr": mehr, "ohne": ohne, "tage": rows}
+
+
+def zusammen(teile: list[dict[str, Any]], start: str, end: str) -> dict[str, Any]:
+    """Mehrere Übersichten (aufgehobene Monate und frisch gerechnete Tage) zu einer."""
+    haus: dict[str, float] = {}
+    zeilen: dict[str, dict[str, Any]] = {}
+    rest: dict[str, float] = {}
+    rows: list[dict[str, Any]] = []
+    mehr, ohne = 0.0, 0
+    for r in teile:
+        for k, x in r["haus"].items():
+            haus[k] = haus.get(k, 0.0) + x
+        for k, x in r["rest"].items():
+            rest[k] = rest.get(k, 0.0) + x
+        for z in r["zeilen"]:
+            a = zeilen.setdefault(z["id"], {"id": z["id"], "kwh": 0.0, "eur": 0.0, "teile": {}})
+            a["kwh"], a["eur"] = a["kwh"] + z["kwh"], a["eur"] + z["eur"]
+            if "vor" in z:
+                a.setdefault("vor", z["vor"])   # mitgebracht wird nur in den ersten Abschnitt
+            for t in z["teile"]:
+                b = a["teile"].setdefault(t["id"], {**t, **dict.fromkeys(("kwh", "eur", "pv", "bat", "spar"), 0.0)})
+                b.update(name=t["name"], bild=t["bild"], **{k: b[k] + t[k] for k in ("kwh", "eur", "pv", "bat", "spar")})
+        rows += r["tage"]
+        mehr, ohne = mehr + r["mehr"], ohne + r["ohne"]
+    folge = ("ev", *GRUPPEN, "bt")
+    z = [{**x, "kwh": round(x["kwh"], 3), "eur": round(x["eur"], 4), "teile": sorted(x["teile"].values(), key=lambda t: -t["eur"])} for x in sorted(zeilen.values(), key=lambda x: folge.index(x["id"]))]
+    return {"start": start, "end": end, "haus": {k: round(x, 4) for k, x in haus.items()}, "zeilen": z, "rest": {k: round(x, 4) for k, x in rest.items()}, "mehr": round(mehr, 2), "ohne": ohne, "tage": rows}
+
+
+def sicht_mit(start: str, end: str, monate: dict[str, dict[str, Any]], grenze: str, **k: Any) -> dict[str, Any]:
+    """Wie sicht(), aber Monate, die vor der Grenze (älteste Tageswerte) beginnen, kommen aus den aufgehobenen Monatssummen."""
+    alt = [(a, b) for a, b in abschnitte(start, end, "monat") if a[8:] == "01" and b[8:] == "01" and a < grenze and a[:7] in monate]
+    if not alt:
+        return sicht(start, end, **k)
+    art = "m" if k.get("feed") is not None else "o"
+    out, ab = [], start
+    for a, b in alt:
+        if ab < a:
+            out.append(sicht(ab, a, **k))
+        m = monate[a[:7]][art]
+        out.append({**m, "tage": [{"d": a, "ok": True, "mon": True, "w": m["w"]}]})
+        ab = b
+    if ab < end:
+        out.append(sicht(ab, end, **k))
+    return zusammen(out, start, end)
+
+
+def monat_sichern(ym: str, k: dict[str, Any], feed: Any, weitere: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Ein fertiger Monat zum Aufheben: Beträge ohne ("o") und mit ("m") entgangener Vergütung, dazu die weiteren Kosten. None ohne Werte."""
+    a = f"{ym}-01"
+    b = abschnitte(a, (date.fromisoformat(a) + timedelta(days=32)).isoformat(), "monat")[0][1]
+    out: dict[str, Any] = {"wk": weitere}
+    for art, f in (("o", None), ("m", feed)):
+        r = sicht(a, b, **{**k, "feed": f})
+        w = [round(sum(t["w"][i] for t in r["tage"]), 4) for i in range(len(r["tage"][0]["w"]))]
+        out[art] = {**{x: r[x] for x in ("haus", "zeilen", "rest", "mehr", "ohne")}, "w": w}
+    return out if out["o"]["haus"]["use"] > 0.05 or any(z["kwh"] > 0.05 for z in out["o"]["zeilen"]) else None
 
 
 def abschnitte(start: str, end: str, je: str) -> list[tuple[str, str]]:
@@ -397,9 +465,77 @@ async def _quelle(hass: HomeAssistant, eb: Any, start: str, end: str) -> tuple[d
     return t, bis, voll, k
 
 
+def _feed(hass: HomeAssistant, eb: Any) -> Any:
+    """Vergütung je Tag in €/kWh: aus den Kosten des Tages, sonst laut Vertrag oder Haus-Werten."""
+    from . import energiekosten as K  # noqa: PLC0415
+    merk: dict[str, float] = {}
+
+    def f(d: str) -> float:
+        if d not in merk:
+            k = eb.kdays.get(d)
+            merk[d] = k[1] / k[4] if k and k[4] > 0.05 else K.feed_ct(hass, datetime.fromisoformat(d)) / 100
+        return merk[d]
+    return f
+
+
+def _grenze() -> str:
+    from .energiebuch import KEEP_DAYS  # noqa: PLC0415
+    return (dt_util.now() - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
+
+
+def weitere_mit(summen: Any, monate: dict[str, dict[str, Any]], grenze: str, start: str, end: str) -> list[dict[str, Any]]:
+    """Weitere Kosten: Verträge und Belege bleiben in ihren Modulen stehen und werden immer frisch gerechnet: summen(start, end). In aufgehobenen
+    Monaten zählt die Summe von damals, wenn ein Modul seine alten Einträge inzwischen gelöscht hat."""
+    g = {x["id"]: dict(x) for x in summen(start, end)}
+    for a, b in abschnitte(start, end, "monat"):
+        wk = (monate.get(a[:7]) or {}).get("wk") or []
+        if a[8:] != "01" or b[8:] != "01" or a >= grenze or not wk:
+            continue
+        jetzt = {x["id"]: x["eur"] for x in summen(a, b)}
+        for x in wk:
+            mehr = x["eur"] - jetzt.get(x["id"], 0.0)
+            if mehr > 0.005:
+                y = g.setdefault(x["id"], {**x, "eur": 0.0})
+                y["eur"] = round(y["eur"] + mehr, 4)
+    return sorted(g.values(), key=lambda x: -x["eur"])
+
+
+def _weitere(S: dict[str, Any], eb: Any, start: str, end: str) -> list[dict[str, Any]]:
+    from . import energiebuch_weitere as W  # noqa: PLC0415
+    return weitere_mit(lambda a, b: W.summen(S, a, b), eb.monate, _grenze(), start, end)
+
+
+async def monate_sichern(hass: HomeAssistant, eb: Any) -> int:
+    """Einmal am Tag: abgeschlossene Monate aufheben. Die letzten beiden immer neu, weil Preise und Geräte noch nachkommen können."""
+    jetzt = dt_util.now()
+    heute, grenze = jetzt.strftime("%Y-%m-%d"), _grenze()
+    if eb.mon_tag == heute:
+        return 0
+    da = sorted({d[:7] for d in eb.kdays if d[:7] < heute[:7] and f"{d[:7]}-01" >= grenze})
+    offen = [m for m in da if m not in eb.monate or m in da[-2:]]
+    n = 0
+    if offen:
+        from . import energiebuch_weitere as W  # noqa: PLC0415
+        _t, _b, voll, k = await _quelle(hass, eb, f"{offen[0]}-01", heute)
+        S, feed = W.quelle(hass, voll if voll != "9999" else ""), _feed(hass, eb)
+        for ym in offen:
+            a, b = abschnitte(f"{ym}-01", heute, "monat")[0]
+            m = monat_sichern(ym, k, feed, W.summen(S, a, b))
+            if m is not None and m != eb.monate.get(ym):
+                eb.monate[ym] = m
+                n += 1
+    eb.mon_tag = heute
+    return n
+
+
 async def auswertung(hass: HomeAssistant, eb: Any, start: str, end: str, je: str) -> dict[str, Any]:
     """Frei gewählter Zeitraum in Abschnitten, je Modul und Gerät. Rechnet mit derselben sicht() wie die Übersicht, damit beide dieselben Beträge zeigen."""
+    lang = (date.fromisoformat(end) - date.fromisoformat(start)).days > 800
+    if lang:   # „die ganze Zeit“: beim ersten Monat mit Werten anfangen
+        erste = [d for d in (eb.erster_tag(), min(eb.kdays, default=""), min(eb.monate, default="")) if d]
+        start = max(start, min(erste)[:7] + "-01") if erste else end[:7] + "-01"
     t, bis, voll, k = await _quelle(hass, eb, start, end)
+    k["feed"], grenze = _feed(hass, eb) if eb.entg else None, _grenze()
     auto, namen = k["auto"], {}
     for n in sorted({n for a in (auto or {}).values() for n in a.get("veh") or {}}):
         namen[f"ev:{n}"] = [n, ""]
@@ -410,17 +546,24 @@ async def auswertung(hass: HomeAssistant, eb: Any, start: str, end: str, je: str
         namen[f"{q['z']}:{q['key']}"] = [q["name"], q["image"]]
     ab = {"alle": voll if voll != "9999" else "", "ev": min(auto) if auto else "", "gs": min(k["gs_days"]) if k["gs_days"] else "",
           **{i: min((d for d, x in k["kacheln"].items() if any(q["z"] == i and q["key"] in x for q in t["quellen"])), default="") for i in GRUPPEN[1:]}, "uhr": min(eb.khours) if eb.khours else ""}
-    g = sicht(start, bis, **k)
+    for ym, m in eb.monate.items():   # Geräte, die es nur noch in aufgehobenen Monaten gibt
+        if f"{ym}-01" < grenze and f"{ym}-01" >= start:
+            for z in m["o"]["zeilen"]:
+                for x in z["teile"]:
+                    namen.setdefault(f"{z['id']}:{x['id']}", [x["name"], x["bild"]])
+                if z["id"] in ab:
+                    ab[z["id"]] = min(x for x in (ab[z["id"]], f"{ym}-01") if x)
+    g = sicht_mit(start, bis, eb.monate, grenze, **k)
     from . import energiebuch_weitere as W  # noqa: PLC0415
     S = W.quelle(hass, voll if voll != "9999" else "")
     ab["wk"] = S["ab"]
     for a in {x["art"] for x in (*S["lauf"], *S["einzeln"])}:
         namen[f"wk:{a}"] = [W.ART[a], ""]
-    out = {"ok": eb.ok, "start": start, "end": bis, "je": je, "ab": ab, "namen": namen, "ohne": g["ohne"], "mehr": g["mehr"], "offen": g["haus"]["offen"], "est": g["haus"]["est"], "use": g["haus"]["use"]}
+    out = {"ok": eb.ok, "start": start, "end": bis, "je": je, "ab": ab, "namen": namen, "ohne": g["ohne"], "mehr": g["mehr"], "offen": g["haus"]["offen"], "est": g["haus"]["est"], "use": g["haus"]["use"], "entg": eb.entg}
     if je == "uhrzeit":
         out["b"], out["tage"] = je_uhrzeit([d for d in _tage(start, bis) if d >= voll], eb.hours, eb.khours)
     else:
-        out["b"] = [{"s": a, "w": {**werte_von(sicht(a, b, **k)), **weitere_werte(W.summen(S, a, b))}} for a, b in abschnitte(start, bis, je)]
+        out["b"] = [{"s": a, "w": {**werte_von(sicht_mit(a, b, eb.monate, grenze, **k)), **weitere_werte(_weitere(S, eb, a, b))}} for a, b in abschnitte(start, bis, je)]
     return out
 
 
@@ -430,12 +573,13 @@ async def uebersicht(hass: HomeAssistant, eb: Any, start: str, end: str, ladunge
     if wb is not None:
         from .wallbox_plan import mitgebracht  # noqa: PLC0415
         vor = mitgebracht(wb._st, start)
-    r = sicht(start, bis, **k, vor=vor)
+    k["feed"] = _feed(hass, eb) if eb.entg else None
+    r = sicht_mit(start, bis, eb.monate, _grenze(), **k, vor=vor)
     if ladungen and wb is not None:   # für den Bericht: Ladungen, die im Zeitraum begonnen haben, wie im Ladenachweis
         r["ladungen"] = sorted(({k: s.get(k) for k in ("start", "kwh", "pv", "cost", "veh")} for s in wb._st.get("sessions") or [] if start <= str(s.get("start", ""))[:10] < bis), key=lambda s: s["start"])
     from . import energiebuch_weitere as W  # noqa: PLC0415
-    r["weitere"] = W.summen(W.quelle(hass, voll if voll != "9999" else ""), start, bis)
+    r["weitere"] = _weitere(W.quelle(hass, voll if voll != "9999" else ""), eb, start, bis)
     if len(r["tage"]) == 1:   # ein Tag: Kosten des Hauses je Stunde
         kh = eb.khours.get(start) or {}
         r["stunden"] = [round((kh.get(str(h)) or [0.0])[0], 4) if str(h) in kh else None for h in range(24)]
-    return {"ok": eb.ok, "erster": voll if voll != "9999" else "", **r}
+    return {"ok": eb.ok, "erster": voll if voll != "9999" else "", "entg": eb.entg, **r}

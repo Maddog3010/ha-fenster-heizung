@@ -3,7 +3,7 @@
      Das Backend liefert je Abschnitt [Euro, Netz, Solar, Akku, Ersparnis] für Module und Geräte (energiebuch_module.auswertung), hier wird nur
      ausgewählt und summiert. Gemerkte Auswertungen liegen je Benutzer im Energiebuch. Nur für Sponsoren. */
   static EBA_WAS = { eur: ["Kosten", "€", 2], kwh: ["Verbrauch", "kWh", 1], netz: ["Netzstrom", "kWh", 1], ct: ["Preis im Schnitt", "ct", 1], sol: ["Anteil Solar und Akku", "%", 0], spar: ["Ersparnis", "€", 2] };
-  static EBA_WANN = { m0: "diesen Monat", m1: "letzten Monat", t7: "die letzten 7 Tage", t30: "die letzten 30 Tage", j0: "dieses Jahr", m12: "die letzten 12 Monate", j1: "letztes Jahr", frei: "einen eigenen Zeitraum" };
+  static EBA_WANN = { m0: "diesen Monat", m1: "letzten Monat", t7: "die letzten 7 Tage", t30: "die letzten 30 Tage", j0: "dieses Jahr", m12: "die letzten 12 Monate", j1: "letztes Jahr", alle: "die ganze Zeit", frei: "einen eigenen Zeitraum" };
   static EBA_JE = { tag: "Tag", woche: "Woche", monat: "Monat", jahr: "Jahr", uhrzeit: "Uhrzeit" };
   static EBA_VOR = [{ name: "Jahr nach Modulen", was: "eur", von: "alle", wann: "j0", je: "monat", mit: "" }, { name: "Auto je Monat", was: "eur", von: "ev", wann: "m12", je: "monat", mit: "" }, { name: "Teuerste Uhrzeiten", was: "eur", von: "alle", wann: "t30", je: "uhrzeit", mit: "" }, { name: "Eigener Strom", was: "sol", von: "alle", wann: "t30", je: "tag", mit: "" }, { name: "Monat gegen Vormonat", was: "eur", von: "alle", wann: "m0", je: "tag", mit: "davor" }];
   _ebaS() { const S = this._ebS(); return S.a || (S.a = { ...this.constructor.EBA_VOR[0], sel: -1 }); }
@@ -11,7 +11,7 @@
   _ebaZeit(A) {   /* [Start, Ende (exkl., nie nach heute), Monatsweise] */
     const n = new Date(), y = n.getFullYear(), m = n.getMonth(), t = n.getDate(), D = (a, b, c) => new Date(a, b, c), mg = D(y, m, t + 1);
     if (A.wann === "frei") { const p = (s) => { const [a, b, c] = String(s || "").split("-").map(Number); return a ? D(a, b - 1, c) : null; }; let a = p(A.a) || D(y, m, 1), b = p(A.b) || D(y, m, t); if (a > b) [a, b] = [b, a]; let e = D(b.getFullYear(), b.getMonth(), b.getDate() + 1); if (e > mg) e = mg; if (a >= e) a = D(y, m, t); const lim = D(e.getFullYear(), e.getMonth(), e.getDate() - 800); if (a < lim) a = lim; return [a, e, a.getDate() === 1 && (e.getDate() === 1 || +e === +mg)]; }
-    return { m0: [D(y, m, 1), mg, 1], m1: [D(y, m - 1, 1), D(y, m, 1), 1], t7: [D(y, m, t - 6), mg, 0], t30: [D(y, m, t - 29), mg, 0], j0: [D(y, 0, 1), mg, 1], m12: [D(y, m - 11, 1), mg, 1], j1: [D(y - 1, 0, 1), D(y, 0, 1), 1] }[A.wann] || [D(y, m, 1), mg, 1];
+    return { m0: [D(y, m, 1), mg, 1], m1: [D(y, m - 1, 1), D(y, m, 1), 1], t7: [D(y, m, t - 6), mg, 0], t30: [D(y, m, t - 29), mg, 0], j0: [D(y, 0, 1), mg, 1], m12: [D(y, m - 11, 1), mg, 1], j1: [D(y - 1, 0, 1), D(y, 0, 1), 1], alle: [D(2020, 0, 1), mg, 1] }[A.wann] || [D(y, m, 1), mg, 1];
   }
   _ebaDavor(A, [s, e, mon]) {   /* gleich langer Zeitraum davor bzw. im Vorjahr, gleiche Tage */
     const um = (d, k) => { const z = new Date(d.getFullYear(), d.getMonth() - k + 1, 0).getDate(); return d.getDate() > z ? new Date(d.getFullYear(), d.getMonth() - k + 1, 1) : new Date(d.getFullYear(), d.getMonth() - k, d.getDate()); };
@@ -20,6 +20,7 @@
     const n = Math.round((e - s) / 864e5); return [new Date(s.getFullYear(), s.getMonth(), s.getDate() - n), s];
   }
   _ebaJe(A, [s, e]) {   /* sinnvolle Abschnitte für die Länge */
+    if (A.wann === "alle") return [A.je === "jahr" ? "jahr" : "monat", ["monat", "jahr"]];
     const n = Math.round((e - s) / 864e5), o = A.von === "alle" ? ["uhrzeit"] : [], L = [...(n <= 92 ? ["tag"] : []), ...(n > 7 ? ["woche"] : []), ...(n > 27 ? ["monat"] : []), ...(n > 366 ? ["jahr"] : []), ...o];
     return [L.includes(A.je) ? A.je : n > 92 ? "monat" : "tag", L];
   }
@@ -65,7 +66,7 @@
     if (!D || D.fehler) return R;
     const W = this.constructor.EBA_WAS, K = this.constructor.EB_K, zeit = A.mit === "davor" || A.mit === "vorjahr", Z = zeit ? this._ebaDavor(A, T) : null, C = zeit ? this._ebaLade(Z[0], Z[1], je) : null;
     const vonC = zeit ? A.von : A.mit, da = zeit ? C && !C.fehler : !!A.mit, Q = zeit ? C : D, ab = (v) => D.ab[je === "uhrzeit" ? "uhr" : v === "rest" || v === "bt" ? "alle" : v.split(":")[0]] || "";
-    const zwei = T[0].getFullYear() !== new Date(T[1] - 1).getFullYear(), stapel = A.von === "alle" && je !== "uhrzeit" && ["eur", "kwh", "netz"].includes(A.was);
+    const zwei = new Date(D.start + "T12:00:00").getFullYear() !== new Date(T[1] - 1).getFullYear(), stapel = A.von === "alle" && je !== "uhrzeit" && ["eur", "kwh", "netz"].includes(A.was);
     R.b = D.b.map((b, i) => { const c = da && (zeit ? Q.b[i] : b); return { kurz: this._ebaAchse(je, b.s, false, zwei), lang: this._ebaAchse(je, b.s, true), v: this._ebaWert(A.was, this._ebaVon(b, A.von, A.was)), c: c ? this._ebaWert(A.was, this._ebaVon(c, vonC, A.was)) : null, w: stapel ? K.map((k) => (k === "bt" && A.was === "kwh" ? 0 : Math.max(0, this._ebaWert(A.was, b.w[k]) || 0))) : null }; });
     R.stapel = stapel; R.sum = this._ebaSumme(D, A.von, A.was); R.csum = da ? this._ebaSumme(Q, vonC, A.was) : null; R.laedt = zeit && !C;
     R.leer = !R.b.some((b) => b.v != null && Math.abs(b.v) > 0.004);
@@ -77,6 +78,7 @@
     if (zeit && C && C.fehler) R.hin.push("Der Vergleich ist gerade nicht verfügbar.");
     if (D.ohne && A.von === "alle" && je !== "uhrzeit") R.hin.push(`An ${D.ohne} ${D.ohne === 1 ? "Tag" : "Tagen"} fehlt der Wert des ganzen Hauses. Dort zählen nur die Module.`);
     if (D.offen > 0.3 && ["eur", "ct", "spar"].includes(A.was)) R.hin.push(`Für ${this._ebKwh(D.offen)} ist kein Preis bekannt. Sie fehlen in den Kosten.`);
+    if (D.entg && A.was !== "kwh" && A.was !== "netz" && !A.von.startsWith("wk")) R.hin.push("Eigener Solarstrom zählt mit der entgangenen Vergütung. Das lässt sich in der Übersicht unter „So wird gerechnet“ ausschalten.");
     if (A.was === "spar") R.hin.push("Ersparnis ist, was eigener Solar- und Akkustrom aus dem Netz gekostet hätte. Akku laden aus dem Netz geht davon ab, die Vergütung kommt nicht dazu.");
     if (je === "uhrzeit") R.hin.push(`Summe je Uhrzeit aus ${D.tage} ${D.tage === 1 ? "Tag" : "Tagen"}. Stundenwerte gibt es für 62 Tage und nur für das ganze Haus.`);
     if (stapel || (A.von === "alle" && je !== "uhrzeit")) R.mod = K.map((k) => ({ k, v: this._ebaSumme(D, k, A.was), c: da && zeit && R.csum != null ? this._ebaSumme(Q, k, A.was) : null, b: D.b.map((b) => this._ebaWert(A.was, b.w[k])) })).filter((z) => D.b.some((b) => b.w[z.k]) && !(z.k === "bt" && (A.was === "kwh" || A.was === "sol")));
@@ -94,7 +96,7 @@
     return `${W[A.was][0]}${wo}: ${this._ebaNum(A.was, R.sum)}${d ? `, ${d} ${d === "gleich viel" ? "wie" : "als"} ${R.cname}` : ""}.`;
   }
   _ebaWoerter(A, D) {   /* der Satz als Text, für PDF und Namen */
-    const W = this.constructor, T = this._ebaZeit(A), [je] = this._ebaJe(A, T), dt = (d) => d.toLocaleDateString("de-DE");
+    const W = this.constructor, T = this._ebaZeit(A), [je] = this._ebaJe(A, T); if (A.wann === "alle" && D && D.start) T[0] = new Date(D.start + "T12:00:00"); const dt = (d) => d.toLocaleDateString("de-DE");
     return `${W.EBA_WAS[A.was][0]} von ${this._ebaName(D, A.von, true)}, ${dt(T[0])} bis ${dt(new Date(T[1] - 1))}, je ${W.EBA_JE[je]}${A.mit ? `, verglichen mit ${A.mit === "davor" ? "dem Zeitraum davor" : A.mit === "vorjahr" ? "dem Vorjahr" : this._ebaName(D, A.mit, true)}` : ""}`;
   }
   _ebaSatzbau(A, R) {

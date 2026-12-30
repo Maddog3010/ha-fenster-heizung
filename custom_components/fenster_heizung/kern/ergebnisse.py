@@ -1,7 +1,8 @@
 """next2 N11 – Kern-Dienst „Ergebnisse“: Monatsbericht und Ziele (Rechnen in ergebnis_logic.py).
 
 Tageswerte kommen aus dem Energiebuch (800 Tage). Dazu merkt sich der Dienst selbst je Tag: Stromkosten zum Preis der Stunde, Komfort-Note des Hauses und
-was der Hausplan gespart hat. Für Tage davor gilt der heutige Strompreis. Am Ersten des Monats um 8 Uhr meldet er den Bericht, aber nur an Handys, die ihn bestellt haben.
+was der Hausplan gespart hat. Die Stromkosten kommen aus dem Energiebuch (Preis jeder Stunde, energiekosten.py), damit Bericht und Energiebuch dieselbe Zahl zeigen. Nur Tage ohne Kosten
+dort rechnet der Dienst selbst, notfalls mit dem heutigen Strompreis. Am Ersten des Monats um 8 Uhr meldet er den Bericht, aber nur an Handys, die ihn bestellt haben.
 """
 from __future__ import annotations
 
@@ -108,6 +109,9 @@ class ErgebnisDienst:
                 e = self.tage.get(d) or {}
                 n = len((eb.hours.get(d) or {}))
                 eigene = e.get("eur") if e.get("h", 0) >= max(1, n - 1) else None   # nur, wenn (fast) der ganze Tag mit seinem Preis gezählt wurde
+                k = getattr(eb, "kdays", {}).get(d)
+                if k and k[3] >= t["imp"] - max(0.05, t["imp"] * 0.02):   # Bezug (fast) vollständig bewertet
+                    eigene = k[0] - k[1]
                 t["eur"] = eigene if eigene is not None else (t["imp"] * ct - t["exp"] * ein) / 100 if ct else None
                 out[d] = t
         for d, e in self.tage.items():
@@ -173,6 +177,7 @@ class ErgebnisDienst:
         ym = L.monat_vor(heute.isoformat()[:7])
         if heute.day != 1 or self.gemeldet == ym:
             return
+        await self._ebuch(ym)
         b = L.bericht(self.werte(), ym, heute, self.sponsor())
         if not b["s"]["tage"]:
             return
@@ -184,3 +189,26 @@ class ErgebnisDienst:
                 await senden(self.hass, svc, {"title": f"Dein Bericht für {L.mname(ym)}", "message": b["satz"], "data": {"tag": "sw_bericht", "url": url, "clickAction": url}}, "monat")
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Monatsbericht über %s fehlgeschlagen: %s", svc, err)
+
+    async def _ebuch(self, ym: str) -> None:
+        """Der fertige Monat im Energiebuch, nur an Handys, die das unter Einstellungen › Mitteilungen bestellt haben."""
+        ziele, eb = empfaenger(self.hass, "ebuch", []), self._mgr("ebuch")
+        if not ziele or eb is None:
+            return
+        try:
+            from ..energiebuch_module import uebersicht  # noqa: PLC0415
+            r = await uebersicht(self.hass, eb, f"{ym}-01", f"{L.monat_vor(ym, -1)}-01")
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Energiebuch: Meldung zum Monatsanfang fehlgeschlagen")
+            return
+        text = L.ebuch_text(r, ym)
+        if not text:
+            return
+        self.gemeldet = ym
+        self._store.async_delay_save(self._daten, 5)
+        url = f"/{PANEL_URL}?modul=eb&zeit=vormonat"
+        for svc in ziele:
+            try:
+                await senden(self.hass, svc, {"title": f"Energiebuch: {L.mname(ym)} ist fertig", "message": text, "data": {"tag": "sw_ebuch", "url": url, "clickAction": url}}, "ebuch")
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Energiebuch-Meldung über %s fehlgeschlagen: %s", svc, err)

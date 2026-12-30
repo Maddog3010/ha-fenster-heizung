@@ -67,7 +67,7 @@
   _mdActive() {
     const s = this._mdState();
     if (!this._hzDec && this._cfgReady) {
-      this._hzDec = true; let q = ""; try { q = new URLSearchParams(location.search).get("modul") || ""; } catch (_) { /* kein Zugriff */ }
+      this._hzDec = true; let q = ""; try { const u = new URLSearchParams(location.search); q = u.get("modul") || ""; if (q === "eb" && u.get("zeit") === "vormonat") Object.assign(this._ebS(), { range: "month", off: -1 }); } catch (_) { /* kein Zugriff */ }
       if (q && this._mdList().some((m) => m.id === q)) s.active = q;
       else if (this._hzOn() && this._hzCfg().open === "start") s.active = "st";
     }

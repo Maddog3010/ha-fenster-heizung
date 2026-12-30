@@ -127,3 +127,38 @@ async def test_weitere_kosten_und_buchungen(haus):  # noqa: F811
         h.data[D].pop("abrechnung", None)
         if alt is not None:
             h.data[D]["abrechnung"] = alt
+
+
+async def test_monate_sichern_einstellung_und_meldung(haus):  # noqa: F811
+    from custom_components.fenster_heizung import api, energiebuch_module as M
+    from custom_components.fenster_heizung.kern import ergebnis_logic as L, ergebnisse as E
+    h = haus.h
+    eb = h.data[D]["ebuch"]
+    heute = dt_util.now().date()
+    vor = L.monat_vor(heute.isoformat()[:7])
+    d = f"{vor}-10"
+    eb.first = dt_util.start_of_local_day(dt_util.now() - timedelta(days=70)).timestamp()
+    eb.days[d] = [10.0, 0.0, 24.0, 5.0, 0.0, 15.0, 24.0, 0.0, 5.0, 0.0, 0.0]
+    eb.kdays[d] = [7.2, 0.4, 10.2, 24.0, 5.0, 34.0, 0.0]
+    eb.mon_tag = ""
+    assert await M.monate_sichern(h, eb) >= 1 and eb.monate[vor]["o"]["haus"]["bez"] == pytest.approx(7.2) and eb.monate[vor]["m"]["haus"]["entg"] == pytest.approx(0.8)
+    assert await M.monate_sichern(h, eb) == 0, "nur einmal am Tag"
+    antwort = {}
+    con = SimpleNamespace(user=SimpleNamespace(id="u", is_admin=True), send_result=lambda _i, r: antwort.update(r=r), send_error=lambda _i, c, _t: antwort.update(r=c))
+    await inspect.unwrap(api.ws_energiebuch_set)(h, con, {"id": 1, "entg": True})
+    r = await _befehl(h, f"{vor}-01", f"{heute.isoformat()[:7]}-01")
+    assert r["entg"] and r["haus"]["entg"] == pytest.approx(0.8)
+    await inspect.unwrap(api.ws_energiebuch_set)(h, con, {"id": 1, "entg": False})
+    await inspect.unwrap(api.ws_energiebuch_auswertung)(h, con, {"id": 1, "start": "2020-01-01", "end": _tag(-1), "je": "monat"})
+    assert antwort["r"]["start"][:7] <= vor and antwort["r"]["start"] > "2020-01-01" and len(antwort["r"]["b"]) >= 2
+    dienst = h.data[D]["kern"].ergebnisse
+    assert dienst.werte()[d]["eur"] == pytest.approx(6.8), "der Bericht nimmt die Kosten aus dem Energiebuch"
+    post = []
+
+    async def senden(_h, svc, data, art, **_k):
+        post.append((svc, data, art))
+    with patch.object(E, "empfaenger", lambda _h, art, z: ["notify.handy"] if art == "ebuch" else []), patch.object(E, "senden", senden):
+        await dienst._ebuch(vor)
+    assert post[0][0] == "notify.handy" and "6,80 € für Strom" in post[0][1]["message"] and post[0][1]["data"]["url"].endswith("modul=eb&zeit=vormonat") and post[0][2] == "ebuch"
+    del eb.days[d], eb.kdays[d]
+    eb.monate.clear()

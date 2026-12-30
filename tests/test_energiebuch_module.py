@@ -135,3 +135,45 @@ def test_neue_zeilen_gehen_in_der_summe_auf():
     z = {x["id"]: x["eur"] for x in r["zeilen"]}
     assert list(z) == ["ev", "gs", "fh", "ww", "ef", "bt"] and z["fh"] == 0.3 and z["ww"] == 0.15
     assert sum(z.values()) + r["rest"]["eur"] == pytest.approx(7.0) and len(r["tage"][0]["w"]) == 7 and sum(r["tage"][0]["w"]) == pytest.approx(6.0)
+
+
+def _voll(**k):
+    v = {D1: [6.0, 2.0, 16.0, 0.0, 6.0, 8.0, 20.0, 2.0, 0.0, 4.0, 0.0], D2: _v(5)}
+    return dict(days=v, kdays={D1: _k(20, 30, 24), D2: _k(5, 20, 5)}, voll_ab=D1, auto=AUTO, gs_days={D1: GS[D1]}, gs_devs=DEVS, kacheln=KA, quellen=Q, **k)
+
+
+def test_entgangene_verguetung():
+    ohne, mit = M.sicht(D1, D3, **_voll()), M.sicht(D1, D3, **_voll(feed=lambda d: 0.10))
+    assert ohne["haus"]["entg"] == 0 and mit["haus"]["entg"] == pytest.approx((6 + 2) * 0.10), "Solar direkt ins Haus und in den Akku"
+    s = lambda r: sum(z["eur"] for z in r["zeilen"]) + r["rest"]["eur"]  # noqa: E731
+    assert s(ohne) == pytest.approx(ohne["haus"]["bez"]) and s(mit) == pytest.approx(mit["haus"]["bez"] + mit["haus"]["entg"])
+    assert sum(sum(t["w"]) for t in mit["tage"]) == pytest.approx(s(mit))
+    ev = next(z for z in mit["zeilen"] if z["id"] == "ev")
+    assert ev["eur"] == pytest.approx(3.0 + 0.1) and ev["teile"][0]["spar"] == pytest.approx(0.3 - 0.1)
+    assert mit["haus"]["bez"] == ohne["haus"]["bez"] and mit["rest"]["kwh"] == ohne["rest"]["kwh"]
+
+
+@pytest.mark.parametrize("feed", [None, lambda d: 0.10])
+def test_aufgehobener_monat_zeigt_dasselbe(feed):
+    k = _voll()
+    m = M.monat_sichern("2026-12", k, lambda d: 0.10, [])
+    frisch = M.sicht("2026-12-01", "2027-01-01", **k, feed=feed)
+    leer = {**k, "days": {}, "kdays": {}, "auto": {}, "gs_days": {}, "kacheln": {}, "gs_devs": [], "quellen": []}
+    r = M.sicht_mit("2026-11-01", "2027-02-01", {"2026-12": m}, "2027-01-15", **leer, feed=feed)
+    assert r["haus"] == pytest.approx(frisch["haus"]) and r["rest"] == pytest.approx(frisch["rest"], abs=1e-3)
+    assert {z["id"]: (z["eur"], [t["name"] for t in z["teile"]]) for z in r["zeilen"] if z["kwh"]} == {z["id"]: (z["eur"], [t["name"] for t in z["teile"]]) for z in frisch["zeilen"]}
+    t = [x for x in r["tage"] if x.get("mon")]
+    assert len(t) == 1 and t[0]["d"] == "2026-12-01" and sum(t[0]["w"]) == pytest.approx(sum(sum(x["w"]) for x in frisch["tage"]), abs=1e-3)
+    assert "mon" not in str(M.sicht_mit("2026-12-01", "2027-01-01", {"2026-12": m}, "2026-11-01", **k)["tage"]), "solange es Tageswerte gibt, zählen die"
+
+
+def test_leerer_monat_wird_nicht_aufgehoben():
+    assert M.monat_sichern("2026-10", _voll(), None, []) is None
+
+
+def test_weitere_kosten_alter_monate():
+    alt = {"2026-12": {"wk": [{"id": "muell", "name": "Müll", "eur": 14.2}, {"id": "gas", "name": "Gas", "eur": 90.0}]}}
+    jetzt = lambda a, b: [{"id": "muell", "name": "Müll", "eur": 6.0}]  # noqa: E731
+    r = {x["id"]: x["eur"] for x in M.weitere_mit(jetzt, alt, "2027-06-01", "2026-12-01", "2027-01-01")}
+    assert r == {"gas": 90.0, "muell": pytest.approx(14.2)}
+    assert M.weitere_mit(jetzt, alt, "2026-01-01", "2026-12-01", "2027-01-01") == jetzt("", "")

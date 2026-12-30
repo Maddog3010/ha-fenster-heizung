@@ -86,6 +86,9 @@ class EnergiebuchManager:
         self.kacheln: dict[str, dict[str, list[float]]] = {} # Hausfluss-Kacheln je Tag: Entität → [Solar, Akku, Netz, Euro] (energiebuch_module.py)
         self.kacheln_offen: dict[str, dict[str, list[float]]] = {}  # dasselbe für heute, wird nicht gespeichert
         self.merk: dict[str, list[dict[str, Any]]] = {}      # gemerkte Auswertungen je Benutzer
+        self.monate: dict[str, dict[str, Any]] = {}          # fertige Monate dauerhaft: "JJJJ-MM" → energiebuch_module.monat_sichern
+        self.mon_tag = ""                                    # an diesem Tag zuletzt gesichert
+        self.entg = False                                    # entgangene Einspeisevergütung mitrechnen
         self._nt_leer: set[str] = set()                      # Tage, für die es keinen Preis gibt – nicht jede Stunde neu fragen
         self._nt_ts = 0.0                                    # nächster Nachtrag (Kosten vergangener Stunden)
         self._ts = 0.0
@@ -116,6 +119,9 @@ class EnergiebuchManager:
                     self.kacheln[str(k)] = {str(e): [float(x) for x in r] for e, r in v.items() if isinstance(r, list) and len(r) == 4}
         if isinstance(d, dict) and isinstance(d.get("merk"), dict):
             self.merk = {str(u): [x for x in v if isinstance(x, dict)] for u, v in d["merk"].items() if isinstance(v, list)}
+        if isinstance(d, dict):
+            self.entg = d.get("entg") is True
+            self.monate = {str(m): x for m, x in (d.get("monate") or {}).items() if isinstance(x, dict) and isinstance(x.get("o"), dict) and isinstance(x.get("m"), dict)}
         self._ts = time.time()
         self._nt_ts = self._ts + NACHTRAG_NACH_S
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_S)))
@@ -189,7 +195,7 @@ class EnergiebuchManager:
 
     def _save(self, now: bool = False) -> None:
         self._saved = time.time()
-        self._store.async_delay_save(lambda: {"first": self.first, "hours": self.hours, "days": self.days, "bdays": self.bdays, "khours": self.khours, "kdays": self.kdays, "kacheln": self.kacheln, "merk": self.merk}, 1 if now else 10)
+        self._store.async_delay_save(lambda: {"first": self.first, "hours": self.hours, "days": self.days, "bdays": self.bdays, "khours": self.khours, "kdays": self.kdays, "kacheln": self.kacheln, "merk": self.merk, "monate": self.monate, "entg": self.entg}, 1 if now else 10)
 
     # ------------------------------------------------------------ Sensoren lesen (Einstellungen → Haus → Energiequellen)
     def _w(self, eid: str) -> float | None:
@@ -264,6 +270,12 @@ class EnergiebuchManager:
             n += await kacheln_nachtragen(self.hass, self, sorted(self.hours))   # aufheben, bevor die Stundenwerte wegfallen
         except Exception:  # noqa: BLE001 - ohne Statistik fehlen nur die weiteren Geräte
             _LOGGER.debug("Energiebuch: Kacheln nachtragen fehlgeschlagen", exc_info=True)
+        try:
+            from .energiebuch_module import monate_sichern  # noqa: PLC0415
+            n += await monate_sichern(self.hass, self)
+        except Exception:  # noqa: BLE001 - morgen noch einmal
+            _LOGGER.exception("Energiebuch: Monate sichern fehlgeschlagen")
+            self.mon_tag = ln.strftime("%Y-%m-%d")
         if n:
             self._save()
         return n

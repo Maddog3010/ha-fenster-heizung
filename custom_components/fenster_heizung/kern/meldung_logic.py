@@ -28,6 +28,7 @@ ARTEN: dict[str, tuple[str, str, bool]] = {
     "wartung": ("Wartung, Zähler und Melder prüfen", "wrench", False),
     "tipps": ("Briefing, Wächter und Tipps", "coach", False),
     "monat": ("Monatsbericht", "report", False),
+    "ebuch": ("Energiebuch am Monatsanfang", "ebuch", False),
 }
 GLEICH = (0, 10, 60, 1440)
 THEMA_S = 1800

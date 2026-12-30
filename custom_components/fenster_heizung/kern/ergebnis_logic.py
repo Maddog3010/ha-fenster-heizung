@@ -103,6 +103,18 @@ def bericht(tage: dict[str, dict[str, Any]], ym: str, heute: date, vorjahr: bool
     return {"ym": ym, "name": mname(ym, True), "laeuft": laeuft, "satz": satz(s, v, mname(ym), laeuft), "s": s, "v": v, "jahr": jahr, "luecke": max(0, n - s["tage"]) if s["tage"] else 0}
 
 
+def ebuch_text(r: dict[str, Any], ym: str) -> str:
+    """Meldung am Monatsanfang aus der Übersicht des Energiebuchs. Leer, wenn es nichts zu melden gibt."""
+    h, w = r["haus"], sum(x["eur"] for x in r.get("weitere") or [])
+    if h["imp"] < 0.05 and w < 0.005:
+        return ""
+    e = lambda v: f"{v:.2f} €".replace(".", ",")  # noqa: E731
+    t = f"{e(h['bez'] - h['ver'])} für Strom" + (f", mit weiteren Kosten {e(h['bez'] - h['ver'] + w)}" if w >= 0.005 else "") + "."
+    z = max((x for x in r["zeilen"]), key=lambda x: x["eur"], default=None)
+    n = {"ev": "das Auto", "gs": "die Geräte", "fh": "Heizung und Luft", "ww": "das Warmwasser", "ef": "die weiteren Geräte", "bt": "das Laden des Akkus"}
+    return t + (f" Am meisten davon: {n[z['id']]} mit {e(z['eur'])}." if z and z["eur"] >= 1 and z["id"] in n else "")
+
+
 # ---------------------------------------------------------------- Ziele
 def ziel_sauber(raw: Any) -> dict[str, Any] | None:
     r = raw if isinstance(raw, dict) else {}

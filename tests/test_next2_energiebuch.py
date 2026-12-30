@@ -467,5 +467,31 @@ def test_kachel_auf_heute(seite, g):
     assert pg.evaluate("() => el._mdActive()") == "eb"
 
 
+def test_entgangene_verguetung(seite):
+    H = {**stand()["haus"], "entg": 12.3}
+    pg = seite(d=stand(entg=True, haus=H))
+    t = " ".join(_t(pg, "#main .n2eb"))
+    assert "Entgangene Vergütung12,30 €" in t and "Akku geladen" in t and "35,04" in str(pg.evaluate("() => el.shadowRoot.querySelector('#main .n2eb sw-bilanz').werte.map((x) => x.wert)"))
+    pg.evaluate("() => { const ws = el._hass.callWS, mk = window.__mkHass; window.__set = []; window.__mkHass = (s) => ({ ...mk(s), callWS: async (m) => (m.type === 'fenster_heizung/energiebuch_set' ? (window.__set.push(m.entg), { entg: m.entg }) : ws(m)) }); el.hass = window.__mkHass(window.__states); }")
+    n = pg.evaluate("() => window.__eb.length")
+    _klick(pg, '#main [data-act="n2ebentg"]')
+    assert pg.evaluate("() => window.__set") == [False] and pg.evaluate("() => window.__eb.length") > n, "danach wird neu gerechnet"
+
+
+def test_aufgehobener_monat_ohne_tage(seite):
+    pg = seite(d=stand(tage=[{"d": "2026-12-01", "ok": True, "mon": True, "w": [120, 23, 0, 0.4, 10, 5, 67]}]))
+    assert "Kosten pro Tag" not in " ".join(_t(pg, "#main .n2eb"))
+    _klick(pg, '#main [data-act="n2ebrng"][data-k="year"]')
+    assert "Kosten pro Monat" in " ".join(_t(pg, "#main .n2eb"))
+
+
+def test_auswertung_ganze_zeit(seite):
+    pg = _ausw(seite)
+    _wahl(pg, "wann", "alle")
+    assert pg.evaluate("() => { const m = window.__aw.at(-1); return [m.start, m.end, m.je]; }") == ["2020-01-01", "2026-12-20", "monat"]
+    _wahl(pg, "je", "jahr")
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.eba button').length") == 7
+
+
 if __name__ == "__main__":
     print(json.dumps(stand(), ensure_ascii=False)[:200])
