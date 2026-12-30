@@ -3376,7 +3376,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n37]
     commits:
-      next2: ["40ce405d", "59f44291"]
+      next2: ["40ce405d", "59f44291", "3dda7e38"]
     braucht: [n2-sparpilot-2]
     ruhend: []
     risiko: niedrig
