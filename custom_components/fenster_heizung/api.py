@@ -3264,7 +3264,7 @@ async def ws_ebuch(hass: HomeAssistant, connection, msg: dict) -> None:
     connection.send_result(msg["id"], eb.query(msg["start"][:10], msg["end"][:10], msg["res"]))
 
 
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/energiebuch_get", vol.Required("start"): vol.Match(r"^20\d\d-\d\d-\d\d$"), vol.Required("end"): vol.Match(r"^20\d\d-\d\d-\d\d$")})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/energiebuch_get", vol.Required("start"): vol.Match(r"^20\d\d-\d\d-\d\d$"), vol.Required("end"): vol.Match(r"^20\d\d-\d\d-\d\d$"), vol.Optional("ladungen", default=False): bool})
 @websocket_api.async_response
 async def ws_energiebuch_get(hass: HomeAssistant, connection, msg: dict) -> None:
     """Seite Energiebuch: Kosten nach Modulen für start (inkl.) bis end (exkl.)."""
@@ -3274,7 +3274,7 @@ async def ws_energiebuch_get(hass: HomeAssistant, connection, msg: dict) -> None
         connection.send_error(msg["id"], "not_ready", "Das Energiebuch ist noch nicht bereit")
         return
     try:
-        connection.send_result(msg["id"], await uebersicht(hass, eb, msg["start"], msg["end"]))
+        connection.send_result(msg["id"], await uebersicht(hass, eb, msg["start"], msg["end"], bool(msg.get("ladungen"))))
     except ValueError:
         connection.send_error(msg["id"], "bad_date", "Datum ungültig")
 

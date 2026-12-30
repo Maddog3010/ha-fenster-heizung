@@ -62,6 +62,7 @@
   _n2EbPage() {
     const S = this._ebS(), R0 = this._n2Reg("eb"), P = { range: S.range, off: S.off }, R = this._efPer(P), D = this._ebLade(P), lbl = this._efPLbl(P, R);
     const nav = `<div class="ebk"><span class="rasg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, t]) => `<button class="${S.range === k ? "on" : ""}" aria-pressed="${S.range === k}" data-act="n2ebrng" data-k="${k}">${t}</button>`).join("")}</span><span class="ebn"><button data-act="n2eboff" data-k="-1" aria-label="Zurück">‹</button><b>${esc(lbl)}</b><button data-act="n2eboff" data-k="1" aria-label="Weiter" ${S.off >= 0 ? "disabled" : ""}>›</button></span></div>`;
+    const pdf = `<div class="card raside" slot="seite"><h3>Als PDF</h3><div class="n2leer">${this._spnS().active ? `${S.range === "year" ? "Das Jahr" : "Der Monat"} als Bericht mit Diagramm und Tabellen.` : "Den Bericht als PDF gibt es für Sponsoren."}</div><button class="pillbtn${this._spnS().active ? " pri" : ""}" style="margin-top:10px" data-act="${this._spnS().active ? "n2ebpdf" : "spnopen"}">${this._spnS().active ? "PDF erstellen" : "Mehr dazu"}</button></div>`;
     const leer = (t) => `<sw-modulseite ${this._n2Kopf(R0, t)}><div>${nav}<section class="card"><div class="n2leer">${t}</div></section></div></sw-modulseite>`;
     if (!D) return leer("Das Energiebuch wird gerechnet.");
     if (D.fehler) return this._n2Leer(R0, "Das Energiebuch ist gerade nicht verfügbar. Lade die Seite in einer Minute neu.");
@@ -72,7 +73,7 @@
       { titel: "Preis im Schnitt", wert: H.imp > 0.05 ? num(H.bez / H.imp * 100, 1) : "–", einheit: "ct", art: "info", vergleich: `${this._ebKwh(H.imp)} aus dem Netz` },
       ...(m ? [{ titel: m.id === "ev" ? "Auto" : m.id === "bt" ? "Akku laden" : m.name, wert: num(m.eur, 2), einheit: "€", art: "akzent", vergleich: `${this._ebProz(m.p)} der Stromkosten` }] : []),
       ...(H.use > 0.05 ? [{ titel: "Vorteil", wert: num(vt, 2), einheit: "€", art: vt >= 0 ? "gut" : "warnung", vergleich: "durch Solar und Akku" }] : [])];
-    return `<sw-modulseite ${this._n2Kopf(R0, this._ebSatz(D, L, lbl))}><sw-bilanz slot="bilanz" werte="${esc(JSON.stringify(bil))}"></sw-bilanz><div>${nav}${this._ebKarte(D, L)}${this._ebSaeulen(D, P, R)}</div>
+    return `<sw-modulseite ${this._n2Kopf(R0, this._ebSatz(D, L, lbl))}><sw-bilanz slot="bilanz" werte="${esc(JSON.stringify(bil))}"></sw-bilanz><div>${nav}${this._ebKarte(D, L)}${this._ebSaeulen(D, P, R)}</div>${pdf}
       <div class="card raside" slot="seite"><h3>So wird gerechnet</h3><div class="n2leer">Nur Strom aus dem Netz kostet. Jede Stunde zählt mit dem Preis, der damals galt. Eigener Solarstrom steht unter „Vorteil“. Der Grundpreis ist nicht enthalten.${D.erster ? ` Das ganze Haus wird seit dem ${new Date(D.erster + "T12:00:00").toLocaleDateString("de-DE")} gezählt.` : ""}</div></div></sw-modulseite>`;
   }
   /* Tablet-Modus: der laufende Monat ohne Scrollen */
@@ -84,6 +85,7 @@
   _n2EbAct(a, k) {
     const S = this._ebS();
     if (a === "n2ebxopen") { if (!this._admin()) return true; this._modal = null; this._renderModal(); this._stOpen = true; this._stA = "hs"; this._stS = "pr"; this._render(); const s = this._scrollEl && this._scrollEl(); if (s) s.scrollTop = 0; return true; }
+    if (a.startsWith("n2ebpdf")) return this._ebPdfAct(a, k);
     if (a === "n2ebrng") { S.range = k; S.off = 0; S.sel = -1; }
     else if (a === "n2eboff") { S.off = Math.min(0, S.off + Number(k)); S.sel = -1; }
     else if (a === "n2ebsel") S.sel = S.sel === +k ? -1 : +k;

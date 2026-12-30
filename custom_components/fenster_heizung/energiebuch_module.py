@@ -114,10 +114,10 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
     namen = {str(d.get("id")): d for d in gs_devs}
     weg = {i for i, d in namen.items() if auto is not None and d.get("typ") in AUTO_TYPEN}   # das Auto zählt in Modul 8
 
-    def dazu(g: dict[str, list[float]], k: str, kwh: float, eur: float) -> None:
-        r = g.setdefault(k, [0.0, 0.0])
-        r[0] += kwh
-        r[1] += eur
+    def dazu(g: dict[str, list[float]], k: str, kwh: float, eur: float, pv: float = 0.0, bat: float = 0.0) -> None:
+        r = g.setdefault(k, [0.0, 0.0, 0.0, 0.0])
+        for i, x in enumerate((kwh, eur, pv, bat)):
+            r[i] += x
 
     for d in _tage(start, end):
         a = (auto or {}).get(d) or {}
@@ -126,17 +126,18 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
         fz = a.get("veh") or {}
         summe = sum(float(v.get("kwh", 0.0)) for v in fz.values())
         for n, v in fz.items():
-            dazu(g_auto, n, ak * float(v.get("kwh", 0.0)) / summe if summe > 0 else 0.0, float(v.get("cost", 0.0)))
+            teil = float(v.get("kwh", 0.0)) / summe if summe > 0 else 0.0
+            dazu(g_auto, n, ak * teil, float(v.get("cost", 0.0)), float(a.get("pv", 0.0)) * teil)
         for i, r in (gs_days.get(d) or {}).items():
             if i in weg:
                 continue
             gk, ge = gk + r[2], ge + r[3]
-            dazu(g_gs, i, r[2], r[3])
+            dazu(g_gs, i, r[2], r[3], r[0], r[1])
         for q in quellen:
             r = (kacheln.get(d) or {}).get(q["key"])
             if r:
                 ek, ee = ek + r[2], ee + r[3]
-                dazu(g_ef, q["key"], r[2], r[3])
+                dazu(g_ef, q["key"], r[2], r[3], r[0], r[1])
         k, v = kdays.get(d), days.get(d)
         ok = bool(k and v and d >= voll_ab)
         m = ae + ge + ee
@@ -157,7 +158,7 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
         rows.append({"d": d, "ok": ok, "w": [round(x, 4) for x in (ae, ge, ee, c, max(0.0, k[0] - c - m) if ok else 0.0)]})
 
     def zeile(i: str, g: dict[str, list[float]], name: Any, bild: Any = None) -> dict[str, Any]:
-        teile = [{"id": k, "name": name(k), "bild": bild(k) if bild else "", "kwh": round(r[0], 3), "eur": round(r[1], 4)} for k, r in g.items() if r[0] > 0.005 or r[1] > 0.005]
+        teile = [{"id": k, "name": name(k), "bild": bild(k) if bild else "", "kwh": round(r[0], 3), "eur": round(r[1], 4), "pv": round(r[2], 3), "bat": round(r[3], 3)} for k, r in g.items() if sum(r) > 0.005]
         teile.sort(key=lambda x: -x["eur"])
         return {"id": i, "kwh": round(sum(r[0] for r in g.values()), 3), "eur": round(sum(r[1] for r in g.values()), 4), "teile": teile}
 
@@ -235,7 +236,7 @@ async def kacheln_nachtragen(hass: HomeAssistant, eb: Any, tage: list[str], quel
     return n
 
 
-async def uebersicht(hass: HomeAssistant, eb: Any, start: str, end: str) -> dict[str, Any]:
+async def uebersicht(hass: HomeAssistant, eb: Any, start: str, end: str, ladungen: bool = False) -> dict[str, Any]:
     t = _teile(hass)
     morgen = (dt_util.now() + timedelta(days=1)).strftime("%Y-%m-%d")
     bis = min(end, morgen)
@@ -252,6 +253,8 @@ async def uebersicht(hass: HomeAssistant, eb: Any, start: str, end: str) -> dict
         from .wallbox_plan import mitgebracht  # noqa: PLC0415
         vor = mitgebracht(wb._st, start)
     r = sicht(start, bis, eb.days, eb.kdays, voll, (wb._st.get("days") or {}) if wb is not None else None, t["gs"].days if t["devs"] else {}, t["devs"], {**eb.kacheln, **eb.kacheln_offen}, t["quellen"], vor)
+    if ladungen and wb is not None:   # für den Bericht: Ladungen, die im Zeitraum begonnen haben, wie im Ladenachweis
+        r["ladungen"] = sorted(({k: s.get(k) for k in ("start", "kwh", "pv", "cost", "veh")} for s in wb._st.get("sessions") or [] if start <= str(s.get("start", ""))[:10] < bis), key=lambda s: s["start"])
     if len(r["tage"]) == 1:   # ein Tag: Kosten des Hauses je Stunde
         kh = eb.khours.get(start) or {}
         r["stunden"] = [round((kh.get(str(h)) or [0.0])[0], 4) if str(h) in kh else None for h in range(24)]

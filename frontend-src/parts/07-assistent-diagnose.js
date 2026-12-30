@@ -462,6 +462,7 @@
     if (m.type === "wbgoe") { box.innerHTML = this._goeModal(); return; }
     if (m.type === "wbbulk") { box.innerHTML = this._bulkModal(); return; }
     if (m.type === "wbasg") { box.innerHTML = this._asgModal(); return; }
+    if (m.type === "ebpdf") { box.innerHTML = this._ebPdfModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }   /* E2: Energiebuch als PDF */
     if (m.type === "wbpdf") { box.innerHTML = this._wbPdfModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "wbveh") { box.innerHTML = this._wbVehModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "igwbinfo") { box.innerHTML = this._igWbInfoModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import pathlib
+import shutil
+import subprocess
 import sys
 
 import pytest
@@ -13,7 +15,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ui"))
 import umgebung as U  # noqa: E402
 
-T = lambda i, n, b, k, e: {"id": i, "name": n, "bild": b, "kwh": k, "eur": e}  # noqa: E731
+T = lambda i, n, b, k, e: {"id": i, "name": n, "bild": b, "kwh": k, "eur": e, "pv": round(k * .2, 2), "bat": round(k * .1, 2)}  # noqa: E731
 
 
 def stand(**k):
@@ -141,6 +143,72 @@ def test_tablet_ohne_scrollen(seite, quer):
     pg.wait_for_timeout(500)
     assert "225,76 €" in " ".join(_t(pg, ".tm2eb"))
     assert pg.evaluate("() => { const c = el.shadowRoot.querySelector('.tm2eb>.card:last-child'); return c.scrollHeight <= c.clientHeight + 1; }")
+
+
+def _ladungen(n=20):
+    return [{"start": f"2026-12-{1 + i % 28:02d}T17:{i % 60:02d}:00+01:00", "kwh": 17.15, "pv": 0.47, "cost": 5.5, "veh": "BYD"} for i in range(n)]
+
+
+def _pdf(pg, tmp_path):
+    with pg.expect_download() as d:
+        _klick(pg, '#modal [data-act="n2ebpdfok"]')
+    f = tmp_path / d.value.suggested_filename
+    d.value.save_as(f)
+    return f
+
+
+def _text(f):
+    if not shutil.which("pdftotext"):
+        pytest.skip("pdftotext fehlt")
+    r = subprocess.run(["pdftotext", "-layout", str(f), "-"], capture_output=True, text=True, check=True)
+    assert not r.stderr, r.stderr
+    return r.stdout
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_pdf_monat(seite, g, tmp_path):
+    pg = seite(g, stand(ladungen=_ladungen()))
+    _klick(pg, '#main [data-act="n2ebpdf"]')
+    pg.wait_for_timeout(400)
+    assert pg.evaluate("() => window.__eb.at(-1)") | {"ladungen": True} == {"type": "fenster_heizung/energiebuch_get", "start": "2026-12-01", "end": "2027-01-01", "ladungen": True}
+    v = _t(pg, "#modal .ebpv svg")[0]
+    assert "Du hast 225,76 €" in v and "Übriges Haus" in v and pg.evaluate("() => el.shadowRoot.querySelector('#modal .sheet').scrollWidth <= innerWidth")
+    f = _pdf(pg, tmp_path)
+    assert f.name == "energiebuch-2026-12.pdf" and f.read_bytes()[:5] == b"%PDF-"
+    t = _text(f)
+    for x in ("Energiebuch", "Dezember 2026, bis 19.12.", "Kosten nach Modulen", "Spülmaschine", "Kühlschränke", "Ladungen des Autos", "20 Ladungen, 343,00 kWh, 110,00 €", "Seite 1 von 2", "Am teuersten war", "8 Elektroauto", "ohne eigene Messung", "01.12. 17:00"):
+        assert x in t, x
+    _klick(pg, '#modal [data-act="n2ebpdfsw"][data-k="auto"]')
+    _klick(pg, '#modal [data-act="n2ebpdfsw"][data-k="geraete"]')
+    t = _text(_pdf(pg, tmp_path))
+    assert "Ladungen des Autos" not in t and "Verbrauch" not in t and "Seite 1 von 1" in t
+
+
+def test_pdf_jahr_und_viele_ladungen(seite, tmp_path):
+    pg = seite(d=stand(ladungen=_ladungen(130)))
+    _klick(pg, '#main [data-act="n2ebpdf"]')
+    pg.wait_for_timeout(300)
+    t = _text(_pdf(pg, tmp_path))
+    assert t.count("17,15") == 130, "alle Ladungen stehen drin, auch über mehrere Seiten"
+    _klick(pg, '#modal [data-act="n2ebpdfart"][data-k="year"]')
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("() => [window.__eb.at(-1).start, window.__eb.at(-1).end]") == ["2026-01-01", "2027-01-01"]
+    f = _pdf(pg, tmp_path)
+    t = _text(f)
+    assert f.name == "energiebuch-2026.pdf" and "Jahr 2026, bis 19.12." in t and "Kosten pro Monat" in t and "Ladungen des Autos" not in t
+    assert pg.evaluate("() => el.shadowRoot.querySelector('#modal [data-act=n2ebpdfz][data-k=\"1\"]').disabled")
+
+
+def test_pdf_leer_fehler_und_ohne_sponsor(seite):
+    leer = stand(zeilen=[], rest={"kwh": 0, "eur": 0}, tage=[], haus=dict.fromkeys(stand()["haus"], 0))
+    pg = seite(d=stand())
+    pg.evaluate("(l) => { window.__ebAntwort = l; }", leer)
+    _klick(pg, '#main [data-act="n2ebpdf"]')
+    pg.wait_for_timeout(300)
+    assert "keine Kosten" in _t(pg, "#modal .ebpv")[0] and pg.evaluate("() => el.shadowRoot.querySelector('#modal [data-act=n2ebpdfok]').disabled")
+    pg = seite()
+    pg.evaluate("() => { const o = el._spnS.bind(el); el._spnS = () => ({ ...o(), active: false }); el._render(); }")
+    assert pg.evaluate("() => !el.shadowRoot.querySelector('#main [data-act=n2ebpdf]') && !!el.shadowRoot.querySelector('#main .n2eb [data-act=spnopen]')")
 
 
 if __name__ == "__main__":
