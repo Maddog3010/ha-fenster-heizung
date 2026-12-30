@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n31   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n38   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3401,3 +3401,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Betrifft nur Werkzeuge und Texte im Repo; die Integration ändert sich nicht."
+  - id: n2-kosten-je-stunde
+    name: "Hausfluss: Stromkosten je Stunde mit dem Preis von damals"
+    art: fehler
+    modul: ef
+    kanal: next2
+    versionen: [2027.1.1n38]
+    commits:
+      next2: ["8db15313"]
+    braucht: []
+    ruhend: []
+    risiko: niedrig
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket rechnet der Hausfluss den ganzen Zeitraum mit dem Preis von jetzt."
