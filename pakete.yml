@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n41   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n42   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3529,3 +3529,35 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket fallen Werte nach 800 Tagen weg, und der Bericht rechnet die Stromkosten selbst."
+  - id: n2-energiebuch-karte
+    name: "Energiebuch: Karte auf „Heute“ klarer, Zählerstand-Hinweis genauer, Gerätebilder wie in Modul 4"
+    art: korrektur
+    modul: eb
+    kanal: next2
+    versionen: [2027.1.1n42]
+    commits:
+      next2: ["3575038f"]
+    braucht: [n2-energiebuch-monate]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket zeigt die Karte auf „Heute“ groß die Summe aus allem, Balken und Liste aber nur den Strom."
+  - id: n2-seitenleiste-app-wechsel
+    name: "Seitenleiste am iPad: nach dem App-Wechsel nicht mehr leer"
+    art: korrektur
+    modul: alle
+    kanal: next2
+    versionen: [2027.1.1n42]
+    commits:
+      next2: ["7dbc3e1f", "b87138e8"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket kann die Seitenleiste am iPad nach der Rückkehr in die App leer sein."
