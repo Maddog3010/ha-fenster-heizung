@@ -116,6 +116,22 @@ def test_verlassene_seite_und_alte_adresse_werfen_nicht_ins_andere_modul(browser
     ctx.close()
 
 
+def test_seitenleiste_wird_nach_dem_app_wechsel_neu_eingesetzt(browser):
+    """iPad, 30.12.2026: Nach jedem App-Wechsel leer. Kein eigener Scrollbereich, solange alles passt, und mehrmals neue Elemente nach der Rückkehr."""
+    ctx, pg, fehler = U.neue_seite(browser, "ipad")
+    assert M.einrichten(pg) == []
+    pg.set_viewport_size({"width": 1180, "height": 820})
+    r = pg.evaluate("""async () => { const w = (t) => new Promise((r) => setTimeout(r, t)), L = el.shadowRoot.querySelector('sw-seitenleiste'), nav = () => L.shadowRoot.querySelector('nav'), o = [];
+      el._mdActiveSet('gs'); el._render(); await w(1600); o.push(getComputedStyle(nav()).overflowY, nav().scrollHeight <= nav().clientHeight + 1);
+      const alt = new Set([nav()]); document.dispatchEvent(new Event('visibilitychange')); await w(120); alt.add(nav()); await w(450); alt.add(nav()); await w(1000); alt.add(nav());
+      o.push(alt.size, nav().querySelectorAll('.e').length > 5); let k = 0; L.addEventListener('sw-navigiere', () => { k++; }); nav().querySelector('.e').click(); o.push(k); return o; }""")
+    assert r == ["visible", True, 4, True, 1] and fehler == []
+    pg.set_viewport_size({"width": 1180, "height": 560})
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("() => { const n = el.shadowRoot.querySelector('sw-seitenleiste').shadowRoot.querySelector('nav'); return getComputedStyle(n).overflowY; }") == "auto", "auf sehr niedrigen Fenstern bleibt alles erreichbar"
+    ctx.close()
+
+
 def test_seitenleiste_nie_leer(browser):
     """iPad, 25.12.2026: Leiste ohne Symbole, bis man die Seite verließ."""
     ctx, pg, fehler = U.neue_seite(browser, "ipad")

@@ -1,4 +1,5 @@
 import { LitElement, css, html, nothing } from "lit";
+import { keyed } from "lit/directives/keyed.js";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { define } from "../define";
 import { SCHEIBE, TASTE, fokus, melde } from "../bausteine/gemeinsam";
@@ -30,7 +31,9 @@ export class SwSeitenleiste extends LitElement {
     :host([klein]) { width: 64px; }
     /* Glasfläche als eigene Ebene hinter den Einträgen. Lagen sie als Scrollbereich in der weichgezeichneten Fläche, blieb die Leiste am iPad manchmal leer. */
     .glas { position: absolute; inset: -1px; box-sizing: border-box; border-radius: 24px; pointer-events: none; ${SCHEIBE} }
-    nav { position: relative; border-radius: 24px; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 0 8px; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; }
+    nav { position: relative; border-radius: 24px; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 0 8px; box-sizing: border-box; scrollbar-width: none; }
+    /* Eigener Scrollbereich nur, wenn die Einträge auch dichter gesetzt nicht passen: Safari am iPad vergisst nach einem App-Wechsel den Inhalt von Scrollbereichen */
+    :host([rollt]) nav { overflow-y: auto; }
     nav::-webkit-scrollbar { display: none; }
     button { all: unset; box-sizing: border-box; cursor: pointer; }
     .logo { position: relative; width: 48px; height: 48px; border-radius: 14px; margin-bottom: 5px; flex: none; }
@@ -50,6 +53,12 @@ export class SwSeitenleiste extends LitElement {
     :host([klein]) .e { width: 50px; min-height: 46px; }
     :host([klein]) .e span.t { display: none; }
     :host([klein]) .e em { right: 6px; }
+    :host([eng]) nav { gap: 1px; padding: 9px 0 5px; }
+    :host([eng]) .e { min-height: 45px; gap: 1px; padding: 2px; }
+    :host([eng]) .e .s, :host([eng]) .e .s svg { width: 26px; height: 26px; }
+    :host([eng]) .logo { width: 42px; height: 42px; margin-bottom: 3px; }
+    :host([eng]) .trenn { margin: 2px 0; }
+    :host([eng]) .zu { height: 24px; margin-top: 1px; }
     .trenn { width: 40px; height: 1px; background: var(--sw-linie2); margin: 4px 0; flex: none; }
     .tag { font: 700 8.5px/1 var(--sw-schrift-familie); letter-spacing: .12em; color: var(--sw-leiser); margin: 4px 0 2px; flex: none; }
     :host([klein]) .tag { display: none; }
@@ -67,25 +76,46 @@ export class SwSeitenleiste extends LitElement {
     this.klein = k;
   }
 
-  /** Safari (iPad) lässt nach dem Zurückkehren in die App manchmal den Inhalt weg: Einträge einmal neu malen, Scrollstelle bleibt. */
+  private mal = 0;
+  private uhren: number[] = [];
+  private ro?: ResizeObserver;
+
+  /**
+   * Safari (iPad) zeigt nach dem Zurückkehren in die App den Inhalt der Leiste manchmal nicht mehr an. Neu malen reicht nicht sicher, deshalb
+   * werden die Einträge als neue Elemente eingesetzt. Mehrmals, weil das iPad seine Flächen auch noch kurz nach der Rückkehr verwirft.
+   */
   neuMalen = (): void => {
+    this.uhren.forEach((u) => clearTimeout(u)); this.uhren = [];
     if (document.visibilityState === "hidden") return;
-    requestAnimationFrame(() => {
-      const n = this.renderRoot?.querySelector?.("nav") as HTMLElement | null;
-      if (!n) { if (this.daten) this.requestUpdate(); return; }
-      const y = n.scrollTop;
-      n.style.display = "none"; void n.offsetHeight; n.style.display = "";
-      if (y) n.scrollTop = y;
-    });
+    this.uhren = [0, 350, 1200].map((ms) => window.setTimeout(this.neuSetzen, ms));
   };
+  private neuSetzen = (): void => {
+    if (!this.daten || !this.isConnected) return;
+    const n = this.renderRoot.querySelector("nav"), y = n?.scrollTop || 0, a = (this.renderRoot as ShadowRoot).activeElement;
+    if (a && n?.contains(a) && a.matches(":focus-visible")) return;   /* Bedienung mit der Tastatur nicht unterbrechen */
+    if (n?.querySelector(":active")) { this.uhren.push(window.setTimeout(this.neuSetzen, 300)); return; }   /* Finger liegt gerade auf einem Eintrag: Der Tipp soll ankommen */
+    this.mal++; this.requestUpdate();
+    if (y) void this.updateComplete.then(() => { const m = this.renderRoot.querySelector("nav"); if (m) m.scrollTop = y; });
+  };
+  /** Passen die Einträge? Sonst dichter setzen, und erst wenn auch das nicht reicht, scrollen. */
+  private passe = (): void => {
+    const n = this.renderRoot?.querySelector?.("nav") as HTMLElement | null;
+    if (!n || !n.clientHeight) return;
+    const y = n.scrollTop, zuViel = () => n.scrollHeight > n.clientHeight + 1;
+    this.removeAttribute("rollt"); this.removeAttribute("eng");
+    if (zuViel()) { this.setAttribute("eng", ""); if (zuViel()) { this.setAttribute("rollt", ""); if (y) n.scrollTop = y; } }
+  };
+  protected updated(): void { this.passe(); }
   connectedCallback(): void {
     super.connectedCallback();
-    document.addEventListener("visibilitychange", this.neuMalen); window.addEventListener("pageshow", this.neuMalen);
+    document.addEventListener("visibilitychange", this.neuMalen); window.addEventListener("pageshow", this.neuMalen); window.addEventListener("focus", this.neuMalen);
+    this.ro = new ResizeObserver(() => this.passe()); this.ro.observe(this);
     this.neuMalen();
   }
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    document.removeEventListener("visibilitychange", this.neuMalen); window.removeEventListener("pageshow", this.neuMalen);
+    this.uhren.forEach((u) => clearTimeout(u)); this.ro?.disconnect();
+    document.removeEventListener("visibilitychange", this.neuMalen); window.removeEventListener("pageshow", this.neuMalen); window.removeEventListener("focus", this.neuMalen);
   }
 
   private geh(act: string, k = ""): void { melde(this, "sw-navigiere", { act, k, seite: act !== "n2info" }); }
@@ -104,8 +134,8 @@ export class SwSeitenleiste extends LitElement {
   render() {
     const d = this.daten;
     if (!d) return nothing;
-    return html`<div class="glas" aria-hidden="true"></div><nav aria-label="Seiten">
-      <button class="logo" @click=${() => this.geh("n2info")} title=${"Strom & Wärme · " + d.version} aria-label="Info zu Strom &amp; Wärme"><img src=${d.logo} alt="" draggable="false"><i>N</i></button>
+    return html`<div class="glas" aria-hidden="true"></div>${keyed(this.mal, html`<nav aria-label="Seiten">
+      <button class="logo" @click=${() => this.geh("n2info")} title=${"Strom & Wärme · " + d.version} aria-label="Info zu Strom &amp; Wärme"><img src=${d.logo} alt="" draggable="false" decoding="sync"><i>N</i></button>
       ${d.heute ? this.eintrag(d.heute, "mdgo", "st") : nothing}
       <div class="trenn"></div>
       ${d.favoriten.length ? html`<div class="tag">FAVORITEN</div>` : nothing}
@@ -116,7 +146,7 @@ export class SwSeitenleiste extends LitElement {
       ${d.unten.map((e) => this.eintrag(e, e.id))}
       <button class="zu" @click=${() => this.umschalten()} aria-label=${this.klein ? "Leiste ausklappen" : "Leiste einklappen"} title=${this.klein ? "Ausklappen" : "Einklappen"}>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    </nav>`;
+    </nav>`)}`;
   }
 }
 define("sw-seitenleiste", SwSeitenleiste);
