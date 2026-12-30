@@ -3385,3 +3385,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket fehlt die Vergleichslinie für Sparpilot 3."
+  - id: worker-ausgezogen
+    name: "Statistik-Worker aus dem Repository entfernt (liegt in maddog3010-zentrale)"
+    art: technik
+    modul: alle
+    kanal: next2
+    versionen: [2027.1.1n36]
+    commits:
+      next2: ["2b3567f0"]
+    braucht: []
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: nein
+    weglassen: "Betrifft nur Werkzeuge und Texte im Repo; die Integration ändert sich nicht."
