@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n39   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n40   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3433,3 +3433,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Auf main schon mit 2026.12.2.11 behoben. Ohne dieses Paket öffnet der Knopf „Einstellungen“ von Modul 11 im Tablet-Modus nichts."
+  - id: n2-fensterpause-anzeige
+    name: "Fenster & Heizung: Fensterpause steht nicht mehr als „von Hand geändert“ da"
+    art: fehler
+    modul: fh
+    kanal: next2
+    versionen: [2027.1.1n40]
+    commits:
+      next2: ["7f9ae86a"]
+    braucht: []
+    ruhend: []
+    risiko: niedrig
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket meldet das Raumblatt während der Fensterpause fälschlich eine Änderung von Hand. Die Regelung ist nicht betroffen."
