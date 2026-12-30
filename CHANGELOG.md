@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2026.12.2.11] - 2026-12-30
+
+Die Einstellungen von Modul 11 lassen sich wieder aus dem Einstellungsmenü öffnen.
+
+### Behoben
+- **Modul 11 · Einstellungen öffneten sich nicht:** Ein Tipp auf „Rauch- & Sicherheitsmelder“ unter Einstellungen → Module blieb ohne sichtbare Wirkung. Jetzt öffnet sich das Modul direkt im Reiter „Einstellungen“, auch aus der Suche und aus dem Messwerk
+- **Modul 11 · Einstellungen im Tablet-Modus:** Der Knopf „Einstellungen“ öffnet dort jetzt das Einstellungsfenster
+
 ## [2026.12.2.10] - 2026-12-29
 
 Ein nicht erreichbares Tesla-Klima zählt nicht mehr als Programmfehler.
