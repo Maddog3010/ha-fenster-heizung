@@ -6,7 +6,7 @@
   _n2AbrechnungPage(o) {
     const { satz, bil, tabs, body, aktionen, foot, leer, adm } = o, J = (x) => esc(JSON.stringify(x)), set = adm ? `einstellungen data-n2act="fmxa" data-fm="abrechnung" data-a="settings"` : "";
     if (leer != null) return `<sw-modulseite class="n2ab" modul="abrechnung" symbol="price" titel="Abrechnungen" satz="${esc(satz)}" ${set}><div class="n2abk">${leer}</div></sw-modulseite>`;
-    const verb = this._n2Verbunden([["dt", "price", "nimmt den Vertragspreis"], ["gs", "plug", "rechnet mit dem Preis"], ["ev", "car", "liefert Fahrtkosten"], ["sp", "sun", "liefert die Einspeisung"]]);
+    const verb = this._n2Verbunden([["dt", "price", "nimmt den Vertragspreis"], ["gs", "plug", "rechnet mit dem Preis"], ["ev", "car", "liefert Fahrtkosten"], ["sp", "sun", "liefert die Einspeisung"], ["eb", "ebuch", "zählt die Kosten", "wk"]]);
     return `<sw-modulseite class="n2ab" breitbild modul="abrechnung" symbol="price" titel="Abrechnungen" satz="${esc(satz)}" ${set}>
       <sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>
       ${aktionen ? `<div slot="steuerung" class="n2abk n2abst">${aktionen}</div>` : ""}

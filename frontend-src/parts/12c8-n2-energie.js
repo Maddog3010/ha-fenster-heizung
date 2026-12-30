@@ -12,12 +12,17 @@
   /* „Verbunden mit“ für jede Modulseite: nur aktive Module mit echtem Wert (aus der Start-Kennzahl des anderen Moduls) */
   _n2Verbunden(REL) {
     const L = this._mdList(), verbunden = [];
-    REL.forEach(([id, symbol, richtung]) => {
+    REL.forEach(([id, symbol, richtung, teil]) => {
       const m = L.find((x) => x.id === id); if (!m) return;
       let wert = "", text = "", aus = false;
       try { const K = this._hzK(m); aus = !!(K && K.z === "off"); if (K && K.z !== "off" && K.v != null && K.v !== "–" && !K.tx) wert = `${K.v}${K.u ? (K.u === "%" ? " %" : " " + K.u) : ""}`; text = this._n2EnTxt(K && K.l1 ? K.l1 : ""); } catch (_) { /* Modul noch nicht geladen */ }
       if (!text) { try { text = this._n2EnTxt(this._tm2Status(m)); } catch (_) { text = ""; } }
       if (id !== "ef" && (aus || /nicht eingerichtet|in entwicklung|nicht geladen|keine geräte/i.test(text))) return;   /* nur Module, die wirklich etwas liefern oder nutzen */
+      if (id === "eb" && teil) {   /* E4: die Kosten dieses Moduls im laufenden Monat */
+        const D = this._ebLade({ range: "month", off: 0 }); if (!D || D.fehler || !D.zeilen) return;
+        const z = teil === "wk" ? { eur: (D.weitere || []).reduce((a, w) => a + w.eur, 0) } : D.zeilen.find((x) => x.id === teil); if (!z || z.eur < 0.005) return;
+        wert = `${num(z.eur, 2)} €`; text = "Kosten in diesem Monat";
+      }
       const KURZ = { en: "Energie", gs: "Gerätestrom", ef: "Hausfluss", fh: "Fenster & Heizung", ev: "Elektroauto & Wallbox", ww: "Warmwasser & Zirkulation", wx: "Wetter & Warnungen", dt: "Stromtarif", sp: "Solar-Prognose", ra: "Räume", pn: "Plan", be: "Bericht", eb: "Energiebuch", bt: "Batteriespeicher", abrechnung: "Abrechnungen", sf: "Sicherheit im Haus", wa: "Wartung", lu: "Lüftung & Raumluft", rb: "Rollläden & Beschattung", wp: "Wärmepumpe", pl: "Pool & Sauna", ga: "Garten", mu: "Müllabfuhr", li: "Licht & Lampen", mk: "Musik" };   /* H3: derselbe Name wie im Seitenkopf */
       verbunden.push({ modul: id, symbol, titel: KURZ[id] || m.name, text: id === "ef" ? "Fluss jetzt ansehen" : text, wert: String(wert).slice(0, 14), richtung });
     });
@@ -88,7 +93,7 @@
       vtitel = "Wohin der Solarstrom geht";
     }
     /* Verbunden mit: wer Energie nutzt oder Werte liefert – mit dem Wert aus dem anderen Modul */
-    const verbunden = this._n2Verbunden([["gs", "plug", "nutzt"], ["ev", "car", "nutzt"], ["fh", "radiator", "nutzt"], ["ww", "boiler", "nutzt"], ["wp", "heatpump", "nutzt"], ["bt", "battery", "liefert"], ["dt", "price", "liefert"], ["sp", "forecast", "liefert"], ["ef", "flow", ""]]);
+    const verbunden = this._n2Verbunden([["gs", "plug", "nutzt"], ["ev", "car", "nutzt"], ["fh", "radiator", "nutzt"], ["ww", "boiler", "nutzt"], ["wp", "heatpump", "nutzt"], ["bt", "battery", "liefert"], ["dt", "price", "liefert"], ["sp", "forecast", "liefert"], ["ef", "flow", ""], ["eb", "ebuch", "zählt die Kosten"]]);
     /* Satz und Tipp aus den Werten von jetzt */
     let satz;
     if (!n) satz = "Solar- oder Netz-Sensor liefern gerade keinen Wert.";

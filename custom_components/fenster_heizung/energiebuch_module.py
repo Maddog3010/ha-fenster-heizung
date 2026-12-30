@@ -4,6 +4,8 @@ Quellen, jeweils Tageswerte mit dem Preis von damals:
   Hausanschluss   energiebuch.py / energiekosten.py (Bezug, Einspeisung, Akku aus dem Netz)
   Auto            Modul 8, Ladestatistik (Tag, an dem der Strom geflossen ist)
   Geräte          Modul 4, je Gerät
+  Heizung und Luft  Modul 1: Luftentfeuchter und Elektroheizer (Leistungssensor aus der Statistik, sonst die Tageswerte des Moduls)
+  Warmwasser      Modul 2: Zirkulationspumpe, Heizstab … (Hausfluss-Kachel, die danach benannt ist)
   Weitere Geräte  Verbraucher-Kacheln im Hausfluss, die in keinem anderen Modul stehen: aus der Statistik von Home Assistant je Stunde
                   gerechnet und als Tageswert im Energiebuch aufgehoben
   Übriges Haus    was danach übrig bleibt
@@ -30,16 +32,22 @@ _PV, _BAT, _NET, _EXP, _IMP, _NB = 0, 1, 2, 3, 6, 9   # Stellen in energiebuch.F
 FERTIG_NACH_H = 2     # so lange nach Mitternacht kann die Statistik des Vortags noch nachkommen
 MAX_NACHTRAG_TAGE = 62
 AUTO_TYPEN = ("eauto",)
+GRUPPEN = ("gs", "fh", "ww", "ef")
+_FH_NAME = re.compile(r"entfeucht|heizl(ü|ue)fter|elektroheiz|infrarotheiz|heizk(ö|oe)rper", re.I)
+_WW_NAME = re.compile(r"zirkul|heizstab|warmwasser|boiler|durchlauferhitz", re.I)
 
 
 def _einheit(attrs: Any) -> str:
     return str((attrs or {}).get("unit_of_measurement") or "").lower()
 
 
-def kachel_quellen(nodes: dict[str, dict[str, Any]], attrs: Any, gs_devs: list[dict[str, Any]], wb_ents: list[str], wb_an: bool) -> list[dict[str, Any]]:
+def kachel_quellen(nodes: dict[str, dict[str, Any]], attrs: Any, gs_devs: list[dict[str, Any]], wb_ents: list[str], wb_an: bool, m1: list[dict[str, Any]] | None = None, ww_an: bool = False) -> list[dict[str, Any]]:
     """Verbraucher-Kacheln, die kein anderes Modul zählt: [{"key", "name", "image", "ents", "art": "energie" | "leistung"}].
 
-    attrs(Entität) liefert ihre Attribute oder None. Gleiche Regeln wie im Strom-Reiter: ein kWh-Zähler an der Kachel geht vor der Leistung."""
+    attrs(Entität) liefert ihre Attribute oder None. Gleiche Regeln wie im Strom-Reiter: ein kWh-Zähler an der Kachel geht vor der Leistung.
+    m1: Geräte aus Modul 1 (modul1_quellen). Eine Kachel für dasselbe Gerät entfällt. "z" ist die Zeile im Energiebuch."""
+    m1 = m1 or []
+    m1_ents, m1_arten = {e for q in m1 for e in q["ents"]}, {q["geraet"] for q in m1}
     gs_ents, gs_ids = {d.get("ent") for d in gs_devs if d.get("ent")}, {f"gs:{d.get('id')}" for d in gs_devs}
     out, da = [], set()
     for n in nodes.values():
@@ -51,6 +59,14 @@ def kachel_quellen(nodes: dict[str, dict[str, Any]], attrs: Any, gs_devs: list[d
             continue
         if wb_an and (n.get("src") == "wb" or set(wb_ents) & set(ids) or _AUTO_BILD.search(str(n.get("image") or "")) or _AUTO_NAME.search(str(n.get("name") or ""))):
             continue
+        name = str(n.get("name") or "")
+        fh, z = _FH_NAME.search(name), "ef"
+        if m1_ents & set(ids) or (fh and ("entf" if "entf" in fh.group(0).lower() else "heiz") in m1_arten):
+            continue   # steht schon in Modul 1
+        if fh:
+            z = "fh"
+        elif ww_an and _WW_NAME.search(name):
+            z = "ww"
         ents, art = [], "leistung"
         if gruppe:
             ents = gruppe
@@ -68,8 +84,48 @@ def kachel_quellen(nodes: dict[str, dict[str, Any]], attrs: Any, gs_devs: list[d
         key = "+".join(ents)
         if ents and key not in da:
             da.add(key)
-            out.append({"key": key, "name": str(n.get("name") or "Gerät"), "image": str(n.get("image") or ""), "ents": ents, "art": art})
+            out.append({"key": key, "name": str(n.get("name") or "Gerät"), "image": str(n.get("image") or ""), "ents": ents, "art": art, "z": z})
+    return [*m1, *out]
+
+
+def modul1_quellen(entf: list[dict[str, Any]], heizer: list[dict[str, Any]], gs_devs: list[dict[str, Any]], geraet: Any) -> list[dict[str, Any]]:
+    """Luftentfeuchter und Elektroheizer aus Modul 1. entf: [{"id", "name", "ent", "power", "tage": {Tag: kWh}}], heizer: dazu "tage": {Tag: [kWh, Solar]}.
+
+    Was schon in Modul 4 steht, zählt nur dort: gleicher Sensor, gleiches Gerät in Home Assistant oder (Entfeuchter) derselbe Gerätetyp.
+    geraet(Entität) liefert die Geräte-ID in Home Assistant oder None."""
+    gs_ents = {d.get("ent") for d in gs_devs if d.get("ent")}
+    gs_ids = {x for x in (geraet(e) for e in gs_ents) if x}
+    gs_entf = any(d.get("typ") == "entf" for d in gs_devs)
+    out = []
+    for art, liste, bild in (("entf", entf, "hd:dehumid"), ("heiz", heizer, "hd:heater")):
+        for d in liste:
+            ents = [e for e in (d.get("ent"), d.get("power")) if e]
+            if set(ents) & gs_ents or any(geraet(e) in gs_ids for e in ents) or (art == "entf" and gs_entf):
+                continue
+            q = {"key": d.get("power") or f"{art}:{d['id']}", "name": str(d.get("name") or ("Luftentfeuchter" if art == "entf" else "Elektroheizer")), "image": bild, "z": "fh", "geraet": art}
+            out.append({**q, "ents": [d["power"]], "art": "leistung"} if d.get("power") else {**q, "ents": [], "art": "tage", "tage": d.get("tage") or {}})
     return out
+
+
+def tag_zu_werten(w: Any, v: list[float] | None, k: list[float] | None) -> list[float] | None:
+    """Tageswert eines Geräts → [Solar, Akku, Netz, Euro]. w: kWh (Herkunft wie das ganze Haus an diesem Tag) oder [kWh, davon Solar].
+    Es gibt nur den Tag, deshalb zählt der Schnittpreis des Tages. None ohne Hauswert oder Preis."""
+    if not v or not k:
+        return None
+    preis = k[2] / k[5] if k[5] > 0.0005 else k[0] / k[3] if k[3] > 0.0005 else None
+    use = v[_PV] + v[_BAT] + v[_NET]
+    if preis is None or use <= 0:
+        return None
+    if isinstance(w, (list, tuple)):
+        kwh = max(0.0, float(w[0]))
+        pv = min(kwh, max(0.0, float(w[1])))
+        fremd = v[_BAT] + v[_NET]
+        bat = (kwh - pv) * (v[_BAT] / fremd if fremd > 0 else 0.0)
+    else:
+        kwh = max(0.0, float(w))
+        pv, bat = kwh * v[_PV] / use, kwh * v[_BAT] / use
+    net = max(0.0, kwh - pv - bat)
+    return [round(x, 5) for x in (pv, bat, net, net * preis)]
 
 
 def stunden_zu_tag(kwh: dict[int, float], hours: dict[str, list[float]], khours: dict[str, list[float]], kday: list[float] | None) -> list[float] | None:
@@ -109,7 +165,8 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
     """Die Übersicht für start (inkl.) bis end (exkl.). voll_ab: erster Tag, den das Energiebuch von Anfang an gezählt hat."""
     haus = dict.fromkeys(("bez", "ver", "voll", "imp", "exp", "use", "est", "nb", "offen"), 0.0)
     kn = ("bez", "ver", "voll", "imp", "exp", "use", "est")
-    g_auto, g_gs, g_ef = {}, {}, {}
+    g_auto = {}
+    g = {i: {} for i in GRUPPEN}
     rows, akku, rest, rest_kwh, akku_kwh, ohne = [], 0.0, 0.0, 0.0, 0.0, 0
     namen = {str(d.get("id")): d for d in gs_devs}
     weg = {i for i, d in namen.items() if auto is not None and d.get("typ") in AUTO_TYPEN}   # das Auto zählt in Modul 8
@@ -128,7 +185,7 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
         wert, eigen = (k[2] / k[5] if k[5] > 0.0005 else k[0] / k[3] if k[3] > 0.0005 else 0.0) if k else 0.0, [0.0, 0.0, 0.0]
         a = (auto or {}).get(d) or {}
         ak, ae = float(a.get("grid", 0.0)), float(a.get("cost", 0.0))
-        gk = ge = ek = ee = 0.0
+        sk, se = dict.fromkeys(GRUPPEN, 0.0), dict.fromkeys(GRUPPEN, 0.0)
         fz = a.get("veh") or {}
         summe = sum(float(v.get("kwh", 0.0)) for v in fz.values())
         for n, f in fz.items():
@@ -137,15 +194,16 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
         for i, r in (gs_days.get(d) or {}).items():
             if i in weg:
                 continue
-            gk, ge = gk + r[2], ge + r[3]
-            dazu(g_gs, i, r[2], r[3], r[0], r[1])
+            sk["gs"], se["gs"] = sk["gs"] + r[2], se["gs"] + r[3]
+            dazu(g["gs"], i, r[2], r[3], r[0], r[1])
         for q in quellen:
             r = (kacheln.get(d) or {}).get(q["key"])
             if r:
-                ek, ee = ek + r[2], ee + r[3]
-                dazu(g_ef, q["key"], r[2], r[3], r[0], r[1])
+                i = q.get("z", "ef")
+                sk[i], se[i] = sk[i] + r[2], se[i] + r[3]
+                dazu(g[i], q["key"], r[2], r[3], r[0], r[1])
         ok = bool(k and v and d >= voll_ab)
-        m = ae + ge + ee
+        m, mk = ae + sum(se.values()), ak + sum(sk.values())
         c = 0.0
         if ok:
             for i, n in enumerate(kn):
@@ -155,14 +213,14 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
             c = k[0] * v[_NB] / v[_IMP] if v[_IMP] > 0.0005 else 0.0
             akku, akku_kwh = akku + c, akku_kwh + v[_NB]
             rest += k[0] - c - m
-            rest_kwh += v[_IMP] - v[_NB] - ak - gk - ek
+            rest_kwh += v[_IMP] - v[_NB] - mk
             for i, x in enumerate((v[_PV], v[_BAT], k[2] - k[0] + c)):
                 rest_eigen[i] += x - eigen[i]
-        elif m > 0.005 or ak + gk + ek > 0.05:
+        elif m > 0.005 or mk > 0.05:
             ohne += 1
             haus["bez"] += m
-            haus["imp"] += ak + gk + ek
-        rows.append({"d": d, "ok": ok, "w": [round(x, 4) for x in (ae, ge, ee, c, max(0.0, k[0] - c - m) if ok else 0.0)]})
+            haus["imp"] += mk
+        rows.append({"d": d, "ok": ok, "w": [round(x, 4) for x in (ae, *(se[i] for i in GRUPPEN), c, max(0.0, k[0] - c - m) if ok else 0.0)]})
 
     def zeile(i: str, g: dict[str, list[float]], name: Any, bild: Any = None) -> dict[str, Any]:
         teile = [{"id": k, "name": name(k), "bild": bild(k) if bild else "", "kwh": round(r[0], 3), "eur": round(r[1], 4), "pv": round(r[2], 3), "bat": round(r[3], 3), "spar": round(r[4], 4)} for k, r in g.items() if sum(r) > 0.005]
@@ -171,10 +229,11 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
 
     qn = {q["key"]: q for q in quellen}
     z = [zeile("ev", g_auto, lambda k: k)] if auto is not None else []
-    if gs_devs or g_gs:
-        z.append(zeile("gs", g_gs, lambda k: namen[k].get("name", "Gerät") if k in namen else "Früheres Gerät", lambda k: namen[k].get("typ", "") if k in namen else ""))
-    if quellen:
-        z.append(zeile("ef", g_ef, lambda k: qn[k]["name"], lambda k: qn[k]["image"]))
+    if gs_devs or g["gs"]:
+        z.append(zeile("gs", g["gs"], lambda k: namen[k].get("name", "Gerät") if k in namen else "Früheres Gerät", lambda k: namen[k].get("typ", "") if k in namen else ""))
+    for i in GRUPPEN[1:]:
+        if any(q.get("z", "ef") == i for q in quellen):
+            z.append(zeile(i, g[i], lambda k: qn[k]["name"], lambda k: qn[k]["image"]))
     if akku_kwh > 0.05:
         z.append({"id": "bt", "kwh": round(akku_kwh, 3), "eur": round(akku, 4), "teile": []})
     if z and z[0]["id"] == "ev":
@@ -215,6 +274,12 @@ def werte_von(r: dict[str, Any]) -> dict[str, list[float]]:
     return {k: w for k, w in out.items() if any(abs(x) > 0.0005 for x in w)}
 
 
+def weitere_werte(L: list[dict[str, Any]]) -> dict[str, list[float]]:
+    """Weitere Kosten für die Auswertung: nur Euro, ohne kWh."""
+    out = {f"wk:{x['id']}": [x["eur"], 0.0, 0.0, 0.0, 0.0] for x in L}
+    return {"wk": [round(sum(x["eur"] for x in L), 4), 0.0, 0.0, 0.0, 0.0], **out} if L else {}
+
+
 def je_uhrzeit(tage: list[str], hours: dict[str, dict[str, list[float]]], khours: dict[str, dict[str, list[float]]]) -> tuple[list[dict[str, Any]], int]:
     """Das ganze Haus nach Uhrzeit, über alle Tage summiert. Module gibt es nicht je Stunde. Zweiter Wert: Tage mit Stundenwerten."""
     s, n = [[0.0] * 5 for _ in range(24)], 0
@@ -240,8 +305,35 @@ def _teile(hass: HomeAssistant) -> dict[str, Any]:
     def attrs(e: str) -> Any:
         st = hass.states.get(e) if e else None
         return st.attributes if st is not None else None
-    q = kachel_quellen((getattr(ef, "cfg", None) or {}).get("nodes") or {}, attrs, devs, ents, wb_an) if ef is not None else []
+    try:
+        m1 = _modul1(hass, s, devs)
+    except Exception:  # noqa: BLE001 - dann stehen diese Geräte im übrigen Haus
+        _LOGGER.debug("Energiebuch: Modul 1 nicht lesbar", exc_info=True)
+        m1 = []
+    ww = s.get("wasser")
+    q = kachel_quellen((getattr(ef, "cfg", None) or {}).get("nodes") or {}, attrs, devs, ents, wb_an, m1, ww is not None and ww.active())
     return {"gs": gs, "devs": devs, "wb": wb if wb_an else None, "quellen": q}
+
+
+def _modul1(hass: HomeAssistant, s: dict[str, Any], devs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    from homeassistant.helpers import entity_registry as er  # noqa: PLC0415
+    reg = er.async_get(hass)
+
+    def geraet(e: str) -> str | None:
+        r = reg.async_get(e) if e else None
+        return r.device_id if r is not None else None
+    lf, hz = s.get("entfeuchter"), s.get("heizer")
+    entf = [{"id": d["id"], "name": d["name"], "ent": d["ent"], "power": d["power"], "tage": {t: float(x.get("kwh") or 0) for t, x in lf._ds(d["id"])["days"].items()}}
+            for d in lf.cfg["devs"] if d.get("ent")] if lf is not None else []
+    heizer = []
+    for h in hz.st["heaters"] if hz is not None else []:
+        c = hz._ctrl(h["room"])
+        if c is None:
+            continue
+        x, raum = c.heater, hz._entry(h["room"])
+        heizer.append({"id": h["id"], "name": f"{h['name'] or 'Elektroheizer'} ({raum.title})" if raum is not None and raum.title not in str(h["name"]) else h["name"], "ent": (h.get("cfg") or {}).get("htr_entity") or "", "power": "",
+                       "tage": {**{t: v[:2] for t, v in x.history.items() if len(v) >= 2}, x._day: [x.kwh, x.pv_kwh]}})
+    return modul1_quellen(entf, heizer, devs, geraet)
 
 
 async def kacheln_nachtragen(hass: HomeAssistant, eb: Any, tage: list[str], quellen: list[dict[str, Any]] | None = None) -> int:
@@ -249,7 +341,7 @@ async def kacheln_nachtragen(hass: HomeAssistant, eb: Any, tage: list[str], quel
     quellen = _teile(hass)["quellen"] if quellen is None else quellen
     jetzt = dt_util.now()
     offen = (jetzt - timedelta(hours=FERTIG_NACH_H)).strftime("%Y-%m-%d")   # ab diesem Tag kann noch etwas nachkommen
-    fehlt = [d for d in tage if d in eb.hours and d in eb.kdays and (d >= offen or any(q["key"] not in eb.kacheln.get(d, {}) for q in quellen))]
+    fehlt = [d for d in tage if d in eb.hours and d in eb.kdays and (d >= offen or any(q["key"] not in eb.kacheln.get(d, {}) and (q["art"] != "tage" or d in q["tage"]) for q in quellen))]
     if not quellen or not fehlt:
         return 0
     from homeassistant.components.recorder import get_instance  # noqa: PLC0415
@@ -258,7 +350,7 @@ async def kacheln_nachtragen(hass: HomeAssistant, eb: Any, tage: list[str], quel
     a = datetime.fromisoformat(min(fehlt)).replace(tzinfo=tz)
     b = min(datetime.fromisoformat(max(fehlt)).replace(tzinfo=tz) + timedelta(days=1), jetzt)
     ids = {e for q in quellen for e in q["ents"]}
-    res = await get_instance(hass).async_add_executor_job(statistics_during_period, hass, a, b, ids, "hour", {"energy": "kWh", "power": "W"}, {"mean", "change"})
+    res = {} if not ids else await get_instance(hass).async_add_executor_job(statistics_during_period, hass, a, b, ids, "hour", {"energy": "kWh", "power": "W"}, {"mean", "change"})
     je: dict[str, dict[str, dict[int, float]]] = {}   # Quelle → Tag → Stunde → kWh
     for q in quellen:
         for e in q["ents"]:
@@ -273,7 +365,10 @@ async def kacheln_nachtragen(hass: HomeAssistant, eb: Any, tage: list[str], quel
     n = 0
     for d in fehlt:
         for q in quellen:
-            r = stunden_zu_tag((je.get(q["key"]) or {}).get(d) or {}, eb.hours.get(d) or {}, eb.khours.get(d) or {}, eb.kdays.get(d))
+            if q["art"] == "tage":
+                r = tag_zu_werten(q["tage"][d], eb.days.get(d), eb.kdays.get(d)) if d in q["tage"] else None
+            else:
+                r = stunden_zu_tag((je.get(q["key"]) or {}).get(d) or {}, eb.hours.get(d) or {}, eb.khours.get(d) or {}, eb.kdays.get(d))
             if r is None:
                 continue
             if d >= offen:   # heute (und kurz nach Mitternacht gestern) kommt noch etwas dazu: nur merken, nicht als fertig aufheben
@@ -295,10 +390,7 @@ async def _quelle(hass: HomeAssistant, eb: Any, start: str, end: str) -> tuple[d
         await kacheln_nachtragen(hass, eb, _tage(start, bis)[-MAX_NACHTRAG_TAGE:], t["quellen"])
     except Exception:  # noqa: BLE001 - ohne Statistik fehlen nur die weiteren Geräte
         _LOGGER.debug("Energiebuch: Kacheln aus der Statistik fehlgeschlagen", exc_info=True)
-    voll = "9999"
-    if eb.first:
-        f = dt_util.as_local(dt_util.utc_from_timestamp(eb.first))
-        voll = f.strftime("%Y-%m-%d") if f.hour == 0 and f.minute < 2 else (f + timedelta(days=1)).strftime("%Y-%m-%d")
+    voll = eb.erster_tag() or "9999"
     wb = t["wb"]
     k = {"days": eb.days, "kdays": eb.kdays, "voll_ab": voll, "auto": (wb._st.get("days") or {}) if wb is not None else None, "gs_days": t["gs"].days if t["devs"] else {},
          "gs_devs": t["devs"], "kacheln": {**eb.kacheln, **eb.kacheln_offen}, "quellen": t["quellen"]}
@@ -315,15 +407,20 @@ async def auswertung(hass: HomeAssistant, eb: Any, start: str, end: str, je: str
         if not (auto is not None and d.get("typ") in AUTO_TYPEN):
             namen[f"gs:{d.get('id')}"] = [str(d.get("name") or "Gerät"), str(d.get("typ") or "")]
     for q in t["quellen"]:
-        namen[f"ef:{q['key']}"] = [q["name"], q["image"]]
+        namen[f"{q['z']}:{q['key']}"] = [q["name"], q["image"]]
     ab = {"alle": voll if voll != "9999" else "", "ev": min(auto) if auto else "", "gs": min(k["gs_days"]) if k["gs_days"] else "",
-          "ef": min(k["kacheln"]) if k["kacheln"] and t["quellen"] else "", "uhr": min(eb.khours) if eb.khours else ""}
+          **{i: min((d for d, x in k["kacheln"].items() if any(q["z"] == i and q["key"] in x for q in t["quellen"])), default="") for i in GRUPPEN[1:]}, "uhr": min(eb.khours) if eb.khours else ""}
     g = sicht(start, bis, **k)
+    from . import energiebuch_weitere as W  # noqa: PLC0415
+    S = W.quelle(hass, voll if voll != "9999" else "")
+    ab["wk"] = S["ab"]
+    for a in {x["art"] for x in (*S["lauf"], *S["einzeln"])}:
+        namen[f"wk:{a}"] = [W.ART[a], ""]
     out = {"ok": eb.ok, "start": start, "end": bis, "je": je, "ab": ab, "namen": namen, "ohne": g["ohne"], "mehr": g["mehr"], "offen": g["haus"]["offen"], "est": g["haus"]["est"], "use": g["haus"]["use"]}
     if je == "uhrzeit":
         out["b"], out["tage"] = je_uhrzeit([d for d in _tage(start, bis) if d >= voll], eb.hours, eb.khours)
     else:
-        out["b"] = [{"s": a, "w": werte_von(sicht(a, b, **k))} for a, b in abschnitte(start, bis, je)]
+        out["b"] = [{"s": a, "w": {**werte_von(sicht(a, b, **k)), **weitere_werte(W.summen(S, a, b))}} for a, b in abschnitte(start, bis, je)]
     return out
 
 
@@ -336,6 +433,8 @@ async def uebersicht(hass: HomeAssistant, eb: Any, start: str, end: str, ladunge
     r = sicht(start, bis, **k, vor=vor)
     if ladungen and wb is not None:   # für den Bericht: Ladungen, die im Zeitraum begonnen haben, wie im Ladenachweis
         r["ladungen"] = sorted(({k: s.get(k) for k in ("start", "kwh", "pv", "cost", "veh")} for s in wb._st.get("sessions") or [] if start <= str(s.get("start", ""))[:10] < bis), key=lambda s: s["start"])
+    from . import energiebuch_weitere as W  # noqa: PLC0415
+    r["weitere"] = W.summen(W.quelle(hass, voll if voll != "9999" else ""), start, bis)
     if len(r["tage"]) == 1:   # ein Tag: Kosten des Hauses je Stunde
         kh = eb.khours.get(start) or {}
         r["stunden"] = [round((kh.get(str(h)) or [0.0])[0], 4) if str(h) in kh else None for h in range(24)]

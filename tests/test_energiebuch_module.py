@@ -104,3 +104,34 @@ def test_abschnitte():
 def test_je_uhrzeit():
     b, n = M.je_uhrzeit([D1, D2, D3], {D1: {"3": _v(2, pv=1)}}, {D1: {"3": _k(2, 30, 3)}, D2: {"3": _k(1, 20, 1), "4": _k(1, 10, 1)}})
     assert n == 2 and b[3]["w"]["alle"] == pytest.approx([0.8, 3, 1, 0, 0.3]) and b[4]["w"]["alle"][0] == pytest.approx(0.1) and b[5]["w"]["alle"] == [0] * 5 and len(b) == 24
+
+
+def test_modul1_zaehlt_nur_wenn_nicht_in_modul4():
+    entf = [{"id": "d1", "name": "Keller", "ent": "switch.lf", "power": "sensor.lf_w", "tage": {}}]
+    heiz = [{"id": "h1", "name": "Bad", "ent": "switch.hz", "power": "", "tage": {D1: [2.0, 0.5]}}]
+    g = {"switch.hz": "dev1", "sensor.steck": "dev1"}.get
+    q = M.modul1_quellen(entf, heiz, [], g)
+    assert [(x["key"], x["art"], x["z"]) for x in q] == [("sensor.lf_w", "leistung", "fh"), ("heiz:h1", "tage", "fh")]
+    assert not M.modul1_quellen(entf, heiz, [{"id": "a", "ent": "sensor.lf_w"}, {"id": "b", "ent": "sensor.steck"}], g), "gleicher Sensor und gleiches Gerät"
+    assert [x["key"] for x in M.modul1_quellen(entf, heiz, [{"id": "a", "typ": "entf", "ent": "sensor.anders"}], g)] == ["heiz:h1"]
+    at = lambda e: {"unit_of_measurement": "W"}  # noqa: E731
+    n = lambda **k: {"on": True, "flow": "consume", "image": "", **k}  # noqa: E731
+    nodes = {"a": n(name="Entfeuchter Keller", power="sensor.kachel"), "b": n(name="Zirkulationspumpe", power="sensor.zp"), "c": n(name="Server", power="sensor.s")}
+    assert [(x["name"], x["z"]) for x in M.kachel_quellen(nodes, at, [], [], False, q, True)] == [("Keller", "fh"), ("Bad", "fh"), ("Zirkulationspumpe", "ww"), ("Server", "ef")]
+    assert [(x["name"], x["z"]) for x in M.kachel_quellen(nodes, at, [], [], False)] == [("Entfeuchter Keller", "fh"), ("Zirkulationspumpe", "ef"), ("Server", "ef")]
+
+
+def test_tageswert_mit_herkunft():
+    v = [4.0, 2.0, 10.0, 0, 0, 0, 10.0, 0, 0, 0, 0]
+    k = [3.0, 0.0, 4.8, 10.0, 0.0, 16.0, 0.0]
+    assert M.tag_zu_werten(1.6, v, k) == pytest.approx([0.4, 0.2, 1.0, 0.3])
+    assert M.tag_zu_werten([3.0, 0.6], v, k) == pytest.approx([0.6, 0.4, 2.0, 0.6]), "Solar kennt der Heizer selbst, der Rest wie im Haus"
+    assert M.tag_zu_werten(1.0, None, k) is None
+
+
+def test_neue_zeilen_gehen_in_der_summe_auf():
+    q = [*Q, {"key": "heiz:h1", "name": "Heizer Bad", "image": "", "ents": [], "art": "tage", "tage": {}, "z": "fh"}, {"key": "sensor.zp", "name": "Zirkulationspumpe", "image": "", "ents": ["sensor.zp"], "art": "leistung", "z": "ww"}]
+    r = _sicht(quellen=q, gs_days={D1: GS[D1]}, kacheln={D1: {**KA[D1], "heiz:h1": [0.0, 0.0, 1.0, 0.3], "sensor.zp": [0.0, 0.0, 0.5, 0.15]}})
+    z = {x["id"]: x["eur"] for x in r["zeilen"]}
+    assert list(z) == ["ev", "gs", "fh", "ww", "ef", "bt"] and z["fh"] == 0.3 and z["ww"] == 0.15
+    assert sum(z.values()) + r["rest"]["eur"] == pytest.approx(7.0) and len(r["tage"][0]["w"]) == 7 and sum(r["tage"][0]["w"]) == pytest.approx(6.0)

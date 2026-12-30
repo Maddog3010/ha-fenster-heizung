@@ -16,7 +16,7 @@
     if (bat) bil.push({ titel: "Akku", wert: soc != null ? num(soc, 0) : f(bat.w).replace(/ ?k?W$/, ""), einheit: soc != null ? "%" : Math.abs(bat.w) >= 1000 ? "kW" : "W", art: "gut", vergleich: soc == null ? (bat.w > 5 ? "lädt" : bat.w < -5 ? "gibt ab" : "ruht") : bat.w > 5 ? `lädt ${f(bat.w)}` : bat.w < -5 ? `gibt ${f(bat.w)} ab` : "ruht" });
     const satz = `${pv > 20 ? `Gerade ${f(pv)} Sonne` : "Gerade keine Sonne"} – das Haus braucht ${isNaN(hubW) ? "–" : f(hubW)}${net ? (net.w > 20 ? `, ${f(net.w)} gehen ins Netz` : net.w < -20 ? `, ${f(net.w)} kommen aus dem Netz` : "") : ""}.`;
     const tippH = this._efxTipp(items), tipp = tippH ? this._n2EnTxt(tippH).replace(/^Jetzt-Tipp:\s*/, "") : "";
-    const verb = this._n2Verbunden([["en", "energyMix", "liefert"], ["gs", "plug", "nutzt"], ["ev", "car", "nutzt"], ["bt", "battery", "liefert"], ["dt", "price", "liefert"], ["sp", "forecast", "liefert"], ["wp", "heatpump", "nutzt"]]);
+    const verb = this._n2Verbunden([["en", "energyMix", "liefert"], ["gs", "plug", "nutzt"], ["ev", "car", "nutzt"], ["bt", "battery", "liefert"], ["dt", "price", "liefert"], ["sp", "forecast", "liefert"], ["wp", "heatpump", "nutzt"], ["eb", "ebuch", "zählt die Kosten"]]);
     const cls = `efx nv${narrow ? " nvm" : ""}${lt ? " lt" : ""}${L.shape === "rund" ? " sh-rund" : ""}`;
     const knoepfe = tab === "now" && !narrow ? `<span slot="aktion" class="n2efk"><sw-knopf art="leise" klein data-act="efxshare" aria-label="Fluss-Bild als Bild teilen">Bild teilen</sw-knopf>${adm ? `<sw-knopf art="${arr ? "haupt" : "leise"}" klein data-act="efxarr" aria-pressed="${arr}">${arr ? "Fertig" : "Anordnen"}</sw-knopf>` : ""}</span>` : "";
     let haupt, details = "";

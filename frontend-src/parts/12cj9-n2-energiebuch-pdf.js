@@ -3,7 +3,7 @@
      Datei (_pdfBytes aus Modul 8, ohne Bibliothek) – was man sieht, kommt auch heraus. Helvetica mit den echten Zeichenbreiten. */
   static EB_HV = [[278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584],
     [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584]];
-  static EB_PF = { ev: "0.15 0.39 0.92", gs: "0.49 0.23 0.93", ef: "0.75 0.15 0.83", bt: "0.06 0.62 0.47", rest: "0.58 0.64 0.72" };
+  static EB_PF = { ev: "0.15 0.39 0.92", gs: "0.49 0.23 0.93", ef: "0.75 0.15 0.83", fh: "0.92 0.45 0.09", ww: "0.03 0.57 0.78", wk: "0.80 0.55 0.05", bt: "0.06 0.62 0.47", rest: "0.58 0.64 0.72" };
   _ebPw(s, g, b) {
     const W = this.constructor.EB_HV[b ? 1 : 0]; let w = 0;
     for (const ch of String(s)) { const c = "ß" === ch ? 98 : (ch.normalize("NFD").charCodeAt(0)); w += ch === "€" || ch === "–" ? 556 : ch === "—" || ch === "…" ? 1000 : ch === "·" ? 278 : c >= 32 && c <= 126 ? W[c - 32] : 556; }
@@ -30,7 +30,7 @@
     i.src = ICON_URL; return null;
   }
   _ebPdfSeiten(D, m) {
-    const aw = m.art === "ausw", X = this.constructor.EB_Z, F = this.constructor.EB_PF, KEY = ["ev", "gs", "ef", "bt", "rest"], H = D.haus, jahr = m.art === "year", titel = this._ebPdfTitel(m), logo = m.logo ? this._ebPdfLogo() : null;
+    const aw = m.art === "ausw", X = this.constructor.EB_Z, F = this.constructor.EB_PF, KEY = this.constructor.EB_K, H = D.haus, jahr = m.art === "year", titel = this._ebPdfTitel(m), logo = m.logo ? this._ebPdfLogo() : null;
     const TX = "0.09 0.13 0.18", MU = "0.32 0.38 0.45", LI = "0.84 0.87 0.90", KO = "0.059 0.369 0.341", l = 51, r = 544, seiten = []; let ops, y;
     const eur = (v) => `${num(v, 2).replace("−", "-")} €`, kwh = (v) => this._ebKwh(v), Z = (n) => X[n][0];
     const T = (x, v, g, o = {}) => ops.push({ t: "text", x: o.r ? x - this._ebPw(v, g, o.b) : x, y: o.y == null ? y : o.y, v: String(v), s: g, b: o.b, c: o.c || TX }), Rf = (x, yy, w, h, c) => ops.push({ t: "rect", x, y: yy, w, h, c }), Li = (yy, w = 0.5, c = LI, a = l, b = r) => ops.push({ t: "line", x1: a, x2: b, y: yy, w, c });
@@ -43,22 +43,22 @@
     const platz = (h) => { if (y - h < 56) neu(false); }, ueber = (t, h = 60) => { platz(h); T(l, t, 13, { b: true }); y -= 20; };
     /* Tabelle: Spalten [Text, x, rechtsbündig]; der Kopf steht auf jeder Seite */
     const tabelle = (K, Zs, o = {}) => {
-      const a = o.a || l, b = o.b || r, kopf = () => { K.forEach(([t, x, re]) => T(x, t, 8.5, { b: true, c: MU, r: re })); Li(y - 6, 0.9, TX, a, b); y -= 20; }; kopf();
+      const a = o.a || l, b = o.b || r, kopf = () => { K.forEach(([t, x, re]) => T(x, t, o.kg || 8.5, { b: true, c: MU, r: re })); Li(y - 6, 0.9, TX, a, b); y -= 20; }; kopf();
       Zs.forEach((z) => { if (y < 62 && !o.fest) { neu(false); kopf(); } if (z.sum) { Li(y + 13, 0.9, TX, a, b); } z.w.forEach((v, i) => { const [, x, re] = K[i], n = K[i + 1], max = re ? 999 : (n ? n[1] - (n[2] ? this._ebPw(z.w[i + 1], o.g || 9.5, z.sum) : 0) : b) - x - 8 - (i === 0 && z.f ? 14 : 0); T(i === 0 && z.f ? x + 14 : x, re ? v : this._ebPkurz(v, o.g || 9.5, max, z.sum), o.g || 9.5, { r: re, b: z.sum }); }); if (z.f) Rf(a, y - 0.5, 8, 8, F[z.f]); if (z.p != null) { Rf(r - 82, y, 82, 6, "0.93 0.95 0.96"); if (z.p > 0) Rf(r - 82, y, Math.max(1, 0.82 * z.p), 6, F[z.f]); } if (!z.sum) Li(y - 6.5, 0.4, LI, a, b); y -= o.h || 19; });
     };
     const fertig = () => { seiten.forEach((o, i) => { ops = o; Li(42); T(l, `Erstellt mit Strom & Wärme am ${new Date().toLocaleDateString("de-DE")}`, 8, { c: MU, y: 28 }); T(r, `Seite ${i + 1} von ${seiten.length}`, 8, { c: MU, y: 28, r: 1 }); }); return seiten; };
     neu(true);
     if (aw) { this._ebPdfAusw(m, { T, Rf, Li, tabelle, ueber, platz, l, r, F, KEY, Z, MU, TX, y: (v) => (v == null ? y : (y = v)) }); return fertig(); }
-    const L = this._ebZeilen(D), gr = L.filter((z) => z.id !== "rest")[0], satz = `Du hast ${eur(H.bez - H.ver)} für Strom bezahlt.${gr && gr.p >= 5 ? ` ${{ ev: "Das Auto hat", gs: "Die Geräte haben", ef: "Die weiteren Geräte haben", bt: "Das Laden des Akkus hat" }[gr.id]} davon ${Math.round(gr.p)} % gebraucht.` : ""}`;
+    const L = this._ebZeilen(D), gr = L.filter((z) => z.id !== "rest")[0], satz = `Du hast ${eur(H.bez - H.ver)} für Strom bezahlt.${gr && gr.p >= 5 ? ` ${this.constructor.EB_SATZ[gr.id]} davon ${Math.round(gr.p)} % gebraucht.` : ""}`;
     this._ebPzeilen(satz, 14, r - l, true).forEach((z) => { T(l, z, 14, { b: true }); y -= 18; }); y -= 6; Li(y + 6, 1.4, TX);
     const aut = H.use > 0.05 ? Math.max(0, Math.round((1 - (H.imp - H.nb) / H.use) * 100)) : null;
     [["Aus dem Netz", kwh(H.imp)], ["Preis im Schnitt", H.imp > 0.05 ? `${num(H.bez / H.imp * 100, 1)} ct` : "–"], ["Unabhängig vom Netz", aut == null ? "–" : `${aut} %`], ["Vorteil Solar und Akku", H.use > 0.05 ? eur(H.voll - H.bez + H.ver) : "–"]].forEach(([t, v], i) => { T(l + i * 123.3, t, 8.5, { c: MU, y: y - 10 }); T(l + i * 123.3, v, 17, { b: true, y: y - 29 }); });
     y -= 42; Li(y); y -= 28;
     ueber("Kosten nach Modulen", 160);
-    tabelle([["Wofür", l], ["Modul", 196], ["Netzstrom", 344, 1], ["Kosten", 406, 1], ["Anteil", 450, 1]], [...L.map((z) => ({ f: z.id, p: z.p, w: [z.name, z.nr ? `${z.nr.replace("Modul ", "")} ${{ ev: "Elektroauto", gs: "Gerätestrom", ef: "Hausfluss", bt: "Batteriespeicher" }[z.id]}` : "ohne eigene Messung", kwh(z.kwh), eur(z.eur), z.p > 0 && z.p < 1 ? "< 1 %" : `${Math.round(z.p)} %`] })), { sum: true, w: ["Strom aus dem Netz", "", kwh(H.imp), eur(H.bez), ""] }]);
+    tabelle([["Wofür", l], ["Modul", 196], ["Netzstrom", 344, 1], ["Kosten", 406, 1], ["Anteil", 450, 1]], [...L.map((z) => ({ f: z.id, p: z.p, w: [z.name, z.nr ? `${z.nr.replace("Modul ", "")} ${{ ev: "Elektroauto", gs: "Gerätestrom", fh: "Fenster & Heizung", ww: "Warmwasser", ef: "Hausfluss", bt: "Batteriespeicher" }[z.id]}` : "ohne eigene Messung", kwh(z.kwh), eur(z.eur), z.p > 0 && z.p < 1 ? "< 1 %" : `${Math.round(z.p)} %`] })), { sum: true, w: ["Strom aus dem Netz", "", kwh(H.imp), eur(H.bez), ""] }]);
     T(l, `Vergütung für ${kwh(H.exp)}`, 9.5); T(406, eur(-H.ver), 9.5, { r: 1 }); Li(y - 6.5, 0.4); y -= 34;
     /* Säulen */
-    const B = jahr ? Array.from({ length: 12 }, (_, i) => ({ l: new Date(2026, i, 1).toLocaleDateString("de-DE", { month: "short" }).replace(".", ""), w: [0, 0, 0, 0, 0] })) : Array.from({ length: new Date(m.y, m.m + 1, 0).getDate() }, (_, i) => ({ l: i % 5 === 0 ? String(i + 1) : "", w: [0, 0, 0, 0, 0] }));
+    const B = jahr ? Array.from({ length: 12 }, (_, i) => ({ l: new Date(2026, i, 1).toLocaleDateString("de-DE", { month: "short" }).replace(".", ""), w: KEY.map(() => 0) })) : Array.from({ length: new Date(m.y, m.m + 1, 0).getDate() }, (_, i) => ({ l: i % 5 === 0 ? String(i + 1) : "", w: KEY.map(() => 0) }));
     D.tage.forEach((t) => { const b = B[+t.d.slice(jahr ? 5 : 8, jahr ? 7 : 10) - 1]; if (b) t.w.forEach((v, j) => { b.w[j] += Math.max(0, v); }); });
     const su = (b) => b.w.reduce((a, v) => a + v, 0), mx = Math.max(0.01, ...B.map(su)), bw = (r - l) / B.length, hh = 118;
     ueber(jahr ? "Kosten pro Monat" : "Kosten pro Tag", hh + 70); y -= hh - 6; const y0 = y;
@@ -66,12 +66,17 @@
     Li(y0, 0.8, TX); y = y0 - 30; let lx = l; KEY.filter((_, j) => B.some((b) => b.w[j] > 0.005)).forEach((k) => { const n = k === "bt" ? "Akku laden" : Z(k); Rf(lx, y - 0.5, 8, 8, F[k]); T(lx + 13, n, 9); lx += 30 + this._ebPw(n, 9); }); y -= 20;
     const top = D.tage.reduce((a, t) => (su(t) > su(a) ? t : a), D.tage[0]); if (top && su(top) > 0.01) { T(l, `Am teuersten war ${new Date(top.d + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long" })}, der ${new Date(top.d + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" })}, mit ${eur(su(top))}.`, 9, { c: MU }); y -= 16; }
     /* Jahr: Monate als Tabelle */
-    if (jahr) { neu(false); ueber("Monate"); const M = D.tage.length ? B.map((b, i) => ({ b, i })).filter(({ b }) => su(b) > 0.005) : []; tabelle([["Monat", l], ["Auto", 206, 1], ["Geräte", 268, 1], ["Weitere Geräte", 340, 1], ["Akku laden", 404, 1], ["Übriges Haus", 474, 1], ["Summe", r, 1]], [...M.map(({ b, i }) => ({ w: [new Date(2026, i, 1).toLocaleDateString("de-DE", { month: "long" }), ...b.w.map((v) => num(v, 2)), eur(su(b))] })), { sum: true, w: ["Summe", ...KEY.map((_, j) => num(B.reduce((a, b) => a + b.w[j], 0), 2)), eur(B.reduce((a, b) => a + su(b), 0))] }]); y -= 22; }
-    if (m.geraete) { const G = D.zeilen.filter((z) => z.id === "gs" || z.id === "ef").flatMap((z) => z.teile.map((t) => ({ ...t, m: z.id === "gs" ? "4" : "19" }))).sort((a, b) => b.eur - a.eur);
+    if (jahr) { neu(false); ueber("Monate"); const M = D.tage.length ? B.map((b, i) => ({ b, i })).filter(({ b }) => su(b) > 0.005) : []; { const J = KEY.map((k, j) => [k, j]).filter(([, j]) => B.some((b) => b.w[j] > 0.005)), KU = { ef: "Weitere", fh: "Heizung", bt: "Akku laden" }, sx = (r - l - 70) / (J.length + 1); tabelle([["Monat", l], ...J.map(([k], i) => [KU[k] || Z(k), l + 70 + sx * (i + 1), 1]), ["Summe", r, 1]], [...M.map(({ b, i }) => ({ w: [new Date(2026, i, 1).toLocaleDateString("de-DE", { month: "long" }), ...J.map(([, j]) => num(b.w[j], 2)), eur(su(b))] })), { sum: true, w: ["Summe", ...J.map(([, j]) => num(B.reduce((a, b) => a + b.w[j], 0), 2)), eur(B.reduce((a, b) => a + su(b), 0))] }], { g: J.length > 6 ? 8.5 : 9.5, kg: J.length > 6 ? 7.5 : 8.5 }); }; y -= 22; }
+    if (m.geraete) { const G = D.zeilen.filter((z) => ["gs", "fh", "ww", "ef"].includes(z.id)).flatMap((z) => z.teile.map((t) => ({ ...t, m: { gs: "4", fh: "1", ww: "2", ef: "19" }[z.id] }))).sort((a, b) => b.eur - a.eur);
       if (G.length) { if (!jahr) neu(false); ueber("Geräte", 90); tabelle([["Gerät", l], ["Modul", 210], ["Verbrauch", 300, 1], ["Solar", 350, 1], ["Akku", 400, 1], ["Netz", 460, 1], ["Kosten", r, 1]], G.map((t) => ({ w: [t.name, t.m, kwh(t.kwh + (t.pv || 0) + (t.bat || 0)), num(t.pv || 0, 1), num(t.bat || 0, 1), num(t.kwh, 1), eur(t.eur)] }))); y -= 20; } }
+    if (m.weitere && (D.weitere || []).length) {
+      const s = D.weitere.reduce((a, w) => a + w.eur, 0), NR = { abrechnung: "20 Abrechnungen", wa: "15 Wartung", mu: "17 Müllabfuhr" };
+      if (seiten.length === 1) neu(false); ueber("Weitere Kosten", 90);
+      tabelle([["Wofür", l], ["Modul", 250], ["Kosten", r, 1]], [...D.weitere.map((w) => ({ w: [`${w.name}${w.est ? " (teils geschätzt)" : ""}`, NR[w.modul] || "", eur(w.eur)] })), { sum: true, w: ["Weitere Kosten", "", eur(s)] }, { sum: true, w: ["Alles zusammen, mit Strom", "", eur(H.bez - H.ver + s)] }]); y -= 20;
+    }
     const S = D.ladungen || [];
     if (m.auto && S.length && !jahr) {
-      if (!(m.geraete && seiten.length > 1)) neu(false);
+      if (seiten.length === 1) neu(false);
       const zl = S.map((s) => { const t = new Date(s.start), n = Math.max(0, s.kwh - (s.pv || 0)); return { w: [`${t.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} ${t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`, num(s.kwh, 2), n > 0.05 ? num((s.cost || 0) / n * 100, 1) : "–", eur(s.cost || 0)] }; });
       ueber("Ladungen des Autos", 120); let i = 0;
       while (i < zl.length) {   /* zwei Spalten nebeneinander, so viele Zeilen wie auf die Seite passen */
@@ -82,7 +87,11 @@
       const ev = D.zeilen.find((z) => z.id === "ev") || {}; y -= 4;
       this._ebPzeilen(`${S.length} ${S.length === 1 ? "Ladung" : "Ladungen"}, ${num(S.reduce((a, s) => a + s.kwh, 0), 2)} kWh, ${eur(S.reduce((a, s) => a + (s.cost || 0), 0))}.${ev.vor > 0.05 ? ` Dazu kommen ${kwh(ev.vor)} aus einer Ladung, die im Monat davor begann.` : ""}`, 9, r - l).forEach((z) => { platz(12); T(l, z, 9, { c: MU }); y -= 13; }); y -= 14;
     }
-    const hin = ["Nur Strom aus dem Netz kostet, jede Stunde mit dem Preis, der damals galt. Der Grundpreis ist nicht enthalten.", D.mehr ? `Die Module messen zusammen ${eur(D.mehr)} mehr, als am Hausanschluss ankam.` : "", D.ohne ? `An ${D.ohne} ${D.ohne === 1 ? "Tag" : "Tagen"} fehlt der Wert des ganzen Hauses. Dort zählen nur die Module.` : "", H.offen > 0.3 ? `Für ${kwh(H.offen)} ist kein Preis bekannt. Sie fehlen in den Kosten.` : "", H.est > Math.max(0.3, H.use * 0.01) ? `${kwh(H.est)} sind geschätzt: Dort gilt der Schnitt des Tages.` : ""].filter(Boolean);
+    if (m.buch && !jahr && m.bu && m.bu.b.length) {
+      neu(false); ueber("Buchungen", 90);
+      tabelle([["Wann", l], ["Was", 125], ["Menge", 400, 1], ["ct/kWh Netz", 470, 1], ["Kosten", r, 1]], m.bu.b.slice().reverse().map((b) => ({ w: [this._ebbZeit(b.t), b.name, this._ebbMenge(b), b.netz != null ? this._ebbCt(b) : "", eur(b.eur)] })), { g: 9, h: 15.5 }); y -= 16;
+    }
+    const hin = ["Nur Strom aus dem Netz kostet, jede Stunde mit dem Preis, der damals galt. Grundpreis, Gas und Wasser stehen unter „Weitere Kosten“.", D.mehr ? `Die Module messen zusammen ${eur(D.mehr)} mehr, als am Hausanschluss ankam.` : "", D.ohne ? `An ${D.ohne} ${D.ohne === 1 ? "Tag" : "Tagen"} fehlt der Wert des ganzen Hauses. Dort zählen nur die Module.` : "", H.offen > 0.3 ? `Für ${kwh(H.offen)} ist kein Preis bekannt. Sie fehlen in den Kosten.` : "", H.est > Math.max(0.3, H.use * 0.01) ? `${kwh(H.est)} sind geschätzt: Dort gilt der Schnitt des Tages.` : ""].filter(Boolean);
     hin.forEach((t) => this._ebPzeilen(t, 9, r - l).forEach((z) => { platz(12); T(l, z, 9, { c: MU }); y -= 13; }));
     return fertig();
   }
@@ -101,8 +110,9 @@
     Li(n0, 0.8, TX); y(u0 - 30); let lx = l; const le = (n, c) => { Rf(lx, y() - 0.5, 8, 8, c); T(lx + 13, n, 9); lx += 30 + this._ebPw(n, 9); };
     if (R.stapel) KEY.forEach((k, j) => { if (R.b.some((b) => b.w[j] > 0.005)) le(k === "bt" ? "Akku laden" : Z(k), F[k]); }); else if (C) le(this._ebPkurz(this._ebaName(R.D, A.von), 9, 200), f);
     if (C) le(this._ebPkurz(R.cleg, 9, 200), G); y(y() - 32);
-    const t = this._ebaTafel(A, R, true), n = t.kopf.length, a0 = t.art === "p" ? 62 : 200, K = t.kopf.map((h, i) => (i === 0 ? [h, l] : [this._ebPkurz(h, 8.5, 105, true), l + a0 + (r - l - a0) / (n - 1) * i, 1]));
-    ueber("Werte", 90); tabelle(K, [...t.z.map((w) => ({ w })), { sum: true, w: t.s }], { g: 9, h: 16.5 }); y(y() - 10);
+    const t = this._ebaTafel(A, R, true); if (t.kopf.length > 8) t.s = t.s.map((x) => x.replace(" €", ""));
+    const n = t.kopf.length, a0 = t.art === "p" ? 62 : 200, K = t.kopf.map((h, i) => (i === 0 ? [h, l] : [this._ebPkurz(h, 8.5, 105, true), l + a0 + (r - l - a0) / (n - 1) * i, 1]));
+    ueber("Werte", 90); tabelle(K, [...t.z.map((w) => ({ w })), { sum: true, w: t.s }], { g: n > 8 ? 8 : 9, kg: n > 8 ? 7.5 : 8.5, h: 16.5 }); y(y() - 10);
     R.hin.forEach((h) => this._ebPzeilen(h, 9, r - l).forEach((z) => { platz(12); T(l, z, 9, { c: MU }); y(y() - 13); }));
   }
   /* Dieselben Befehle als Bild */
@@ -117,17 +127,18 @@
     let bild = `<div class="n2leer">Der Bericht wird gerechnet.</div>`, ok = false;
     if (D && D.fehler) bild = `<div class="n2leer">Das Energiebuch ist gerade nicht verfügbar. Versuche es in einer Minute noch einmal.</div>`;
     else if (leer) bild = `<div class="n2leer">Für diesen Zeitraum gibt es keine Kosten.</div>`;
-    else if (D) { const S = this._ebPdfSeiten(D, m); m.s = Math.min(m.s || 0, S.length - 1); ok = true; bild = `${this._ebPdfSvg(S[m.s])}${S.length > 1 ? `<div class="ebn"><button data-act="n2ebpdfs" data-k="-1" aria-label="Seite zurück" ${m.s ? "" : "disabled"}>‹</button><b>Seite ${m.s + 1} von ${S.length}</b><button data-act="n2ebpdfs" data-k="1" aria-label="Seite weiter" ${m.s < S.length - 1 ? "" : "disabled"}>›</button></div>` : ""}`; }
+    else if (D && m.art === "month" && m.buch && !(m.bu = this._ebbLade(...this._ebPdfGrenzen(m)))) bild = `<div class="n2leer">Die Buchungen werden geladen.</div>`;
+    else if (D) { if (m.bu && !m.bu.b) m.bu = null; const S = this._ebPdfSeiten(D, m); m.s = Math.min(m.s || 0, S.length - 1); ok = true; bild = `${this._ebPdfSvg(S[m.s])}${S.length > 1 ? `<div class="ebn"><button data-act="n2ebpdfs" data-k="-1" aria-label="Seite zurück" ${m.s ? "" : "disabled"}>‹</button><b>Seite ${m.s + 1} von ${S.length}</b><button data-act="n2ebpdfs" data-k="1" aria-label="Seite weiter" ${m.s < S.length - 1 ? "" : "disabled"}>›</button></div>` : ""}`; }
     return `<div class="ov" data-act="close"></div><div class="sheet wide ebpdf" role="dialog" aria-modal="true" aria-label="Energiebuch als PDF"><div class="sh"><div><b>Energiebuch als PDF</b></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="ebpg"><div>${aw ? `<div class="n2leer">${esc(D && !D.fehler ? this._ebaWoerter(m.a, D) : "")}</div>` : `<span class="rasg" role="group" aria-label="Art des Berichts">${[["month", "Monat"], ["year", "Jahr"]].map(([k, t]) => `<button class="${m.art === k ? "on" : ""}" aria-pressed="${m.art === k}" data-act="n2ebpdfart" data-k="${k}">${t}</button>`).join("")}</span>
       <div class="ebn"><button data-act="n2ebpdfz" data-k="-1" aria-label="Zurück">‹</button><b>${esc(this._ebPdfTitel(m))}</b><button data-act="n2ebpdfz" data-k="1" aria-label="Weiter" ${akt ? "disabled" : ""}>›</button></div>
-      ${sw("geraete", "Geräte einzeln", "Tabelle mit Solar, Akku und Netz")}`}${m.art === "month" ? sw("auto", "Ladungen des Autos", "jede Ladung mit Preis") : ""}${sw("logo", "Logo", "oben rechts auf jeder Seite")}
+      ${sw("geraete", "Geräte einzeln", "Tabelle mit Solar, Akku und Netz")}`}${m.art === "month" ? sw("auto", "Ladungen des Autos", "jede Ladung mit Preis") : ""}${aw ? "" : sw("weitere", "Weitere Kosten", "Grundpreis, Gas, Wasser und Ausgaben")}${m.art === "month" ? sw("buch", "Alle Buchungen", "macht den Bericht länger") : ""}${sw("logo", "Logo", "oben rechts auf jeder Seite")}
       <button class="btn2 pri" data-act="n2ebpdfok" ${ok ? "" : "disabled"}>PDF speichern</button></div><div class="ebpv" aria-live="polite">${bild}</div></div></div>`;
   }
   _ebPdfAct(a, k) {
     const n = new Date();
     if (!this._spnS().active) return true;
-    if (a === "n2ebpdf") { const S = this._ebS(), s = this._efPer({ range: S.range, off: S.off }).s; this._modal = { type: "ebpdf", art: S.range === "year" ? "year" : "month", y: s.getFullYear(), m: S.range === "year" ? (s.getFullYear() === n.getFullYear() ? n.getMonth() : 11) : s.getMonth(), s: 0, geraete: true, auto: true, logo: true }; this._renderModal(); return true; }
+    if (a === "n2ebpdf") { const S = this._ebS(), s = this._efPer({ range: S.range, off: S.off }).s; this._modal = { type: "ebpdf", art: S.range === "year" ? "year" : "month", y: s.getFullYear(), m: S.range === "year" ? (s.getFullYear() === n.getFullYear() ? n.getMonth() : 11) : s.getMonth(), s: 0, geraete: true, auto: true, weitere: true, buch: false, logo: true }; this._renderModal(); return true; }
     if (a === "n2ebpdfa") { this._modal = { type: "ebpdf", art: "ausw", a: { ...this._ebaS() }, y: n.getFullYear(), m: n.getMonth(), s: 0, logo: true }; this._renderModal(); return true; }
     const m = this._modal; if (!m || m.type !== "ebpdf") return true;
     if (a === "n2ebpdfart") { m.art = k; m.s = 0; if (k === "month" && m.y === n.getFullYear() && m.m > n.getMonth()) m.m = n.getMonth(); }

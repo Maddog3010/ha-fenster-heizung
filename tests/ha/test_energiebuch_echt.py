@@ -99,3 +99,31 @@ async def test_auswertung_und_merken(haus):  # noqa: F811
     assert (await ruf(api.ws_energiebuch_auswertung, "u2", start=_tag(2), end=_tag(), je="tag"))["merk"] == []
     await ruf(api.ws_energiebuch_merken, liste=[])
     assert eb.merk == {}
+
+
+async def test_weitere_kosten_und_buchungen(haus):  # noqa: F811
+    from custom_components.fenster_heizung import api
+    from custom_components.fenster_heizung.module.abrechnung import logic as L
+    h = haus.h
+    eb, wa = h.data[D]["ebuch"], h.data[D]["wartung"]
+    eb.first = dt_util.start_of_local_day(dt_util.now() - timedelta(days=5)).timestamp()
+    wa.tasks.append({"id": "x1", "name": "Filter", "hist": [{"d": _tag(1), "cost": 14.95}]})
+    ab = SimpleNamespace(data=L.clean_data({"contracts": [{"id": "st1", "sparte": "strom", "beginn": _tag(400), "periods": [{"ab": _tag(400), "ap": 30, "gp": 10}]}]}))
+    alt = h.data[D].get("abrechnung")
+    h.data[D]["abrechnung"] = ab
+    try:
+        with patch("custom_components.fenster_heizung.modul_basis.modul_an", return_value=True):
+            r = await _befehl(h, _tag(2), _tag(-1))
+            x = {w["id"]: w["eur"] for w in r["weitere"]}
+            assert x["wartung"] == 14.95 and x["strom"] == pytest.approx(10 * 12 * 3 / 365, abs=0.001)
+            antwort = {}
+            con = SimpleNamespace(send_result=lambda _i, z: antwort.update(r=z), send_error=lambda _i, c, _t: antwort.update(r=c))
+            await inspect.unwrap(api.ws_energiebuch_buchungen)(h, con, {"id": 1, "start": _tag(2), "end": _tag(-1)})
+            assert [b["name"] for b in antwort["r"]["b"] if b["m"] == "wa"] == ["Filter"] and antwort["r"]["fest"][0]["name"] == "Grundpreis Strom"
+            await inspect.unwrap(api.ws_energiebuch_auswertung)(h, con, {"id": 1, "start": _tag(2), "end": _tag(-1), "je": "tag"})
+            assert sum(b["w"]["wk"][0] for b in antwort["r"]["b"]) == pytest.approx(sum(x.values()), abs=0.001) and "wk:strom" in antwort["r"]["namen"]
+    finally:
+        wa.tasks.pop()
+        h.data[D].pop("abrechnung", None)
+        if alt is not None:
+            h.data[D]["abrechnung"] = alt

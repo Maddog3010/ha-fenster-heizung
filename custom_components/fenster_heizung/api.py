@@ -3300,6 +3300,20 @@ async def ws_energiebuch_auswertung(hass: HomeAssistant, connection, msg: dict) 
         connection.send_error(msg["id"], "bad_date", "Zeitraum ungültig")
 
 
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/energiebuch_buchungen", vol.Required("start"): vol.Match(r"^20\d\d-\d\d-\d\d$"), vol.Required("end"): vol.Match(r"^20\d\d-\d\d-\d\d$")})
+@websocket_api.async_response
+async def ws_energiebuch_buchungen(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Energiebuch, Buchungen: jede Ladung, jeder Gerätelauf und jede Ausgabe für start (inkl.) bis end (exkl.)."""
+    from .energiebuch_weitere import buchungen_get  # noqa: PLC0415
+    eb = hass.data.get(DOMAIN, {}).get("ebuch")
+    try:
+        date.fromisoformat(msg["start"]), date.fromisoformat(msg["end"])
+    except ValueError:
+        connection.send_error(msg["id"], "bad_date", "Datum ungültig")
+        return
+    connection.send_result(msg["id"], buchungen_get(hass, msg["start"], msg["end"], eb.erster_tag() if eb is not None else ""))
+
+
 _EB_SATZ = vol.Schema({vol.Required("name"): vol.All(str, vol.Strip, vol.Length(min=1, max=40)), **{vol.Required(k): vol.All(str, vol.Length(max=300)) for k in ("was", "von", "wann", "je", "mit")}, **{vol.Optional(k): vol.All(str, vol.Length(max=10)) for k in ("a", "b")}})
 
 
@@ -3859,7 +3873,7 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_mess, ws_wb_get, ws_wb_set, ws_away_get, ws_away_set, ws_wb_test, ws_wb_keba_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_once, ws_plan_heute, ws_eb_tage, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
         ws_wt_get, ws_wt_save, ws_wt_act, ws_wt_gar, ws_wt_gar_addr, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_raeume_get, ws_raeume_karten, ws_raeume_tag, ws_raeume_belegung, ws_raeume_daten, ws_raeume_act, ws_raeume_plan, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_abo, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set, ws_ef_live,
         ws_tm_get, ws_tm_hello, ws_tm_set, ws_tm_test, ws_tm_check, ws_tm_pin, ws_tm_reset, ws_tm_del, ws_lf_get, ws_lf_set, ws_lf_cmd,
-        ws_mess_rescue_get, ws_mess_rescue, ws_mess_rescue_ignore, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_fehlercheck, ws_stats, ws_surveys, ws_ef_link, ws_ebuch, ws_energiebuch_get, ws_energiebuch_auswertung, ws_energiebuch_merken,
+        ws_mess_rescue_get, ws_mess_rescue, ws_mess_rescue_ignore, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_fehlercheck, ws_stats, ws_surveys, ws_ef_link, ws_ebuch, ws_energiebuch_get, ws_energiebuch_auswertung, ws_energiebuch_merken, ws_energiebuch_buchungen,
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,
         ws_garten_get, ws_garten_save, ws_garten_reset, ws_n2_user_get, ws_n2_user_set,
         ws_protokoll_get, ws_protokoll_zurueck, ws_protokoll_immer, ws_saetze_get, ws_saetze_set, ws_saetze_zurueck, ws_regeln_get, ws_profil_get, ws_profil_set, ws_hausplan_get, ws_hausplan_act, ws_batterie_get, ws_batterie_act, ws_beschattung_get, ws_beschattung_act,

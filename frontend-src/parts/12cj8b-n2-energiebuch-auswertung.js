@@ -6,7 +6,6 @@
   static EBA_WANN = { m0: "diesen Monat", m1: "letzten Monat", t7: "die letzten 7 Tage", t30: "die letzten 30 Tage", j0: "dieses Jahr", m12: "die letzten 12 Monate", j1: "letztes Jahr", frei: "einen eigenen Zeitraum" };
   static EBA_JE = { tag: "Tag", woche: "Woche", monat: "Monat", jahr: "Jahr", uhrzeit: "Uhrzeit" };
   static EBA_VOR = [{ name: "Jahr nach Modulen", was: "eur", von: "alle", wann: "j0", je: "monat", mit: "" }, { name: "Auto je Monat", was: "eur", von: "ev", wann: "m12", je: "monat", mit: "" }, { name: "Teuerste Uhrzeiten", was: "eur", von: "alle", wann: "t30", je: "uhrzeit", mit: "" }, { name: "Eigener Strom", was: "sol", von: "alle", wann: "t30", je: "tag", mit: "" }, { name: "Monat gegen Vormonat", was: "eur", von: "alle", wann: "m0", je: "tag", mit: "davor" }];
-  static EBA_K = ["ev", "gs", "ef", "bt", "rest"];
   _ebaS() { const S = this._ebS(); return S.a || (S.a = { ...this.constructor.EBA_VOR[0], sel: -1 }); }
   _ebaNum(was, v) { const [, e, d] = this.constructor.EBA_WAS[was]; return v == null ? "–" : `${num(v, e === "kWh" && Math.abs(v) >= 100 ? 0 : d)} ${e}`; }
   _ebaZeit(A) {   /* [Start, Ende (exkl., nie nach heute), Monatsweise] */
@@ -43,13 +42,13 @@
     if (b.w.alle) return b.w.alle;
     if (von !== "alle") return b.w[von];
     const s = [0, 0, 0, 0, 0]; let da = false;
-    this.constructor.EBA_K.forEach((k) => { const w = b.w[k]; if (!w || (k === "bt" && (was === "kwh" || was === "sol"))) return; da = true; w.forEach((x, i) => { s[i] += x; }); });
+    this.constructor.EB_K.forEach((k) => { const w = b.w[k]; if (!w || (k === "bt" && (was === "kwh" || was === "sol"))) return; da = true; w.forEach((x, i) => { s[i] += x; }); });
     return da ? s : null;
   }
   _ebaSumme(D, von, was) { const s = [0, 0, 0, 0, 0]; let da = false; D.b.forEach((b) => { const w = this._ebaVon(b, von, was); if (w) { da = true; w.forEach((x, i) => { s[i] += x; }); } }); return this._ebaWert(was, da ? s : null); }
   _ebaName(D, v, dat) {
     const X = this.constructor.EB_Z; if (v === "alle") return dat ? "allen Modulen" : "Alle Module";
-    if (X[v]) return dat ? { ev: "dem Auto", gs: "den Geräten", ef: "den weiteren Geräten", bt: "dem Akku aus dem Netz", rest: "dem übrigen Haus" }[v] : X[v][0];
+    if (X[v]) return dat ? { ev: "dem Auto", gs: "den Geräten", fh: "Heizung und Luft", ww: "dem Warmwasser", wk: "den weiteren Kosten", ef: "den weiteren Geräten", bt: "dem Akku aus dem Netz", rest: "dem übrigen Haus" }[v] : X[v][0];
     return (D && D.namen && D.namen[v] && D.namen[v][0]) || v.slice(3) || "Gerät";
   }
   _ebaAchse(je, s, lang, zwei) {
@@ -64,13 +63,14 @@
   _ebaRechne(A) {
     const T = this._ebaZeit(A), [je, jeL] = this._ebaJe(A, T), D = this._ebaLade(T[0], T[1], je), R = { T, je, jeL, D };
     if (!D || D.fehler) return R;
-    const W = this.constructor.EBA_WAS, K = this.constructor.EBA_K, zeit = A.mit === "davor" || A.mit === "vorjahr", Z = zeit ? this._ebaDavor(A, T) : null, C = zeit ? this._ebaLade(Z[0], Z[1], je) : null;
+    const W = this.constructor.EBA_WAS, K = this.constructor.EB_K, zeit = A.mit === "davor" || A.mit === "vorjahr", Z = zeit ? this._ebaDavor(A, T) : null, C = zeit ? this._ebaLade(Z[0], Z[1], je) : null;
     const vonC = zeit ? A.von : A.mit, da = zeit ? C && !C.fehler : !!A.mit, Q = zeit ? C : D, ab = (v) => D.ab[je === "uhrzeit" ? "uhr" : v === "rest" || v === "bt" ? "alle" : v.split(":")[0]] || "";
     const zwei = T[0].getFullYear() !== new Date(T[1] - 1).getFullYear(), stapel = A.von === "alle" && je !== "uhrzeit" && ["eur", "kwh", "netz"].includes(A.was);
     R.b = D.b.map((b, i) => { const c = da && (zeit ? Q.b[i] : b); return { kurz: this._ebaAchse(je, b.s, false, zwei), lang: this._ebaAchse(je, b.s, true), v: this._ebaWert(A.was, this._ebaVon(b, A.von, A.was)), c: c ? this._ebaWert(A.was, this._ebaVon(c, vonC, A.was)) : null, w: stapel ? K.map((k) => (k === "bt" && A.was === "kwh" ? 0 : Math.max(0, this._ebaWert(A.was, b.w[k]) || 0))) : null }; });
     R.stapel = stapel; R.sum = this._ebaSumme(D, A.von, A.was); R.csum = da ? this._ebaSumme(Q, vonC, A.was) : null; R.laedt = zeit && !C;
     R.leer = !R.b.some((b) => b.v != null && Math.abs(b.v) > 0.004);
     const a0 = ab(A.von), datum = (s) => new Date(s + "T12:00:00").toLocaleDateString("de-DE"); R.hin = [];
+    if (A.von === "alle" && A.was === "eur" && D.b.some((b) => b.w.wk)) R.hin.push("Das sind die Stromkosten. Gas, Wasser und Grundpreis wählst du unter „von“ bei „Weitere Kosten“.");
     if (a0 && a0 > D.start && a0 < D.end) R.hin.push(`Werte gibt es ab dem ${datum(a0)}.`);
     R.voll = da; R.cname = zeit ? (A.mit === "vorjahr" ? "im Vorjahr" : "im Zeitraum davor") : `bei ${this._ebaName(D, A.mit, true)}`; R.cleg = zeit ? (A.mit === "vorjahr" ? "Vorjahr" : "Zeitraum davor") : this._ebaName(D, A.mit);
     if (zeit && C && !C.fehler) { const cs = this._ebIso(Z[0]), ce = this._ebIso(Z[1]); if (!a0 || a0 >= ce) { R.voll = false; R.csum = null; R.b.forEach((b) => { b.c = null; }); R.hin.push(`Für den Vergleich gibt es noch keine Werte${a0 ? `. Sie beginnen am ${datum(a0)}` : ""}.`); } else if (a0 > cs) { R.voll = false; R.teil = true; R.hin.push(`Der Vergleich ist unvollständig. Er enthält nur Werte ab dem ${datum(a0)}.`); } }
@@ -100,14 +100,14 @@
   _ebaSatzbau(A, R) {
     const W = this.constructor, D = R.D && !R.D.fehler ? R.D : this._ebaD, X = W.EB_Z, op = (L, v) => L.map(([k, t]) => `<option value="${esc(k)}" ${k === v ? "selected" : ""}>${esc(t)}</option>`).join(""), sel = (f, lb, h) => `<select data-eba="${f}" aria-label="${lb}">${h}</select>`;
     if (R.D && !R.D.fehler) this._ebaD = R.D;
-    const N = Object.entries((D && D.namen) || {}).sort((a, b) => a[1][0].localeCompare(b[1][0], "de")), mods = ["ev", "gs", "ef", "bt", "rest"].filter((k) => !D || k === "rest" || k === "bt" || N.some(([i]) => i.startsWith(k + ":")));
+    const N = Object.entries((D && D.namen) || {}).sort((a, b) => a[1][0].localeCompare(b[1][0], "de")), mods = W.EB_K.filter((k) => !D || k === "rest" || k === "bt" || N.some(([i]) => i.startsWith(k + ":")));
     if (A.von !== "alle" && !X[A.von] && !N.some(([i]) => i === A.von)) N.push([A.von, [this._ebaName(D, A.von)]]);
-    const gruppen = (v, dat, ohne) => `<optgroup label="Module">${op(mods.filter((k) => k !== ohne).map((k) => [k, this._ebaName(D, k, dat)]), v)}</optgroup>${["ev", "gs", "ef"].map((g) => { const L = N.filter(([i]) => i.startsWith(g + ":") && i !== ohne).map(([i, n]) => [i, n[0]]); return L.length ? `<optgroup label="${{ ev: "Fahrzeuge", gs: "Geräte", ef: "Weitere Geräte" }[g]}">${op(L, v)}</optgroup>` : ""; }).join("")}`;
+    const gruppen = (v, dat, ohne) => `<optgroup label="Module">${op(mods.filter((k) => k !== ohne).map((k) => [k, this._ebaName(D, k, dat)]), v)}</optgroup>${["ev", "gs", "fh", "ww", "ef"].map((g) => { const L = N.filter(([i]) => i.startsWith(g + ":") && i !== ohne).map(([i, n]) => [i, n[0]]); return L.length ? `<optgroup label="${{ ev: "Fahrzeuge", gs: "Geräte", fh: "Heizung und Luft", ww: "Warmwasser", ef: "Weitere Geräte" }[g]}">${op(L, v)}</optgroup>` : ""; }).join("")}${N.some(([i]) => i.startsWith("wk:")) && A.was === "eur" || String(v).startsWith("wk") ? `<optgroup label="Weitere Kosten">${op([["wk", dat ? "allen weiteren Kosten" : "Weitere Kosten"], ...N.filter(([i]) => i.startsWith("wk:") && i !== ohne).map(([i, n]) => [i, n[0]])], v)}</optgroup>` : ""}`;
     const tg = (d) => this._ebIso(d), frei = A.wann === "frei" ? ` vom <input type="date" data-eba="a" aria-label="Beginn" value="${tg(R.T[0])}" max="${tg(new Date())}"> bis <input type="date" data-eba="b" aria-label="Ende" value="${tg(new Date(R.T[1] - 1))}" max="${tg(new Date())}">` : "";
-    return `<div class="besatz ebas">Zeige ${sel("was", "Was", op(Object.entries(W.EBA_WAS).map(([k, v]) => [k, v[0]]), A.was))} von ${sel("von", "Wovon", op([["alle", "allen Modulen"]], A.von) + gruppen(A.von, true))} für ${sel("wann", "Zeitraum", op(Object.entries(W.EBA_WANN), A.wann))}${frei}, je ${sel("je", "Je", op(R.jeL.map((k) => [k, W.EBA_JE[k]]), R.je))}, verglichen mit ${sel("mit", "Verglichen mit", op([["", "nichts"], ["davor", "dem Zeitraum davor"], ["vorjahr", "dem Vorjahr"]], A.mit) + (A.von === "alle" ? "" : gruppen(A.mit, true, A.von)))}.</div>`;
+    return `<div class="besatz ebas">Zeige ${sel("was", "Was", op(Object.entries(W.EBA_WAS).filter(([k]) => k === "eur" || !(A.von + A.mit).includes("wk")).map(([k, v]) => [k, v[0]]), A.was))} von ${sel("von", "Wovon", op([["alle", "allen Modulen"]], A.von) + gruppen(A.von, true))} für ${sel("wann", "Zeitraum", op(Object.entries(W.EBA_WANN), A.wann))}${frei}, je ${sel("je", "Je", op(R.jeL.map((k) => [k, W.EBA_JE[k]]), R.je))}, verglichen mit ${sel("mit", "Verglichen mit", op([["", "nichts"], ["davor", "dem Zeitraum davor"], ["vorjahr", "dem Vorjahr"]], A.mit) + (A.von === "alle" ? "" : gruppen(A.mit, true, A.von)))}.</div>`;
   }
   _ebaBild(A, R) {
-    const X = this.constructor.EB_Z, K = this.constructor.EBA_K, f = A.von === "alle" ? "var(--sw-akzent)" : X[A.von.split(":")[0]][3], al = R.b.flatMap((b) => [b.v, b.c]).filter((v) => v != null), hi = Math.max(0.01, ...al), lo = Math.min(0, ...al), sp = hi - lo, n0 = -lo / sp * 100, s = R.b[A.sel], C = R.b.some((b) => b.c != null), n = R.b.length, jeder = Math.ceil(n / (this._narrow ? 7 : 16));
+    const X = this.constructor.EB_Z, K = this.constructor.EB_K, f = A.von === "alle" ? "var(--sw-akzent)" : X[A.von.split(":")[0]][3], al = R.b.flatMap((b) => [b.v, b.c]).filter((v) => v != null), hi = Math.max(0.01, ...al), lo = Math.min(0, ...al), sp = hi - lo, n0 = -lo / sp * 100, s = R.b[A.sel], C = R.b.some((b) => b.c != null), n = R.b.length, jeder = Math.ceil(n / (this._narrow ? 7 : 16));
     const b1 = (v, c, inh) => (v == null ? `<span class="${c}"></span>` : `<span class="${c}" style="height:${(Math.abs(v) / sp * 100).toFixed(1)}%;bottom:${(v >= 0 ? n0 : n0 - Math.abs(v) / sp * 100).toFixed(1)}%${inh ? "" : `;background:${c === "c" ? "" : f}`}">${inh || ""}</span>`), top = R.b.filter((b) => b.v != null).reduce((a, b) => (!a || b.v > a.v ? b : a), null);
     const teil = (b) => { const g = b.w.reduce((a, x) => a + x, 0); return g > 0 ? b.w.map((x, j) => (x > 0 ? `<i style="--f:${X[K[j]][3]};height:${(x / g * 100).toFixed(2)}%"></i>` : "")).join("") : "<i></i>"; };
     const da = R.stapel ? K.filter((_, j) => R.b.some((b) => b.w[j] > 0.005)) : [];
@@ -117,14 +117,14 @@
   }
   /* Tabelle: Kopf, Zeilen, Summe. Für die Seite und fürs PDF */
   _ebaTafel(A, R, breit) {
-    const eng = !breit, kz = (k) => (k === "bt" && eng ? "Akku laden" : this.constructor.EB_Z[k][0]), cl = eng && A.mit === "davor" ? "Davor" : R.cleg, Z = (v) => (v == null ? "–" : num(v, this.constructor.EBA_WAS[A.was][2])), E = (v) => (eng ? Z(v) : this._ebaNum(A.was, v)), C = R.csum != null, sg = A.was === "ct" || A.was === "sol" ? "Gesamt" : "Summe", dif = (v, c) => (v == null || c == null ? "–" : `${v - c > 0 ? "+" : ""}${Z(v - c)}`.replace("+-", "-"));
-    if (R.mod && breit && R.b.length > 1) return { art: "p", kopf: [this.constructor.EBA_JE[R.je], ...R.mod.map((m) => ({ bt: "Akku laden", ef: "Weitere" }[m.k] || kz(m.k))), sg, ...(C ? [cl] : [])], z: R.b.map((b, i) => [b.lang, ...R.mod.map((m) => Z(m.b[i])), Z(b.v), ...(C ? [Z(b.c)] : [])]), s: [sg, ...R.mod.map((m) => Z(m.v)), E(R.sum), ...(C ? [E(R.csum)] : [])] };
+    const eng = !breit, kz = (k) => (k === "fh" && eng ? "Heizung, Luft" : k === "bt" && eng ? "Akku laden" : this.constructor.EB_Z[k][0]), cl = eng && A.mit === "davor" ? "Davor" : R.cleg, Z = (v) => (v == null ? "–" : num(v, this.constructor.EBA_WAS[A.was][2])), E = (v) => (eng ? Z(v) : this._ebaNum(A.was, v)), C = R.csum != null, sg = A.was === "ct" || A.was === "sol" ? "Gesamt" : "Summe", dif = (v, c) => (v == null || c == null ? "–" : `${v - c > 0 ? "+" : ""}${Z(v - c)}`.replace("+-", "-"));
+    if (R.mod && breit && R.b.length > 1) return { art: "p", kopf: [this.constructor.EBA_JE[R.je], ...R.mod.map((m) => ({ bt: "Akku laden", ef: "Weitere", fh: "Heizung", rest: "Übriges" }[m.k] || kz(m.k))), sg, ...(C ? [cl] : [])], z: R.b.map((b, i) => [b.lang, ...R.mod.map((m) => Z(m.b[i])), Z(b.v), ...(C ? [Z(b.c)] : [])]), s: [sg, ...R.mod.map((m) => Z(m.v)), E(R.sum), ...(C ? [E(R.csum)] : [])] };
     if (R.mod) return { art: "k", kopf: ["Modul", this.constructor.EBA_WAS[A.was][0], ...(C ? [cl, "Unterschied"] : [])], z: R.mod.map((m) => [kz(m.k), E(m.v), ...(C ? [E(m.c), dif(m.v, m.c)] : [])]), s: [sg, E(R.sum), ...(C ? [E(R.csum), dif(R.sum, R.csum)] : [])] };
     return { art: "b", kopf: [this.constructor.EBA_JE[R.je], A.von === "alle" ? this.constructor.EBA_WAS[A.was][0] : this._ebaName(R.D, A.von), ...(C ? [cl, "Unterschied"] : [])], z: R.b.map((b) => [b.lang, E(b.v), ...(C ? [E(b.c), dif(b.v, b.c)] : [])]), s: [sg, E(R.sum), ...(C ? [E(R.csum), dif(R.sum, R.csum)] : [])] };
   }
   _ebaTab(A, R) {
     const T = this._ebaTafel(A, R, !this._narrow), viele = T.z.length > 14, L = viele && !A.mehr ? T.z.slice(0, 10) : T.z, r = (w, t) => `<tr>${w.map((x, i) => (i ? `<td>${esc(x)}</td>` : `<${t} scope="row">${esc(x)}</${t}>`)).join("")}</tr>`;
-    return `<section class="card"><h3 class="pnh">Als Tabelle<small>${this.constructor.EBA_WAS[A.was][0]} in ${{ "€": "Euro", ct: "ct je kWh", "%": "Prozent" }[this.constructor.EBA_WAS[A.was][1]] || "kWh"}</small></h3><div class="ebtw"><table class="ebt"><thead><tr>${T.kopf.map((x) => `<th scope="col">${esc(x)}</th>`).join("")}</tr></thead><tbody>${L.map((w) => r(w, "th")).join("")}</tbody><tfoot>${r(T.s, "th")}</tfoot></table></div>${viele ? `<button class="ebauf" data-act="n2ebamehr">${A.mehr ? "weniger zeigen" : `alle ${T.z.length} Zeilen zeigen`}</button>` : ""}</section>`;
+    return `<section class="card"><h3 class="pnh">Als Tabelle<small>${this.constructor.EBA_WAS[A.was][0]} in ${{ "€": "Euro", ct: "ct je kWh", "%": "Prozent" }[this.constructor.EBA_WAS[A.was][1]] || "kWh"}</small></h3><div class="ebtw"><table class="ebt${T.kopf.length > 8 ? " eng" : ""}"><thead><tr>${T.kopf.map((x) => `<th scope="col">${esc(x)}</th>`).join("")}</tr></thead><tbody>${L.map((w) => r(w, "th")).join("")}</tbody><tfoot>${r(T.s, "th")}</tfoot></table></div>${viele ? `<button class="ebauf" data-act="n2ebamehr">${A.mehr ? "weniger zeigen" : `alle ${T.z.length} Zeilen zeigen`}</button>` : ""}</section>`;
   }
   _ebaGleich(a, b) { return ["was", "von", "wann", "je", "mit"].every((k) => a[k] === b[k]) && (a.wann !== "frei" || (a.a === b.a && a.b === b.b)); }
   _ebaSeite(R0, tabs) {
@@ -146,6 +146,7 @@
     if (k === "wann" && i.value === "frei") { const T = this._ebaZeit(A); A.a = this._ebIso(T[0]); A.b = this._ebIso(new Date(T[1] - 1)); }
     A[k] = i.value; A.sel = -1; A.mehr = false;
     if (k === "von" && (A.von === "alle" ? !["", "davor", "vorjahr"].includes(A.mit) : A.mit === A.von)) A.mit = "";
+    if ((A.von + A.mit).includes("wk")) A.was = "eur";
     A.je = this._ebaJe(A, this._ebaZeit(A))[0]; this._render();
   }
   _ebaMerken(L) {

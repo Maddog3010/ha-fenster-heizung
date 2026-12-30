@@ -300,6 +300,13 @@ class EnergiebuchManager:
             del self.bdays[k]
 
     # ------------------------------------------------------------ Abfrage
+    def erster_tag(self) -> str:
+        """Erster Tag, den das Energiebuch von Anfang an gezählt hat, oder leer."""
+        if not self.first:
+            return ""
+        f = dt_util.as_local(dt_util.utc_from_timestamp(self.first))
+        return (f if f.hour == 0 and f.minute < 2 else f + timedelta(days=1)).strftime("%Y-%m-%d")
+
     def covers(self, start_ts: float) -> bool:
         """Hat das Energiebuch ab diesem Zeitpunkt (Sekunden) lückenlos gezählt?"""
         return bool(self.first) and self.first <= start_ts + 60

@@ -627,9 +627,10 @@ def daily(m: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 # --------------------------------------------------------------------------- Kosten eines Zeitraums
-def cost(c: dict[str, Any], meters: list[dict[str, Any]], d0: date, d1: date, dyn_ct: float | None = None) -> dict[str, Any] | None:
+def cost(c: dict[str, Any], meters: list[dict[str, Any]], d0: date, d1: date, dyn_ct: float | None = None, roh: bool = False) -> dict[str, Any] | None:
     """Kosten von d0 (einschließlich) bis d1 (ausschließlich): Verbrauch je Preisperiode × Arbeitspreis + feste Kosten tagesanteilig.
-    Mehrere Zähler einer Sparte: Hauptzähler zählen zusammen, ein Gartenzähler mindert bei Wasser nur die Abwassermenge."""
+    Mehrere Zähler einer Sparte: Hauptzähler zählen zusammen, ein Gartenzähler mindert bei Wasser nur die Abwassermenge.
+    roh: Beträge ungerundet, damit sich viele kurze Abschnitte genau zur Summe ergänzen (Energiebuch)."""
     if d1 <= d0 or not c["periods"]:
         return None
     cuts = sorted({d0, d1, *(x for x in (parse_date(p["ab"]) for p in c["periods"]) if x and d0 < x < d1)})
@@ -663,7 +664,8 @@ def cost(c: dict[str, Any], meters: list[dict[str, Any]], d0: date, d1: date, dy
             arbeit += Decimal(str(t["frisch"])) * Decimal(str(v)) + Decimal(str(t["abw"])) * Decimal(str(max(0.0, v - gv)))
         else:
             arbeit += Decimal(str(u["ct"])) * Decimal(str(v)) / 100
-    return {"eur": money(arbeit + grund), "arbeit": money(arbeit), "grund": money(grund), "menge": round(menge, 3), "unit": SP_UNIT[c["sparte"]], "est": est, "gemessen": any_use, "kurz": kurz, "tage": (d1 - d0).days}
+    m = float if roh else money
+    return {"eur": m(arbeit + grund), "arbeit": m(arbeit), "grund": m(grund), "menge": round(menge, 3), "unit": SP_UNIT[c["sparte"]], "est": est, "gemessen": any_use, "kurz": kurz, "tage": (d1 - d0).days}
 
 
 # --------------------------------------------------------------------------- v0.3: Abrechnungszeitraum, Abschläge, Hochrechnung

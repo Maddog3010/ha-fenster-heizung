@@ -19,18 +19,19 @@ T = lambda i, n, b, k, e: {"id": i, "name": n, "bild": b, "kwh": k, "eur": e, "p
 
 
 def stand(**k):
-    tage = [{"d": f"2026-12-{i:02d}", "ok": True, "w": [6.0, 0.8, 0.7, 0.2, 2.0] if i % 3 else [0.0, 0.8, 0.7, 0.0, 2.0]} for i in range(1, 20)]
+    tage = [{"d": f"2026-12-{i:02d}", "ok": True, "w": [6.0, 0.8, 0.0, 0.1, 0.6, 0.2, 2.0] if i % 3 else [0.0, 0.8, 0.0, 0.1, 0.6, 0.0, 2.0]} for i in range(1, 20)]
     return {"ok": True, "erster": "2026-11-15", "start": "2026-12-01", "end": "2026-12-20", "mehr": 0, "ohne": 0, "tage": tage,
             "haus": {"bez": 227.10, "ver": 1.34, "voll": 273.1, "imp": 653.0, "exp": 17.9, "use": 751.0, "est": 0.0, "nb": 16.9, "offen": 0.0},
             "zeilen": [{"id": "ev", "kwh": 362.2, "eur": 120.70, "teile": [T("BYD", "BYD", "", 362.2, 120.70)], "vor": 28.5},
                        {"id": "gs", "kwh": 62.29, "eur": 23.04, "teile": [T("sp", "Spülmaschine", "spuel", 30.7, 11.36), T("tr", "Trockner", "trockner", 17.2, 6.36), T("wm", "Waschmaschine", "wasch", 14.3, 5.29), T("lf", "Luftentfeuchter", "entf", 0.09, 0.03)]},
-                       {"id": "ef", "kwh": 29.42, "eur": 10.88, "teile": [T("sensor.k", "Kühlschränke", "hd:fridge", 28.3, 10.47), T("sensor.z", "Zirkulationspumpe", "hd:pump", 1.12, 0.41)]},
+                       {"id": "ww", "kwh": 1.12, "eur": 0.41, "teile": [T("sensor.z", "Zirkulationspumpe", "hd:pump", 1.12, 0.41)]},
+                       {"id": "ef", "kwh": 28.3, "eur": 10.47, "teile": [T("sensor.k", "Kühlschränke", "hd:fridge", 28.3, 10.47)]},
                        {"id": "bt", "kwh": 16.9, "eur": 5.07, "teile": []}],
             "rest": {"kwh": 182.19, "eur": 67.41}, **k}
 
 
 MOCK = """(d) => { const ws = el._hass.callWS, neu = async (m) => { if (m.type === 'fenster_heizung/energiebuch_get') { (window.__eb = window.__eb || []).push(m); if (window.__ebAntwort) return window.__ebAntwort; throw new Error('weg'); } return ws(m); };
-  window.__ebAntwort = d; const mk = window.__mkHass; window.__mkHass = (s) => ({ ...mk(s), callWS: neu }); el.hass = window.__mkHass(window.__states); }"""
+  window.__ebAntwort = d; el._ebSt = null; const mk = window.__mkHass; window.__mkHass = (s) => ({ ...mk(s), callWS: neu }); el.hass = window.__mkHass(window.__states); }"""
 
 
 @pytest.fixture(scope="module")
@@ -356,6 +357,114 @@ def test_auswertung_pdf(seite, tmp_path):
     pg.wait_for_timeout(300)
     t = _text(_pdf(pg, tmp_path))
     assert "Spülmaschine" in t and "Seite 1 von 2" in t
+
+
+WEITERE = [{"id": "gas", "name": "Gas", "modul": "abrechnung", "eur": 98.4, "est": True, "n": 0}, {"id": "weg", "name": "Unterwegs geladen", "modul": "abrechnung", "eur": 21.35, "est": False, "n": 1},
+           {"id": "strom", "name": "Grundpreis Strom", "modul": "abrechnung", "eur": 16.9, "est": False, "n": 0}, {"id": "wartung", "name": "Wartung", "modul": "wa", "eur": 14.95, "est": False, "n": 1}]
+BUCH = {"mehr": 0, "laeufe_ab": "2026-12-10", "b": [
+    {"t": "2026-12-19T10:00:00+01:00", "m": "ev", "name": "Auto geladen (BYD)", "kwh": 3.0, "netz": 3.0, "eur": 0.9, "laeuft": True}, {"t": "2026-12-18T17:44:00+01:00", "m": "ev", "name": "Auto geladen (BYD)", "kwh": 27.84, "netz": 27.84, "eur": 8.74},
+    {"t": "2026-12-17T12:10:00+01:00", "m": "gs", "name": "Waschmaschine", "bild": "wasch", "kwh": 1.02, "netz": 0.31, "eur": 0.06}, {"t": "2026-12-15", "m": "wa", "art": "wartung", "name": "=Filter; neu", "eur": 14.95, "text": "Lüftung"},
+    {"t": "2026-12-07T18:00", "m": "abrechnung", "art": "weg", "name": "Unterwegs geladen: BYD", "eur": 21.35, "menge": 40, "einheit": "kWh"}],
+    "fest": [{"m": "abrechnung", "art": "gas", "name": "Gas", "ab": "2026-12-01", "bis": "2026-12-19", "est": True, "menge": 812.4, "einheit": "kWh", "eur": 98.4}, {"m": "abrechnung", "art": "strom", "name": "Grundpreis Strom", "ab": "2026-12-01", "bis": "2026-12-19", "est": False, "eur": 16.9, "text": "Tibber"}]}
+BUMOCK = """(b) => { const ws = el._hass.callWS; window.__bu = []; const neu = async (m) => { if (m.type !== 'fenster_heizung/energiebuch_buchungen') return ws(m); window.__bu.push(m); if (!b) throw new Error('weg'); return b; };
+  const mk = window.__mkHass; window.__mkHass = (s) => ({ ...mk(s), callWS: neu }); el.hass = window.__mkHass(window.__states); }"""
+
+
+def _buch(seite, g="imac", b=BUCH):
+    pg = seite(g, stand(weitere=WEITERE))
+    pg.evaluate(BUMOCK, b)
+    _klick(pg, '#main [data-act="n2ebatab"][data-k="b"]')
+    pg.wait_for_timeout(300)
+    return pg
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_weitere_kosten(seite, g):
+    pg = seite(g, stand(weitere=WEITERE))
+    t = " ".join(_t(pg, "#main .n2eb"))
+    for x in ("Weitere Kosten", "Grundpreis Strom", "98,40 €", "teils geschätzt", "151,60 €", "Alles zusammen", "377,36 €", "Warmwasser", "Zirkulationspumpe"):
+        assert x in t, x
+    assert pg.evaluate("() => el.shadowRoot.querySelector('#main').scrollWidth <= innerWidth")
+
+
+def test_nur_weitere_kosten(seite):
+    pg = seite(d=stand(weitere=WEITERE, zeilen=[], rest={"kwh": 0, "eur": 0}, tage=[], haus=dict.fromkeys(stand()["haus"], 0)))
+    assert "nur weitere Kosten" in _satz(pg) and "151,60 €" in " ".join(_t(pg, "#main .n2eb"))
+
+
+@pytest.mark.parametrize("g", ["imac", "ipad", "iphone"])
+def test_buchungen(seite, g):
+    pg = _buch(seite, g)
+    assert pg.evaluate("() => [window.__bu.at(-1).start, window.__bu.at(-1).end]") == ["2026-12-01", "2027-01-01"]
+    assert _satz(pg) == "Dezember 2026: 5 Buchungen."
+    t = " ".join(_t(pg, "#main .n2eb"))
+    for x in ("18.12. 17:44", "8,74 €", "Waschmaschine", "läuft noch", "Laufende Kosten", "Tibber", "geschätzt", "46,00 €", "erst ab dem 10.12.2026"):
+        assert x in t, x
+    assert pg.evaluate("() => el.shadowRoot.querySelector('#main').scrollWidth <= innerWidth")
+    assert pg.evaluate("() => getComputedStyle(el.shadowRoot.querySelector('.ebz.bu .m')).display !== 'none'") == (g != "iphone")
+    _klick(pg, '#main [data-act="n2ebbf"][data-k="ev"]')
+    assert len(_t(pg, "#main .ebz.bu:not(.kopf):not(.s)")) == 2 and "Laufende Kosten" not in " ".join(_t(pg, "#main .n2eb"))
+    _klick(pg, '#main [data-act="n2ebbf"][data-k="1"]')
+    assert len(_t(pg, "#main .ebz.bu:not(.kopf):not(.s)")) == 1, "nur ab 1 €"
+    _klick(pg, '#main [data-act="n2eboff"][data-k="-1"]')
+    assert pg.evaluate("() => window.__bu.at(-1).start") == "2026-11-01"
+
+
+def test_buchungen_csv(seite, tmp_path):
+    pg = _buch(seite)
+    with pg.expect_download() as d:
+        _klick(pg, '#main [data-act="n2ebbcsv"]')
+    f = tmp_path / d.value.suggested_filename
+    d.value.save_as(f)
+    roh = f.read_bytes()
+    z = roh.decode("utf-8-sig").split("\r\n")
+    assert f.name == "energiebuch-buchungen-2026-12.csv" and roh[:3] == b"\xef\xbb\xbf" and len(z) == 9
+    assert z[2] == "18.12.2026;17:44;;Auto geladen (BYD);Modul 8;27,84;kWh;27,84;31,4;8,74;"
+    assert z[4] == "15.12.2026;;;\"'=Filter; neu\";Modul 15;;;;;14,95;Lüftung", "keine Formel, Semikolon geschützt"
+    assert z[6].startswith("01.12.2026;;19.12.2026;Gas;Modul 20;812,40;kWh;;;98,40;anteilig, geschätzt")
+
+
+def test_buchungen_leer_und_fehler(seite):
+    assert "keine Buchungen" in _satz(_buch(seite, b={"b": [], "fest": [], "mehr": 0, "laeufe_ab": ""}))
+    assert "nicht verfügbar" in _satz(_buch(seite, b=None))
+
+
+def test_pdf_mit_weiteren_kosten_und_buchungen(seite, tmp_path):
+    pg = _buch(seite)
+    _klick(pg, '#main [data-act="n2ebatab"][data-k=""]')
+    _klick(pg, '#main [data-act="n2ebpdf"]')
+    pg.wait_for_timeout(300)
+    t = _text(_pdf(pg, tmp_path))
+    assert "Alles zusammen, mit Strom" in t and "377,36 €" in t and "Gas (teils geschätzt)" in t and "Buchungen" not in t
+    _klick(pg, '#modal [data-act="n2ebpdfsw"][data-k="buch"]')
+    pg.wait_for_timeout(300)
+    t = _text(_pdf(pg, tmp_path))
+    assert "Buchungen" in t and "Waschmaschine" in t and "18.12. 17:44" in t
+
+
+def test_auswertung_weitere_kosten(seite):
+    pg = _ausw(seite, namen={**NAMEN, "wk:gas": ["Gas", ""]})
+    pg.evaluate("() => { const o = el._hass.callWS, mk = window.__mkHass; window.__mkHass = (s) => ({ ...mk(s), callWS: async (m) => { const r = await o(m); if (m.type.endsWith('auswertung')) { r.ab.wk = '2024-01-01'; r.b.forEach((b) => { b.w.wk = [30, 0, 0, 0, 0]; b.w['wk:gas'] = [20, 0, 0, 0, 0]; }); } return r; } }); el._ebaC = {}; el.hass = window.__mkHass(window.__states); el._render(); }")
+    pg.wait_for_timeout(400)
+    assert _satz(pg) == "Kosten: 240,00 €.", "weitere Kosten zählen nicht zum Strom"
+    _wahl(pg, "was", "kwh")
+    assert "wk" not in pg.evaluate("() => [...el.shadowRoot.querySelector('#main [data-eba=von]').options].map((o) => o.value)")
+    _wahl(pg, "was", "eur")
+    _wahl(pg, "von", "wk:gas")
+    assert _satz(pg) == "Kosten Gas: 240,00 €." and pg.evaluate("() => el.shadowRoot.querySelector('#main [data-eba=was]').options.length") == 1
+    _wahl(pg, "mit", "wk")
+    assert "weniger als bei den weiteren Kosten" in _satz(pg)
+
+
+@pytest.mark.parametrize("g", ["imac", "iphone"])
+def test_kachel_auf_heute(seite, g):
+    pg = seite(g, stand(weitere=WEITERE))
+    U.zeige(pg, "st")
+    pg.wait_for_timeout(400)
+    t = " ".join(_t(pg, '#main [data-n2k="kosten"]'))
+    assert "377,36 €" in t and "Strom 225,76 €, weitere Kosten 151,60 €" in t and "Auto (BYD)" in t
+    _klick(pg, '#main [data-n2k="kosten"] [data-act="n2ebgo"]')
+    assert pg.evaluate("() => el._mdActive()") == "eb"
 
 
 if __name__ == "__main__":

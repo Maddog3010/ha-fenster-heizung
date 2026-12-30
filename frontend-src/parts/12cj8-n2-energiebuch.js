@@ -1,7 +1,10 @@
   /* ================= next2 E1: Energiebuch (Kosten nach Modulen) =================
      Eigene Seite ohne Modulnummer: was jedes Modul an Netzstrom gekostet hat, dazu das übrige Haus, damit die Summe dem Hausanschluss
-     entspricht (energiebuch_module.py). Nur Netzstrom kostet, jede kWh zählt einmal. Auswertung in 12cj8b, PDF in 12cj9. */
-  static EB_Z = { ev: ["Auto", "car", "Modul 8", "#60a5fa"], gs: ["Geräte", "plug", "Modul 4", "#a78bfa"], ef: ["Weitere Geräte", "flow", "Modul 19", "#f0abfc"], bt: ["Akku aus dem Netz geladen", "battery", "Modul 13", "#34d399"], rest: ["Übriges Haus", "house", "", "#94a3b8"] };
+     entspricht (energiebuch_module.py). Nur Netzstrom kostet, jede kWh zählt einmal. Auswertung in 12cj8b, Buchungen in 12cj8c, PDF in 12cj9. */
+  static EB_Z = { ev: ["Auto", "car", "Modul 8", "#60a5fa"], gs: ["Geräte", "plug", "Modul 4", "#a78bfa"], fh: ["Heizung und Luft", "radiator", "Modul 1", "#fb923c"], ww: ["Warmwasser", "boiler", "Modul 2", "#38bdf8"], ef: ["Weitere Geräte", "flow", "Modul 19", "#f0abfc"], bt: ["Akku aus dem Netz geladen", "battery", "Modul 13", "#34d399"], rest: ["Übriges Haus", "house", "", "#94a3b8"], wk: ["Weitere Kosten", "euro", "", "#fbbf24"] };
+  static EB_K = ["ev", "gs", "fh", "ww", "ef", "bt", "rest"];   /* Reihenfolge der Tageswerte (sicht) */
+  static EB_SATZ = { ev: "Das Auto hat", gs: "Die Geräte haben", fh: "Heizung und Luft haben", ww: "Das Warmwasser hat", ef: "Die weiteren Geräte haben", bt: "Das Laden des Akkus hat" };
+  static EB_WK = { strom: "bolt", einspeisung: "sun", gas: "flame", wasser: "water", gebuehr: "euro", weg: "wallbox", tanken: "car", auto: "car", vorrat: "store", wartung: "wrench", muell: "bin" };
   _ebS() { return this._ebSt || (this._ebSt = { range: "month", off: 0, sel: -1, auf: {}, c: {} }); }
   _n2EbAn() { return this._n2SchabloneAn(); }
   _ebEur(v) { return `${num(v, 2)} €`; }
@@ -11,7 +14,7 @@
     if (x && (x.busy || Date.now() - x.t < 120000)) return x.v;
     S.c[k] = { v: x && x.v, t: Date.now(), busy: true };
     this._hass.callWS({ type: "fenster_heizung/energiebuch_get", start: this._ebIso(R.s), end: this._ebIso(R.e) }).then((v) => { S.c[k] = { v, t: Date.now() }; })
-      .catch((e) => { S.c[k] = { v: x && x.v ? x.v : { fehler: (e && e.message) || "nicht verfügbar" }, t: Date.now() }; })
+      .catch((e) => { S.c[k] = { v: x && x.v ? x.v : { fehler: (e && e.message) || "nicht verfügbar" }, t: Date.now() - 105000 }; })   /* nach 15 s noch einmal */
       .finally(() => { if (!this._modal && ["eb", "st"].includes(this._mdActive())) this._render(); });
     return S.c[k].v;
   }
@@ -26,9 +29,9 @@
   _ebSatz(D, L, lbl) {
     const m = L.filter((z) => z.id !== "rest")[0];
     if (!m || m.p < 5) return `${lbl}: ${this._ebEur(D.haus.bez - D.haus.ver)} für Strom.`;
-    return `${lbl}: ${{ ev: "Das Auto hat", gs: "Die Geräte aus Modul 4 haben", ef: "Die weiteren Geräte haben", bt: "Das Laden des Akkus hat" }[m.id]} ${this._ebProz(m.p)} der Stromkosten verursacht.`;
+    return `${lbl}: ${this.constructor.EB_SATZ[m.id]} ${this._ebProz(m.p)} der Stromkosten verursacht.`;
   }
-  _ebBild(t, id) { return id === "ef" ? this._efxImg(t.bild, { on: true }) : this._gx((t.bild && this._gxAlt(t.bild)) || "plug", 26) || ""; }
+  _ebBild(t, id) { return ["ef", "fh", "ww"].includes(id) ? this._efxImg(t.bild, { on: true }) : this._gx((t.bild && this._gxAlt(t.bild)) || "plug", 26) || ""; }
   _ebKarte(D, L) {
     const S = this._ebS(), ids = this._mdList().map((m) => m.id), offen = (z) => (S.auf[z.id] == null ? !this._narrow && z.teile.length <= 6 : S.auf[z.id]);
     const zeile = (z) => {
@@ -48,35 +51,56 @@
   }
   /* Säulen: je Tag, im Jahr je Monat, an einem Tag das ganze Haus je Stunde */
   _ebSaeulen(D, P, R) {
-    const X = this.constructor.EB_Z, K = ["ev", "gs", "ef", "bt", "rest"], S = this._ebS(), jahr = P.range === "year", tag = P.range === "day";
+    const X = this.constructor.EB_Z, K = this.constructor.EB_K, S = this._ebS(), jahr = P.range === "year", tag = P.range === "day";
     let B;
-    if (tag) B = (D.stunden || []).map((v, i) => ({ l: `${i}–${i + 1} Uhr`, x: i % 6 === 0 ? i : "", w: [0, 0, 0, 0, Math.max(0, v || 0)] }));
-    else if (jahr) { B = Array.from({ length: 12 }, (_, i) => ({ l: new Date(2026, i, 1).toLocaleDateString("de-DE", { month: "long" }), x: new Date(2026, i, 1).toLocaleDateString("de-DE", { month: "narrow" }), w: [0, 0, 0, 0, 0] })); D.tage.forEach((t) => t.w.forEach((v, j) => { B[+t.d.slice(5, 7) - 1].w[j] += v; })); }
-    else { const by = {}; D.tage.forEach((t) => { by[t.d] = t; }); B = Array.from({ length: R.n }, (_, i) => { const d = new Date(R.s.getFullYear(), R.s.getMonth(), R.s.getDate() + i), t = by[this._ebIso(d)]; return { l: d.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }), x: P.range === "week" ? d.toLocaleDateString("de-DE", { weekday: "short" }) : i % 5 === 0 ? i + 1 : "", w: t ? t.w : [0, 0, 0, 0, 0] }; }); }
+    if (tag) B = (D.stunden || []).map((v, i) => ({ l: `${i}–${i + 1} Uhr`, x: i % 6 === 0 ? i : "", w: [0, 0, 0, 0, 0, 0, Math.max(0, v || 0)] }));
+    else if (jahr) { B = Array.from({ length: 12 }, (_, i) => ({ l: new Date(2026, i, 1).toLocaleDateString("de-DE", { month: "long" }), x: new Date(2026, i, 1).toLocaleDateString("de-DE", { month: "narrow" }), w: K.map(() => 0) })); D.tage.forEach((t) => t.w.forEach((v, j) => { B[+t.d.slice(5, 7) - 1].w[j] += v; })); }
+    else { const by = {}; D.tage.forEach((t) => { by[t.d] = t; }); B = Array.from({ length: R.n }, (_, i) => { const d = new Date(R.s.getFullYear(), R.s.getMonth(), R.s.getDate() + i), t = by[this._ebIso(d)]; return { l: d.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }), x: P.range === "week" ? d.toLocaleDateString("de-DE", { weekday: "short" }) : i % 5 === 0 ? i + 1 : "", w: t ? t.w : K.map(() => 0) }; }); }
     const sum = (b) => b.w.reduce((a, v) => a + Math.max(0, v), 0), mx = Math.max(0.01, ...B.map(sum)), s = B[S.sel], da = K.filter((_, j) => B.some((b) => b.w[j] > 0.005)), top = B.reduce((a, b) => (sum(b) > sum(a) ? b : a), B[0]);
     if (!B.some((b) => sum(b) > 0.005)) return "";
     return `<section class="card"><h3 class="pnh">Kosten pro ${tag ? "Stunde" : jahr ? "Monat" : "Tag"}<small>am teuersten: ${esc(top.l)}</small></h3><div class="ebc${s ? " w" : ""}">${B.map((b, i) => `<button class="${i === S.sel ? "on" : ""}" data-act="n2ebsel" data-k="${i}" aria-label="${esc(b.l)}: ${this._ebEur(sum(b))}"><span style="height:${(sum(b) / mx * 100).toFixed(1)}%">${b.w.map((v, j) => (v > 0 ? `<i style="--f:${X[K[j]][3]};height:${(v / sum(b) * 100).toFixed(2)}%"></i>` : "")).join("")}</span></button>`).join("")}</div><div class="ebx" aria-hidden="true">${B.map((b) => `<span>${b.x}</span>`).join("")}</div>
       ${tag ? "" : `<div class="ebl">${da.map((k) => `<span style="--f:${X[k][3]}"><i></i>${{ bt: "Akku laden" }[k] || X[k][0]}</span>`).join("")}</div>`}
       <div class="ebd" role="status">${s ? `<b>${esc(s.l)}: ${this._ebEur(sum(s))}</b>${tag ? "" : s.w.map((v, j) => (v > 0.005 ? ` · ${{ bt: "Akku laden" }[K[j]] || X[K[j]][0]} ${this._ebEur(v)}` : "")).join("")}` : "Tippe auf eine Säule für die Beträge."}</div></section>`;
   }
+  /* E4: Kosten, die nicht über den Stromzähler laufen (Module 15, 17, 20) */
+  _ebWeitere(D) {
+    const W = D.weitere || [], ids = this._mdList().map((m) => m.id), NR = { abrechnung: "Modul 20", wa: "Modul 15", mu: "Modul 17" }, ab = ids.includes("abrechnung");
+    if (!W.length) return ab ? `<section class="card"><h3 class="pnh">Weitere Kosten</h3><div class="n2leer">Grundpreis, Gas, Wasser und Tanken zählen hier mit, sobald sie in Modul 20 stehen. <button class="lnk" data-act="mdgo" data-k="abrechnung">Modul 20 öffnen</button></div></section>` : "";
+    const s = W.reduce((a, w) => a + w.eur, 0), H = D.haus;
+    return `<section class="card"><h3 class="pnh">Weitere Kosten<small>nicht über den Stromzähler</small></h3>${W.map((w) => `<div class="ebz w"><i aria-hidden="true">${this._gx(this.constructor.EB_WK[w.id] || "euro", 32) || ""}</i><div class="t"><span><b>${esc(w.name)}</b>${ids.includes(w.modul) ? `<button class="ebm" data-act="mdgo" data-k="${w.modul}" aria-label="${NR[w.modul]} öffnen">${NR[w.modul]} ›</button>` : ""}</span>${w.est ? "<small>teils geschätzt, der letzte Zählerstand ist älter</small>" : ""}</div><div class="z"><b>${this._ebEur(w.eur)}</b></div></div>`).join("")}
+      <div class="ebz w s"><i></i><div class="t"><b>Weitere Kosten</b></div><div class="z"><b>${this._ebEur(s)}</b></div></div><div class="ebz w s"><i></i><div class="t"><b>Alles zusammen</b><small>mit Strom, Vergütung abgezogen</small></div><div class="z"><b>${this._ebEur(H.bez - H.ver + s)}</b></div></div></section>`;
+  }
+  _ebNav(lbl) {
+    const S = this._ebS();
+    return `<div class="ebk"><span class="rasg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, t]) => `<button class="${S.range === k ? "on" : ""}" aria-pressed="${S.range === k}" data-act="n2ebrng" data-k="${k}">${t}</button>`).join("")}</span><span class="ebn"><button data-act="n2eboff" data-k="-1" aria-label="Zurück">‹</button><b>${esc(lbl)}</b><button data-act="n2eboff" data-k="1" aria-label="Weiter" ${S.off >= 0 ? "disabled" : ""}>›</button></span></div>`;
+  }
+  /* Karte auf „Heute“: der laufende Monat, das Teuerste zuerst */
+  _ebHeute() {
+    const D = this._ebLade({ range: "month", off: 0 }); if (!D || D.fehler || !D.haus) return "";
+    const L = this._ebZeilen(D), s = (D.weitere || []).reduce((a, w) => a + w.eur, 0), H = D.haus, e = (v) => `${num(v, 2)} €`; if (!L.length && s < 0.005) return "";
+    const z = (f, n, v) => `<div style="display:flex;align-items:center;gap:9px;padding:5px 0;font:500 14px var(--sw-schrift-familie);color:var(--sw-text)"><i style="width:10px;height:10px;border-radius:3px;flex:none;background:${f}"></i><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n}</span><b style="font-variant-numeric:tabular-nums">${e(v)}</b></div>`;
+    return `<div style="font:700 26px/1.2 var(--sw-schrift-familie);color:var(--sw-text)">${e(H.bez - H.ver + s)}</div><div style="font:500 13px var(--sw-schrift-familie);color:var(--sw-leise);margin:2px 0 10px">${s > 0.005 ? `Strom ${e(H.bez - H.ver)}, weitere Kosten ${e(s)}` : "Strom, bis heute"}</div><div aria-hidden="true" style="display:flex;height:10px;border-radius:99px;overflow:hidden;margin-bottom:8px">${L.map((x) => `<i style="width:${x.p.toFixed(1)}%;background:${x.f}"></i>`).join("")}</div>${L.slice(0, 3).map((x) => z(x.f, esc(x.name), x.eur)).join("")}`;
+  }
   _n2EbPage() {
-    const S = this._ebS(), R0 = this._n2Reg("eb"), tabs = `<div class="rakopf"><span class="rasg" role="group" aria-label="Ansicht">${[["", "Übersicht"], ["a", "Auswertung"]].map(([k, t]) => `<button class="${(S.tab || "") === k ? "on" : ""}" aria-pressed="${(S.tab || "") === k}" data-act="n2ebatab" data-k="${k}">${t}</button>`).join("")}</span></div>`;
+    const S = this._ebS(), R0 = this._n2Reg("eb"), tabs = `<div class="rakopf"><span class="rasg" role="group" aria-label="Ansicht">${[["", "Übersicht"], ["a", "Auswertung"], ["b", "Buchungen"]].map(([k, t]) => `<button class="${(S.tab || "") === k ? "on" : ""}" aria-pressed="${(S.tab || "") === k}" data-act="n2ebatab" data-k="${k}">${t}</button>`).join("")}</span></div>`;
     if (S.tab === "a") return this._ebaSeite(R0, tabs);
+    if (S.tab === "b") return this._ebbSeite(R0, tabs);
     const P = { range: S.range, off: S.off }, R = this._efPer(P), D = this._ebLade(P), lbl = this._efPLbl(P, R);
-    const nav = `${tabs}<div class="ebk"><span class="rasg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, t]) => `<button class="${S.range === k ? "on" : ""}" aria-pressed="${S.range === k}" data-act="n2ebrng" data-k="${k}">${t}</button>`).join("")}</span><span class="ebn"><button data-act="n2eboff" data-k="-1" aria-label="Zurück">‹</button><b>${esc(lbl)}</b><button data-act="n2eboff" data-k="1" aria-label="Weiter" ${S.off >= 0 ? "disabled" : ""}>›</button></span></div>`;
+    const nav = tabs + this._ebNav(lbl);
     const pdf = `<div class="card raside" slot="seite"><h3>Als PDF</h3><div class="n2leer">${this._spnS().active ? `${S.range === "year" ? "Das Jahr" : "Der Monat"} als Bericht mit Diagramm und Tabellen.` : "Den Bericht als PDF gibt es für Sponsoren."}</div><button class="pillbtn${this._spnS().active ? " pri" : ""}" style="margin-top:10px" data-act="${this._spnS().active ? "n2ebpdf" : "spnopen"}">${this._spnS().active ? "PDF erstellen" : "Mehr dazu"}</button></div>`;
     const leer = (t) => `<sw-modulseite ${this._n2Kopf(R0, t)}><div>${nav}<section class="card"><div class="n2leer">${t}</div></section></div></sw-modulseite>`;
     if (!D) return leer("Das Energiebuch wird gerechnet.");
     if (D.fehler) return this._n2Leer(R0, "Das Energiebuch ist gerade nicht verfügbar. Lade die Seite in einer Minute neu.");
-    const H = D.haus, L = this._ebZeilen(D);
+    const H = D.haus, L = this._ebZeilen(D), wk = this._ebWeitere(D);
+    if (!L.length && (D.weitere || []).length) return `<sw-modulseite ${this._n2Kopf(R0, `${lbl}: nur weitere Kosten, keine Stromwerte.`)}><div>${nav}${wk}</div></sw-modulseite>`;
     if (!L.length) return leer(D.erster ? `Für diesen Zeitraum gibt es keine Kosten. Das Energiebuch zählt seit dem ${new Date(D.erster + "T12:00:00").toLocaleDateString("de-DE")}.` : "Noch keine Werte. Das Energiebuch braucht Solar- und Netzleistung unter Einstellungen › Haus › Energiequellen.");
     const m = L.filter((z) => z.id !== "rest")[0], vt = H.voll - H.bez + H.ver, bil = [
       { titel: "Stromkosten", wert: num(H.bez - H.ver, 2), einheit: "€", art: "info", vergleich: `${this._ebEur(H.ver)} Vergütung` },
       { titel: "Preis im Schnitt", wert: H.imp > 0.05 ? num(H.bez / H.imp * 100, 1) : "–", einheit: "ct", art: "info", vergleich: `${this._ebKwh(H.imp)} aus dem Netz` },
       ...(m ? [{ titel: m.id === "ev" ? "Auto" : m.id === "bt" ? "Akku laden" : m.name, wert: num(m.eur, 2), einheit: "€", art: "akzent", vergleich: `${this._ebProz(m.p)} der Stromkosten` }] : []),
       ...(H.use > 0.05 ? [{ titel: "Vorteil", wert: num(vt, 2), einheit: "€", art: vt >= 0 ? "gut" : "warnung", vergleich: "durch Solar und Akku" }] : [])];
-    return `<sw-modulseite ${this._n2Kopf(R0, this._ebSatz(D, L, lbl))}><sw-bilanz slot="bilanz" werte="${esc(JSON.stringify(bil))}"></sw-bilanz><div>${nav}${this._ebKarte(D, L)}${this._ebSaeulen(D, P, R)}</div>${pdf}
-      <div class="card raside" slot="seite"><h3>So wird gerechnet</h3><div class="n2leer">Nur Strom aus dem Netz kostet. Jede Stunde zählt mit dem Preis, der damals galt. Eigener Solarstrom steht unter „Vorteil“. Der Grundpreis ist nicht enthalten.${D.erster ? ` Das ganze Haus wird seit dem ${new Date(D.erster + "T12:00:00").toLocaleDateString("de-DE")} gezählt.` : ""}</div></div></sw-modulseite>`;
+    return `<sw-modulseite ${this._n2Kopf(R0, this._ebSatz(D, L, lbl))}><sw-bilanz slot="bilanz" werte="${esc(JSON.stringify(bil))}"></sw-bilanz><div>${nav}${this._ebKarte(D, L)}${this._ebSaeulen(D, P, R)}${wk}</div>${pdf}
+      <div class="card raside" slot="seite"><h3>So wird gerechnet</h3><div class="n2leer">Nur Strom aus dem Netz kostet. Jede Stunde zählt mit dem Preis, der damals galt. Eigener Solarstrom steht unter „Vorteil“. Grundpreis, Gas und Wasser stehen getrennt unter „Weitere Kosten“.${D.erster ? ` Das ganze Haus wird seit dem ${new Date(D.erster + "T12:00:00").toLocaleDateString("de-DE")} gezählt.` : ""}</div></div></sw-modulseite>`;
   }
   /* Tablet-Modus: der laufende Monat ohne Scrollen */
   _tm2Eb() {
@@ -87,6 +111,7 @@
   _n2EbAct(a, k) {
     const S = this._ebS();
     if (a === "n2ebxopen") { if (!this._admin()) return true; this._modal = null; this._renderModal(); this._stOpen = true; this._stA = "hs"; this._stS = "pr"; this._render(); const s = this._scrollEl && this._scrollEl(); if (s) s.scrollTop = 0; return true; }
+    if (a.startsWith("n2ebb")) return this._ebbAct(a, k);
     if (a.startsWith("n2eba") && a !== "n2ebauf") return this._ebaAct(a, k);
     if (a.startsWith("n2ebpdf")) return this._ebPdfAct(a, k);
     if (a === "n2ebrng") { S.range = k; S.off = 0; S.sel = -1; }

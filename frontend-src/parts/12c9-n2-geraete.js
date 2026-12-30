@@ -80,5 +80,5 @@
     else if (T.own != null && T.own < 40 && T.kwh > 0.5) tipp = `Nur ${num(T.own, 0)} % eigener Strom. Läufe in die Mittagszeit legen spart am meisten.`;
     const hinweis = !this._gsReady() ? "Solar- und Netz-Sensor fehlen (Modul 3) – bis dahin zählt der ganze Strom als Netzstrom." : D.stale || D.err ? "Verbindung wird wiederhergestellt – das ist der letzte Stand." : "";
     return { status: "ok", satz, hinweis, zeitraum: P.rg, periode: per, ende: !!P.cur, bilanz, geraete, verlauf, tag: { von, bis, jetzt: now >= von && now <= bis ? now : null },
-      eigen: T.own, mixSumme: [T.v[0], T.v[1], T.v[2]], akku, verbunden: this._n2Verbunden([["en", "energyMix", "liefert"], ["dt", "price", "liefert"], ["sp", "forecast", "liefert"], ["bt", "battery", "liefert"], ["ef", "flow", ""]]), tipp, admin: adm };
+      eigen: T.own, mixSumme: [T.v[0], T.v[1], T.v[2]], akku, verbunden: this._n2Verbunden([["en", "energyMix", "liefert"], ["dt", "price", "liefert"], ["sp", "forecast", "liefert"], ["bt", "battery", "liefert"], ["ef", "flow", ""], ["eb", "ebuch", "zählt die Kosten", "gs"]]), tipp, admin: adm };
   }

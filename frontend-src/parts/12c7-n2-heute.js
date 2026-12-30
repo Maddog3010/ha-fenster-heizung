@@ -9,7 +9,7 @@
   }
   _n2Breit() { const hu = this.shadowRoot && this.shadowRoot.querySelector("sw-huelle"); return !!(hu && hu.hasAttribute("breit")); }
   _n2HK() {
-    const D = { l: ["kennzahlen", "plan", "entschieden", "unten"], r: ["advent", "wartet", "hinweise", "schnell", "ziele", "woche"], aus: [] };
+    const D = { l: ["kennzahlen", "plan", "entschieden", "unten"], r: ["advent", "wartet", "hinweise", "schnell", "kosten", "ziele", "woche"], aus: [] };
     let c = null; try { c = JSON.parse(swLS.getItem("sw_n2_heute") || "null"); } catch (_) { c = null; }
     if (!c || !Array.isArray(c.l) || !Array.isArray(c.r)) return D;
     const alle = [...D.l, ...D.r], l = c.l.filter((x) => alle.includes(x)), r = c.r.filter((x) => alle.includes(x) && !l.includes(x));
@@ -59,6 +59,7 @@
       hinweise: () => karte("hinweise", "Hinweise", this._hzZentrale(this._hzHints())),
       wartet: () => { const D = this._pnStand(), h = this._meFrage() + (D && D.bereit && !D.stopp ? this._pnWartet(D) : ""); return h || edit ? karte("wartet", "Wartet auf dein Ja", h || `<div class="n2leer">Gerade wartet kein Vorschlag aus dem Plan.</div>`) : ""; },
       ziele: () => { const h = this._beHeute(); return h || edit ? karte("ziele", "Ziele", h || `<div class="n2leer">Hier stehen deine Monatsziele, sobald du eins anlegst.</div>`, h ? `<span class="rt"><button data-act="n2bego" data-k="z">Alle ›</button></span>` : "") : ""; },
+      kosten: () => { const h = this._ebHeute(); return h || edit ? karte("kosten", "Kosten im Monat", h || `<div class="n2leer">Hier stehen deine Kosten, sobald das Energiebuch Werte hat.</div>`, h ? `<span class="rt"><button data-act="n2ebgo" data-k="month:0">Energiebuch ›</button></span>` : "") : ""; },
       schnell: () => karte("schnell", "Schnellaktionen", this._n2HSchnell()),
       woche: () => karte("woche", "Diese Woche", this._n2HWoche()),
     };
