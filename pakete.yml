@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n42   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n43   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3550,9 +3550,9 @@ pakete:
     art: korrektur
     modul: alle
     kanal: next2
-    versionen: [2027.1.1n42]
+    versionen: [2027.1.1n42, 2027.1.1n43]
     commits:
-      next2: ["7dbc3e1f", "b87138e8"]
+      next2: ["7dbc3e1f", "b87138e8", "0868e2f6"]
     braucht: []
     ruhend: []
     risiko: gering
@@ -3561,3 +3561,35 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket kann die Seitenleiste am iPad nach der Rückkehr in die App leer sein."
+  - id: n2-octopus-energy
+    name: "Octopus Energy (Deutschland) als direkter Stromanbieter"
+    art: funktion
+    modul: 8
+    kanal: next2
+    versionen: [2027.1.1n43]
+    commits:
+      next2: ["29613738", "dbe921f9", "7a99de40"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: ja
+    weglassen: "Ohne dieses Paket gehen Octopus-Preise nur über einen Preis-Sensor."
+  - id: n2-store-aktuell
+    name: "Store geprüft und neu gestaltet: neue Dienste, Beispielbilder, Themen"
+    art: optik
+    modul: alle
+    kanal: next2
+    versionen: [2027.1.1n43]
+    commits:
+      next2: ["0492d624", "277f2cfb", "7aa86ad7"]
+    braucht: [n2-octopus-energy]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-30
+    status: offen
+    lounge: ja
+    weglassen: "Ohne dieses Paket bleibt der alte Store mit veralteten Links und Angaben."
