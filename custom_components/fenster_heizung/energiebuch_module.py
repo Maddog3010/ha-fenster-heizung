@@ -1,0 +1,258 @@
+"""Energiebuch (Seite): was jedes Modul an Netzstrom gekostet hat, so aufgeteilt, dass die Summe dem Hausanschluss entspricht.
+
+Quellen, jeweils Tageswerte mit dem Preis von damals:
+  Hausanschluss   energiebuch.py / energiekosten.py (Bezug, Einspeisung, Akku aus dem Netz)
+  Auto            Modul 8, Ladestatistik (Tag, an dem der Strom geflossen ist)
+  Geräte          Modul 4, je Gerät
+  Weitere Geräte  Verbraucher-Kacheln im Hausfluss, die in keinem anderen Modul stehen: aus der Statistik von Home Assistant je Stunde
+                  gerechnet und als Tageswert im Energiebuch aufgehoben
+  Übriges Haus    was danach übrig bleibt
+Regeln: nur Netzstrom kostet, jede kWh zählt einmal, der Rest bleibt sichtbar.
+"""
+from __future__ import annotations
+
+import logging
+import re
+from datetime import date, datetime, timedelta
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
+
+from .const import DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
+
+SEITEN = ("bottom", "top", "left", "right")
+_AUTO_BILD = re.compile(r"car|wallbox", re.I)
+_AUTO_NAME = re.compile(r"\b(auto|e-?auto|wallbox|laden|ladestation|elektroauto)\b", re.I)
+_PV, _BAT, _NET, _EXP, _IMP, _NB = 0, 1, 2, 3, 6, 9   # Stellen in energiebuch.FIELDS
+FERTIG_NACH_H = 2     # so lange nach Mitternacht kann die Statistik des Vortags noch nachkommen
+MAX_NACHTRAG_TAGE = 62
+AUTO_TYPEN = ("eauto",)
+
+
+def _einheit(attrs: Any) -> str:
+    return str((attrs or {}).get("unit_of_measurement") or "").lower()
+
+
+def kachel_quellen(nodes: dict[str, dict[str, Any]], attrs: Any, gs_devs: list[dict[str, Any]], wb_ents: list[str], wb_an: bool) -> list[dict[str, Any]]:
+    """Verbraucher-Kacheln, die kein anderes Modul zählt: [{"key", "name", "image", "ents", "art": "energie" | "leistung"}].
+
+    attrs(Entität) liefert ihre Attribute oder None. Gleiche Regeln wie im Strom-Reiter: ein kWh-Zähler an der Kachel geht vor der Leistung."""
+    gs_ents, gs_ids = {d.get("ent") for d in gs_devs if d.get("ent")}, {f"gs:{d.get('id')}" for d in gs_devs}
+    out, da = [], set()
+    for n in nodes.values():
+        if not n.get("on") or n.get("flow") != "consume":
+            continue
+        gruppe = [e for e in n.get("group") or [] if e]
+        ids = [e for e in [n.get("power"), *(n.get(s) for s in SEITEN), *gruppe] if e]
+        if n.get("src") in gs_ids or gs_ents & set(ids):
+            continue
+        if wb_an and (n.get("src") == "wb" or set(wb_ents) & set(ids) or _AUTO_BILD.search(str(n.get("image") or "")) or _AUTO_NAME.search(str(n.get("name") or ""))):
+            continue
+        ents, art = [], "leistung"
+        if gruppe:
+            ents = gruppe
+        else:
+            for s in SEITEN:
+                a = attrs(n.get(s)) if n.get(s) else None
+                if a and _einheit(a) in ("wh", "kwh", "mwh") and str(a.get("state_class") or "").startswith("total"):
+                    ents, art = [n[s]], "energie"
+                    break
+            else:
+                for e in (n.get("power"), *(n.get(s) for s in SEITEN)):
+                    if e and _einheit(attrs(e)) in ("w", "kw"):
+                        ents = [e]
+                        break
+        key = "+".join(ents)
+        if ents and key not in da:
+            da.add(key)
+            out.append({"key": key, "name": str(n.get("name") or "Gerät"), "image": str(n.get("image") or ""), "ents": ents, "art": art})
+    return out
+
+
+def stunden_zu_tag(kwh: dict[int, float], hours: dict[str, list[float]], khours: dict[str, list[float]], kday: list[float] | None) -> list[float] | None:
+    """kWh je Stunde eines Geräts → [Solar, Akku, Netz, Euro] für den Tag. Herkunft und Preis kommen aus derselben Stunde des Hauses.
+    None, wenn das Haus für den Tag keinen Preis kennt."""
+    def preis(k: list[float] | None) -> float | None:
+        if not k:
+            return None
+        return k[2] / k[5] if k[5] > 0.0005 else k[0] / k[3] if k[3] > 0.0005 else None
+    tag = preis(kday)
+    if tag is None:
+        return None
+    out = [0.0] * 4
+    for h, e in kwh.items():
+        if e <= 0:
+            continue
+        v = hours.get(str(h)) or [0.0] * 11
+        use = v[_PV] + v[_BAT] + v[_NET]
+        s, b = (v[_PV] / use, v[_BAT] / use) if use > 0 else (0.0, 0.0)
+        net = e * max(0.0, 1 - s - b)
+        p = preis(khours.get(str(h)))
+        out[0] += e * s
+        out[1] += e * b
+        out[2] += net
+        out[3] += net * (tag if p is None else p)
+    return [round(x, 5) for x in out]
+
+
+def _tage(start: str, end: str) -> list[str]:
+    a, b = date.fromisoformat(start), date.fromisoformat(end)
+    return [(a + timedelta(days=i)).isoformat() for i in range(max(0, min((b - a).days, 800)))]
+
+
+def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, list[float]], voll_ab: str, auto: dict[str, dict[str, Any]] | None,
+          gs_days: dict[str, dict[str, list[float]]], gs_devs: list[dict[str, Any]], kacheln: dict[str, dict[str, list[float]]], quellen: list[dict[str, Any]],
+          vor: float = 0.0) -> dict[str, Any]:
+    """Die Übersicht für start (inkl.) bis end (exkl.). voll_ab: erster Tag, den das Energiebuch von Anfang an gezählt hat."""
+    haus = dict.fromkeys(("bez", "ver", "voll", "imp", "exp", "use", "est", "nb", "offen"), 0.0)
+    kn = ("bez", "ver", "voll", "imp", "exp", "use", "est")
+    g_auto, g_gs, g_ef = {}, {}, {}
+    rows, akku, rest, rest_kwh, akku_kwh, ohne = [], 0.0, 0.0, 0.0, 0.0, 0
+    namen = {str(d.get("id")): d for d in gs_devs}
+    weg = {i for i, d in namen.items() if auto is not None and d.get("typ") in AUTO_TYPEN}   # das Auto zählt in Modul 8
+
+    def dazu(g: dict[str, list[float]], k: str, kwh: float, eur: float) -> None:
+        r = g.setdefault(k, [0.0, 0.0])
+        r[0] += kwh
+        r[1] += eur
+
+    for d in _tage(start, end):
+        a = (auto or {}).get(d) or {}
+        ak, ae = float(a.get("grid", 0.0)), float(a.get("cost", 0.0))
+        gk = ge = ek = ee = 0.0
+        fz = a.get("veh") or {}
+        summe = sum(float(v.get("kwh", 0.0)) for v in fz.values())
+        for n, v in fz.items():
+            dazu(g_auto, n, ak * float(v.get("kwh", 0.0)) / summe if summe > 0 else 0.0, float(v.get("cost", 0.0)))
+        for i, r in (gs_days.get(d) or {}).items():
+            if i in weg:
+                continue
+            gk, ge = gk + r[2], ge + r[3]
+            dazu(g_gs, i, r[2], r[3])
+        for q in quellen:
+            r = (kacheln.get(d) or {}).get(q["key"])
+            if r:
+                ek, ee = ek + r[2], ee + r[3]
+                dazu(g_ef, q["key"], r[2], r[3])
+        k, v = kdays.get(d), days.get(d)
+        ok = bool(k and v and d >= voll_ab)
+        m = ae + ge + ee
+        c = 0.0
+        if ok:
+            for i, n in enumerate(kn):
+                haus[n] += k[i]
+            haus["nb"] += v[_NB]
+            haus["offen"] += max(0.0, v[_IMP] - k[3])
+            c = k[0] * v[_NB] / v[_IMP] if v[_IMP] > 0.0005 else 0.0
+            akku, akku_kwh = akku + c, akku_kwh + v[_NB]
+            rest += k[0] - c - m
+            rest_kwh += v[_IMP] - v[_NB] - ak - gk - ek
+        elif m > 0.005 or ak + gk + ek > 0.05:
+            ohne += 1
+            haus["bez"] += m
+            haus["imp"] += ak + gk + ek
+        rows.append({"d": d, "ok": ok, "w": [round(x, 4) for x in (ae, ge, ee, c, max(0.0, k[0] - c - m) if ok else 0.0)]})
+
+    def zeile(i: str, g: dict[str, list[float]], name: Any, bild: Any = None) -> dict[str, Any]:
+        teile = [{"id": k, "name": name(k), "bild": bild(k) if bild else "", "kwh": round(r[0], 3), "eur": round(r[1], 4)} for k, r in g.items() if r[0] > 0.005 or r[1] > 0.005]
+        teile.sort(key=lambda x: -x["eur"])
+        return {"id": i, "kwh": round(sum(r[0] for r in g.values()), 3), "eur": round(sum(r[1] for r in g.values()), 4), "teile": teile}
+
+    qn = {q["key"]: q for q in quellen}
+    z = [zeile("ev", g_auto, lambda k: k)] if auto is not None else []
+    if gs_devs or g_gs:
+        z.append(zeile("gs", g_gs, lambda k: namen[k].get("name", "Gerät") if k in namen else "Früheres Gerät", lambda k: namen[k].get("typ", "") if k in namen else ""))
+    if quellen:
+        z.append(zeile("ef", g_ef, lambda k: qn[k]["name"], lambda k: qn[k]["image"]))
+    if akku_kwh > 0.05:
+        z.append({"id": "bt", "kwh": round(akku_kwh, 3), "eur": round(akku, 4), "teile": []})
+    if z and z[0]["id"] == "ev":
+        z[0]["vor"] = round(min(vor, sum(float(((auto or {}).get(d) or {}).get(q, 0.0)) for d in _tage(start, end) for q in ("pv", "grid"))), 3)
+    toleranz = max(0.05, abs(haus["bez"]) * 0.01)
+    mehr = round(-rest, 2) if rest < -toleranz else 0.0
+    return {"start": start, "end": end, "haus": {k: round(x, 4) for k, x in haus.items()}, "zeilen": z,
+            "rest": {"kwh": round(max(0.0, rest_kwh), 3), "eur": round(max(0.0, rest), 4)}, "mehr": mehr, "ohne": ohne, "tage": rows}
+
+
+# ------------------------------------------------------------ Home Assistant
+def _teile(hass: HomeAssistant) -> dict[str, Any]:
+    s = hass.data.get(DOMAIN, {})
+    gs, wb, ef = s.get("geraete"), s.get("wallbox"), s.get("fluss")
+    devs = list(gs._cfg().get("devices") or []) if gs is not None and gs.active() else []
+    wb_an = wb is not None and wb.configured()
+    w = (wb.cfg.get("wbx") or {}) if wb_an else {}
+    ents = [x for x in ((w.get("ent") or {}).get(r) for r in ("power", "energy", "total")) if x] if w.get("kind") == "ha" else []
+
+    def attrs(e: str) -> Any:
+        st = hass.states.get(e) if e else None
+        return st.attributes if st is not None else None
+    q = kachel_quellen((getattr(ef, "cfg", None) or {}).get("nodes") or {}, attrs, devs, ents, wb_an) if ef is not None else []
+    return {"gs": gs, "devs": devs, "wb": wb if wb_an else None, "quellen": q}
+
+
+async def kacheln_nachtragen(hass: HomeAssistant, eb: Any, tage: list[str], quellen: list[dict[str, Any]] | None = None) -> int:
+    """Tageswerte der Hausfluss-Kacheln aus der Stunden-Statistik holen. Abgeschlossene Tage nur einmal, heute immer neu."""
+    quellen = _teile(hass)["quellen"] if quellen is None else quellen
+    jetzt = dt_util.now()
+    offen = (jetzt - timedelta(hours=FERTIG_NACH_H)).strftime("%Y-%m-%d")   # ab diesem Tag kann noch etwas nachkommen
+    fehlt = [d for d in tage if d in eb.hours and d in eb.kdays and (d >= offen or any(q["key"] not in eb.kacheln.get(d, {}) for q in quellen))]
+    if not quellen or not fehlt:
+        return 0
+    from homeassistant.components.recorder import get_instance  # noqa: PLC0415
+    from homeassistant.components.recorder.statistics import statistics_during_period  # noqa: PLC0415
+    tz = dt_util.DEFAULT_TIME_ZONE
+    a = datetime.fromisoformat(min(fehlt)).replace(tzinfo=tz)
+    b = min(datetime.fromisoformat(max(fehlt)).replace(tzinfo=tz) + timedelta(days=1), jetzt)
+    ids = {e for q in quellen for e in q["ents"]}
+    res = await get_instance(hass).async_add_executor_job(statistics_during_period, hass, a, b, ids, "hour", {"energy": "kWh", "power": "W"}, {"mean", "change"})
+    je: dict[str, dict[str, dict[int, float]]] = {}   # Quelle → Tag → Stunde → kWh
+    for q in quellen:
+        for e in q["ents"]:
+            for x in res.get(e) or []:
+                w = x.get("change") if q["art"] == "energie" else None if x.get("mean") is None else abs(float(x["mean"])) / 1000
+                if w is None:
+                    continue
+                t = x.get("start")
+                lt = datetime.fromtimestamp(t.timestamp() if hasattr(t, "timestamp") else float(t), tz)
+                s = je.setdefault(q["key"], {}).setdefault(lt.strftime("%Y-%m-%d"), {})
+                s[lt.hour] = s.get(lt.hour, 0.0) + max(0.0, float(w))
+    n = 0
+    for d in fehlt:
+        for q in quellen:
+            r = stunden_zu_tag((je.get(q["key"]) or {}).get(d) or {}, eb.hours.get(d) or {}, eb.khours.get(d) or {}, eb.kdays.get(d))
+            if r is None:
+                continue
+            if d >= offen:   # heute (und kurz nach Mitternacht gestern) kommt noch etwas dazu: nur merken, nicht als fertig aufheben
+                eb.kacheln_offen.setdefault(d, {})[q["key"]] = r
+            elif r != (eb.kacheln.get(d) or {}).get(q["key"]):
+                eb.kacheln.setdefault(d, {})[q["key"]] = r
+                n += 1
+    for d in [d for d in eb.kacheln_offen if d < offen]:
+        del eb.kacheln_offen[d]
+    return n
+
+
+async def uebersicht(hass: HomeAssistant, eb: Any, start: str, end: str) -> dict[str, Any]:
+    t = _teile(hass)
+    morgen = (dt_util.now() + timedelta(days=1)).strftime("%Y-%m-%d")
+    bis = min(end, morgen)
+    try:
+        await kacheln_nachtragen(hass, eb, _tage(start, bis)[-MAX_NACHTRAG_TAGE:], t["quellen"])
+    except Exception:  # noqa: BLE001 - ohne Statistik fehlen nur die weiteren Geräte
+        _LOGGER.debug("Energiebuch: Kacheln aus der Statistik fehlgeschlagen", exc_info=True)
+    voll = "9999"
+    if eb.first:
+        f = dt_util.as_local(dt_util.utc_from_timestamp(eb.first))
+        voll = f.strftime("%Y-%m-%d") if f.hour == 0 and f.minute < 2 else (f + timedelta(days=1)).strftime("%Y-%m-%d")
+    wb, vor = t["wb"], 0.0
+    if wb is not None:
+        from .wallbox_plan import mitgebracht  # noqa: PLC0415
+        vor = mitgebracht(wb._st, start)
+    r = sicht(start, bis, eb.days, eb.kdays, voll, (wb._st.get("days") or {}) if wb is not None else None, t["gs"].days if t["devs"] else {}, t["devs"], {**eb.kacheln, **eb.kacheln_offen}, t["quellen"], vor)
+    if len(r["tage"]) == 1:   # ein Tag: Kosten des Hauses je Stunde
+        kh = eb.khours.get(start) or {}
+        r["stunden"] = [round((kh.get(str(h)) or [0.0])[0], 4) if str(h) in kh else None for h in range(24)]
+    return {"ok": eb.ok, "erster": voll if voll != "9999" else "", **r}

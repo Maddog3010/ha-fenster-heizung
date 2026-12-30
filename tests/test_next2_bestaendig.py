@@ -16,7 +16,7 @@ pw = pytest.importorskip("playwright.sync_api")
 import musterhaus as M  # noqa: E402
 import umgebung as U  # noqa: E402
 
-MODULE = ["st", "pn", "be", "ra", "fh", "ww", "en", "gs", "lu", "rb", "wp", "ev", "wx", "ga", "sf", "pl", "bt", "dt", "wa", "sp", "ef", "mk"]
+MODULE = ["st", "pn", "be", "eb", "ra", "fh", "ww", "en", "gs", "lu", "rb", "wp", "ev", "wx", "ga", "sf", "pl", "bt", "dt", "wa", "sp", "ef", "mk"]
 
 VOR = """() => {
   const mk = window.__mkHass; window.__ein = {}; window.__kaputt = false; window.__rufe = [];

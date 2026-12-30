@@ -85,7 +85,7 @@
       ${row("Einspeisevergütung", `${f1(T.exp)} kWh`, `${vz(X.ver)}${eur(X.ver)}`, "pos")}
       ${row("Stromkosten", "", `${X.cost > 0 ? "−" : "+"}${eur(X.cost)}`, X.cost > 0 ? "neg" : "pos", " sub")}
       ${row("Vorteil durch Solar und Akku", "gegenüber allem Strom aus dem Netz", `${vz(X.vt)}${eur(X.vt)}`, X.vt >= 0 ? "pos" : "neg", " sum")}
-      ${X.da && viel ? `<div class="efsvf">${f1(X.est)} von ${f1(T.use)} kWh sind geschätzt: Für diese Stunden ist kein Preis bekannt, dort gilt der Schnitt.</div>` : ""}</div>`;
+      ${X.da && viel ? `<div class="efsvf">${f1(X.est)} von ${f1(T.use)} kWh sind geschätzt: Für diese Stunden ist kein Preis bekannt, dort gilt der Schnitt.</div>` : ""}${this._n2SchabloneAn() ? `<button class="lnk" data-act="n2ebgo" data-k="${esc(this._efP().range)}:${this._efP().off}">Im Energiebuch ansehen ›</button>` : ""}</div>`;
   }
   /* Wallbox: Ladung über die Grenze des Zeitraums – hier zählt der Strom, wenn er fließt, im Ladenachweis die ganze Ladung am Starttag */
   _efxCarry(x, P) {

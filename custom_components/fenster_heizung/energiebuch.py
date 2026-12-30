@@ -83,6 +83,8 @@ class EnergiebuchManager:
         self._bat_now: dict[str, tuple[float, float]] = {}
         self.khours: dict[str, dict[str, list[float]]] = {}  # Kosten je Stunde, Zeilen wie energiekosten.KFELDER
         self.kdays: dict[str, list[float]] = {}              # Kosten je Tag
+        self.kacheln: dict[str, dict[str, list[float]]] = {} # Hausfluss-Kacheln je Tag: Entität → [Solar, Akku, Netz, Euro] (energiebuch_module.py)
+        self.kacheln_offen: dict[str, dict[str, list[float]]] = {}  # dasselbe für heute, wird nicht gespeichert
         self._nt_leer: set[str] = set()                      # Tage, für die es keinen Preis gibt – nicht jede Stunde neu fragen
         self._nt_ts = 0.0                                    # nächster Nachtrag (Kosten vergangener Stunden)
         self._ts = 0.0
@@ -108,6 +110,9 @@ class EnergiebuchManager:
             for k, v in (d.get("kdays") or {}).items():
                 if (z := K.zeile(v)) is not None:
                     self.kdays[str(k)] = z
+            for k, v in (d.get("kacheln") or {}).items():
+                if isinstance(v, dict):
+                    self.kacheln[str(k)] = {str(e): [float(x) for x in r] for e, r in v.items() if isinstance(r, list) and len(r) == 4}
         self._ts = time.time()
         self._nt_ts = self._ts + NACHTRAG_NACH_S
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_S)))
@@ -181,7 +186,7 @@ class EnergiebuchManager:
 
     def _save(self, now: bool = False) -> None:
         self._saved = time.time()
-        self._store.async_delay_save(lambda: {"first": self.first, "hours": self.hours, "days": self.days, "bdays": self.bdays, "khours": self.khours, "kdays": self.kdays}, 1 if now else 10)
+        self._store.async_delay_save(lambda: {"first": self.first, "hours": self.hours, "days": self.days, "bdays": self.bdays, "khours": self.khours, "kdays": self.kdays, "kacheln": self.kacheln}, 1 if now else 10)
 
     # ------------------------------------------------------------ Sensoren lesen (Einstellungen → Haus → Energiequellen)
     def _w(self, eid: str) -> float | None:
@@ -250,6 +255,17 @@ class EnergiebuchManager:
     async def async_nachtrag(self) -> int:
         """Kosten vergangener Stunden nachrechnen, soweit der damalige Preis bekannt ist."""
         ln = dt_util.now()
+        n = await self._kosten_nachtrag(ln)
+        try:
+            from .energiebuch_module import kacheln_nachtragen  # noqa: PLC0415
+            n += await kacheln_nachtragen(self.hass, self, sorted(self.hours))   # aufheben, bevor die Stundenwerte wegfallen
+        except Exception:  # noqa: BLE001 - ohne Statistik fehlen nur die weiteren Geräte
+            _LOGGER.debug("Energiebuch: Kacheln nachtragen fehlgeschlagen", exc_info=True)
+        if n:
+            self._save()
+        return n
+
+    async def _kosten_nachtrag(self, ln: datetime) -> int:
         neu = (ln - timedelta(days=2)).strftime("%Y-%m-%d")
         tage = [d for d, v in self.days.items() if (d >= neu or d not in self._nt_leer) and any(K.offen(v, self.kdays.get(d)))]
         if not tage:
@@ -262,8 +278,6 @@ class EnergiebuchManager:
             _LOGGER.debug("Energiebuch: Kosten nachrechnen fehlgeschlagen", exc_info=True)
             return 0
         self._nt_leer.update(tage)
-        if n:
-            self._save()
         return n
 
     def _prune(self, ln: datetime) -> None:
@@ -275,6 +289,8 @@ class EnergiebuchManager:
             del self.khours[k]
         for k in [k for k in self.kdays if k < cut_d]:
             del self.kdays[k]
+        for k in [k for k in self.kacheln if k < cut_d]:
+            del self.kacheln[k]
         for k in [k for k in self.days if k < cut_d]:
             del self.days[k]
         for k in [k for k in self.bdays if k < cut_d]:

@@ -95,6 +95,7 @@ def _manager(ct):
     m = E.EnergiebuchManager.__new__(E.EnergiebuchManager)
     m.hass = _hass()
     m.hours, m.days, m.khours, m.kdays, m.bdays, m._nt_leer = {}, {}, {}, {}, {}, set()
+    m.kacheln = {}
     m._bat_now, m._ts, m._nt_ts, m._saved, m.first, m.ok = {}, 0.0, 9e12, 9e12, 1.0, True
     m._powers = lambda: (0.0, 3600.0, 0.0, 0.0, 0.0)
     m._save = lambda now=False: None

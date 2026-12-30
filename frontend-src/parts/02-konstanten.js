@@ -140,6 +140,7 @@ const HZ_WIDE = ["zuhause", "energie"];
 /* Modul 0 · Haus & Grundriss (Build 1): gemeinsamer Bauplan, vor Modul 1 in der Leiste */
 const tagLang = (d) => `${["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"][d.getDay()]}, ${d.getDate()}. ${["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][d.getMonth()]}`;   /* N14: ohne Intl, das kostet beim ersten Mal viel Zeit */
 const MOD_BE = { id: "be", n: 0, name: "Bericht", short: "Bericht", icon: "chart", tag: "Ergebnisse, Ziele und Mitteilungen" };   /* next2 N11 */
+const MOD_EB = { id: "eb", n: 0, name: "Energiebuch", short: "Energiebuch", icon: "total", tag: "Was jedes Modul gekostet hat" };   /* next2 E1: Kosten nach Modulen, eigene Seite */
 const MOD_PN = { id: "pn", n: 0, name: "Plan", short: "Plan", icon: "clock", tag: "Der Hausplan für 24 Stunden" };   /* next2 N10: Hausplan, eigene Seite */
 const MOD_RA = { id: "ra", n: 0, name: "Räume", short: "Räume", icon: "home", tag: "Alle Räume des Hauses" };   /* next2 N9: eigene Seite, kein Modul (die Nummer 0 bleibt frei) */
 /* Modul 23 · Musik (v0.1): Neubau ohne Music Assistant, nur im Tablet-Modus sichtbar (tablet: true), eingerichtet im Musik-Backend */
@@ -590,6 +591,7 @@ const MV = {
   li: { v: "0.9", b: 14, d: "2026-12-23", p: "2027.1.1n4", log: [["0.9", 14, "2027.1.1n4", "Fest eingebaut: kein Addon mehr, ein- und ausschalten unter Einstellungen › Module"]] },
   abrechnung: { v: "1.7", b: 3, d: "2026-12-23", p: "2027.1.1n4", log: [["1.7", 3, "2027.1.1n4", "Fest eingebaut: kein Addon mehr, ein- und ausschalten unter Einstellungen › Module"]] },
   saugroboter: { v: "0.1", b: 5, d: "2026-12-23", p: "2027.1.1n4", log: [["0.1", 5, "2027.1.1n4", "Fest eingebaut: kein Addon mehr, ein- und ausschalten unter Einstellungen › Module"]] },
+  eb: { v: "0.1", b: 1, d: "2026-12-30", p: "2027.1.1n39", log: [["0.1", 1, "2027.1.1n39", "Übersicht: Stromkosten nach Modulen, Geräte einzeln, Kosten pro Tag"]] },
   be: { v: "0.1", b: 2, d: "2026-12-23", p: "2027.1.1n5", log: [["0.1", 2, "2027.1.1n5", "Einstellungen-Knopf öffnet die Mitteilungen"], ["0.1", 1, "2027.1.1n4", "Monatsbericht in einem Satz, Ziele mit Hochrechnung, Verlauf aller Mitteilungen"]] },
   pn: { v: "0.1", b: 2, d: "2026-12-23", p: "2027.1.1n5", log: [["0.1", 2, "2027.1.1n5", "Einstellungen-Knopf öffnet die Freigaben"], ["0.1", 1, "2027.1.1n4", "Hausplan: ein gemeinsamer Plan für Auto, Akku, Warmwasser, Heizung und Geräte, mit Freigaben je Gerät, Kostenvergleich und Not-Aus"]] },
   ra: { v: "0.1", b: 2, d: "2026-12-23", p: "2027.1.1n5", log: [["0.1", 2, "2027.1.1n5", "Grundriss je Raum mit allen Geräten, selbst gezeichnet oder aus dem früheren Plan. Einstellungen-Knopf öffnet wieder das Blatt, Geräte zeigen ihre Entität, Karte „Noch ohne Raum“ entfernt"], ["0.1", 1, "2027.1.1n4", "Räume an einer Stelle: Übersicht nach Etagen, Seite je Raum, anlegen, einstellen, löschen mit Papierkorb, Notfall-Blatt"]] },

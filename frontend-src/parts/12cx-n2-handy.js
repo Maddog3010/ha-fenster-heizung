@@ -12,7 +12,7 @@
     if (!an) { if (nav) nav.remove(); return; }
     const L = this._mdList(), da = (k) => L.some((m) => m.id === k), se = this._n2Seite(), id = se.art === "modul" ? se.id : "", mt = (this._modal || {}).type;
     const M = [["st", "house", "Heute"], ["ra", "flat", "Räume"], ["mod", "modules", "Module"], ["pn", "schedule", "Plan"], ["mehr", "lounge", "Mehr"]].filter(([k]) => k === "mod" || k === "mehr" || da(k));
-    const akt = mt === "n2mw" ? "mod" : mt === "n2mehr" ? "mehr" : se.art !== "modul" || id === "be" ? "mehr" : ["st", "ra", "pn"].includes(id) ? id : "mod";
+    const akt = mt === "n2mw" ? "mod" : mt === "n2mehr" ? "mehr" : se.art !== "modul" || id === "be" || id === "eb" ? "mehr" : ["st", "ra", "pn"].includes(id) ? id : "mod";
     const key = M.map((m) => m[0]).join() + "|" + akt;
     if (nav && nav.dataset.key === key) return;
     if (!nav) { nav = document.createElement("nav"); nav.className = "n2nav"; nav.setAttribute("aria-label", "Hauptseiten"); sr.appendChild(nav); }
@@ -22,7 +22,7 @@
   _n2MehrModal() {
     const bar = this.shadowRoot.querySelector("#main .bar"), be = this._mdList().some((m) => m.id === "be");
     const k = (act, g, t, n, d) => `<button class="n2mwk" style="--c:var(--sw-akzent)" data-act="${act}"${d ? ` data-k="${d}"` : ""}>${this._gx(g, 34) || ic(g, 26)}<span>${esc(t)}</span>${n ? `<em>${n}</em>` : ""}</button>`;
-    const oben = be ? k("n2bego", "report", "Bericht", 0, "b") + k("n2bego", "target", "Ziele", 0, "z") + k("n2bego", "bell", "Mitteilungen", 0, "m") : "";
+    const oben = be ? k("n2bego", "report", "Bericht", 0, "b") + k("n2ebgo", "ebuch", "Energiebuch", 0) + k("n2bego", "target", "Ziele", 0, "z") + k("n2bego", "bell", "Mitteilungen", 0, "m") : "";
     return `<div class="ov" data-act="close"></div><div class="sheet n2mw" role="dialog" aria-modal="true" aria-label="Mehr">
       <div class="sh"><div><b>Mehr</b></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 18)}</button></div>
       ${oben ? `<h4>Ergebnisse</h4><div class="n2mwg">${oben}</div>` : ""}

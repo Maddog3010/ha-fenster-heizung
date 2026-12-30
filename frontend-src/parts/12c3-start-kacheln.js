@@ -73,6 +73,7 @@
       K.l1 = same.map((b) => esc(b.name)).join(", "); K.l2 = x.days <= 1 ? "Tonne rausstellen" : ""; K.z = x.state === "out" ? "hint" : x.days <= 1 ? "info" : "ok"; K.o.col = x.color; return K;
     }
     if (m.id === "be") { const D = this._beJetzt(); if (!D || !D.b.s.tage) return off("Noch keine Werte"); const s = D.b.s; K.v = s.kosten != null ? this._beEur(s.kosten) : num(s.sonne || 0, 0); K.u = s.kosten != null ? "€" : "%"; K.l1 = esc(D.b.name); K.l2 = s.sonne != null ? `${num(s.sonne, 0)} % Sonne` : ""; K.z = "ok"; return K; }
+    if (m.id === "eb") { const D = this._ebLade({ range: "month", off: 0 }), L = D && !D.fehler ? this._ebZeilen(D) : []; if (!L.length) return off("Noch keine Werte"); const t = L.filter((z) => z.id !== "rest")[0]; K.v = this._beEur(D.haus.bez - D.haus.ver); K.u = "€"; K.l1 = "Strom im Monat"; K.l2 = t ? `${esc(t.id === "ev" ? "Auto" : t.name)} ${this._ebProz(t.p)}` : ""; K.z = "ok"; return K; }
     if (m.id === "pn") {
       const D = this._pnStand(); if (!D || !D.bereit) return off("Wird gerechnet"); if (D.stopp) { K.v = "Aus"; K.l1 = "Not-Aus ist an"; K.z = "hint"; return K; }
       const B = D.bloecke.filter((b) => b.zeile !== "akku" && b.e > Date.now() / 1000), w = (D.wartet || []).length; K.v = String(B.length); K.u = "geplant"; K.l1 = B.length ? `${esc(B[0].titel)} ${this._pnUhr(B[0].s)}` : "nichts zu verschieben"; K.l2 = w ? `${w} ${w === 1 ? "Vorschlag wartet" : "Vorschläge warten"}` : ""; K.z = w ? "info" : "ok"; return K;
