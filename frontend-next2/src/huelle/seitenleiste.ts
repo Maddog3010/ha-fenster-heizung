@@ -82,12 +82,13 @@ export class SwSeitenleiste extends LitElement {
 
   /**
    * Safari (iPad) zeigt nach dem Zurückkehren in die App den Inhalt der Leiste manchmal nicht mehr an. Neu malen reicht nicht sicher, deshalb
-   * werden die Einträge als neue Elemente eingesetzt. Mehrmals, weil das iPad seine Flächen auch noch kurz nach der Rückkehr verwirft.
+   * werden die Einträge als neue Elemente eingesetzt. Mehrmals, weil das iPad seine Flächen auch noch kurz nach der Rückkehr verwirft. Am echten iPad (30.12.2026)
+   * griff erst der Versuch nach 350 ms, die Leiste war so lange leer: deshalb am Anfang dicht hintereinander.
    */
   neuMalen = (): void => {
     this.uhren.forEach((u) => clearTimeout(u)); this.uhren = [];
     if (document.visibilityState === "hidden") return;
-    this.uhren = [0, 350, 1200].map((ms) => window.setTimeout(this.neuSetzen, ms));
+    this.uhren = [0, 50, 100, 200, 350, 1200].map((ms) => window.setTimeout(this.neuSetzen, ms));
   };
   private neuSetzen = (): void => {
     if (!this.daten || !this.isConnected) return;
