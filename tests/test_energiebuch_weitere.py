@@ -82,3 +82,13 @@ def test_leer_und_ohne_modul():
     assert W.summen(s, "2026-12-01", "2026-12-31") == [] and s["ab"] == ""
     ohne = W.sammeln({"heute": "2026-12-30", "abr": _abr(meters=[])}, L)
     assert not [x for x in W.summen(ohne, "2026-12-01", "2026-12-31") if x["id"] == "gas"], "ohne Zählerstand gibt es keinen erfundenen Gasverbrauch"
+
+
+def test_zaehlerstand_nur_geschaetzt_wenn_er_fehlt():
+    m = lambda *t: [{"readings": [{"t": f"{x}T00:05", "v": i} for i, x in enumerate(t)]}]  # noqa: E731
+    f = lambda ms, a="2026-12-01", b="2026-12-31": W.zaehler_stand(ms, a, b, "2026-12-30")  # noqa: E731
+    assert f(m(*[f"2026-12-{i:02d}" for i in range(1, 31)])) == {}, "ein Sensor mit täglichem Stand ist gemessen"
+    assert f(m("2026-11-01", "2026-12-12")) == {"seit": "2026-12-12", "verteilt": "1"}
+    assert f(m("2026-11-15", "2026-12-15", "2026-12-30")) == {"verteilt": "1"}
+    assert f(m("2026-12-01", "2026-12-30")) == {}, "Stände genau an den Grenzen reichen für den ganzen Monat"
+    assert f([]) == {}

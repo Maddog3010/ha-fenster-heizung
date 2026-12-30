@@ -359,7 +359,7 @@ def test_auswertung_pdf(seite, tmp_path):
     assert "Spülmaschine" in t and "Seite 1 von 2" in t
 
 
-WEITERE = [{"id": "gas", "name": "Gas", "modul": "abrechnung", "eur": 98.4, "est": True, "n": 0}, {"id": "weg", "name": "Unterwegs geladen", "modul": "abrechnung", "eur": 21.35, "est": False, "n": 1},
+WEITERE = [{"id": "gas", "name": "Gas", "modul": "abrechnung", "eur": 98.4, "est": True, "seit": "2026-12-12", "n": 0}, {"id": "weg", "name": "Unterwegs geladen", "modul": "abrechnung", "eur": 21.35, "est": False, "n": 1},
            {"id": "strom", "name": "Grundpreis Strom", "modul": "abrechnung", "eur": 16.9, "est": False, "n": 0}, {"id": "wartung", "name": "Wartung", "modul": "wa", "eur": 14.95, "est": False, "n": 1}]
 BUCH = {"mehr": 0, "laeufe_ab": "2026-12-10", "b": [
     {"t": "2026-12-19T10:00:00+01:00", "m": "ev", "name": "Auto geladen (BYD)", "kwh": 3.0, "netz": 3.0, "eur": 0.9, "laeuft": True}, {"t": "2026-12-18T17:44:00+01:00", "m": "ev", "name": "Auto geladen (BYD)", "kwh": 27.84, "netz": 27.84, "eur": 8.74},
@@ -382,7 +382,7 @@ def _buch(seite, g="imac", b=BUCH):
 def test_weitere_kosten(seite, g):
     pg = seite(g, stand(weitere=WEITERE))
     t = " ".join(_t(pg, "#main .n2eb"))
-    for x in ("Weitere Kosten", "Grundpreis Strom", "98,40 €", "teils geschätzt", "151,60 €", "Alles zusammen", "377,36 €", "Warmwasser", "Zirkulationspumpe"):
+    for x in ("Weitere Kosten", "Grundpreis Strom", "98,40 €", "geschätzt seit dem letzten Zählerstand am 12.12.2026", "151,60 €", "Alles zusammen", "377,36 €", "Warmwasser", "Zirkulationspumpe"):
         assert x in t, x
     assert pg.evaluate("() => el.shadowRoot.querySelector('#main').scrollWidth <= innerWidth")
 
@@ -398,7 +398,7 @@ def test_buchungen(seite, g):
     assert pg.evaluate("() => [window.__bu.at(-1).start, window.__bu.at(-1).end]") == ["2026-12-01", "2027-01-01"]
     assert _satz(pg) == "Dezember 2026: 5 Buchungen."
     t = " ".join(_t(pg, "#main .n2eb"))
-    for x in ("18.12. 17:44", "8,74 €", "Waschmaschine", "läuft noch", "Laufende Kosten", "Tibber", "geschätzt", "46,00 €", "erst ab dem 10.12.2026"):
+    for x in ("18.12. 17:44", "8,74 €", "Waschmaschine", "läuft noch", "Laufende Kosten", "Tibber", "zwischen zwei Zählerständen", "46,00 €", "erst ab dem 10.12.2026"):
         assert x in t, x
     assert pg.evaluate("() => el.shadowRoot.querySelector('#main').scrollWidth <= innerWidth")
     assert pg.evaluate("() => getComputedStyle(el.shadowRoot.querySelector('.ebz.bu .m')).display !== 'none'") == (g != "iphone")
@@ -462,7 +462,7 @@ def test_kachel_auf_heute(seite, g):
     U.zeige(pg, "st")
     pg.wait_for_timeout(400)
     t = " ".join(_t(pg, '#main [data-n2k="kosten"]'))
-    assert "377,36 €" in t and "Strom 225,76 €, weitere Kosten 151,60 €" in t and "Auto (BYD)" in t
+    assert "225,76 €für Strom, bis heute" in t and "Weitere Kosten151,60 €" in t and "vor allem Gas 98,40 €, Unterwegs geladen 21,35 €" in t and "Alles zusammen377,36 €" in t and "Auto (BYD)" in t
     _klick(pg, '#main [data-n2k="kosten"] [data-act="n2ebgo"]')
     assert pg.evaluate("() => el._mdActive()") == "eb"
 
@@ -491,6 +491,14 @@ def test_auswertung_ganze_zeit(seite):
     assert pg.evaluate("() => { const m = window.__aw.at(-1); return [m.start, m.end, m.je]; }") == ["2020-01-01", "2026-12-20", "monat"]
     _wahl(pg, "je", "jahr")
     assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.eba button').length") == 7
+
+
+def test_bild_auch_ohne_geraetetyp(seite):
+    d = stand()
+    next(z for z in d["zeilen"] if z["id"] == "gs")["teile"] = [T("a", "Trockner", "", 17.6, 6.52), T("b", "Trockner", "trockner", 17.6, 6.52), T("c", "Unbekanntes Ding", "", 1, 0.4)]
+    pg = seite(d=d)
+    b = pg.evaluate("() => [...el.shadowRoot.querySelectorAll('#main .ebz.u')].slice(0, 3).map((e) => e.querySelector('i').innerHTML.replace(/id=\"[^\"]*\"|url\\([^)]*\\)/g, ''))")
+    assert b[0] == b[1] != b[2], "wie in Modul 4 zählt ohne gewählten Typ der Name"
 
 
 if __name__ == "__main__":

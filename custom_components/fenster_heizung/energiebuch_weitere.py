@@ -99,11 +99,28 @@ def sammeln(q: dict[str, Any], L: Any) -> dict[str, Any]:
         if grund:
             lauf.append({"art": "muell", "ab": seit, "bis": "9999-12-31", "jahr": grund, "name": "Grundgebühr"})
     einzeln = sorted((x for x in einzeln if x["t"]), key=lambda x: x["t"])
-    return {"einzeln": einzeln, "lauf": lauf, "L": L, "ab": min([x["t"][:10] for x in einzeln] + [x["ab"] for x in lauf], default="")}
+    return {"einzeln": einzeln, "lauf": lauf, "L": L, "heute": q["heute"], "ab": min([x["t"][:10] for x in einzeln] + [x["ab"] for x in lauf], default="")}
+
+
+def zaehler_stand(ms: list[dict[str, Any]], a: str, b: str, heute: str) -> dict[str, str]:
+    """Wie sicher ist der Verbrauch von a (inkl.) bis b (exkl.)? {} = gemessen, {"seit": Tag} = nach dem letzten Zählerstand hochgerechnet,
+    {"verteilt": "1"} = zwischen zwei weit auseinanderliegenden Zählerständen gleichmäßig verteilt."""
+    ende = min(b, (date.fromisoformat(heute) + timedelta(days=1)).isoformat())
+    out: dict[str, str] = {}
+    for m in ms:
+        t = [str(r["t"])[:10] for r in m.get("readings") or []]
+        if not t:
+            continue
+        if (date.fromisoformat(ende) - date.fromisoformat(t[-1])).days > 2:   # heute um Mitternacht zählt noch der Stand von gestern
+            out["seit"] = min(out.get("seit") or "9999", t[-1])
+        for x, y in zip(t, t[1:]):
+            if x < ende and y > a and (date.fromisoformat(y) - date.fromisoformat(x)).days > 3 and (x < a or y > ende):
+                out["verteilt"] = "1"
+    return out
 
 
 def laufend(S: dict[str, Any], start: str, end: str) -> list[dict[str, Any]]:
-    """Laufende Kosten von start (inkl.) bis end (exkl.), ungerundet: [{"art", "name", "eur", "ab", "bis", "est", "menge", "einheit"}]."""
+    """Laufende Kosten von start (inkl.) bis end (exkl.), ungerundet: [{"art", "name", "eur", "ab", "bis", "est", "menge", "einheit"}]. est: hochgerechnet oder verteilt, siehe zaehler_stand."""
     out = []
     for x in S["lauf"]:
         a, b = max(start, x["ab"]), min(end, x["bis"])
@@ -119,7 +136,8 @@ def laufend(S: dict[str, Any], start: str, end: str) -> list[dict[str, Any]]:
                 continue
             r["eur"] = k["eur"] if x["m"] else k["grund"]
             if x["m"]:
-                r.update(est=bool(k["est"]), menge=k["menge"], einheit=k["unit"], ohne=not k["gemessen"])
+                h = zaehler_stand(x["m"], a, b, S["heute"]) if k["gemessen"] else {}
+                r.update(est=bool(h), **h, menge=k["menge"], einheit=k["unit"], ohne=not k["gemessen"])
             if x["c"].get("anbieter"):
                 r["text"] = x["c"]["anbieter"]
         if abs(r["eur"]) > 0.00005:
@@ -134,6 +152,8 @@ def summen(S: dict[str, Any], start: str, end: str) -> list[dict[str, Any]]:
         r = g.setdefault(x["art"], {"id": x["art"], "name": ART[x["art"]], "modul": MODUL.get(x["art"], "abrechnung"), "eur": 0.0, "est": False, "n": 0})
         r["eur"] += x["eur"]
         r["est"] = r["est"] or bool(x.get("est"))
+        if x.get("seit"):
+            r["seit"] = min(r.get("seit") or "9999", x["seit"])
         r["n"] += "t" in x
     return sorted(({**r, "eur": round(r["eur"], 4)} for r in g.values() if abs(r["eur"]) > 0.00005), key=lambda r: -r["eur"])
 
