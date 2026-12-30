@@ -27,6 +27,7 @@
       if (live != null && !x.extern && Math.abs(live) >= 1 && !g.ausgleich && !g.aus_bei_ziel) tip = `Das Thermostat misst ${num(Math.abs(live), 1)} K ${live > 0 ? "mehr" : "weniger"} als der Raum. Offset-Ausgleich oder „Aus bei Ziel“ in den Raumeinstellungen kann helfen.`;
       const tags = [];
       if (g.satt) tags.push(`<em class="ok">aus: Ziel erreicht</em>`);
+      else if (x.pause) tags.push(`<em>${x.pause === "heizer" ? "abgesenkt: Der Elektroheizer läuft" : "abgesenkt: Fensterpause"}</em>`);
       else if (x.manuell) tags.push(`<em class="warn">von Hand geändert: Ausgleich pausiert bis zum nächsten Schaltpunkt</em>`);
       else if (x.extern) tags.push(x.gesendet != null ? `<em class="ok">Raumtemperatur ${deg(x.gesendet)} um ${esc(x.gesendet_um)} Uhr an das Thermostat gesendet</em>` : `<em>Raumtemperatur wird beim nächsten Takt an das Thermostat gesendet</em>`);
       else if (g.ausgleich && Math.abs(x.ausgleich || 0) >= 0.1) tags.push(`<em>Ausgleich ${sg(x.ausgleich)}</em>`);

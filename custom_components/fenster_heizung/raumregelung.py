@@ -26,7 +26,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .fehler_logic import scrub
-from .const import DOMAIN, is_heating, CONF_THERMOSTATS, HEATING_MODES
+from .const import ACTION_KEEP, CONF_ACTION, DOMAIN, is_heating, CONF_THERMOSTATS, HEATING_MODES
 from .hersteller import logic as hs_logic, lookup as hs_lookup
 from .pvlogic import warm_state
 
@@ -177,6 +177,12 @@ class RoomRegulator:
             return False
         return abs(float(cur) - self.sent[eid]) > 0.25
 
+    def pausiert(self, eid: str) -> str:
+        """Hat die Integration das Thermostat gerade selbst abgesenkt? „fenster“, „heizer“ oder „“."""
+        if self.ctrl.active and eid in self.ctrl._saved:
+            return "fenster"
+        return "heizer" if eid in self.ctrl.heater.saved else ""
+
     def _learn(self, room: float) -> None:
         for eid in self.ctrl.cfg[CONF_THERMOSTATS]:
             st = self.hass.states.get(eid)
@@ -309,6 +315,7 @@ class RoomRegulator:
                 continue
             a = st.attributes
             valve = self.valve_of(eid, a)
+            pause = self.pausiert(eid)  # eigene Absenkung ist kein Eingriff von Hand
             rows.append({
                 "e": eid,
                 "modus": st.state,
@@ -320,7 +327,8 @@ class RoomRegulator:
                 "extern": self.ext_active(eid),
                 "gesendet": self.ext_sent[eid][0] if self.ext_active(eid) and eid in self.ext_sent else None,
                 "gesendet_um": dt_util.as_local(dt_util.utc_from_timestamp(self.ext_sent[eid][1])).strftime("%H:%M") if self.ext_active(eid) and eid in self.ext_sent else None,
-                "manuell": bool((self.comp_on or self.ext_active(eid)) and tgt and is_heating(st) and self.manual(eid, st)),
+                "pause": pause,
+                "manuell": bool(not pause and (self.comp_on or self.ext_active(eid)) and tgt and is_heating(st) and self.manual(eid, st)),
             })
         return {
             "ziel": tgt[1] if tgt else None,
@@ -328,5 +336,6 @@ class RoomRegulator:
             "ausgleich": self.comp_on,
             "aus_bei_ziel": self.cut_on,
             "satt": bool(self.satt),
+            "fenster_nichts": ctrl.cfg.get(CONF_ACTION) == ACTION_KEEP,
             "geraete": rows,
         }

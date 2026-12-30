@@ -1,6 +1,7 @@
 """next2 N4.4a: Modul 1 Fenster & Heizung in der Schablone. Seit n6 sechs Blöcke, Raum-Blatt und keine Pausenzeit mehr."""
 from __future__ import annotations
 
+import os
 import pathlib
 import sys
 
@@ -191,5 +192,31 @@ def test_tablet_modus_waerme_statt_pausenzeit(browser):
     assert "Wärme pro Tag" in t and "≈ 1,7 kWh Wärme" in t and "Pausenzeit" not in t
     h = pg.evaluate("() => { const b = el.shadowRoot.querySelector('.tm2stat .fhwb').getBoundingClientRect(); return [b.height, b.bottom <= innerHeight]; }")
     assert h[0] >= 80 and h[1], h
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_fensterschalter_und_eigene_absenkung_im_raum_blatt(browser):
+    """Der Text am Schalter nennt den Zustand, der gerade gilt. Die eigene Absenkung heißt nicht „von Hand geändert“."""
+    ctx, pg, fehler = _voll(browser)
+
+    def blatt(an, reg, pause="", manuell=False):
+        pg.evaluate("""([an, nichts, pause, manuell]) => { const c = el.constructor.prototype._collect;
+          el._collect = function (...x) { return c.apply(this, x).map((r) => r.id === 'e_bad' ? { ...r, sw: 'switch.bad', on: an,
+            reg: { ziel: 19, raum: 18.6, fenster_nichts: nichts, geraete: [{ e: 'climate.bad', modus: 'heat', soll: 12, ist: 18.7, ventil: 0, extern: true, pause, manuell }] } } : r); }; el._fhrAuf('e_bad'); }""", [an, reg, pause, manuell])
+        pg.wait_for_timeout(300)
+        return pg.locator("#modal .fhr").inner_text()
+
+    t = blatt(True, False, "fenster")
+    assert "Offene Fenster pausieren die Heizung in diesem Raum." in t and "abgesenkt: Fensterpause" in t and "von Hand" not in t, t
+    assert "abgesenkt: Der Elektroheizer läuft" in blatt(True, False, "heizer")
+    assert "von Hand geändert" in blatt(True, False, "", True)
+    assert "„Nichts tun“ eingestellt" in blatt(True, True)
+    assert "Die Heizung läuft hier auch bei offenem Fenster weiter." in blatt(False, False)
+    blatt(True, False, "fenster")
+    if z := os.environ.get("SW_BILD"):
+        pg.evaluate("() => { const f = el.shadowRoot.querySelector('#modal .fhxg'); f.scrollIntoView({ block: 'end' }); }")
+        pg.wait_for_timeout(300)
+        pg.locator("#modal .fhr").screenshot(path=z)
     assert not fehler, fehler
     ctx.close()
