@@ -65,3 +65,37 @@ async def test_uebersicht_ueber_den_befehl(haus):  # noqa: F811
         await _befehl(h, d1, _tag())
         assert len(rufe) == n, "abgeschlossene Tage werden nicht noch einmal geholt"
         assert await _befehl(h, "2026-13-40", "2026-13-41") == "bad_date"
+
+
+async def test_auswertung_und_merken(haus):  # noqa: F811
+    from custom_components.fenster_heizung import api
+    h = haus.h
+    eb = h.data[D]["ebuch"]
+    eb.first = dt_util.start_of_local_day(dt_util.now() - timedelta(days=5)).timestamp()
+    for i in (2, 1):
+        d, v = _tag(i), [0.5, 0.0, 1.0, 0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, 0.0]
+        eb.hours[d] = {str(x): list(v) for x in range(24)}
+        eb.days[d] = [x * 24 for x in v]
+        eb.khours[d] = {str(x): [0.2, 0.0, 0.3, 1.0, 0.0, 1.5, 0.0] for x in range(24)}
+        eb.kdays[d] = [4.8, 0.0, 7.2, 24.0, 0.0, 36.0, 0.0]
+
+    async def ruf(fn, nutzer="u1", **k):
+        antwort = {}
+        con = SimpleNamespace(user=SimpleNamespace(id=nutzer), send_result=lambda _i, r: antwort.update(r=r), send_error=lambda _i, c, _t: antwort.update(r=c))
+        await inspect.unwrap(fn)(h, con, {"id": 1, **k})
+        return antwort["r"]
+    r = await ruf(api.ws_energiebuch_auswertung, start=_tag(2), end=_tag(-3), je="tag")
+    assert len(r["b"]) == 3 and r["b"][0]["s"] == _tag(2) and r["merk"] == [] and r["ab"]["alle"] == _tag(5), "Tage in der Zukunft entstehen nicht"
+    s = sum(w[0] for b in r["b"] for i, w in b["w"].items() if ":" not in i)
+    ueb = await _befehl(h, _tag(2), _tag(-1))
+    assert s == pytest.approx(ueb["haus"]["bez"]) and s >= 9.6
+    u = await ruf(api.ws_energiebuch_auswertung, start=_tag(2), end=_tag(), je="uhrzeit")
+    assert u["tage"] == 2 and u["b"][7]["w"]["alle"] == pytest.approx([0.4, 2, 1, 0, 0.2])
+    assert await ruf(api.ws_energiebuch_auswertung, start=_tag(), end=_tag(1), je="tag") == "bad_date"
+    x = {"name": "Mein Auto", "was": "eur", "von": "ev", "wann": "jahr", "je": "monat", "mit": ""}
+    assert api._EB_SATZ({**x, "name": " Mein Auto "}) == x
+    await ruf(api.ws_energiebuch_merken, liste=[x])
+    assert (await ruf(api.ws_energiebuch_auswertung, start=_tag(2), end=_tag(), je="tag"))["merk"] == [x] and eb.merk == {"u1": [x]}
+    assert (await ruf(api.ws_energiebuch_auswertung, "u2", start=_tag(2), end=_tag(), je="tag"))["merk"] == []
+    await ruf(api.ws_energiebuch_merken, liste=[])
+    assert eb.merk == {}

@@ -111,7 +111,7 @@
     sr.addEventListener("change", (e) => this._onChange(e.target));
     ["change", "input", "keydown"].forEach((n) => sr.addEventListener(n, (e) => { const d = e.target && e.target.dataset; if (d && (d.kom || d.kob || d.koefr || d.pg)) this._koEreignis(e); }));   /* N11b */
     sr.addEventListener("pointerdown", (e) => { if (e.target && e.target.classList && e.target.classList.contains("pgr")) this._wpZieh(e); });
-    sr.addEventListener("change", (e) => { const t = e.target; if (t && t.dataset && (t.dataset.be || t.dataset.me)) this._beWahl(t); });   /* N11: Bericht, Ziele, Mitteilungen */
+    sr.addEventListener("change", (e) => { const t = e.target; if (t && t.dataset && (t.dataset.be || t.dataset.me)) this._beWahl(t); else if (t && t.dataset && t.dataset.eba) this._ebaWahl(t); });   /* N11: Bericht, Ziele, Mitteilungen */
   }
 
   /* Uhrzeit-Felder: zwei kleine Zahlenfelder „08 : 00“, funktionieren in allen Apps und Browsern */

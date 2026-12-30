@@ -82,3 +82,25 @@ def test_kachel_mit_preis_und_herkunft_der_stunde():
     r = M.stunden_zu_tag({2: 0.1, 12: 0.1}, h, kh, _k(3, 30, 6))
     assert r == pytest.approx([0.075, 0.0, 0.125, 0.1 * 0.2 + 0.025 * 0.4])
     assert M.stunden_zu_tag({2: 0.1}, h, kh, None) is None
+
+
+def test_ersparnis_und_eigener_strom():
+    v = {D1: [6.0, 2.0, 16.0, 0.0, 4.0, 6.0, 20.0, 0.0, 0.0, 4.0, 0.0]}
+    r = _sicht(days=v, kdays={D1: _k(20, 30, 24)}, gs_days={D1: GS[D1]})
+    z = {x["id"]: x for x in r["zeilen"]}
+    assert z["ev"]["teile"][0]["pv"] == 1.0 and z["ev"]["teile"][0]["spar"] == pytest.approx(0.3)
+    assert r["rest"]["pv"] == pytest.approx(6 - 1 - 0.5 - 0.1) and r["rest"]["bat"] == pytest.approx(1.9)
+    w = M.werte_von(r)
+    assert sum(x[4] for i, x in w.items() if ":" not in i) == pytest.approx(r["haus"]["voll"] - r["haus"]["bez"]), "die Ersparnis der Module ergibt die des Hauses"
+    assert w["bt"][4] == -w["bt"][0] and w["ev:BYD"] == w["ev"] and "gs:ev" not in w
+
+
+def test_abschnitte():
+    assert M.abschnitte("2026-12-30", "2027-01-05", "woche") == [("2026-12-30", "2027-01-04"), ("2027-01-04", "2027-01-05")]
+    assert M.abschnitte("2026-11-15", "2027-01-02", "monat") == [("2026-11-15", "2026-12-01"), ("2026-12-01", "2027-01-01"), ("2027-01-01", "2027-01-02")]
+    assert len(M.abschnitte("2026-12-01", "2027-01-01", "tag")) == 31 and M.abschnitte("2026-12-01", "2027-02-01", "jahr") == [("2026-12-01", "2027-01-01"), ("2027-01-01", "2027-02-01")]
+
+
+def test_je_uhrzeit():
+    b, n = M.je_uhrzeit([D1, D2, D3], {D1: {"3": _v(2, pv=1)}}, {D1: {"3": _k(2, 30, 3)}, D2: {"3": _k(1, 20, 1), "4": _k(1, 10, 1)}})
+    assert n == 2 and b[3]["w"]["alle"] == pytest.approx([0.8, 3, 1, 0, 0.3]) and b[4]["w"]["alle"][0] == pytest.approx(0.1) and b[5]["w"]["alle"] == [0] * 5 and len(b) == 24

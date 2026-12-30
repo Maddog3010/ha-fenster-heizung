@@ -1,6 +1,6 @@
   /* ================= next2 E1: Energiebuch (Kosten nach Modulen) =================
      Eigene Seite ohne Modulnummer: was jedes Modul an Netzstrom gekostet hat, dazu das übrige Haus, damit die Summe dem Hausanschluss
-     entspricht (energiebuch_module.py). Nur Netzstrom kostet, jede kWh zählt einmal. Auswertung, Buchungen und PDF folgen (E2–E4). */
+     entspricht (energiebuch_module.py). Nur Netzstrom kostet, jede kWh zählt einmal. Auswertung in 12cj8b, PDF in 12cj9. */
   static EB_Z = { ev: ["Auto", "car", "Modul 8", "#60a5fa"], gs: ["Geräte", "plug", "Modul 4", "#a78bfa"], ef: ["Weitere Geräte", "flow", "Modul 19", "#f0abfc"], bt: ["Akku aus dem Netz geladen", "battery", "Modul 13", "#34d399"], rest: ["Übriges Haus", "house", "", "#94a3b8"] };
   _ebS() { return this._ebSt || (this._ebSt = { range: "month", off: 0, sel: -1, auf: {}, c: {} }); }
   _n2EbAn() { return this._n2SchabloneAn(); }
@@ -60,8 +60,10 @@
       <div class="ebd" role="status">${s ? `<b>${esc(s.l)}: ${this._ebEur(sum(s))}</b>${tag ? "" : s.w.map((v, j) => (v > 0.005 ? ` · ${{ bt: "Akku laden" }[K[j]] || X[K[j]][0]} ${this._ebEur(v)}` : "")).join("")}` : "Tippe auf eine Säule für die Beträge."}</div></section>`;
   }
   _n2EbPage() {
-    const S = this._ebS(), R0 = this._n2Reg("eb"), P = { range: S.range, off: S.off }, R = this._efPer(P), D = this._ebLade(P), lbl = this._efPLbl(P, R);
-    const nav = `<div class="ebk"><span class="rasg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, t]) => `<button class="${S.range === k ? "on" : ""}" aria-pressed="${S.range === k}" data-act="n2ebrng" data-k="${k}">${t}</button>`).join("")}</span><span class="ebn"><button data-act="n2eboff" data-k="-1" aria-label="Zurück">‹</button><b>${esc(lbl)}</b><button data-act="n2eboff" data-k="1" aria-label="Weiter" ${S.off >= 0 ? "disabled" : ""}>›</button></span></div>`;
+    const S = this._ebS(), R0 = this._n2Reg("eb"), tabs = `<div class="rakopf"><span class="rasg" role="group" aria-label="Ansicht">${[["", "Übersicht"], ["a", "Auswertung"]].map(([k, t]) => `<button class="${(S.tab || "") === k ? "on" : ""}" aria-pressed="${(S.tab || "") === k}" data-act="n2ebatab" data-k="${k}">${t}</button>`).join("")}</span></div>`;
+    if (S.tab === "a") return this._ebaSeite(R0, tabs);
+    const P = { range: S.range, off: S.off }, R = this._efPer(P), D = this._ebLade(P), lbl = this._efPLbl(P, R);
+    const nav = `${tabs}<div class="ebk"><span class="rasg" role="group" aria-label="Zeitraum">${[["day", "Tag"], ["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]].map(([k, t]) => `<button class="${S.range === k ? "on" : ""}" aria-pressed="${S.range === k}" data-act="n2ebrng" data-k="${k}">${t}</button>`).join("")}</span><span class="ebn"><button data-act="n2eboff" data-k="-1" aria-label="Zurück">‹</button><b>${esc(lbl)}</b><button data-act="n2eboff" data-k="1" aria-label="Weiter" ${S.off >= 0 ? "disabled" : ""}>›</button></span></div>`;
     const pdf = `<div class="card raside" slot="seite"><h3>Als PDF</h3><div class="n2leer">${this._spnS().active ? `${S.range === "year" ? "Das Jahr" : "Der Monat"} als Bericht mit Diagramm und Tabellen.` : "Den Bericht als PDF gibt es für Sponsoren."}</div><button class="pillbtn${this._spnS().active ? " pri" : ""}" style="margin-top:10px" data-act="${this._spnS().active ? "n2ebpdf" : "spnopen"}">${this._spnS().active ? "PDF erstellen" : "Mehr dazu"}</button></div>`;
     const leer = (t) => `<sw-modulseite ${this._n2Kopf(R0, t)}><div>${nav}<section class="card"><div class="n2leer">${t}</div></section></div></sw-modulseite>`;
     if (!D) return leer("Das Energiebuch wird gerechnet.");
@@ -85,11 +87,12 @@
   _n2EbAct(a, k) {
     const S = this._ebS();
     if (a === "n2ebxopen") { if (!this._admin()) return true; this._modal = null; this._renderModal(); this._stOpen = true; this._stA = "hs"; this._stS = "pr"; this._render(); const s = this._scrollEl && this._scrollEl(); if (s) s.scrollTop = 0; return true; }
+    if (a.startsWith("n2eba") && a !== "n2ebauf") return this._ebaAct(a, k);
     if (a.startsWith("n2ebpdf")) return this._ebPdfAct(a, k);
     if (a === "n2ebrng") { S.range = k; S.off = 0; S.sel = -1; }
     else if (a === "n2eboff") { S.off = Math.min(0, S.off + Number(k)); S.sel = -1; }
     else if (a === "n2ebsel") S.sel = S.sel === +k ? -1 : +k;
     else if (a === "n2ebauf") { const D = this._ebLade({ range: S.range, off: S.off }), z = D && D.zeilen.find((x) => x.id === k); S.auf[k] = !(S.auf[k] == null ? !this._narrow && z && z.teile.length <= 6 : S.auf[k]); }
-    else if (a === "n2ebgo") { if (k) { const [r, o] = k.split(":"); S.range = r; S.off = Number(o) || 0; S.sel = -1; } this._mdActiveSet("eb"); this._stOpen = false; }
+    else if (a === "n2ebgo") { if (k) { const [r, o] = k.split(":"); S.range = r; S.off = Number(o) || 0; S.sel = -1; } S.tab = ""; this._mdActiveSet("eb"); this._stOpen = false; }
     this._render(); return true;
   }

@@ -211,5 +211,152 @@ def test_pdf_leer_fehler_und_ohne_sponsor(seite):
     assert pg.evaluate("() => !el.shadowRoot.querySelector('#main [data-act=n2ebpdf]') && !!el.shadowRoot.querySelector('#main .n2eb [data-act=spnopen]')")
 
 
+NAMEN = {"ev:BYD": ["BYD", ""], "gs:sp": ["Spülmaschine", "spuel"], "gs:tr": ["Trockner", "trockner"], "ef:sensor.k": ["Kühlschränke", "hd:fridge"]}
+# Antwort des Befehls: je Abschnitt [Euro, Netz, Solar, Akku, Ersparnis]; f macht den Vergleichszeitraum teurer
+AUSW = """(x) => { const ws = el._hass.callWS; window.__aw = []; window.__merk = x.merk || [];
+  const teile = (a, b, je) => { const L = [], d = new Date(a + 'T12:00:00'), e = new Date(b + 'T12:00:00'), iso = (z) => `${z.getFullYear()}-${String(z.getMonth() + 1).padStart(2, '0')}-${String(z.getDate()).padStart(2, '0')}`; if (je === 'uhrzeit') return Array.from({ length: 24 }, (_, i) => String(i));
+    while (d < e) { L.push(iso(d)); if (je === 'tag') d.setDate(d.getDate() + 1); else if (je === 'woche') d.setDate(d.getDate() + 7 - (d.getDay() + 6) % 7); else if (je === 'monat') d.setMonth(d.getMonth() + 1, 1); else d.setFullYear(d.getFullYear() + 1, 0, 1); } return L; };
+  const neu = async (m) => {
+    if (m.type === 'fenster_heizung/energiebuch_merken') { if (x.merkfehler) throw new Error('nein'); window.__merk = m.liste; return { merk: m.liste }; }
+    if (m.type !== 'fenster_heizung/energiebuch_auswertung') return ws(m);
+    window.__aw.push(m); if (x.weg) throw new Error('weg'); const f = m.start < (x.alt || '') ? 1.25 : 1, W = (k) => k.map((v) => v * f);
+    return { ok: true, start: m.start, end: m.end, je: m.je, ab: { alle: x.ab, ev: x.ab, gs: x.ab, ef: x.ab, uhr: x.ab }, namen: x.namen, ohne: 0, mehr: 0, offen: 0, est: 0, use: 100, tage: 30, merk: window.__merk,
+      b: teile(m.start, m.end, m.je).map((s, i) => ({ s, w: x.leer ? {} : m.je === 'uhrzeit' ? { alle: [i + 1, 10, 2, 1, 0.5] } : { ev: W([10, 30, 10, 0, 3]), 'ev:BYD': W([10, 30, 10, 0, 3]), gs: W([3, 10, 4, 1, 1.5]), 'gs:sp': W([2, 6, 3, 1, 1]), 'gs:tr': W([1, 4, 1, 0, 0.5]), ef: W([1, 3, 1, 1, 0.6]), 'ef:sensor.k': W([1, 3, 1, 1, 0.6]), bt: W([0.5, 2, 0, 0, -0.5]), rest: W([5.5, 15, 5, 3, 2.4]) } })) }; };
+  const mk = window.__mkHass; window.__mkHass = (s) => ({ ...mk(s), callWS: neu }); el.hass = window.__mkHass(window.__states); }"""
+
+
+def _ausw(seite, g="imac", **x):
+    pg = seite(g)
+    pg.evaluate(AUSW, {"ab": "2024-01-01", "namen": NAMEN, **x})
+    _klick(pg, '#main [data-act="n2ebatab"][data-k="a"]')
+    pg.wait_for_timeout(300)
+    return pg
+
+
+def _wahl(pg, f, v):
+    pg.evaluate("([f, v]) => { const i = el.shadowRoot.querySelector(`#main [data-eba=\"${f}\"]`); i.value = v; i.dispatchEvent(new Event('change', { bubbles: true })); }", [f, v])
+    pg.wait_for_timeout(300)
+
+
+_satz = lambda pg: pg.evaluate("() => el.shadowRoot.querySelector('#main .n2eb').satz")  # noqa: E731
+
+
+@pytest.mark.parametrize("g", ["imac", "ipad", "iphone"])
+def test_auswertung_jahr_und_vergleich(seite, g):
+    pg = _ausw(seite, g, alt="2026-01-01")
+    assert pg.evaluate("() => { const m = window.__aw[0]; return [m.start, m.end, m.je]; }") == ["2026-01-01", "2026-12-20", "monat"]
+    assert _satz(pg) == "Kosten: 240,00 €."
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.eba button').length") == 12
+    kopf = _t(pg, "#main .ebt thead th")
+    assert len(kopf) == (2 if g == "iphone" else 7) and "Akku laden" in " ".join(_t(pg, "#main .ebt"))
+    _wahl(pg, "mit", "vorjahr")
+    assert pg.evaluate("() => { const m = window.__aw.at(-1); return [m.start, m.end]; }") == ["2025-01-01", "2025-12-20"], "gleiche Tage im Vorjahr"
+    assert _satz(pg) == "Kosten: 240,00 €, 60,00 € (20 %) weniger als im Vorjahr."
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.eba .c').length") == 12
+    assert pg.evaluate("() => el.shadowRoot.querySelector('#main').scrollWidth <= innerWidth"), "kein seitlicher Überlauf"
+    assert pg.evaluate("() => { const w = el.shadowRoot.querySelector('.ebtw'); return w.scrollWidth <= w.clientWidth + 1; }"), "die Tabelle passt ganz hinein"
+
+
+def test_auswertung_groessen_und_geraet(seite):
+    pg = _ausw(seite)
+    for was, soll in (("kwh", "Verbrauch: 996 kWh."), ("netz", "Netzstrom: 720 kWh."), ("ct", "Preis im Schnitt: 33,3 ct."), ("sol", "Anteil Solar und Akku: 30 %."), ("spar", "Ersparnis: 84,00 €.")):
+        _wahl(pg, "was", was)
+        assert _satz(pg).replace(".", "") == soll.replace(".", ""), was
+    _wahl(pg, "was", "eur")
+    _wahl(pg, "von", "gs:sp")
+    assert _satz(pg) == "Kosten Spülmaschine: 24,00 €."
+    _wahl(pg, "mit", "gs:tr")
+    assert _satz(pg) == "Kosten Spülmaschine: 24,00 €, 12,00 € (100 %) mehr als bei Trockner."
+    _wahl(pg, "von", "alle")
+    assert pg.evaluate("() => el.shadowRoot.querySelector('#main [data-eba=mit]').value") == "", "alle Module lassen sich nicht mit einem Gerät vergleichen"
+    _wahl(pg, "von", "bt")
+    _wahl(pg, "was", "spar")
+    assert _satz(pg).endswith("-6,00 €.") or _satz(pg).endswith("−6,00 €."), _satz(pg)
+    assert pg.evaluate("() => !!el.shadowRoot.querySelector('.eba hr')"), "negative Werte stehen unter der Nulllinie"
+
+
+def test_auswertung_zeitraum_und_uhrzeit(seite):
+    pg = _ausw(seite)
+    letzte = lambda: pg.evaluate("() => { const m = window.__aw.at(-1); return [m.start, m.end, m.je]; }")  # noqa: E731
+    _wahl(pg, "wann", "m0")
+    _wahl(pg, "mit", "davor")
+    assert letzte() == ["2026-11-01", "2026-11-20", "monat"] or letzte() == ["2026-11-01", "2026-11-20", "tag"]
+    _wahl(pg, "wann", "t7")
+    assert ["2026-12-06", "2026-12-13", "tag"] == letzte() and "monat" not in pg.evaluate("() => [...el.shadowRoot.querySelector('#main [data-eba=je]').options].map((o) => o.value)")
+    _wahl(pg, "wann", "frei")
+    _wahl(pg, "mit", "")
+    _wahl(pg, "a", "2026-03-10")
+    _wahl(pg, "b", "2026-03-12")
+    assert letzte() == ["2026-03-10", "2026-03-13", "tag"]
+    _wahl(pg, "b", "2026-03-01")
+    assert letzte() == ["2026-03-01", "2026-03-11", "tag"], "vertauschte Tage werden gedreht"
+    _wahl(pg, "wann", "t30")
+    _wahl(pg, "je", "uhrzeit")
+    t = " ".join(_t(pg, "#main .n2eb"))
+    assert "höchster Wert: 23–24 Uhr" in t and "Summe je Uhrzeit aus 30 Tagen" in t
+    _wahl(pg, "von", "ev")
+    assert pg.evaluate("() => el.shadowRoot.querySelector('#main [data-eba=je]').value") == "tag", "je Uhrzeit gibt es nur für das ganze Haus"
+
+
+def test_auswertung_vergleich_ohne_oder_mit_halben_werten(seite):
+    pg = _ausw(seite, ab="2026-11-15")
+    _wahl(pg, "mit", "vorjahr")
+    t = " ".join(_t(pg, "#main .n2eb"))
+    assert _satz(pg) == "Kosten: 240,00 €." and "noch keine Werte. Sie beginnen am 15.11.2026" in t and "Werte gibt es ab dem 15.11.2026" in t and not pg.evaluate("() => el.shadowRoot.querySelectorAll('.eba .c').length")
+    _wahl(pg, "wann", "m0")
+    _wahl(pg, "mit", "davor")
+    assert "weniger" not in _satz(pg) and "mehr" not in _satz(pg) and "Der Vergleich ist unvollständig" in " ".join(_t(pg, "#main .n2eb"))
+
+
+def test_auswertung_merken(seite):
+    pg = _ausw(seite)
+    _wahl(pg, "von", "gs:tr")
+    _wahl(pg, "name", "  Trockner <b> ")
+    _klick(pg, '#main [data-act="n2ebamerk"]')
+    assert pg.evaluate("() => window.__merk") == [{"name": "Trockner <b>", "was": "eur", "von": "gs:tr", "wann": "j0", "je": "monat", "mit": ""}]
+    assert _t(pg, "#main .ebach button.on") == ["Trockner <b>"]
+    _klick(pg, '#main [data-act="n2ebavor"][data-k="v2"]')
+    assert pg.evaluate("() => window.__aw.at(-1).je") == "uhrzeit"
+    _klick(pg, '#main [data-act="n2ebavor"][data-k="m0"]')
+    assert _satz(pg).startswith("Kosten Trockner")
+    _klick(pg, '#main [data-act="n2ebaweg"]')
+    assert pg.evaluate("() => window.__merk") == [] and "Trockner <b>" not in " ".join(_t(pg, "#main .ebach button"))
+
+
+def test_auswertung_leer_fehler_ohne_sponsor(seite):
+    assert "keine Werte" in _satz(_ausw(seite, leer=True))
+    pg = _ausw(seite, weg=True)
+    assert "nicht verfügbar" in _satz(pg) and pg.evaluate("() => !!el.shadowRoot.querySelector('#main [data-eba=was]')")
+    pg = _ausw(seite, merkfehler=True)
+    _wahl(pg, "name", "X")
+    _klick(pg, '#main [data-act="n2ebamerk"]')
+    assert "X" not in _t(pg, "#main .ebach button")
+    pg = seite()
+    pg.evaluate(AUSW, {"ab": "2024-01-01", "namen": NAMEN})
+    pg.evaluate("() => { const o = el._spnS.bind(el); el._spnS = () => ({ ...o(), active: false }); }")
+    _klick(pg, '#main [data-act="n2ebatab"][data-k="a"]')
+    assert pg.evaluate("() => window.__aw.length === 0 && !!el.shadowRoot.querySelector('#main .n2eb [data-act=spnopen]')")
+
+
+def test_auswertung_pdf(seite, tmp_path):
+    pg = _ausw(seite, alt="2026-01-01")
+    _wahl(pg, "mit", "vorjahr")
+    _klick(pg, '#main [data-act="n2ebpdfa"]')
+    pg.wait_for_timeout(300)
+    f = _pdf(pg, tmp_path)
+    t = _text(f)
+    assert f.name.startswith("energiebuch-auswertung-2026-12-19")
+    for x in ("Kosten: 240,00 €, 60,00 € (20 %) weniger als im Vorjahr.", "Kosten von allen Modulen, 1.1.2026 bis 19.12.2026, je Monat", "verglichen mit", "Dezember 2026", "Akku laden", "Kosten je Monat", "Übriges Haus", "Seite 1 von 1"):
+        assert x in t, x
+    _klick(pg, '#modal [data-act="close"]')
+    _wahl(pg, "wann", "t30")
+    _wahl(pg, "je", "tag")
+    _wahl(pg, "von", "gs:sp")
+    _klick(pg, '#main [data-act="n2ebpdfa"]')
+    pg.wait_for_timeout(300)
+    t = _text(_pdf(pg, tmp_path))
+    assert "Spülmaschine" in t and "Seite 1 von 2" in t
+
+
 if __name__ == "__main__":
     print(json.dumps(stand(), ensure_ascii=False)[:200])
