@@ -2,6 +2,30 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n41] - 2026-12-30
+
+Einundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: das Energiebuch, eine Seite für alle Kosten.
+
+### Neu
+- **Energiebuch · Übersicht:** Neue Seite mit den Stromkosten jedes Moduls und Geräts, je Tag, Woche, Monat und Jahr. Die Summe ergibt den Bezug am Hausanschluss
+- **Energiebuch · Weitere Kosten:** Grundpreis, Gas, Wasser und Auto aus Modul 20, Wartung aus Modul 15 und Müll aus Modul 17, getrennt vom Strom
+- **Energiebuch · Buchungen:** Jede Ladung, jeder Gerätelauf und jede Ausgabe mit dem Preis von damals, als CSV speicherbar
+- **Energiebuch · Auswertung (Sponsoren):** Als Satz einstellen, mit Vorjahr, Zeitraum davor oder anderem Gerät vergleichen und merken
+- **Energiebuch · PDF (Sponsoren):** Bericht für Monat, Jahr oder eine eigene Auswertung, mit Vorschau
+- **Startseite „Heute“:** Karte „Kosten im Monat“. Sie lässt sich unter „Anpassen“ ausblenden
+- **Mitteilungen:** Auf Wunsch meldet sich das Energiebuch am Ersten um 8 Uhr mit dem fertigen Monat
+- **Energiebuch · Entgangene Vergütung:** Eigener Solarstrom lässt sich mit der Einspeisevergütung bewerten, ab Werk aus
+
+### Geändert
+- **Bericht:** Die Stromkosten kommen aus dem Energiebuch, jede Stunde mit ihrem Preis. Ältere Beträge können sich dadurch ändern
+
+### Für Entwickler
+- Fertige Monate werden dauerhaft im Speicher des Energiebuchs aufgehoben, Tageswerte bleiben 800 Tage
+
+### Hinweise
+- **Wo es steht:** Unter „Alle Module“, am Handy unter „Mehr“. Als Favorit liegt es in der Leiste
+- **Vergleich mit dem Vorjahr:** Er zeigt erst Werte, wenn das Energiebuch lange genug zählt
+
 ## [2027.1.1n40] - 2026-12-30
 
 Vierzigste Vorabversion der neuen Oberfläche für Sponsor Max: klarere Texte zur Fensterregelung im Raumblatt.
