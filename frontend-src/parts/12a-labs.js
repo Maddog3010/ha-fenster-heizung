@@ -1,7 +1,7 @@
   /* Labs: experimentelle Funktionen. Ein/Aus und Werte stehen im Layout (layout.labs), gelten für alle Nutzer.
      Eingeschaltet erscheinen sie als Karte mit Labs-Zeichen im passenden Modul, ausgeschaltet sind sie dort komplett weg. */
   _labCfg() { const l = (this._cfg && this._cfg.layout && this._cfg.layout.labs) || {}; return { on: Array.isArray(l.on) ? l.on : [], icon: l.icon !== false, tab: l.tab !== false, cfg: l.cfg && typeof l.cfg === "object" ? l.cfg : {} }; }
-  _labOn(id) { if (id === "ef") return this._mdState().on.ef === true && !!this._spnS().active; return this._labCfg().on.includes(id); }
+  _labOn(id) { return this._labCfg().on.includes(id); }
   _labV(k) { const d = { lx_diff: 0.5, ae_cons: 12, ae_share: 60, wl_wind: 6, vh_dk: 3, vh_max: 90, dz_days: 14, dz_lead: 45, ld_wait: 3, ld_min: 8, lk_hi: 90, lk_dur: 2 }, v = this._labCfg().cfg[k]; return typeof v === "number" && isFinite(v) ? v : d[k]; }
   _labStr(k) { const v = this._labCfg().cfg[k]; return typeof v === "string" ? v : ""; }
   _labSet(patch) { const c = this._labCfg(); this._cfg.layout.labs = { on: c.on, icon: c.icon, tab: c.tab, cfg: c.cfg, ...patch }; this._saveLayout(); setTimeout(() => this._labLoad(true), 900); this._render(); if (this._modal) this._renderModal(); }
@@ -25,10 +25,10 @@
         how: ["Aus Temperatur und Luftfeuchte wird die absolute Feuchte (g/m³) innen und außen berechnet.", "Ist es draußen um mehr als die eingestellte Schwelle trockener, lohnt Lüften.", "Die Außenwerte kommen aus der Wetter-Entität oder dem Außensensor aus den Einstellungen."],
         needs: () => [["Räume mit Luftfeuchte-Sensor und Thermostat", this._collect().some((r) => this._airData(r))], ["Außenwerte (Wetter-Entität oder Außensensor)", this._out().t != null]],
         f: [["lx_diff", "Unterschied der Feuchte", "Ab diesem Unterschied (g/m³) lohnt Lüften", "g/m³", 0.5, 4, 0.5]] },
-      { id: "ae", mid: "en", mod: "Modul 3", mn: "Energie", n: "Autarkie-Prognose", st: "Test", i: "energy", soon: false,
-        d: "Zeigt, wie viel Prozent deines Tagesverbrauchs heute voraussichtlich aus Solarstrom kommen.",
-        feats: ["Voraussichtlicher Autarkie-Anteil für heute", "Nutzt die Prognose aus Modul 16"],
-        how: ["Solarertrag der Prognose mal Anteil, den das Haus direkt nutzt, geteilt durch den Tagesverbrauch.", "Der Tagesverbrauch kommt aus dem gewählten Zeitraum von Modul 3 (7 oder 30 Tage), sonst aus deiner Angabe.", "Das ist eine grobe Schätzung. Sie ersetzt keine Messung."],
+      { id: "ae", mid: "en", mod: "Modul 3", mn: "Energie", n: "Autarkie-Prognose", st: "Test", i: "energy",
+        d: "Zeigt am Morgen, wie viel Prozent deines Tagesverbrauchs heute voraussichtlich aus Solarstrom kommen.",
+        feats: ["Voraussichtlicher Autarkie-Anteil für heute", "Solarertrag und Tagesverbrauch, aus denen er entsteht", "Eigener Wert für den Anteil, den dein Haus direkt nutzt"],
+        how: ["Solarertrag der Prognose mal Anteil, den das Haus direkt nutzt, geteilt durch den Tagesverbrauch.", "Der Tagesverbrauch kommt aus dem gewählten Zeitraum von Modul 3 (7 oder 30 Tage), sonst aus deiner Angabe.", "Ein Batteriespeicher ist nicht eingerechnet. Mit Speicher liegt der echte Wert meist höher."],
         needs: () => [["Modul 16 ist an und liefert eine Prognose", !!(this._mdState().on.sp && this._sp().found)], ["Modul 3 ist eingerichtet", this._enOn()]],
         f: [["ae_cons", "Täglicher Verbrauch", "Wird genutzt, wenn Modul 3 noch keinen Verlauf hat", "kWh", 3, 60, 1], ["ae_share", "Direkt genutzter Anteil", "Wie viel vom Solarstrom das Haus selbst nutzt", "%", 20, 95, 5]] },
       { id: "wl", mid: "wx", mod: "Modul 9", mn: "Wetter & Warnungen", n: "Wäsche-Wetter", st: "Test", i: "sun", soon: false,
@@ -62,25 +62,18 @@
         needs: () => [["Abfallkalender in Home Assistant (waste_collection_schedule)", Object.values(this._hass.entities || {}).some((e) => e && e.platform === "waste_collection_schedule")], ["Ein Kalender mit den Abholterminen", Object.keys(this._hass.states).some((k) => k.startsWith("calendar."))], ["Benachrichtigungsdienst für die Erinnerung (optional)", Object.keys((this._hass.services || {}).notify || {}).some((n) => !["send_message", "reload", "persistent_notification"].includes(n))]],
         after: "Ausgeschaltet verschwinden Modul 17 und der Eintrag „Abfallkalender“ im Store. Gesendet und geschaltet wird dann nichts mehr. Die Einstellungen bleiben gespeichert. Die Integration waste_collection_schedule selbst bleibt in Home Assistant installiert, sie entfernst du dort.",
         f: [] },
-      { id: "st", mid: "en", mod: "Modul 3", mn: "Energie", n: "Spartipp der Woche", st: "Früh", i: "tools", early: "2026-11-11",
+      { id: "st", mid: "en", mod: "Modul 3", mn: "Energie", n: "Spartipp der Woche", st: "Test", i: "tools",
         d: "Zeigt, welches Gerät in den letzten 7 Tagen am meisten Netzstrom brauchte und wann die Sonne es am günstigsten versorgt.",
         feats: ["Gerät mit dem größten Netzbezug der Woche", "Beste Sonnenzeit laut Prognose aus Modul 16", "Geschätzte Ersparnis pro Woche, wenn das Gerät dann läuft"],
         how: ["Aus dem Verlauf von Modul 4 wird der Netzbezug jedes Geräts der letzten 7 Tage addiert.", "Die ergiebigste Sonnenzeit kommt aus der Prognose von Modul 16, heute oder morgen.", "Ersparnis = Netzbezug mal (Strompreis minus Einspeisevergütung). Das ist eine Obergrenze, nicht jedes Gerät lässt sich verschieben."],
         needs: () => [["Modul 4 mit mindestens einem Gerät", this._gsState().devices.length > 0], ["Modul 16 liefert eine Prognose (für die Sonnenzeit)", !!(this._mdState().on.sp && this._sp().found)]],
         f: [] },
       { id: "li", k: "g", mid: "li", mod: "Modul 18", mn: "Licht & Lampen", n: "Licht & Lampen", st: "Früh", i: "lamp", early: "2026-11-11",
-        d: "Neues Modul 18: alle Lampen aus Home Assistant nach Räumen, schalten, dimmen, Farbe und Szenen.",
+        d: "Modul 18: alle Lampen aus Home Assistant nach Räumen, schalten, dimmen, Farbe und Szenen.",
         feats: ["Alle Lampen (light.*) nach Räumen aus deinen Home-Assistant-Bereichen", "Schalten, Helligkeit und Lichtfarbe, wenn die Lampe es kann", "Knöpfe für Gute Nacht, Ankommen und Gemütlich, verknüpfbar mit deinen Szenen oder Skripten, dazu „Alle aus“", "Hinweis, wenn Licht länger als eingestellt brennt (nicht, wenn ein Bewegungssensor im Raum etwas meldet)"],
         how: ["Die Seite liest die Lampen und Räume aus Home Assistant und schaltet nur, wenn du tippst. Es gibt keine Automatik.", "Die Szenenknöpfe rufen die Szene oder das Skript auf, das du in den Einstellungen verknüpfst. „Alle aus“ ist eingebaut und fragt vorher nach.", "Der Hinweis „Licht lange an“ rechnet ab dem letzten Schalten der Lampe."],
         needs: () => [["Lampen in Home Assistant (light.*)", Object.keys(this._hass.states).some((k) => k.startsWith("light."))], ["Räume (Bereiche) für die Lampen (optional)", Object.values(this._hass.entities || {}).some((e) => e && e.entity_id && e.entity_id.startsWith("light.") && (e.area_id || e.device_id))]],
         after: "Ausgeschaltet verschwindet Modul 18. Es wird nichts mehr geschaltet, die Einstellungen (verknüpfte Szenen, Räume) bleiben gespeichert. Eingeschaltete Lampen bleiben, wie sie sind.",
-        f: [] },
-      { id: "ef", k: "s", modul: true, sponsor: true, mid: "ef", mod: "Modul 19", mn: "Hausfluss", n: "Hausfluss", st: "Stabil", i: "energy",
-        d: "Neues Modul 19: dein Haus als Fluss-Bild mit Solar, Netz, Akku und Verbrauchern. Dauerhaft nur für Sponsoren.",
-        feats: ["Das Haus in der Mitte, bis zu 8 Kacheln drumherum (Solar, Netz, Akku, Auto, Verbraucher)", "Animierte Flusslinien zeigen Richtung und Stärke der Leistung", "Pro Kachel Bild, Farbe, Name und Werte frei wählbar", "Am Desktop und auf dem Handy, das Haus immer in der Mitte"],
-        how: ["Die Seite liest nur Leistungssensoren aus Home Assistant und zeigt sie an. Es wird nichts geschaltet.", "Hausverbrauch = Zufluss (Solar, Netzbezug, Akku-Entladung) minus Abfluss (Einspeisung, Akku-Ladung).", "Eingerichtet wird unter Einrichten auf der Seite des Moduls."],
-        needs: () => [["Aktiver Sponsor-Schlüssel", !!this._spnS().active], ["Leistungssensoren in Home Assistant (Solar, Netz, Akku)", Object.keys(this._hass.states).some((k) => k.startsWith("sensor."))]],
-        after: "Ausgeschaltet verschwindet Modul 19. Deine Kacheln bleiben gespeichert.",
         f: [] },
       { id: "ga", k: "s", maxOnly: true, mid: "wa", mod: "Modul 15", mn: "Wartung & Erinnerungen", n: "Garantien aus der Haus-Akte", st: "Früh", i: "shield",
         d: "Die iPhone-App „Haus-Akte“ meldet die Enddaten deiner Garantien. Sie erscheinen in der Wartung mit Ampel, vor dem Ablauf kommt eine Erinnerung. Nur für Sponsor Max.",
@@ -120,7 +113,7 @@
   }
   /* Karten oben in der Seite des Moduls */
   _labCards(mid) {
-    return this._labCat().filter((x) => x.mid === mid && !["mm", "sb", "li", "ef"].includes(x.id) && this._labOn(x.id) && !x.soon).map((x) => {
+    return this._labCat().filter((x) => x.mid === mid && this._labOn(x.id) && !x.soon).map((x) => {
       let body = ""; try { body = this["_lab_" + x.id](); } catch (e) { body = `<div class="mut sm">Diese Funktion kann gerade nichts anzeigen.</div>`; }
       return this._labCard(x, body);
     }).join("");
@@ -214,29 +207,6 @@
     return `<div class="lugrid">${this._labTile("Nächster Termin", esc(String(a.message).slice(0, 28)), t0.toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" }))}${this._labTile("Dauer", num(h, 1) + " Std.", long ? "gilt als lang" : "gilt als kurz")}${this._labTile("Ziel-Ladestand", goal + " %", long ? `statt ${base} % im Ladeplan` : "wie im Ladeplan", long ? "amber" : "green")}</div>`;
   }
   /* Seite „Labs“ (Karten wie im Store) */
-  _lab0() { if (!this._labS) this._labS = { c: "all" }; return this._labS; }
-  _labCardEl(x) {
-    const on = this._labOn(x.id), adm = this._admin();
-    return `<div class="labk ${on ? "on" : ""} ${x.soon ? "soon" : ""} ${x.sponsor ? "spk" : ""}">${x.sponsor ? `<div class="spkb">${ic("heart", 13)}Nur für Sponsoren</div>` : ""}<div class="labkt"><span class="ico">${ic(x.i, 22)}</span>${x.soon ? `<em class="risk">Bald</em>` : `<button class="sw ${on ? "on" : ""}" data-act="labtog" data-k="${x.id}" aria-pressed="${on}" aria-label="${esc(x.n)} ${on ? "ausschalten" : "einschalten"}" ${adm ? "" : "disabled"}></button>`}</div>
-      <button class="labkb" data-act="labdet" data-k="${x.id}"><b>${esc(x.n)}</b><span>${esc(x.d)}</span><span class="labtg"><em class="mod">${esc(x.mod)}</em><em class="risk ${this._labK(x)[1]}">${this._labK(x)[0]}</em><em class="risk">${esc(x.st)}</em>${this._labIsEarly(x) ? `<em class="risk vab">Vorab bis ${this._labEarlyDate(x)}</em>` : ""}</span></button></div>`;
-  }
-  _labRender() {
-    const sr = this.shadowRoot, mainEl = sr.getElementById("main"), st = this._lab0(), cat = this._labCat(), n = this._labCount();
-    const chips = [["all", `Alle (${cat.length})`], ["on", `Eingeschaltet (${n})`], ["s", "Nur Anzeige"], ["g", "Schaltet Geräte"], ...this._labMods().map((m) => [m, cat.find((x) => x.mid === m).mod])];
-    const vis = cat.filter((x) => st.c === "all" || (st.c === "on" ? this._labOn(x.id) : st.c === "s" || st.c === "g" ? x.k === st.c : x.mid === st.c));
-    mainEl.innerHTML = `
-      <div class="bar${this._narrow ? " nar" : ""}">${this._narrow ? `<button class="ib0" data-act="menu" aria-label="Menü">${ic("menu", 24)}</button>` : ""}
-        <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>Labs</b><span><em class="tag">Experimentelle Funktionen</em>${this._verTag()}</span></div></div>
-        <button class="pillbtn" data-act="labset" aria-label="Labs anzeigen">${ic("sliders", 16)}<span class="bl">Anzeige</span></button>
-        <button class="pillbtn" data-act="laboff" ${n ? "" : "disabled"}>${ic("close", 16)}<span class="bl">Alle Labs aus</span></button>
-        <button class="pillbtn pri" data-act="labback">${ic("check", 16)}<span class="bl">Fertig</span></button></div>
-      <div class="wrap"><div class="sxw stow">
-        <div class="labban">${ic("flask", 22)}<div><b>Labs sind Experimente</b>Sie funktionieren schon, sind aber noch nicht überall erprobt. Eingeschaltet erscheinen sie im passenden Modul mit dem Zeichen <em class="labp">${ic("flask", 11)}Labs</em>. Ausgeschaltet sind sie dort wieder weg.</div></div>
-        <div class="stoch">${chips.map(([k, t]) => `<button class="${st.c === k ? "on" : ""}" data-act="labc" data-k="${k}" aria-pressed="${st.c === k}">${esc(t)}</button>`).join("")}</div>
-        ${(() => { const spo = vis.filter((x) => x.sponsor), ear = vis.filter((x) => !x.sponsor && this._labIsEarly(x)), rest = vis.filter((x) => !x.sponsor && !this._labIsEarly(x)); return `${spo.length ? `<div class="labsec">${ic("heart", 15)}Nur für Sponsoren</div><div class="mut sm" style="margin:-2px 2px 8px">Diese Module gehören dauerhaft zu den Extras für Sponsoren und brauchen einen aktiven Sponsor-Schlüssel.</div><div class="stog">${spo.map((x) => this._labCardEl(x)).join("")}</div>${ear.length || rest.length ? `<div class="labsec" style="margin-top:14px">${ic("flask", 15)}Labs</div>` : ""}` : ""}${ear.length ? `<div class="labsec">${ic("heart", 15)}Vorabversion für Sponsoren</div><div class="stog">${ear.map((x) => this._labCardEl(x)).join("")}</div>${rest.length ? `<div class="labsec" style="margin-top:14px">${ic("flask", 15)}Für alle</div>` : ""}` : ""}${rest.length ? `<div class="stog">${rest.map((x) => this._labCardEl(x)).join("")}</div>` : ear.length ? "" : `<div class="card empty">${ic("flask", 30)}<div style="margin-top:8px">Noch nichts eingeschaltet.</div></div>`}`; })()}
-        ${this._labTease()}
-        <div class="mut sm" style="margin:14px 2px">Ideen und Fehler gern auf <a href="https://github.com/Maddog3010/ha-fenster-heizung/issues" target="_blank" rel="noopener">GitHub</a> melden. Eine Funktion kann sich ändern, später fest eingebaut werden oder wieder entfallen.</div></div></div>`;
-  }
   /* Hinweis auf Vorabversionen, die man (noch) nicht sieht */
   _labTease() {
     const h = this._labEarlyHidden(); if (!h.length) return "";
@@ -248,17 +218,16 @@
     const x = this._labCat().find((y) => y.id === id); if (!x) return "";
     const on = this._labOn(id), adm = this._admin(), nd = x.needs();
     return `<div class="ov" data-act="close"></div><div class="sheet wide stosh" role="dialog" aria-modal="true">
-      <div class="stohd"><span class="stoi big labi">${ic(x.i, 38)}</span><div><b>${esc(x.n)}</b><small>Labs · ${esc(x.mod)} ${esc(x.mn)}</small><div class="stoact">${x.soon ? `<span class="risk">In Vorbereitung</span>` : `<button class="btn2 pri" data-act="labtog" data-k="${x.id}" ${adm ? "" : "disabled"}>${on ? "Ausschalten" : "Einschalten"}</button>${on ? `<span class="stos ok">● Eingeschaltet</span>` : ""}`}</div></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div class="stohd">${this._stoIcon({ c: "#7c3aed", i: x.i }, 34).replace('class="stoi"', 'class="stoi big"')}<div><b>${esc(x.n)}</b><small>Labs · ${esc(x.mod)} ${esc(x.mn)}</small><div class="stoact">${x.soon ? `<span class="risk">In Vorbereitung</span>` : `<button class="btn2 pri" data-act="labtog" data-k="${x.id}" ${adm ? "" : "disabled"}>${on ? "Ausschalten" : "Einschalten"}</button>${on ? `<span class="stos ok">● Eingeschaltet</span>` : ""}`}</div></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="mut sm" style="margin:0 0 8px">${esc(x.d)}</div>
-      ${LAB_IMG[x.id] ? `<figure class="labfig"><img src="${GA_IMG}lab-${x.id}.jpg${this._ver ? "?v=" + encodeURIComponent(this._ver) : ""}" alt="${esc(LAB_IMG[x.id])}" loading="lazy" decoding="async"><figcaption>${ic("info", 13)}Ausschnitt aus dem Panel mit Beispielwerten: ${esc(LAB_IMG[x.id])}</figcaption></figure>` : ""}
-      ${x.sponsor ? `<div class="spnote">${ic("heart", 18)}<span><b>Nur für Sponsoren</b>${this._spnS().active ? "Dein Sponsor-Schlüssel ist aktiv, du kannst das Modul einschalten." : "Zum Einschalten brauchst du einen aktiven Sponsor-Schlüssel."}</span>${this._spnS().active ? "" : `<button class="btn2" data-act="spnopen">Sponsor werden</button>`}</div>` : ""}
+      <div class="stogal" role="group" aria-label="Beispielbilder">${[0, 1, 2].map((n) => `<span>${this._stoBild(this._labX(x), n)}</span>`).join("")}</div><div class="mut sm stogt">Beispielbilder mit erfundenen Werten</div>
       <div class="stofa"><div><b>${esc(x.mod)}</b><small>wird angezeigt in</small></div><div><b>${this._labK(x)[0]}</b><small>Art</small></div><div><b>${esc(x.st)}${this._labIsEarly(x) ? ` · Vorab bis ${this._labEarlyDate(x)}` : ""}</b><small>Stand</small></div></div>
       <div class="lsec">${ic("check", 15)}Was du bekommst</div><ul class="stoul">${x.feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
       ${x.soon ? "" : `<div class="lsec">${ic("tools", 15)}So wird gerechnet</div>${x.how.map((t, n) => `<div class="stost"><b>${n + 1}</b><span>${esc(t)}</span></div>`).join("")}`}
       ${nd.length ? `<div class="lsec">${ic("info", 15)}Voraussetzungen</div><ul class="stoul">${nd.map(([t, ok]) => `<li>${ok ? "✓" : "✗"} ${esc(t)}</li>`).join("")}</ul>` : ""}
       ${x.f.length ? `<div class="lsec">${ic("sliders", 15)}Einstellungen dieser Funktion</div>${x.f.map((f) => this._labField(esc(f[1]), esc(f[2]), this._labStep(f, adm))).join("")}` : ""}
       <div class="stowarn ${x.k === "g" ? "dng" : ""}">${ic("alert", 16)}<span>${x.k === "g" ? `<b>Diese Funktion greift in Geräte ein.</b> Du bestätigst das vor dem Einschalten. Ausgeschaltet schaltet sie nichts mehr. Fenster auf, Abwesend und die Sicherheitsgrenzen der Module haben weiter Vorrang.` : `Labs sind Experimente. Diese Funktion zeigt nur etwas an und schaltet nichts.`} ${x.after ? esc(x.after) : `Ausgeschaltet verschwindet sie aus ${esc(x.mod)}, die Einstellungen bleiben gespeichert.`}</span></div>
-      <div class="foot2" style="margin-top:12px">${x.id === "ef" && on && adm ? `<button class="btn2" data-act="efxopen">Einrichten</button>` : ""}${x.id === "tg" && on && adm ? `<button class="btn2" data-act="tgxopen">Tags verwalten</button>` : ""}<a class="btn2" href="https://github.com/Maddog3010/ha-fenster-heizung/issues" target="_blank" rel="noopener">Rückmeldung geben</a><button class="btn2" data-act="close">Schließen</button></div></div>`;
+      <div class="foot2" style="margin-top:12px">${on ? `<button class="btn2" data-act="mdgo" data-k="${esc(x.mid)}">Zum Modul</button>` : ""}<a class="btn2" href="https://github.com/Maddog3010/ha-fenster-heizung/issues" target="_blank" rel="noopener">Rückmeldung geben</a><button class="btn2" data-act="close">Schließen</button></div></div>`;
   }
   _labOkModal(id) {
     const x = this._labCat().find((y) => y.id === id); if (!x) return "";
@@ -291,7 +260,8 @@
     else if (a === "labdet") { this._modal = { type: "labdet", id: k }; this._renderModal(); }
     else if (a === "labset") { this._modal = { type: "labset" }; this._renderModal(); }
     else if (a === "labtz") { const c = this._labCfg(); this._labSet({ [k]: !c[k] }); }
-    else if ((a === "labtog" || a === "labgo") && k === "ef") { this._modal = null; this._mdAct("mdtog", b); }
+    else if (a === "labmod") { this._modal = { type: "labmod", id: k }; this._renderModal(); }
+    else if (a === "labziel") this._labZiel(k);
     else if (a === "labtog") { const c = this._labCfg(), x = this._labCat().find((y) => y.id === k); if (!x || x.soon) return; if (x.k === "g" && !c.on.includes(k)) { this._modal = { type: "labok", id: k }; this._renderModal(); return; } this._labSet({ on: c.on.includes(k) ? c.on.filter((y) => y !== k) : [...c.on, k] }); }
     else if (a === "labgo") { const c = this._labCfg(); this._modal = null; this._labSet({ on: c.on.includes(k) ? c.on : [...c.on, k] }); this._renderModal(); }
     else if (a === "laboff") { this._labSet({ on: this._labCfg().on.filter((x) => LAB_FEST.includes(x)) }); this._toast("Alle Labs sind aus"); }

@@ -10,8 +10,8 @@
       return { symbol: "store", titel: "Store", satz: `${c.length} Dienste im Katalog, ${on} davon verbunden.`, bilanz: [B("Dienste", c.length, "im Katalog"), B("Verbunden", on, on ? "erkannt in Home Assistant" : "noch keiner", on ? "gut" : "info"), B("Fehlt noch", l, l ? "für deine Module" : "nichts, alles da", l ? "warnung" : "gut")] };
     }
     if (art === "labs") {
-      const c = this._labCat(), n = this._labCount();
-      return { symbol: "labs", titel: "Labs", satz: n ? `${n} ${n === 1 ? "Experiment ist" : "Experimente sind"} eingeschaltet. Sie erscheinen im passenden Modul mit dem Lab-Zeichen.` : "Experimentelle Funktionen zum Ausprobieren. Eingeschaltet erscheinen sie im passenden Modul.", bilanz: [B("Funktionen", c.length, "zum Ausprobieren"), B("Eingeschaltet", n, n ? "in deinen Modulen" : "noch keine", n ? "warnung" : "info"), B("Nur Anzeige", c.filter((x) => x.k === "s").length, "ohne Schalten"), B("Schaltet Geräte", c.filter((x) => x.k === "g").length, "mit Vorsicht", "info")] };
+      const c = this._labCat(), n = this._labCount(), m = this._labModule(), d = this._labDienste();
+      return { symbol: "labs", titel: "Labs", satz: `${c.length + 2} Experimente, ${m.length} Module und ${d.length} Dienste sind gerade in Erprobung.`, bilanz: [B("Experimente", c.length + 2, n ? `${n} davon an` : "noch keins an", n ? "gut" : "info"), B("Module", m.length, "in Erprobung"), B("Dienste", d.length, "Beta im Store"), B("Fest eingebaut", LAB_FERTIG.length, "frühere Labs", "gut")] };
     }
     if (art === "ort") {
       const P = this._ortPersons(), home = P.filter((x) => x.home).length, aw = P.filter((x) => !x.home && x.dist != null).length, ic2 = [...new Set(P.flatMap((x) => x.tr).filter((x) => x.icloud).map((x) => x.id))].length;

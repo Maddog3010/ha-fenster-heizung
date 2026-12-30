@@ -19,7 +19,7 @@ MOCK = """() => {
   window.__states = S; el.hass = window.__mkHass(S);
 }"""
 
-SEITEN = [("_igOpen", "store", ["Dienste", "Verbunden", "Fehlt noch"]), ("_labOpen", "labs", ["Funktionen", "Eingeschaltet", "Nur Anzeige", "Schaltet Geräte"]),
+SEITEN = [("_igOpen", "store", ["Dienste", "Verbunden", "Fehlt noch"]), ("_labOpen", "labs", ["Experimente", "Module", "Dienste", "Fest eingebaut"]),
           ("_ortOpen", "ort", ["Personen", "Zu Hause", "Unterwegs", "iCloud"]), ("_loOpen", "lounge", None)]
 
 

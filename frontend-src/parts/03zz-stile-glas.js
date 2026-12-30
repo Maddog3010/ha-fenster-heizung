@@ -33,7 +33,7 @@ const CSS_GLAS = `
 /* Scheiben */
 .card,.stcard,.n2hero,.stnav,.stq{background:var(--sw-glas-glanz),var(--sw-flaeche1)!important;-webkit-backdrop-filter:var(--sw-glas-filter);backdrop-filter:var(--sw-glas-filter);border:1px solid var(--sw-glas-rand)!important;box-shadow:0 14px 32px var(--sw-glas-schatten),inset 0 1.5px 0 var(--sw-glas-kante)!important;border-radius:22px}
 .card .card,.stcard .card,.card .stcard,sw-karte .card,.card.room.rk2{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--sw-glas-scheibe)!important;box-shadow:0 4px 12px var(--sw-glas-schatten),inset 0 1.5px 0 var(--sw-glas-kante)!important}
-.wxtl,.stosr,.stoc,.labk,.lgside,.lgt,.mrall0,.labinfo{background:var(--sw-glas-glanz),var(--sw-flaeche1);-webkit-backdrop-filter:var(--sw-glas-filter);backdrop-filter:var(--sw-glas-filter);border-color:var(--sw-glas-rand);box-shadow:0 10px 26px var(--sw-glas-schatten),inset 0 1.5px 0 var(--sw-glas-kante)}
+.wxtl,.stosr,.stoc,.lgside,.lgt,.mrall0,.labinfo{background:var(--sw-glas-glanz),var(--sw-flaeche1);-webkit-backdrop-filter:var(--sw-glas-filter);backdrop-filter:var(--sw-glas-filter);border-color:var(--sw-glas-rand);box-shadow:0 10px 26px var(--sw-glas-schatten),inset 0 1.5px 0 var(--sw-glas-kante)}
 .sfkt{-webkit-backdrop-filter:var(--sw-glas-filter);backdrop-filter:var(--sw-glas-filter)}:host([hell]) .brand .nxb .nxa{color:#fff}
 .lgt .lgt,.card .sfkt,.card .wxtl,.lgside .lgt{-webkit-backdrop-filter:none;backdrop-filter:none}.lgxk,.sfkt,.sfnc,.nn,.stovt{background:var(--sw-glas-scheibe);border-color:var(--sw-glas-rand)}
 /* Am Bildschirm festgesetzte Teile brauchen eine Karte ohne Weichzeichner */

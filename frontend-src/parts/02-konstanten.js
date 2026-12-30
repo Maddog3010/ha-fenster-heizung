@@ -150,7 +150,7 @@ const MOD_MK = { id: "mk", n: 23, name: "Musik", short: "Musik", icon: "music", 
 const MK_BACKEND = "/strom-waerme-musik";
 /* Frühere Labs, die inzwischen Module sind */
 const LAB_FEST = ["lx", "vh", "wl", "dz", "ld"];   /* next2 N11b: fest in den Modulen 1, 2 und 9; Schalter bleiben im Layout (layout.labs.on) */
-const LAB_GONE = ["mm", "li", ...LAB_FEST];
+const LAB_GONE = ["mm", "li", "ef", ...LAB_FEST];
 const MOD_ST = { mu: "stabil", abrechnung: "stabil", li: "beta", bt: "beta", rb: "beta", saugroboter: "beta", ef: "stabil", sf: "stabil", sp: "stabil", ev: "stabil", wx: "stabil", dt: "stabil" };
 const modSt = (m) => (!m ? "" : m.tablet ? m.stage || "dev" : m.beta ? MOD_ST[m.id] || "dev" : m.n >= 1 && m.n <= 4 ? "stabil" : "");
 const STG = { dev: { t: "In Entwicklung", h: "In Entwicklung", c: "dvl" }, beta: { t: "Beta", h: "Beta-Version", c: "beta" }, vorab: { t: "Vorabversion", h: "Vorabversion", c: "vab" }, stabil: { t: "Stabil", h: "Stabil", c: "stb" } };
@@ -336,7 +336,12 @@ const MOD_ART = {
 };
 /* Modul 10 (Konzeptseite): Reiter, Bilder und Markierungen. Positionen in Prozent des Bildes. */
 const GA_IMG = "/fenster_heizung_static/img/";
-const LAB_IMG = { lx: "Zwei Räume mit „Lüften lohnt“, einer mit „Warten“", ae: "Autarkie-Anteil für heute mit Solarertrag und Verbrauch", wl: "Ampel für Wäsche-Wetter mit Luftfeuchte, Wind und Regen", vh: "Räume mit früherem Start des Heizplans", dz: "Erkannte Duschzeiten über den Tag", ld: "Lauf wandert auf den sonnigeren Tag", lk: "Ziel-Ladestand nach langem Kalendertermin", mm: "Tonnen-Ampel mit den nächsten Abholungen", sb: "Runde Kurzinfos auf der Startseite", st: "Spartipp mit Gerät und bester Sonnenzeit", li: "Lampen nach Räumen mit Szenenknöpfen", ef: "Haus in der Mitte mit Kacheln und Flusslinien", tg: "Angelernte Tags mit Aktion und Protokoll" };
+const LAB_STAND = "30.12.2026";   /* Labs: so weit sind Texte und Listen geprüft */
+/* Was aus früheren Labs geworden ist: [Kennung, Name, wo es heute steht, Ziel, Bild] */
+const LAB_FERTIG = [
+  ["lx", "Bester Lüftungszeitpunkt", "Modul 1, Hinweis je Raum", "fh"], ["vh", "Smart Vorheizen", "Modul 1, Einstellungen", "fh"], ["dz", "Duschzeiten lernen", "Modul 2, Warmwasser", "ww"], ["ld", "Legionellenschutz nach Sonne", "Modul 2, Warmwasser", "ww"],
+  ["wl", "Wäsche-Wetter", "Modul 9, Was das Wetter heißt", "wx"], ["lk", "Ladeziel nach Kalender", "Modul 8, je Fahrzeug", "ev"], ["lf", "Lernfaktor für die Prognose", "Modul 16, Korrigierte Prognose", "sp"], ["mm", "Müllabfuhr", "Modul 17", "mu"],
+  ["li", "Licht & Lampen", "Modul 18", "li"], ["ef", "Hausfluss", "Modul 19, nur für Sponsoren", "ef"], ["tg", "Tags & Karten", "Einstellungen → Haus", "tags"]];
 const WA_TABS = [["t", "Termine"], ["a", "Liste"], ["b", "Jahresband"], ["c", "Anlagen"], ["d", "Heft"], ["e", "Modul 11"], ["fp", "Fahrplan"]];
 const WA_PINS = {
   a: { img: "wa-a.jpg", t: "Fälligkeitsliste", alt: "Überfällige und bald fällige Termine links, spätere rechts, mit Ampelfarben", pins: [

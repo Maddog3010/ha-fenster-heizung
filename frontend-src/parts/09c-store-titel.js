@@ -10,8 +10,10 @@
       + l("cl", [[0, "#ffffff"], [1, "#c3d3e4"]]) + l("cd", [[0, "#8f9bb0"], [1, "#363f52"]]) + k("tr", [[0, "#8fd47f"], [.6, "#4c9a57"], [1, "#24603a"]], 'cx=".35" cy=".25" r=".9"') + k("tn", [[0, "#4b7a86"], [1, "#152c3b"]], 'cx=".35" cy=".25" r=".9"')
       + l("bg", [[0, "#6ff5bd"], [1, "#0b9c6b"]]) + l("by", [[0, "#ffe08a"], [1, "#e08e0b"]]) + l("br", [[0, "#ff9d95"], [1, "#d2383c"]]) + l("bb", [[0, "#8dc3ff"], [1, "#2566d8"]]) + l("bs", [[0, "#8b97ab"], [1, "#465166"]]) + l("bw", [[0, "#ffffff"], [1, "#b8c6d9"]]) + l("ca", [[0, "#1d2a40", .9], [1, "#0a1120", .82]]) + l("kg", [[0, "#fff", .5], [.4, "#fff", .1], [1, "#fff", .22]]) + l("wt", [[0, "#5fb4f0"], [1, "#134c96"]]) + l("ne", [[0, "#dbe6f2", 0], [1, "#e8f1fa", .8]]);
   }
-  _stoTitel(x) {
-    const { T } = this._stoZ(), id = x.id, W = "#fff", MU = "#cbd5e1", u = (n) => `url(#§${n})`;
+  /* Bausteine für die HD-Szenen von Store und Labs */
+  _stoW() {
+    if (this._stoWc) return this._stoWc;
+    const { T } = this._stoZ(), W = "#fff", MU = "#cbd5e1", u = (n) => `url(#§${n})`;
     const R = (a, b, w, h, r, f, z = "") => `<rect x="${a}" y="${b}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${z}/>`, C = (a, b, r, f, z = "") => `<circle cx="${a}" cy="${b}" r="${r}" fill="${f}" ${z}/>`, E = (a, b, r, s, f, z = "") => `<ellipse cx="${a}" cy="${b}" rx="${r}" ry="${s}" fill="${f}" ${z}/>`, P = (d, f, z = "") => `<path d="${d}" fill="${f}" ${z}/>`;
     const L = (d, c, w = 2, z = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${z}/>`, G = (a, b, s, i) => `<g transform="translate(${a} ${b}) scale(${s})">${i}</g>`, O = (n, i) => `<g opacity="${n}">${i}</g>`;
     const SH = (a, b, r, s = 5) => E(a, b, r, s, u("sh")), himmel = (n) => R(0, 0, 320, 180, 0, u(n));
@@ -25,16 +27,20 @@
     const haus = (a, b, s, o = {}) => { const dl = (t) => 22 - 18 * t, dr = (t) => 98 + 18 * t, y = (t) => 12 + 32 * t, fe = (q) => (o.n ? C(q + 12, 64, 22, u("wg")) : "") + R(q, 53, 24, 21, 1.5, W) + R(q + 2, 55, 20, 17, 1, u(o.n ? "lt" : "gd")) + (o.n ? "" : P(`M${q + 2} 68L${q + 14} 55H${q + 19}L${q + 5} 72H${q + 2}Z`, W, 'opacity=".3"')) + L(`M${q + 12} 55V72M${q + 2} 63H${q + 22}`, W, 1.3) + R(q - 2, 74, 28, 2.4, 1, "#cfd6de");
       let pv = ""; if (o.pv) { const [n, r] = o.pv; for (let i = 0; i < r; i++) for (let k = 0; k < n; k++) { const t1 = .12 + i * .78 / r, t2 = t1 + .78 / r - .05, p = (t, q) => { const A = dl(t) + 7, B = dr(t) - 7; return `${(A + (B - A) * q).toFixed(1)} ${y(t).toFixed(1)}`; }, q1 = (k + .05) / n, q2 = (k + .95) / n; pv += P(`M${p(t1, q1)}L${p(t1, q2)}L${p(t2, q2)}L${p(t2, q1)}Z`, u("pv"), 'stroke="#c7d6f2" stroke-width=".7"') + P(`M${p(t1, q1)}L${p(t1, q1 + (q2 - q1) * .5)}L${p(t2, q1 + (q2 - q1) * .15)}L${p(t2, q1)}Z`, W, 'opacity=".16"') + L(`M${p((t1 + t2) / 2, q1)}L${p((t1 + t2) / 2, q2)}M${p(t1, (q1 + q2) / 2)}L${p(t2, (q1 + q2) / 2)}`, "#9db8ea", .35); } }
       return G(a, b, s, SH(60, 92, 72, 6) + R(80, 1, 10, 18, 1, "#8d4a33") + R(78.5, 0, 13, 3, 1, "#5f2f20") + R(12, 42, 96, 50, 1, u(o.n ? "wn" : "wa")) + R(12, 44, 96, 8, 0, "#000", 'opacity=".16"') + R(12, 88, 96, 4, 0, "#8a8379") + fe(20) + fe(76) + R(51, 57, 18, 35, 1.5, W) + R(53, 59, 14, 33, 1, u("wd")) + R(56, 63, 8, 10, 1, u(o.n ? "lt" : "gd")) + C(64.5, 78, 1, "#f6d67a") + P("M4 44L22 12H98L116 44Z", u(o.d || "ro")) + [1, 2, 3, 4].map((q) => L(`M${dl(q / 5)} ${y(q / 5)}H${dr(q / 5)}`, "#000", .7, 'opacity=".22"')).join("") + L("M22 12H98", W, 1.6, 'opacity=".5"') + pv + R(3, 43, 114, 3.6, 1.8, u("me"))); };
-    const auto = (a, b, s, form, f) => G(a, b, s, `<g transform="translate(-282 -96)">${this._evCarHD(form, f, { uid: "sb" + id.replace(/\W/g, ""), port: true }).svg}</g>`);
+    const auto = (a, b, s, form, f, id) => G(a, b, s, `<g transform="translate(-282 -96)">${this._evCarHD(form, f, { uid: "sb" + id.replace(/\W/g, ""), port: true }).svg}</g>`);
     const saule = (a, y, w, h, f) => R(a, y - h, w, h, Math.min(2.4, w * .3), u(f)) + R(a + w * .14, y - h + 1.4, w * .22, Math.max(0, h - 3), 1, W, 'opacity=".35"');
     const klein = (a, b, w, t, v, c = "#5eead4") => glas(a, b, w, 38, 11) + T(a + 11, b + 15, 9.5, t, { f: MU }) + T(a + 11, b + 31, 14, v, { w: 800, f: c });
+    return this._stoWc = { T, W, MU, u, R, C, E, P, L, G, O, SH, himmel, glas, pille, sonne, wolke, mond, sterne, huegel, baum, haus, auto, saule, klein };
+  }
+  _stoTitel(x) {
+    const { T, W, MU, u, R, C, E, P, L, G, O, SH, himmel, glas, pille, sonne, wolke, mond, sterne, huegel, baum, haus, auto, saule, klein } = this._stoW(), id = x.id;
     const KAT = x.cat;
     /* ---------- Wallboxen ---------- */
     if (KAT === "auto") {
       const n = id === "keba", ab = id === "wbha", box = id === "goe" ? R(34, 58, 38, 48, 12, u("pl"), 'stroke="#aab4c2" stroke-width=".6"') + C(53, 80, 20, u("gg")) + C(53, 80, 11, "none", 'stroke="#19d38a" stroke-width="3.4"') + C(53, 80, 6.4, u("dk")) + R(46, 99, 14, 2, 1, "#9aa5b3") : n ? R(33, 54, 40, 54, 5, u("dk"), 'stroke="#5b6779" stroke-width=".8"') + R(39, 60, 28, 13, 2, "#06202c") + T(53, 70, 8.5, "10,8 kW", { a: "middle", w: 700, f: "#5ff0ff" }) + C(53, 90, 10, u("me")) + C(53, 90, 7, "#111824") + C(53, 79, 1.6, "#22e58c") : R(36, 52, 34, 58, 17, u("pl"), 'stroke="#aab4c2" stroke-width=".6"') + C(53, 74, 18, u("gg")) + R(50.5, 62, 5, 26, 2.5, "#19d38a") + C(53, 98, 5, u("dk"));
       return himmel(n ? "sn" : ab ? "sk" : "sd") + (n ? sterne() + mond(292, 26) : ab ? sonne(300, 104, 11) : sonne(296, 24, 11) + wolke(150, 8, .8) + wolke(206, 20, .5, "cl", .8)) + huegel(n, 122) + baum(286, 138, .8, n) + baum(256, 137, .55, n) + R(0, 138, 320, 42, 0, u("as")) + R(0, 138, 320, 1.4, 0, W, 'opacity=".3"') + L("M120 170H168M196 170H244M272 170H320", W, 2, 'opacity=".45"')
         + R(0, 22, 92, 118, 0, u(n ? "wn" : "wa")) + [44, 62, 80, 98, 116].map((q) => L(`M0 ${q}H92`, "#000", .6, 'opacity=".09"')).join("") + R(92, 22, 5, 118, 0, "#000", 'opacity=".2"') + P("M0 6H104L112 24H0Z", u(n ? "rs" : "ro")) + R(0, 22, 114, 4, 2, u("me")) + (n ? C(53, 40, 44, u("wg")) + R(46, 33, 14, 5, 2, "#ffe9b0") : "") + SH(53, 109, 26, 4) + box
-        + auto(100, 77, .5, id === "goe" ? "limousine" : n ? "kombi" : "suv", id === "goe" ? "blue" : n ? "red" : "white") + L("M53 106C54 150 92 152 113 121", "#0b1018", 4.6) + L("M53 106C54 150 92 152 113 121", "#22e58c", 1.5, 'stroke-dasharray="7 6"') + C(113, 120, 9, u("gg")) + klein(206, 28, 98, n ? "Lädt im Preistief" : "Lädt mit Sonne", id === "goe" ? "7,4 kW" : n ? "10,8 kW" : "11,0 kW", "#4ff0ae");
+        + auto(100, 77, .5, id === "goe" ? "limousine" : n ? "kombi" : "suv", id === "goe" ? "blue" : n ? "red" : "white", id) + L("M53 106C54 150 92 152 113 121", "#0b1018", 4.6) + L("M53 106C54 150 92 152 113 121", "#22e58c", 1.5, 'stroke-dasharray="7 6"') + C(113, 120, 9, u("gg")) + klein(206, 28, 98, n ? "Lädt im Preistief" : "Lädt mit Sonne", id === "goe" ? "7,4 kW" : n ? "10,8 kW" : "11,0 kW", "#4ff0ae");
     }
     /* ---------- Stromtarife: Preisbalken als Skyline ---------- */
     if (KAT === "tarif") {

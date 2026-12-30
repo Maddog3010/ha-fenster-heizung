@@ -78,7 +78,7 @@
   }
   _stoBild(x, nr = 0) {
     const M = this._stoBc || (this._stoBc = {}), k = `${x.id}|${nr}`; if (M[k]) return M[k];
-    const g = `sb${x.id}${nr}`, titel = !nr, alt = `Beispielbild ${nr + 1}: ${x.n}`;
-    const innen = titel ? `<defs>${this._stoDefs()}</defs>${this._stoTitel(x)}` : `<defs>${this._stoDefs()}<linearGradient id="§hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${x.c}"/><stop offset="1" stop-color="#0b1220"/></linearGradient></defs><rect width="320" height="180" fill="#0f172a"/><rect width="320" height="180" fill="url(#§hg)" opacity=".85"/><circle cx="270" cy="10" r="110" fill="#fff" opacity=".07"/>${this._stoSzene(x, nr)}`;
+    const g = `sb${String(x.id).replace(/\W/g, "")}${nr}`, titel = !nr, alt = `Beispielbild ${nr + 1}: ${x.n}`;
+    const innen = titel ? `<defs>${this._stoDefs()}</defs>${x.lab ? this._labTitel(x) : this._stoTitel(x)}` : `<defs>${this._stoDefs()}<linearGradient id="§hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${x.c}"/><stop offset="1" stop-color="#0b1220"/></linearGradient></defs><rect width="320" height="180" fill="#0f172a"/><rect width="320" height="180" fill="url(#§hg)" opacity=".85"/><circle cx="270" cy="10" r="110" fill="#fff" opacity=".07"/>${x.lab ? this._labAnsicht(x, nr) : this._stoSzene(x, nr)}`;
     return (M[k] = `<svg class="stobi" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(alt)}">${innen}</svg>`.replace(/<defs>([\s\S]*?)<\/defs>/, (_, d) => "<defs>" + d.replace(/<(linear|radial)Gradient id="§(\w+)"[\s\S]*?<\/\1Gradient>/g, (z, q, w) => (innen.includes(`(#§${w})`) ? z : "")) + "</defs>").replaceAll("§", g));   /* nur die benutzten Verläufe behalten */
   }
