@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n39] - 2026-12-30
+
+Neununddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Die Einstellungen von Modul 11 öffnen sich auch auf dem Tablet.
+
+### Behoben
+- **Modul 11 · Einstellungen im Tablet-Modus:** Der Knopf „Einstellungen“ blieb ohne sichtbare Wirkung. Jetzt öffnet er das Einstellungsfenster
+
 ## [2027.1.1n38] - 2026-12-30
 
 Achtunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Der Hausfluss rechnet die Stromkosten mit dem Preis, der in der jeweiligen Stunde galt.
