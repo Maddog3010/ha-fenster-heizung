@@ -117,7 +117,7 @@ def test_jeder_dienst_hat_drei_eigene_beispielbilder(pg):
     r = pg.evaluate("""() => { const d = document.createElement('div'); document.body.append(d); const aus = []; const tit = new Set();
       for (const x of el._stoCat()) for (const n of [0, 1, 2]) { const s = el._stoBild(x, n); d.innerHTML = s; const v = d.querySelector('svg'), b = v.getBoundingClientRect();
         if (/undefined|NaN|null/.test(s) || v.querySelectorAll('*').length < 12 || !v.getAttribute('aria-label').includes(x.n)) aus.push(x.id + n + ' leer');
-        const f = b.width / 320; for (const t of v.querySelectorAll('text')) { const q = t.getBoundingClientRect(); if (q.left < b.left - 1 || q.right > b.right + 1) aus.push(`${x.id}${n} ragt raus: ${t.textContent}`); }
+        if (s.includes('§')) aus.push(x.id + n + ' Platzhalter'); const da = new Set([...v.querySelectorAll('[id]')].map((q) => q.id)); for (const m of s.matchAll(/url\\(#([^)]+)\\)/g)) if (!da.has(m[1])) aus.push(`${x.id}${n} Verlauf fehlt: ${m[1]}`); if (/<image|https?:|data:/.test(s)) aus.push(x.id + n + ' kein reiner Vektor'); for (const t of v.querySelectorAll('text')) { const q = t.getBoundingClientRect(); if (q.left < b.left - 1 || q.right > b.right + 1) aus.push(`${x.id}${n} ragt raus: ${t.textContent}`); }
         if (!n) tit.add(s.replaceAll(x.n, '').replaceAll('sb' + x.id + '0', '')); }
       d.remove(); return [aus, tit.size, el._stoCat().length]; }""")
     assert r[0] == [] and r[1] == r[2]  # kein Titelbild doppelt
