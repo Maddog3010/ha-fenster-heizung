@@ -121,9 +121,9 @@ class KiPlaner:
         return self._auf(p, slots, d, eigen)
 
     def grenzen(self, slots: list[int]) -> dict[str, Any] | None:
-        """Sparpilot 2: die Grenzen der KI, solange ihr Plan gilt."""
+        """Die Grenzen der KI, solange ihr Plan gilt. Geschaltet wird danach nur mit Sparpilot 2, sonst laufen sie gedacht mit."""
         p = self.plan
-        return p["grenzen"] if self.cfg["pilot"] == 2 and p and p.get("grenzen") and self.gilt(slots, 900, {}) is not None else None
+        return p["grenzen"] if p and p.get("grenzen") and self.gilt(slots, 900, {}) is not None else None
 
     @staticmethod
     def _auf(p: dict[str, Any], slots: list[int], d: int, eigen: dict[int, str]) -> dict[int, str]:
@@ -279,11 +279,11 @@ class KiPlaner:
         if not P or not E:
             raise ValueError("Gerade gibt es keine Preise, für die geplant werden kann")
         slots, d = [int(k["s"]) for k in P["kurve"]], int(P["d"])
-        r = K.pruefen(antwort, slots, d, dt_util.now().tzinfo)
-        G = r["grenzen"] if self.cfg["pilot"] == 2 else None
+        r = K.pruefen(antwort, slots, d, dt_util.now().tzinfo, streng=self.cfg["pilot"] == 2)
+        G = r["grenzen"]
         if self.cfg["pilot"] == 2 and G is None:
             raise ValueError("Es fehlen die Grenzen (Feld grenzen)")
-        B = self.m.bewerten(r["arten"], G)
+        B = self.m.bewerten(r["arten"], G if self.cfg["pilot"] == 2 else None)
         for i, n in enumerate(self.notizen, 1):
             if v := r["verstanden"].get(i):
                 n["verstanden"], n["bis"] = v["text"], min(v["bis"], n["bis"]) if v["bis"] else n["bis"]

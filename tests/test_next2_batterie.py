@@ -748,7 +748,7 @@ def test_sparpilot_2_karte_und_sparbuch(seite, g):
     assert _acts(pg)[-1][1]["ki"]["pilot"] == 1
     B = buch()
     T = B["tag"]
-    T.update(v1=[None if v is None else round(v * .8, 1) for v in T["ve"]], p=round(T["e"] * .8, 1), v3=[None if v is None else round(v * 1.1, 1) for v in T["ve"]], r=round(T["e"] * 1.1, 1), quellen=[{"kwh": .9, "ct": 12.0}, {"kwh": 2.1, "ct": 27.0}])
+    T.update(v1=[None if v is None else round(v * .8, 1) for v in T["ve"]], p=round(T["e"] * .8, 1), akt=2, v2=list(T["ve"]), z=T["e"], v3=[None if v is None else round(v * 1.1, 1) for v in T["ve"]], r=round(T["e"] * 1.1, 1), quellen=[{"kwh": .9, "ct": 12.0}, {"kwh": 2.1, "ct": 27.0}])
     B["monat"]["quellen"] = T["quellen"]
     T["namen"] = B["monat"]["namen"] = ["Balkonkraftwerk", "PV-Anlage"]
     pg = seite(stand(), g, tab="spar")
@@ -757,6 +757,13 @@ def test_sparpilot_2_karte_und_sparbuch(seite, g):
     assert "Aus dem Überschuss in den Akku" in _t(pg, "#main .btsb")[0]
     _klick(pg, '#main [data-act="n2bts_z"][data-k="tag"]')
     x = _t(pg, "#main .btsb")[0]
-    assert "Sparpilot 1" in x and "Balkonkraftwerk" in x and "PV-Anlage" in x and "Womit wurde gespart?" in x and len(_t(pg, "#main .sbl path")) == 4 and "Sparpilot 3 (Test)" in x
+    assert "Sparpilot 1" in x and "Balkonkraftwerk" in x and "PV-Anlage" in x and "Womit wurde gespart?" in x and len(_t(pg, "#main .sbl path")) == 4 and "Sparpilot 2 (aktiv)" in x and "Sparpilot 3 (Test)" in x
     assert pg.evaluate("() => { const n = el.shadowRoot.querySelector('.btsb'); return n.scrollWidth <= n.clientWidth + 2; }")
     pg.locator(".btsb").first.screenshot(path=f"/tmp/m/sp2_buch_{g}.png")
+    T.update(akt=1, v2=[None if v is None else round(v * 1.2, 1) for v in T["ve"]], z=round(T["e"] * 1.2, 1))    # Sparpilot 1 schaltet: 2 läuft gedacht mit
+    pg.evaluate(SETZE_V, B)
+    pg.wait_for_timeout(300)
+    _klick(pg, '#main [data-act="n2bts_z"][data-k="tag"]')
+    x = _t(pg, "#main .btsb")[0]
+    assert "Sparpilot 1 (aktiv)" in x and "Sparpilot 2 " in x and "Sparpilot 2 (aktiv)" not in x and len(_t(pg, "#main .sbl path")) == 4 and len(_t(pg, "#main .sbl path.o.eins")) == 1
+    pg.locator(".btsb").first.screenshot(path=f"/tmp/m/sp1_buch_{g}.png")

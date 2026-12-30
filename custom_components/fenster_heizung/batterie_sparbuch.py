@@ -14,8 +14,8 @@ MAX_TAGE = 800
 GLEICH = 0.02            # so nah (Anteil der Größe) gelten echter und gedachter Speicher wieder als gleich
 MODUS = {"plan": "P", "ki": "K", "auto": "A", "pv": "V", "haus": "H", "halten": "L", "netz": "N", "aus": "X"}
 TAT = {"sonne": "s", "netz": "n", "haus": "h", "ruht": "w"}
-KURVE = ("ve", "va", "v1", "v3")
-ZAHL = ("e", "a", "k", "p", "r", "netz", "ws", "wn", "q1", "q2")   # q1/q2: kWh aus Überschuss je Solaranlage; p: was Sparpilot 1 gespart hätte; r: was Sparpilot 3 gespart hätte; sonst ct: gespart, davon ohne Optimierung, ohne KI, Netzstrom, aus Sonne, aus Netzladen
+KURVE = ("ve", "va", "v1", "v2", "v3")
+ZAHL = ("e", "a", "k", "p", "z", "r", "akt", "netz", "ws", "wn", "q1", "q2")   # q1/q2: kWh aus Überschuss je Solaranlage; p, z, r: was Sparpilot 1, 2 und 3 gespart hätten; akt: welcher Sparpilot mit KI zuletzt geschaltet hat (1 | 2); sonst ct: gespart, davon ohne Optimierung, ohne KI, Netzstrom, aus Sonne, aus Netzladen
 
 
 def gedacht(E: float, art: str, bed: float, std: float, x: dict[str, Any]) -> tuple[float, float]:
@@ -42,6 +42,7 @@ class Sparbuch:
         self._ea: float | None = None     # Energie des gedachten Speichers, None = läuft mit dem echten
         self._ek: float | None = None
         self._e1: float | None = None     # gedachter Speicher unter Sparpilot 1
+        self._e2: float | None = None     # gedachter Speicher unter Sparpilot 2
         self._e3: float | None = None     # gedachter Speicher unter Sparpilot 3
         self._pool = [0.0, 0.0]           # woher der Strom im Akku kommt: Sonne, Netz (kWh)
         self._vt: tuple[str, int, dict[str, float]] = ("", -1, {})
@@ -53,13 +54,13 @@ class Sparbuch:
                 self.tage[k] = {**{z: float(v[z]) for z in ZAHL if isinstance(v.get(z), (int, float))}, "m": {str(a): float(b) for a, b in (v.get("m") or {}).items() if isinstance(b, (int, float))},
                                 **({x: str(v[x])[:96].ljust(96) for x in ("t", "b")} if isinstance(v.get("t"), str) and isinstance(v.get("b"), str) else {}),
                                 **{x: (v[x] + [None] * 96)[:96] for x in KURVE if isinstance(v.get(x), list)}}
-        self._ea, self._ek, self._e1, self._e3 = (float(d[x]) if isinstance(d.get(x), (int, float)) else None for x in ("ea", "ek", "e1", "e3"))
+        self._ea, self._ek, self._e1, self._e2, self._e3 = (float(d[x]) if isinstance(d.get(x), (int, float)) else None for x in ("ea", "ek", "e1", "e2", "e3"))
         if isinstance(d.get("pool"), list) and len(d["pool"]) == 2:
             self._pool = [max(0.0, float(x)) for x in d["pool"]]
 
     def daten(self) -> dict[str, Any]:
         return {"tage": {k: {x: round(y, 3) if isinstance(y, float) else {a: round(b) for a, b in y.items()} if x == "m" else y for x, y in v.items()} for k, v in self.tage.items()},
-                "ea": self._ea, "ek": self._ek, "e1": self._e1, "e3": self._e3, "pool": [round(x, 4) for x in self._pool]}
+                "ea": self._ea, "ek": self._ek, "e1": self._e1, "e2": self._e2, "e3": self._e3, "pool": [round(x, 4) for x in self._pool]}
 
     def zaehlen(self, jetzt: float, tag: str, viertel: int, w: tuple[float, float, float] | None, x: dict[str, Any]) -> None:
         """w = (aus Sonne, aus dem Netz, ins Haus) in W wie in batterie_verlauf. x: ct, verg, bezug (W), haus (W, was der Speicher ans Haus gibt minus nimmt), direkt (W), soc,
@@ -86,13 +87,18 @@ class Sparbuch:
             self._mit("_ek", 0.0)
             if "k" in T:
                 T["k"] += echt
-        if x.get("eins") is not None and x["modus"] == "ki" and kann:    # Sparpilot 2 gilt: Sparpilot 1 läuft gedacht mit
-            T["p"] = T.get("p", T["e"] - echt) + self._neben("_e1", echt, "" if x["eingriff"] == x["eins"] else "x", x["eins"], std, x)
-            T.setdefault("v1", [None] * 96)[viertel] = round(T["p"], 1)
-        else:
-            self._mit("_e1", 0.0)
-            if "p" in T:
-                T["p"] += echt
+        if x["modus"] == "ki" and x.get("pilot"):
+            T["akt"] = x["pilot"]
+        # Wer gerade nicht schaltet, läuft gedacht mit: Sparpilot 1 (feste Zeiten der KI), Sparpilot 2 (Grenzen der KI)
+        for name, summe, kurve, feld in (("eins", "p", "v1", "_e1"), ("zwei", "z", "v2", "_e2")):
+            if x.get(name) is not None and x["modus"] == "ki" and kann:
+                T[summe] = T.get(summe, T["e"] - echt) + self._neben(feld, echt, "" if x["eingriff"] == x[name] else "x", x[name], std, x)
+                T.setdefault(kurve, [None] * 96)[viertel] = round(T[summe], 1)
+            else:
+                self._mit(feld, 0.0)
+                if summe in T:
+                    T[summe] += echt
+                    T[kurve][viertel] = round(T[summe], 1)
         if x.get("drei") is not None and kann:    # Sparpilot 3 schaltet noch nichts und läuft nur gedacht mit
             T["r"] = T.get("r", T["e"] - echt) + self._neben("_e3", echt, "" if x["eingriff"] == x["drei"] else "x", x["drei"], std, x)
             T.setdefault("v3", [None] * 96)[viertel] = round(T["r"], 1)
@@ -182,7 +188,7 @@ class Sparbuch:
         out: dict[str, Any] = {"zeit": zeit, "k": k, "seit": alle[0] if alle else "", "opt_seit": min(self.tage) if self.tage else ""}
         if zeit == "tag":
             t = self.tage.get(k) or {}
-            return {**out, **self._tag(k, geld), "da": k in alle, "std": self._std([k]), **{f: round(t[f], 1) for f in ("netz", "ws", "wn", "p", "r") if f in t}, **{f: t[f] for f in ("t", "b", *KURVE) if f in t}, **self._quellen([k])}
+            return {**out, **self._tag(k, geld), "da": k in alle, "std": self._std([k]), **{f: round(t[f], 1) for f in ("netz", "ws", "wn", "p", "z", "r") if f in t}, **({"akt": int(t["akt"])} if t.get("akt") else {}), **{f: t[f] for f in ("t", "b", *KURVE) if f in t}, **self._quellen([k])}
         if zeit == "monat":
             D = [f"{k}-{i:02d}" for i in range(1, monatstage(k) + 1)]
             L = [self._tag(d, geld) for d in D if d <= heute]

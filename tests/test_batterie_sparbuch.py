@@ -154,3 +154,21 @@ def test_sparpilot_3_laeuft_gedacht_mit_und_speist_lieber_ein():
     n = m.Sparbuch()
     n.laden(b.daten())
     assert n.auszug("tag", "2026-12-30", {}, "2026-12-30", lambda _: 31) == A
+
+
+def test_sparpilot_2_laeuft_mit_und_der_verlauf_bleibt_beim_wechsel():
+    import importlib.util, pathlib
+    s = importlib.util.spec_from_file_location("fh_sb3", pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "fenster_heizung" / "batterie_sparbuch.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    b = m.Sparbuch()
+    x = {"ct": 30.0, "verg": 8.0, "bezug": 0.0, "haus": 500.0, "direkt": 0.0, "soc": 60, "cap": 5.0, "emin": 1.0, "eziel": 4.0, "raus": 0.8, "lade": 1.0, "ladepv": 1.2, "wirk": 0.8,
+         "gesperrt": False, "modus": "ki", "eingriff": "", "ohne_ki": None, "eins": None, "zwei": "halten", "pilot": 1}
+    for i in range(121):
+        b.zaehlen(1000 + i * 30, "2026-12-30", 40, (0.0, 0.0, 500.0), x)    # Sparpilot 1 versorgt das Haus, 2 hätte gehalten
+    A = b.auszug("tag", "2026-12-30", {}, "2026-12-30", lambda _: 31)
+    assert A["akt"] == 1 and A["e"] > A["z"] and A["v2"][40] is not None and "v1" not in A
+    for i in range(121, 241):
+        b.zaehlen(1000 + i * 30, "2026-12-30", 41, (0.0, 0.0, 500.0), {**x, "eins": "", "zwei": None, "pilot": 2})    # gewechselt
+    A = b.auszug("tag", "2026-12-30", {}, "2026-12-30", lambda _: 31)
+    assert A["akt"] == 2 and A["v2"][41] is not None and A["v1"][41] is not None

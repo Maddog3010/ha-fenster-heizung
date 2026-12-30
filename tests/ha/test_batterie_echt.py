@@ -1034,3 +1034,9 @@ async def test_sparpilot_2_grenzen_gelten_und_modul_13_rechnet(KI):
     await KI.tun("einstellen", {"ki": {"an": "plant", "pilot": 1}})
     await KI._takt()
     assert KI.grenzen is None and KI.wende is None
+    KI.ki.annehmen({"bloecke": [], "grenzen": {"netz_max": 80}}, "Claude hat geplant")    # auch mit Sparpilot 1 kommen Grenzen mit
+    KI.ki_fertig()
+    await fertig(KI)
+    assert KI.grenzen is None and KI.zwei in ("", "netz", "halten") and KI.eins is None    # jetzt läuft Sparpilot 2 gedacht mit
+    KI.ki.annehmen({"bloecke": [], "grenzen": {"netz_max": "kaputt"}}, "Claude hat geplant")    # unlesbare Grenzen kippen den Plan von Sparpilot 1 nicht
+    assert KI.ki.plan["grenzen"] is None

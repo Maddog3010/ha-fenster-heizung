@@ -4,10 +4,11 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n37] - 2026-12-30
 
-Siebenunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Sparpilot 3 läuft zur Probe mit.
+Siebenunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: alle Sparpiloten laufen im Sparbuch mit, Sparpilot 3 zur Probe.
 
 ### Neu
 - **Sparpilot 3 (Test):** Er schaltet noch nichts und läuft nur gedacht im Sparbuch mit (gepunktete gelbe Linie). Er rechnet die Einspeisevergütung, wenig, normal und viel Sonne und den Verschleiß des Akkus mit (angenommen 4 ct je kWh, im Betrag nicht abgezogen)
+- **Alle Sparpiloten im Sparbuch:** Die Tageslinie zeigt Sparpilot 1, 2 und 3 und „Ohne Optimierung“. Durchgezogen ist, wer wirklich schaltet, gestrichelt ist berechnet. Damit Sparpilot 2 auch neben Sparpilot 1 mitlaufen kann, liefert die KI ihre Grenzen jetzt immer mit; die Linien starten mit dem nächsten Plan der KI
 
 ### Behoben
 - **Modul 1 · TeslaException beim Stellen:** Führt die Tesla-Integration einen Befehl nicht aus, versucht Strom & Wärme es später noch einmal, statt einen Programmfehler zu melden

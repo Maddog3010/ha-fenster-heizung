@@ -116,10 +116,11 @@ class BatterieManager:
         self._geraete_key: tuple[str, ...] = ()
         self._geraet_neu = False
         self._lage_tage: dict[str, Any] = {}
-        self.eins = ""                               # was Sparpilot 1 jetzt täte (für das Sparbuch, solange Sparpilot 2 gilt)
+        self.eins: str | None = None                               # was Sparpilot 1 jetzt täte (für das Sparbuch, solange Sparpilot 2 gilt)
         self.wende: dict[str, Any] | None = None     # {"t", "soc", "soll"}: es lief anders, als die KI dachte
         self.grenzen: dict[str, Any] | None = None   # gelten gerade (Sparpilot 2)
         self.drei: str | None = None                 # was Sparpilot 3 jetzt täte (nur für das Sparbuch)
+        self.zwei: str | None = None                 # was Sparpilot 2 jetzt täte, solange Sparpilot 1 schaltet
         self.ist_soc: dict[int, float] = {}          # gemessener Ladestand je Viertelstunde, nur im Speicher
         self._haelt_art = ""                         # „pv“ (Überschuss lädt weiter) oder „halten“
 
@@ -338,7 +339,7 @@ class BatterieManager:
         """Zu jeder Viertelstunde neu. Rechnet als Vorschau auch in den anderen Betriebsarten, geschaltet wird hier nichts."""
         jetzt, c = time.time(), self.cfg["preis"]
         self._wende_pruefen(soc, jetzt)
-        takt = PLAN2_S if self.grenzen else PLAN_S
+        takt = PLAN2_S if self.grenzen or self.zwei is not None else PLAN_S
         if jetzt - self._plan_ts < takt and self.plan is not None and int(jetzt // 900) == int(self._plan_ts // 900):
             return
         k, d, fehlt = self._mgr("kern"), self.tr.daten(), []
@@ -362,7 +363,7 @@ class BatterieManager:
             fehlt.append("Ladestand des Speichers.")
         self.plan_fehlt = fehlt
         if fehlt:
-            self.plan = self.plan_ohne = self.plan_ein = self.grenzen = self.drei = None
+            self.plan = self.plan_ohne = self.plan_ein = self.grenzen = self.drei = self.zwei = self.eins = None
             return
         d0, pv = dt_util.now().replace(hour=0, minute=0, second=0, microsecond=0), {}
         for tag in (0, 1):
@@ -394,12 +395,14 @@ class BatterieManager:
         self.plan_ein, self.plan_ohne = ein, {**rest, **P.planen(ein)}
         eigen = {int(x["s"]): x["art"] for x in self.plan_ohne["kurve"]}
         arten = self._vorrang(self.ki.gilt(list(eigen), raster, eigen), eigen, jetzt)
-        self.grenzen = self.ki.grenzen(list(eigen))
+        G, zwei_schaltet = self.ki.grenzen(list(eigen)), self.cfg["ki"]["pilot"] == 2
+        self.grenzen = G if zwei_schaltet else None
         jetzt_s = int(jetzt // raster) * raster
-        self.eins = (arten or {}).get(jetzt_s, "") if self.grenzen else ""
+        self.eins = arten.get(jetzt_s, "") if self.grenzen and arten is not None else None
+        self.zwei = next((x["art"] for x in P.planen({**ein, "grenzen": G})["kurve"] if x["s"] == jetzt_s), "") if G and not zwei_schaltet else None
         if self.ki.erlaubt():
             verg = ((k._preis("einspeisung") or {}).get("ct") if k is not None else 0) or 0  # noqa: SLF001
-            self.hass.async_create_task(self._drei_rechnen({**ein, "grenzen": self.grenzen, "verg": verg, "verschleiss": P.VERSCHLEISS_CT}, jetzt_s))
+            self.hass.async_create_task(self._drei_rechnen({**ein, "grenzen": G, "verg": verg, "verschleiss": P.VERSCHLEISS_CT}, jetzt_s))
         else:
             self.drei = None
         if self.grenzen:
@@ -665,7 +668,7 @@ class BatterieManager:
             "ct": ct["strom"], "verg": ct["einspeisung"], "bezug": bezug, "haus": (raus or 0.0) - (rein or 0.0) if raus is not None or rein is not None else (entladen or 0.0) - (laden or 0.0), "direkt": sm("sonne") or 0.0,
             "soc": lage["soc"], "cap": cap, "emin": (cap or 0) * mn / 100, "eziel": (cap or 0) * c["netz_ziel"] / 100, "raus": d["raus"] or 0.8, "lade": c["netz_w"] / 1000, "ladepv": max(1.2, c["netz_w"] / 1000), "wirk": self.wirk() / 100,
             "gesperrt": self._grund == "auto_laedt", "modus": modus, "eingriff": "netz" if self.netz and self.netz.get("plan") else "halten" if self._grund == "preis" and not self.netz else "", "ohne_ki": jetzt if modus == "ki" else None,
-            "eins": self.eins if modus == "ki" and self.grenzen else None, "quellen": self._pv_anteile(), "drei": self.drei if modus in ("plan", "ki") else None})
+            "eins": self.eins if modus == "ki" else None, "zwei": self.zwei if modus == "ki" else None, "pilot": (2 if self.grenzen else 1) if modus == "ki" else 0, "quellen": self._pv_anteile(), "drei": self.drei if modus in ("plan", "ki") else None})
         self.wissen.messen(now, lage["soc"], laden, entladen, d["cap"])
         self.wissen.verluste.zaehlen(now, lage["soc"], laden, entladen, rein, raus, sm("sonne"), cap)
         if v != self._viertel:

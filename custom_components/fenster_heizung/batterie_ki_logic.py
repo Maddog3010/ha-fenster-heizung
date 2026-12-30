@@ -68,11 +68,10 @@ def auftrag(d: dict[str, Any]) -> str:
         teile.append("Deine letzten Pläne:\n" + "\n".join(f"- {x}" for x in d["rueck"]))
     muster = ('{"satz": "Kernaussage in einem kurzen Satz", "bloecke": [{"art": "netz", "von": "2026-01-31 01:00", "bis": "2026-01-31 04:30"}], '
               '"gruende": [{"titel": "Was du anders machst, mit Uhrzeit", "text": "Warum, ein Satz"}], "verstanden": [{"nr": 1, "text": "Was du aus dem Hinweis ableitest", "bis": "2026-01-31"}]}')
-    if d.get("pilot") == 2:
-        muster = muster[:-1] + ', "grenzen": {"netz_max": 40, "netz_ct": 24.0, "aufheben": [{"von": "2026-01-31 17:00", "bis": "2026-01-31 21:00", "mindestens": 60}]}}'
-        teile.append("Zusätzlich gibst du Grenzen an (Feld grenzen). Danach rechnet der Speicher alle 5 Minuten selbst neu, auch wenn es anders kommt als erwartet. Gib sie vorsichtig an, sie müssen den ganzen Tag passen:\n"
-                     "- netz_max: aus dem Netz höchstens bis so viel Prozent (lass Platz für Sonne)\n- netz_ct: aus dem Netz nur laden, wenn der Strom höchstens so viel kostet\n"
-                     "- aufheben: teure Zeiten (höchstens vier) mit dem Ladestand in Prozent, der zu ihrem Beginn mindestens da sein soll")
+    muster = muster[:-1] + ', "grenzen": {"netz_max": 40, "netz_ct": 24.0, "aufheben": [{"von": "2026-01-31 17:00", "bis": "2026-01-31 21:00", "mindestens": 60}]}}'
+    teile.append("Zusätzlich gibst du Grenzen an (Feld grenzen). Mit ihnen rechnet Sparpilot 2 alle 5 Minuten selbst neu, auch wenn es anders kommt als erwartet. Gib sie vorsichtig an, sie müssen den ganzen Tag passen:\n"
+                 "- netz_max: aus dem Netz höchstens bis so viel Prozent (lass Platz für Sonne)\n- netz_ct: aus dem Netz nur laden, wenn der Strom höchstens so viel kostet\n"
+                 "- aufheben: teure Zeiten (höchstens vier) mit dem Ladestand in Prozent, der zu ihrem Beginn mindestens da sein soll")
     teile.append(("Rufe dafür sparpilot_plan mit diesen Feldern auf:\n" if d.get("werkzeug") else "Antworte nur mit JSON in genau dieser Form, ohne weiteren Text:\n") + muster
                  + "\nUhrzeiten auf volle 15 Minuten, Abschnitte ohne Überschneidung. Höchstens vier Gründe, auf Deutsch, in einfachen Worten, mit du. Ohne Abweichung bleibt die Liste der Gründe leer.")
     return "\n\n".join(teile)
@@ -120,7 +119,7 @@ def grenzen(g: Any, tz: tzinfo | None) -> dict[str, Any] | None:
     return {"netz_max": mx, "netz_ct": ct, "aufheben": sorted(A, key=lambda a: a["von"])}
 
 
-def pruefen(antwort: Any, slots: list[int], d: int, tz: tzinfo | None) -> dict[str, Any]:
+def pruefen(antwort: Any, slots: list[int], d: int, tz: tzinfo | None, streng: bool = True) -> dict[str, Any]:
     """Antwort → {"arten": {Beginn: netz|halten|""}, "satz", "gruende", "verstanden"}. ValueError, wenn sie nicht brauchbar ist."""
     r = json_aus(antwort)
     B = r.get("bloecke")
@@ -149,4 +148,10 @@ def pruefen(antwort: Any, slots: list[int], d: int, tz: tzinfo | None) -> dict[s
     for v in r.get("verstanden") if isinstance(r.get("verstanden"), list) else []:
         if isinstance(v, dict) and str(v.get("nr", "")).isdigit():
             V[int(v["nr"])] = {"text": text(v.get("text"), 200), "bis": str(v["bis"])[:10] if re.match(r"^\d{4}-\d\d-\d\d", str(v.get("bis") or "")) else ""}
-    return {"arten": arten, "grenzen": grenzen(r.get("grenzen"), tz), "satz": text(r.get("satz"), 200), "gruende": G, "verstanden": V}
+    try:
+        g = grenzen(r.get("grenzen"), tz)
+    except ValueError:
+        if streng:    # ohne Sparpilot 2 sind sie nur zum Vergleichen da und dürfen den Plan nicht kippen
+            raise
+        g = None
+    return {"arten": arten, "grenzen": g, "satz": text(r.get("satz"), 200), "gruende": G, "verstanden": V}
