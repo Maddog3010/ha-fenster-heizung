@@ -111,3 +111,29 @@ def test_schon_eingerichtet_aber_ohne_geraet(pg):
     pg.evaluate("() => { el._hass.config = { ...(el._hass.config || {}), components: ['ollama'] }; }")
     x = pg.evaluate("() => el._stoCat().find((y) => y.id === 'ollama')")
     assert x["da"] and not x["on"]
+
+
+def test_jeder_dienst_hat_drei_eigene_beispielbilder(pg):
+    r = pg.evaluate("""() => { const d = document.createElement('div'); document.body.append(d); const aus = []; const tit = new Set();
+      for (const x of el._stoCat()) for (const n of [0, 1, 2]) { const s = el._stoBild(x, n); d.innerHTML = s; const v = d.querySelector('svg'), b = v.getBoundingClientRect();
+        if (/undefined|NaN|null/.test(s) || v.querySelectorAll('*').length < 12 || !v.getAttribute('aria-label').includes(x.n)) aus.push(x.id + n + ' leer');
+        const f = b.width / 320; for (const t of v.querySelectorAll('text')) { const q = t.getBoundingClientRect(); if (q.left < b.left - 1 || q.right > b.right + 1) aus.push(`${x.id}${n} ragt raus: ${t.textContent}`); }
+        if (!n) tit.add(s.replaceAll(x.n, '').replaceAll('sb' + x.id + '0', '')); }
+      d.remove(); return [aus, tit.size, el._stoCat().length]; }""")
+    assert r[0] == [] and r[1] == r[2]  # kein Titelbild doppelt
+
+
+def test_regale_springen_beim_neuzeichnen_nicht_zurueck(browser):
+    ctx, pg, fehler = U.neue_seite(browser, "iphone")
+    pg.evaluate("() => swMethodenSync()")
+    pg.evaluate(AN, {})
+    pg.wait_for_timeout(300)
+    pos = pg.evaluate("""async () => { const q = () => el.shadowRoot.querySelector('[data-reihe=auto]'), r = q(); r.style.scrollSnapType = 'none'; r.scrollLeft = 200; const a = r.scrollLeft; el._render(); const gleich = q() === r;
+      el._tbD = { d: { connected: true, home: 'Neu' }, ts: Date.now() + 1e9 }; el._render(); await new Promise((f) => setTimeout(f, 150)); return [a, gleich, q().scrollLeft > 100, el.shadowRoot.getElementById('main').scrollWidth <= innerWidth + 1]; }""")
+    assert pos == [200, True, True, True] and not [f for f in fehler if "ERR_" not in str(f)]
+    ctx.close()
+
+
+def test_galerie_auf_der_detailseite(pg):
+    pg.evaluate("() => el._act('stodet', { dataset: { k: 'tibber' } })")
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.stogal svg').length") == 3

@@ -183,25 +183,31 @@
     const n = this._supS().unread || 0;
     return `<span class="kcbar"><button class="pillbtn kc" data-act="supopen" aria-label="Support-Tickets" title="Support-Tickets"><span aria-hidden="true">💬</span>${n ? `<i class="sdot">${n}</i>` : ""}</button><button class="pillbtn kc" data-act="supmail" aria-label="E-Mail an support@stromwaerme.dev" title="E-Mail"><span aria-hidden="true">✉️</span></button></span>`;
   }
+  _stoIcon(x, s = 24) { return `<span class="stoi" style="background:linear-gradient(145deg,color-mix(in srgb,${x.c} 78%,#fff),${x.c} 55%,color-mix(in srgb,${x.c} 78%,#000))">${ic(x.i, s)}</span>`; }
+  /* Entdecken: Karte mit Beispielbild · Verbunden: schmale Karte mit kleinem Bild und Stand */
   _stoCard(x) {
-    return `<button class="stoc" data-act="stodet" data-k="${esc(x.id)}"><span class="stot"><span class="stoi" style="background:${x.c}">${ic(x.i, 24)}</span><span class="ston"><b>${esc(x.n)}${x.neu && !x.on ? `<i class="stneu">Neu</i>` : ""}</b><small>${esc(x.sub)} · ${esc(x.modt)}</small></span></span><span class="stod">${esc(x.on ? x.st : x.desc)}</span><span class="stof">${x.on ? `<span class="stos ${x.bad ? "bad" : "ok"}">● ${x.bad ? "Nicht erreichbar" : "Verbunden"}</span><em>Ansehen</em>` : x.da ? `<span class="stos nt">In Home Assistant vorhanden</span><em>Ansehen</em>` : `<span class="stos ${x.konto && x.konto !== "Meist ohne Konto" ? "wn" : "nt"}">${esc(x.tag)}</span><em class="pri">Einrichten</em>`}</span></button>`;
+    const nam = `${esc(x.n)}${x.neu && !x.on ? `<i class="stneu">Neu</i>` : ""}`;
+    if (x.on || x.da) return `<button class="stoc klein" data-act="stodet" data-k="${esc(x.id)}"><span class="stomb">${this._stoBild(x)}</span><span class="ston"><b>${nam}</b><small>${esc(x.on ? x.st : `${x.sub} · ${x.modt}`)}</small><span class="stos ${x.on ? (x.bad ? "bad" : "ok") : "nt"}">${x.on ? `● ${x.bad ? "Nicht erreichbar" : "Verbunden"}` : "In Home Assistant vorhanden"}</span></span><i class="stopf">${ic("chev", 18)}</i></button>`;
+    return `<button class="stoc" data-act="stodet" data-k="${esc(x.id)}"><span class="stomb">${this._stoBild(x)}</span><span class="stocb"><span class="stot">${this._stoIcon(x)}<span class="ston"><b>${nam}</b><small>${esc(x.sub)} · ${esc(x.modt)}</small></span></span><span class="stod">${esc(x.desc)}</span><span class="stof"><span class="stos ${x.konto && x.konto !== "Meist ohne Konto" ? "wn" : "nt"}">${esc(x.tag)}</span><em class="pri">Einrichten</em></span></span></button>`;
   }
   _stoGrid() {
     const { q, c, mehr } = this._sto0(), cat = this._stoCat(), W = (q || "").toLowerCase().split(/\s+/).filter(Boolean);
     const hay = (x) => `${x.n} ${x.sub} ${x.desc} ${x.mods.join(" ")} ${x.cat} ${x.k || ""} ${x.konto} ${x.src} ${x.conn}${x.quirks ? " " + x.quirks.map((y) => y[0]).join(" ") : ""}`.toLowerCase();
     const alle = cat.filter((x) => (c === "all" ? true : c === "on" ? x.on : x.cat === c) && W.every((w) => hay(x).includes(w))), frei = q || c !== "all" || mehr;
     const vis = alle.filter((x) => frei || x.on || (x.top && x.aktiv && !x.da)), on = vis.filter((x) => x.on), da = vis.filter((x) => x.da), off = vis.filter((x) => !x.on && !x.da), rest = alle.length - vis.length;
-    const gr = (t, u, L) => (L.length ? `<h3 class="stoh">${t}<small>${u}</small></h3><div class="stog">${L.map((x) => this._stoCard(x)).join("")}</div>` : "");
+    const gr = (t, u, L, art = "") => (L.length ? `<h3 class="stoh">${t}<small>${u}</small></h3><div class="stog ${art}">${L.map((x) => this._stoCard(x)).join("")}</div>` : "");
+    /* Startseite: ein Regal je Thema, auf dem Handy zum Wischen */
+    const regale = () => STO_THEMEN.map(([k, t, sy]) => { const L = off.filter((x) => x.cat === k); if (!mehr) alle.filter((x) => x.cat === k && x.aktiv && !x.on && !x.da && !L.includes(x)).slice(0, Math.max(0, 3 - L.length)).forEach((x) => L.push(x)); const n = alle.filter((x) => x.cat === k).length; return L.length ? `<section class="storg"><h3 class="stoh"><span>${ic(sy, 18)}${esc(t)}</span><button class="stoal" data-act="stoc" data-k="${k}" aria-label="${esc(t)}: alle ${n} Dienste">Alle ${n}<i class="stopf">${ic("chev", 14)}</i></button></h3><div class="stog reihe" data-reihe="${k}">${L.map((x) => this._stoCard(x)).join("")}</div></section>` : ""; }).join("");
     const HIN = { heizung: "Deins ist nicht dabei? Modul 1 regelt jedes Thermostat, das Home Assistant kennt. Hier stehen die Hersteller mit eigenen Besonderheiten.", sicherheit: "Modul 11 erkennt jeden Melder, den Home Assistant als Rauch-, CO-, Gas-, Hitze- oder Wassermelder führt, egal von welcher Marke.", solar: "Ohne Dienst geht es auch: Modul 16 kann den Ertrag selbst berechnen („Eigene Prognose“ in seinen Einstellungen).", tarif: "Du hast einen Festpreis? Dann brauchst du hier nichts. Trage ihn unter Einstellungen → Haus → Preise & Tarif ein." };
     const hin = !q && HIN[c] ? `<div class="mut sm" style="margin:2px 4px">${esc(HIN[c])}</div>` : "";
     if (!vis.length) return `<div class="card empty">${ic("puzzle", 30)}<div style="margin-top:8px">${c === "on" && !q ? "Noch kein Dienst verbunden." : "Nichts gefunden. Wünsche kannst du uns über den Support schreiben."}</div></div>`;
-    return `${hin}${gr("Verbunden", this._stoZahl(on.length, "Dienst", "Dienste"), on)}${gr(c === "all" && !q && !mehr ? "Passend zu deinen Modulen" : "Weitere Dienste", this._stoZahl(off.length, "Dienst", "Dienste"), off)}${gr("Schon in Home Assistant", "noch ohne passendes Gerät für Strom &amp; Wärme", da)}${rest > 0 && !q && c === "all" ? `<button class="btn2" data-act="stomehr" style="margin:6px auto 0">Alle ${alle.length} Dienste zeigen</button>` : ""}`;
+    return `${hin}${gr("Verbunden", this._stoZahl(on.length, "Dienst", "Dienste"), on, "kl")}${c === "all" && !q ? regale() : gr("Weitere Dienste", this._stoZahl(off.length, "Dienst", "Dienste"), off)}${gr("Schon in Home Assistant", "noch ohne passendes Gerät für Strom &amp; Wärme", da, "kl")}${rest > 0 && !q && c === "all" ? `<button class="btn2" data-act="stomehr" style="margin:6px auto 0">Alle ${alle.length} Dienste zeigen</button>` : ""}`;
   }
   _stoFeat() {
     const { q, c } = this._sto0(); if (q || c !== "all") return "";
     const cat = this._stoCat(), l = this._stoLuecken(cat)[0], tar = cat.some((x) => x.cat === "tarif" && x.on), x = cat.find((y) => y.id === (l ? l[1] : "octopus"));
     if (!x || x.on || (!l && (tar || !x.aktiv))) return "";
-    return `<button class="stofe" data-act="stodet" data-k="${esc(x.id)}"><span class="stobig">${ic(x.i, 44)}</span><span class="stofx"><em>${l ? "Fehlt noch" : "Neu im Store · " + esc(x.modt)}</em><b>${esc(l ? l[2] : x.n)}</b><span>${esc(l ? l[3] : x.desc)}</span><i class="stobt">Ansehen</i></span></button>`;
+    return `<button class="stofe" data-act="stodet" data-k="${esc(x.id)}"><span class="stofb">${this._stoBild(x)}</span><span class="stofx"><em>${l ? "Fehlt noch" : "Neu im Store · " + esc(x.modt)}</em><b>${esc(l ? l[2] : x.n)}</b><span>${esc(l ? l[3] : x.desc)}</span><i class="stobt">Ansehen</i></span></button>`;
   }
   _stoZahl(n, a, b) { return `${n} ${n === 1 ? a : b}`; }
   _igRender() {
@@ -209,20 +215,25 @@
     const sr = this.shadowRoot, mainEl = sr.getElementById("main"), ae = sr.activeElement;
     if (ae && mainEl.contains(ae) && (ae.tagName === "SELECT" || ae.classList.contains("stoq"))) return; /* offene Auswahl und Suchfeld nicht durch das automatische Aktualisieren stören */
     const prevOpen = [...mainEl.querySelectorAll("details")].map((d) => d.open), st = this._sto0(), cat = this._stoCat();
-    const chips = [["all", "Alle"], ["on", `Verbunden (${cat.filter((x) => x.on).length})`], ["tarif", "Strom & Tarife"], ["solar", "Solar & Speicher"], ["auto", "Elektroauto"], ["heizung", "Heizung"], ["wetter", "Wetter"], ["sicherheit", "Sicherheit"], ["haus", "Haus"]];
+    const anz = (k) => cat.filter((x) => (k === "on" ? x.on : x.cat === k)).length, chips = [["all", "Alle", "puzzle", cat.length], ["on", "Verbunden", "check", anz("on")], ...STO_THEMEN.map(([k, t, sy]) => [k, t, sy, anz(k)])];
+    const reihen = {}; mainEl.querySelectorAll("[data-reihe]").forEach((r) => { reihen[r.dataset.reihe] = r.scrollLeft; });
     const keep = mainEl.querySelector(".wrap") ? mainEl.scrollTop : 0;
-    mainEl.innerHTML = `
+    const seite = `
       <div class="bar${this._narrow ? " nar" : ""}">${this._narrow ? `<button class="ib0" data-act="menu" aria-label="Menü">${ic("menu", 24)}</button>` : ""}
         <div class="brand"><img class="blogo" src="${ICON_URL}" alt="" draggable="false"><div><em class="pn">${esc(PRODUCT)}</em><b>Store</b><span><em class="tag">Integrationen und Dienste</em>${this._verTag()}</span></div></div>
         <button class="pillbtn" data-act="stoset" aria-label="Store anzeigen">${ic("sliders", 16)}<span class="bl">Anzeige</span></button>
         <button class="pillbtn pri" data-act="igback">${ic("check", 16)}<span class="bl">Fertig</span></button></div>
       <div class="wrap"><div class="sxw stow">
         <label class="stosr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="stoq" type="search" data-f="stoq" value="${esc(st.q)}" placeholder="Suchen, z. B. Octopus, Easee, Rauchmelder" aria-label="Suchen" autocomplete="off" spellcheck="false"></label>
-        <div class="stoch">${chips.map(([k, t]) => `<button class="${st.c === k ? "on" : ""}" data-act="stoc" data-k="${k}" aria-pressed="${st.c === k}">${t}</button>`).join("")}</div>
+        <div class="stoch" data-reihe="chips">${chips.map(([k, t, sy, n]) => `<button class="${st.c === k ? "on" : ""}" data-act="stoc" data-k="${k}" aria-pressed="${st.c === k}">${ic(sy, 16)}${esc(t)}<small>${n}</small></button>`).join("")}</div>
         <div id="stofe">${this._stoFeat()}</div>
         <div id="stogrid">${this._stoGrid()}</div>
-        <div class="mut sm" style="margin:6px 4px 0">Der Store ist ein Katalog: Er zeigt, was zu deinen Modulen passt, erkennt, was in Home Assistant schon läuft, und führt dich durch die Einrichtung. Stand der Einträge: ${STO_STAND}.</div>
+        <div class="mut sm" style="margin:6px 4px 0">Der Store ist ein Katalog: Er zeigt, was zu deinen Modulen passt, erkennt, was in Home Assistant schon läuft, und führt dich durch die Einrichtung. Die Bilder sind gezeichnete Beispiele mit erfundenen Werten. Stand der Einträge: ${STO_STAND}.</div>
       </div></div>`;
+    /* Nur neu zeichnen, wenn sich etwas geändert hat: Sonst springen die Regale beim Wischen zurück */
+    if (this._stoAlt === seite && mainEl.querySelector(".stow")) return;
+    this._stoAlt = seite; mainEl.innerHTML = seite;
+    if (Object.values(reihen).some(Boolean)) requestAnimationFrame(() => mainEl.querySelectorAll("[data-reihe]").forEach((r) => { if (reihen[r.dataset.reihe]) r.scrollLeft = reihen[r.dataset.reihe]; }));   /* erst nach der Seitenhülle, die den Inhalt noch einmal einsetzt */
     const ds = [...mainEl.querySelectorAll("details")]; if (prevOpen.length === ds.length) ds.forEach((d, n) => { d.open = prevOpen[n]; });
     const inp = mainEl.querySelector(".stoq"); if (inp) inp.addEventListener("input", () => { this._sto0().q = inp.value.trim(); const g = sr.getElementById("stogrid"), f = sr.getElementById("stofe"); if (g) g.innerHTML = this._stoGrid(); if (f) f.innerHTML = this._stoFeat(); });
   }
@@ -233,8 +244,9 @@
       ? `<a class="btn2 pri" href="${x.hacs}" target="_blank" rel="noopener">Anleitung</a>${(this._stoMf || {})[x.d] === false ? "" : `<a class="btn2" href="${add}" target="_blank" rel="noopener">Einrichten</a>`}`
       : `<a class="btn2 pri" href="${x.on || x.da ? man : add}" target="_blank" rel="noopener">${x.on || x.da ? "Verwalten" : "Einrichten"}</a>${x.hacs ? `<a class="btn2" href="${x.hacs}" target="_blank" rel="noopener">Anleitung</a>` : ""}`) : "");
     return `<div class="ov" data-act="close"></div><div class="sheet wide stosh" role="dialog" aria-modal="true">
-      <div class="stohd"><span class="stoi big" style="background:${x.c}">${ic(x.i, 38)}</span><div><b>${esc(x.n)}</b><small>${esc(x.sub)}${x.src === "Community" ? " · Community" : ""}</small><div class="stoact">${btn}${x.on ? `<span class="stos ${x.bad ? "bad" : "ok"}">● ${x.bad ? "Nicht erreichbar" : "Verbunden"}</span>` : x.da ? `<span class="stos nt">In Home Assistant vorhanden</span>` : ""}</div></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div class="stohd">${this._stoIcon(x, 34).replace('class="stoi"', 'class="stoi big"')}<div><b>${esc(x.n)}</b><small>${esc(x.sub)}${x.src === "Community" ? " · Community" : ""}</small><div class="stoact">${btn}${x.on ? `<span class="stos ${x.bad ? "bad" : "ok"}">● ${x.bad ? "Nicht erreichbar" : "Verbunden"}</span>` : x.da ? `<span class="stos nt">In Home Assistant vorhanden</span>` : ""}</div></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       ${x.on && x.st ? `<div class="mut sm" style="margin:0 0 8px">${esc(x.st)}</div>` : ""}
+      <div class="stogal" role="group" aria-label="Beispielbilder">${[0, 1, 2].map((n) => `<span>${this._stoBild(x, n)}</span>`).join("")}</div><div class="mut sm stogt">Beispielbilder mit erfundenen Werten</div>
       <div class="stofa"><div><b>${esc(x.tag)}</b><small>Zugang</small></div><div><b>${esc(x.conn)}</b><small>Verbindung</small></div><div><b>${esc(x.src)}</b><small>Quelle</small></div></div>
       ${x.da ? `<div class="mut sm" style="margin:-4px 0 12px">Die Integration ist in Home Assistant schon eingerichtet, es gibt dort aber noch kein passendes Gerät für ${esc(x.modt)}.</div>` : ""}
       <div class="lsec">${ic("puzzle", 15)}Wird genutzt von</div><div class="gschips">${x.mids.map((m) => MODS.find((y) => y.id === m)).filter(Boolean).map((m) => `<span class="gsch">Modul ${m.n} · ${esc(m.name)}</span>`).join("")}</div>
