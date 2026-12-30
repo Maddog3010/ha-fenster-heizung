@@ -12,6 +12,8 @@ Je Abschnitt werden zehn Werte in kWh gezählt (Reihenfolge = FIELDS):
 Regeln wie in Modul 19: Solar deckt zuerst das Haus, Überschuss geht zuerst in den Akku, der Rest ins Netz;
 was der Akku darüber hinaus lädt, kam aus dem Netz.
 
+Dazu die Stromkosten je Stunde und Tag mit dem Preis, der gerade gilt (energiekosten.py).
+
 Gespeichert: Stundenwerte 62 Tage, Tageswerte 800 Tage. Modul 19 (und später weitere Module) lesen sie über
 fenster_heizung/ebuch.
 """
@@ -26,6 +28,7 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
+from . import energiekosten as K
 from .backup import SafeStore
 from .const import DOMAIN
 from .geraete_calc import watts
@@ -50,6 +53,8 @@ MAX_DT_S = 120.0          # längere Lücken (Neustart, Sensor weg) werden nicht
 KEEP_HOURS_DAYS = 62
 KEEP_DAYS = 800
 SAVE_EVERY_S = 300
+NACHTRAG_NACH_S = 90      # nach dem Start warten, bis Preise und Sensoren da sind
+NACHTRAG_ALLE_S = 3600
 
 
 def split_flows(pv: float, grid_import: float, charge: float, discharge: float, pv2: float = 0.0) -> list[float]:
@@ -76,6 +81,10 @@ class EnergiebuchManager:
         self.last_err = ""
         self.bdays: dict[str, dict[str, list[float]]] = {}   # je Speicher: "JJJJ-MM-TT" → {"b1": [geladen, entladen]}, nur bei mehreren Speichern
         self._bat_now: dict[str, tuple[float, float]] = {}
+        self.khours: dict[str, dict[str, list[float]]] = {}  # Kosten je Stunde, Zeilen wie energiekosten.KFELDER
+        self.kdays: dict[str, list[float]] = {}              # Kosten je Tag
+        self._nt_leer: set[str] = set()                      # Tage, für die es keinen Preis gibt – nicht jede Stunde neu fragen
+        self._nt_ts = 0.0                                    # nächster Nachtrag (Kosten vergangener Stunden)
         self._ts = 0.0
         self._saved = 0.0
         self._unsubs: list[CALLBACK_TYPE] = []
@@ -93,7 +102,14 @@ class EnergiebuchManager:
             for k, v in (d.get("bdays") or {}).items():
                 if isinstance(v, dict):
                     self.bdays[str(k)] = {str(b): [float(r[0]), float(r[1])] for b, r in v.items() if isinstance(r, list) and len(r) == 2}
+            for k, v in (d.get("khours") or {}).items():
+                if isinstance(v, dict):
+                    self.khours[str(k)] = {str(h): z for h, r in v.items() if (z := K.zeile(r)) is not None}
+            for k, v in (d.get("kdays") or {}).items():
+                if (z := K.zeile(v)) is not None:
+                    self.kdays[str(k)] = z
         self._ts = time.time()
+        self._nt_ts = self._ts + NACHTRAG_NACH_S
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_S)))
         self._kern_anmelden()
 
@@ -165,7 +181,7 @@ class EnergiebuchManager:
 
     def _save(self, now: bool = False) -> None:
         self._saved = time.time()
-        self._store.async_delay_save(lambda: {"first": self.first, "hours": self.hours, "days": self.days, "bdays": self.bdays}, 1 if now else 10)
+        self._store.async_delay_save(lambda: {"first": self.first, "hours": self.hours, "days": self.days, "bdays": self.bdays, "khours": self.khours, "kdays": self.kdays}, 1 if now else 10)
 
     # ------------------------------------------------------------ Sensoren lesen (Einstellungen → Haus → Energiequellen)
     def _w(self, eid: str) -> float | None:
@@ -193,6 +209,9 @@ class EnergiebuchManager:
         now = time.time()
         dt = now - self._ts
         self._ts = now
+        if now >= self._nt_ts:
+            self._nt_ts = now + NACHTRAG_ALLE_S
+            self.hass.async_create_task(self.async_nachtrag())
         p = self._powers()
         self.ok = p is not None
         if p is None or dt <= 0 or dt > MAX_DT_S:
@@ -212,17 +231,50 @@ class EnergiebuchManager:
                 r = brow.setdefault(bid, [0.0, 0.0])
                 r[0] += c * dt / 3_600_000
                 r[1] += d * dt / 3_600_000
+        self._kosten(day, hr, ln, [w * dt / 3_600_000 for w in flows])
         if not self.first:
             self.first = now - dt
         self._prune(ln)
         if now - self._saved >= SAVE_EVERY_S:
             self._save()
 
+    def _kosten(self, day: str, hr: str, ln: datetime, e: list[float]) -> None:
+        """Diesen Takt gleich mit dem Preis von jetzt bewerten. Ohne Preis bleibt er offen, der Nachtrag holt ihn später."""
+        ct = K.strom_ct(self.hass, ln)
+        if ct is None:
+            return
+        z = K.werte(e[6], e[3], e[0] + e[1] + e[2], ct, K.feed_ct(self.hass, ln))
+        K.dazu(self.khours.setdefault(day, {}).setdefault(hr, [0.0] * len(K.KFELDER)), z)
+        K.dazu(self.kdays.setdefault(day, [0.0] * len(K.KFELDER)), z)
+
+    async def async_nachtrag(self) -> int:
+        """Kosten vergangener Stunden nachrechnen, soweit der damalige Preis bekannt ist."""
+        ln = dt_util.now()
+        neu = (ln - timedelta(days=2)).strftime("%Y-%m-%d")
+        tage = [d for d, v in self.days.items() if (d >= neu or d not in self._nt_leer) and any(K.offen(v, self.kdays.get(d)))]
+        if not tage:
+            return 0
+        try:
+            preis = await K.verlauf(self.hass, tage)
+            n = K.nachtragen({d: self.hours.get(d) or {} for d in tage}, {d: self.days[d] for d in tage}, self.khours, self.kdays, preis,
+                             lambda d: K.feed_ct(self.hass, datetime.fromisoformat(d)), (ln.strftime("%Y-%m-%d"), dt_util.now().hour))
+        except Exception:  # noqa: BLE001 - die Kosten dürfen das Zählen nie stören
+            _LOGGER.debug("Energiebuch: Kosten nachrechnen fehlgeschlagen", exc_info=True)
+            return 0
+        self._nt_leer.update(tage)
+        if n:
+            self._save()
+        return n
+
     def _prune(self, ln: datetime) -> None:
         cut_h = (ln - timedelta(days=KEEP_HOURS_DAYS)).strftime("%Y-%m-%d")
         cut_d = (ln - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
         for k in [k for k in self.hours if k < cut_h]:
             del self.hours[k]
+        for k in [k for k in self.khours if k < cut_h]:
+            del self.khours[k]
+        for k in [k for k in self.kdays if k < cut_d]:
+            del self.kdays[k]
         for k in [k for k in self.days if k < cut_d]:
             del self.days[k]
         for k in [k for k in self.bdays if k < cut_d]:
@@ -262,4 +314,4 @@ class EnergiebuchManager:
                     t[0] += r[0]
                     t[1] += r[1]
         bats = {k: [round(x, 3) for x in v] for k, v in bats.items()}
-        return {"ok": self.ok, "bats": bats, "bats_first": min(self.bdays) if self.bdays else "", "first": self.first, "fields": list(FIELDS), "rows": rows, "hours_from": min(self.hours) if self.hours else ""}
+        return {"ok": self.ok, "kosten": K.summe(self.kdays, start, end), "bats": bats, "bats_first": min(self.bdays) if self.bdays else "", "first": self.first, "fields": list(FIELDS), "rows": rows, "hours_from": min(self.hours) if self.hours else ""}

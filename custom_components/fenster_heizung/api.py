@@ -3241,13 +3241,15 @@ async def ws_ef_link(hass: HomeAssistant, connection, msg: dict) -> None:
             out["gs"].append({"id": did, "name": d.get("name", ""), "ent": d.get("ent", ""), "pv": round(sol, 4), "bat": round(bat, 4), "net": round(grid, 4), "first": first})
     wb = store.get("wallbox")
     if wb is not None and wb.configured():
+        from .wallbox_plan import mitgebracht  # noqa: PLC0415
         days = wb._st.get("days") or {}
         pv = sum(v.get("pv", 0.0) for k, v in days.items() if s <= k < e)
         grid = sum(v.get("grid", 0.0) for k, v in days.items() if s <= k < e)
         o = wb._st.get("open")  # laufende Ladung ist schon in den Tageswerten, nicht doppelt zählen
         w = wb.cfg.get("wbx") or {}
         ents = [x for x in ((w.get("ent") or {}).get(r) for r in ("power", "energy", "total")) if x] if w.get("kind") == "ha" else []
-        out["wb"] = {"pv": round(pv, 4), "net": round(grid, 4), "ents": ents, "first": min(days) if days else "", "live": bool(o)}
+        out["wb"] = {"pv": round(pv, 4), "net": round(grid, 4), "ents": ents, "first": min(days) if days else "", "live": bool(o),
+                     "vor": mitgebracht(wb._st, s), "nach": mitgebracht(wb._st, e)}  # Ladungen über die Grenzen des Zeitraums
     connection.send_result(msg["id"], out)
 
 

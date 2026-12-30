@@ -12,11 +12,11 @@
     this._tm2EfB = true; this._tm2EfN = true; let board;
     try { board = this._efPage(); } finally { this._tm2EfB = false; this._tm2EfN = false; }
     const sc = (k) => ((this._tm2SumImg(k)));
-    const H = this._efxStatLoad({ range: "day", off: 0 }), T = H && H.any ? H.tot : null, price = Number(this._price()) || 0, feed = Number(this._feed()) || 0;
-    const aut = T && T.use > 0 ? Math.round(Math.max(0, 1 - T.net / T.use) * 100) : null, vt = T ? (T.exp * feed + Math.max(0, T.use - T.net) * price) / 100 : null;
+    const H = this._efxStatLoad({ range: "day", off: 0 }), T = H && H.any ? H.tot : null, X = T ? this._efxKosten(H) : null;
+    const aut = T && T.use > 0 ? Math.round(Math.max(0, 1 - T.net / T.use) * 100) : null, vt = X ? X.vt / 100 : null;
     const tiles = [
       this._tm2Tile4("Solar heute", this._tm2Kwh(T ? T.gen : null), "kWh", T && T.gen > 0 ? `${Math.round(Math.max(0, T.gen - T.exp) / T.gen * 100)} % selbst genutzt` : "", "#fbbf24", null, sc("sol")),
-      this._tm2Tile4("Netzbezug", this._tm2Kwh(T ? T.imp : null), "kWh", T ? `${num(T.imp * price / 100, 2)} € Kosten` : "", "#f87171", null, sc("net")),
+      this._tm2Tile4("Netzbezug", this._tm2Kwh(T ? T.imp : null), "kWh", T ? `${num(X.bez / 100, 2)} € Kosten` : "", "#f87171", null, sc("net")),
       this._tm2Tile4("Autarkie", aut == null ? "–" : aut, "%", T ? `von ${this._tm2Kwh(T.use)} kWh Verbrauch` : "", "#a78bfa", null, sc("aut")),
       this._tm2Tile4("Vorteil heute", vt == null ? "–" : `${num(vt, 2)} €`, "", "Solar genutzt und eingespeist", "#34d399", null, sc("vor"))].join("");
     return `<div class="tm2efb">${board}</div><div class="tm2sums">${tiles}</div>`;

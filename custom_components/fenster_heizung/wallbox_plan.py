@@ -1157,6 +1157,37 @@ def days_by_start(days: list[dict[str, Any]], sessions: list[dict[str, Any]]) ->
              "veh": {m: {**v, "kwh": round(v["kwh"], 3), "cost": round(v["cost"], 4)} for m, v in r["veh"].items()}} for _k, r in sorted(out.items())]
 
 
+def mitgebracht(st: dict[str, Any], tag: str) -> float:
+    """kWh einer Ladung, die vor dem Tag (JJJJ-MM-TT) begonnen hat und erst ab diesem Tag geflossen sind.
+
+    Die Tageswerte zählen Strom, wenn er fließt, der Ladenachweis zählt die ganze Ladung am Starttag. Um diesen Betrag weichen
+    beide Summen an der Grenze voneinander ab."""
+    ses = [*(st.get("sessions") or []), *([st["open"]] if st.get("open") else [])]
+    try:
+        grenze = date.fromisoformat(tag)
+    except ValueError:
+        return 0.0
+
+    def spanne(s: dict[str, Any]) -> tuple[date, date] | None:
+        try:
+            a = datetime.fromisoformat(s["start"])
+            b = datetime.fromisoformat(s["last"]) if s.get("last") else a + timedelta(minutes=float(s.get("min") or 0))
+        except (KeyError, TypeError, ValueError):
+            return None
+        return a.date(), b.date()
+
+    alle = [(x, float(s.get("kwh") or 0)) for s in ses if (x := spanne(s)) is not None]
+    ueber = [(x[0], k) for x, k in alle if x[0] < grenze <= x[1]]
+    if not ueber:
+        return 0.0
+    ab = min(a for a, _k in ueber)
+    while (frueher := [x[0] for x, _k in alle if x[0] < ab <= x[1]]):  # auch die Ladung davor lief über Mitternacht
+        ab = min(frueher)
+    begonnen = sum(k for x, k in alle if ab <= x[0] < grenze)
+    geflossen = sum(v.get("pv", 0.0) + v.get("grid", 0.0) for d, v in (st.get("days") or {}).items() if ab.isoformat() <= d < tag)
+    return round(min(max(begonnen - geflossen, 0.0), sum(k for _a, k in ueber)), 3)
+
+
 def stats_view(st: dict[str, Any]) -> dict[str, Any]:
     days = [{"d": k, "pv": round(v["pv"], 3), "grid": round(v["grid"], 3), "cost": round(v["cost"], 4), "full": round(v["full"], 4), "km": round(v.get("km", 0.0), 1),
              **({"t": round(v["tsum"] / v["tw"], 1)} if v.get("tw") else {}),

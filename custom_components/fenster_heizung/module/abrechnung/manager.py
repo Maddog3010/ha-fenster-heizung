@@ -192,6 +192,10 @@ class Modul(FestesModul):
         dyn = self._dyn_ct(when) if sparte == "strom" else None
         return L.preis(self.data, sparte, when.date(), mit_grundpreis, dyn)
 
+    def preis_mit(self, sparte: str, when: datetime, basis_ct: float | None) -> dict[str, Any] | None:
+        """Wie preis(), aber ein dynamischer Vertrag rechnet mit dem übergebenen Preis (für vergangene Stunden: der von damals)."""
+        return L.preis(self.data, sparte, when.date(), False, basis_ct)
+
     # ---- Haus-Werte: fester Vertragspreis für alle Module (Konzept F, Entscheidung 4)
     async def _mirror(self) -> list[str]:
         """Strompreis und Einspeisevergütung aus dem Vertrag in die Haus-Werte schreiben. Der Stand davor wird gemerkt und beim Ausschalten zurückgegeben."""

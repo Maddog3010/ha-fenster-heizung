@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n38] - 2026-12-30
+
+Achtunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Der Hausfluss rechnet die Stromkosten mit dem Preis, der in der jeweiligen Stunde galt.
+
+### Geändert
+- **Modul 19 · Kosten im Zeitraum:** Die Karte zeigt jetzt auch kWh und den Preis im Schnitt. Stunden ohne bekannten Preis stehen als „geschätzt“ da
+- **Modul 19 · Auto:** Lief eine Ladung über die Grenze des Zeitraums, steht das jetzt dabei. So passt der Wert zum Ladenachweis
+- **Modul 19 · Tablet:** „Netzbezug“ und „Vorteil heute“ rechnen genauso
+
+### Behoben
+- **Modul 19 · Stromkosten:** Der ganze Zeitraum wurde mit dem Preis von jetzt gerechnet. Jetzt zählt jede Stunde mit ihrem Preis, vergangene Stunden werden nachgerechnet, soweit der Preis bekannt ist
+- **Modul 19 · Akku:** Netzstrom, der in den Akku ging, fehlte in den Kosten
+
+### Hinweise
+- **Nach dem Update:** Das Nachrechnen beginnt etwa 90 Sekunden nach dem Neustart. Stundenwerte gibt es für die letzten 62 Tage
+
 ## [2027.1.1n37] - 2026-12-30
 
 Siebenunddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: alle Sparpiloten laufen im Sparbuch mit, Sparpilot 3 zur Probe.

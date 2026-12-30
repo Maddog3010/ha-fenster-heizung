@@ -65,16 +65,34 @@
     return `<div class="efckl">${L.map(([k, n, t, p]) => `<button class="efck ${k}" data-act="efxedit" data-k="${p}">${ic(I[k], 16)}<span><b>${esc(n)}</b>${esc(t)}</span>${ic("chev", 14)}</button>`).join("")}</div>`;
   }
   /* ---------------- S3 Kosten im Strom-Reiter ---------------- */
-  _efxCost(T) {
-    const pr = Number(this._price()) || 0, fd = Number(this._feed()) || 0; if (!pr) return "";
-    /* Kosten = Netzbezug minus Einspeisevergütung. Vorteil = was der Verbrauch ganz aus dem Netz gekostet hätte minus den Kosten,
-       also eigener Strom (Solar direkt und aus dem Akku) zum Bezugspreis plus die Vergütung. */
-    const eur = (v) => (v / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" }), bez = T.net * pr, ver = T.exp * fd, own = Math.max(0, T.use - T.net) * pr, cost = bez - ver, vt = own + ver;
-    const p = this._pv(), dyn = p.price_mode === "entity" && p.price_sensor;
-    return `<div class="card efcost"><div class="efh2">${ic("chart", 16)}Kosten im Zeitraum<small class="mut">${dyn ? "mit dem aktuellen Preis aus dem Preis-Sensor" : `${num(pr, 1)} ct Bezug · ${num(fd, 1)} ct Einspeisung`} (Einstellungen → Haus → Preise)</small></div>
-      <div class="efcr"><span>Netzbezug</span><b class="neg">−${eur(bez)}</b></div><div class="efcr"><span>Einspeisevergütung</span><b class="pos">+${eur(ver)}</b></div>
-      <div class="efcr sub"><span>Stromkosten</span><b class="${cost > 0 ? "neg" : "pos"}">${cost > 0 ? "−" : "+"}${eur(Math.abs(cost))}</b></div>
-      <div class="efcr sum"><span>Vorteil durch Solar und Akku<small class="mut" style="display:block;font-weight:500">gegenüber allem Strom aus dem Netz</small></span><b class="pos">+${eur(vt)}</b></div></div>`;
+  /* Kosten eines Zeitraums in ct: bez = Netzbezug (auch der Teil in den Akku), ver = Einspeisevergütung, voll = ganzer Verbrauch aus dem Netz.
+     Das Energiebuch hat jede Stunde mit dem Preis von damals bewertet (H.kosten). Was davon fehlt, zählt mit dem Schnitt des Zeitraums und
+     steht als geschätzt da. Nur wenn es gar keine Preise gibt, gilt der Preis von heute. */
+  _efxKosten(H) {
+    const T = H.tot, K = H.kosten || {}, g = (k) => Number(K[k]) || 0, pr = Number(this._price()) || 0, fd = Number(this._feed()) || 0, rest = (a, b) => Math.max(0, a - b);
+    const da = g("use") > 0.05, ct = !da ? pr : g("imp") > 0.05 ? g("bez") / g("imp") * 100 : g("voll") / g("use") * 100, ctu = da ? g("voll") / g("use") * 100 : pr;
+    const oU = rest(T.use, g("use")), bez = g("bez") * 100 + rest(T.imp, g("imp")) * ct, ver = g("ver") * 100 + rest(T.exp, g("exp")) * fd, voll = g("voll") * 100 + oU * ctu;
+    return { bez, ver, voll, cost: bez - ver, vt: voll - bez + ver, ct: T.imp > 0.05 ? bez / T.imp : null, est: Math.min(T.use, oU + g("est")), da, ok: da || pr > 0 };
+  }
+  _efxCost(H) {
+    const T = H.tot, X = this._efxKosten(H); if (!X.ok) return "";
+    const eur = (v) => (Math.abs(v) / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" }), f1 = (v) => v.toLocaleString("de-DE", { maximumFractionDigits: v >= 100 ? 0 : 1 }), vz = (v) => (v >= 0 ? "+" : "−");
+    const p = this._pv(), dyn = p.price_mode === "entity" && p.price_sensor, viel = X.est > Math.max(0.1, T.use * .01);
+    const kopf = X.da ? "jede Stunde mit dem Preis, der damals galt" : dyn ? "geschätzt mit dem Preis von jetzt – für diesen Zeitraum gibt es keinen Preisverlauf" : `${num(this._price(), 1)} ct Bezug · ${num(this._feed(), 1)} ct Einspeisung (Einstellungen → Haus → Preise)`;
+    const row = (t, n, v, c, k = "") => `<div class="efcr${k}"><span>${t}${n ? `<small class="mut">${n}</small>` : ""}</span><b class="${c}">${v}</b></div>`;
+    return `<div class="card efcost"><div class="efh2">${ic("chart", 16)}Kosten im Zeitraum<small class="mut">${kopf}</small></div>
+      ${row("Netzbezug", `${f1(T.imp)} kWh${X.ct != null ? ` · im Schnitt ${num(X.ct, 1)} ct` : ""}${T.netBat > 0.05 ? ` · davon ${f1(T.netBat)} kWh in den Akku` : ""}`, `${X.bez >= 0 ? "−" : "+"}${eur(X.bez)}`, X.bez >= 0 ? "neg" : "pos")}
+      ${row("Einspeisevergütung", `${f1(T.exp)} kWh`, `${vz(X.ver)}${eur(X.ver)}`, "pos")}
+      ${row("Stromkosten", "", `${X.cost > 0 ? "−" : "+"}${eur(X.cost)}`, X.cost > 0 ? "neg" : "pos", " sub")}
+      ${row("Vorteil durch Solar und Akku", "gegenüber allem Strom aus dem Netz", `${vz(X.vt)}${eur(X.vt)}`, X.vt >= 0 ? "pos" : "neg", " sum")}
+      ${X.da && viel ? `<div class="efsvf">${f1(X.est)} von ${f1(T.use)} kWh sind geschätzt: Für diese Stunden ist kein Preis bekannt, dort gilt der Schnitt.</div>` : ""}</div>`;
+  }
+  /* Wallbox: Ladung über die Grenze des Zeitraums – hier zählt der Strom, wenn er fließt, im Ladenachweis die ganze Ladung am Starttag */
+  _efxCarry(x, P) {
+    const f = (v) => v.toLocaleString("de-DE", { maximumFractionDigits: 1 }), w = { day: ["am Tag davor", "nach Mitternacht"], week: ["in der Woche davor", "in der Woche danach"], month: ["im Monat davor", "im Monat danach"], year: ["im Jahr davor", "im Jahr danach"] }[P.range] || ["davor", "danach"], L = [];
+    if (x.vor > 0.05) L.push(`${f(x.vor)} kWh davon gehören zu einer Ladung, die ${w[0]} begann.`);
+    if (x.nach > 0.05) L.push(`Weitere ${f(x.nach)} kWh der letzten Ladung flossen erst ${w[1]}.`);
+    return L.length ? `<small class="efsvp">${L.join(" ")} Der Ladenachweis zählt sie am Starttag.</small>` : "";
   }
   /* ---------------- S4 Bild teilen (W5) ---------------- */
   _efxShare() {
