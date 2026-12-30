@@ -2,6 +2,40 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n43] - 2026-12-30
+
+Dreiundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Octopus Energy als Stromanbieter und ein neuer Store mit Bildern.
+
+### Neu
+- **Octopus Energy (Deutschland, Beta):** Strompreise direkt aus dem eigenen Vertrag, für dynamische Tarife und Tarife nach Uhrzeit. Einrichten im Store mit dem Kundenkonto
+- **Module 8, 13 und 14 · Octopus:** Laden, Speicher, Startfenster und Preisalarm richten sich nach den Octopus-Preisen. Auch Geräte, Energiebuch und Abrechnungen rechnen damit
+- **Store · Beispielbilder:** Jeder der 45 Dienste hat drei gezeichnete Bilder, die zeigen, was er in Strom & Wärme macht
+- **Store · Neue Einträge:** EPEX Spot, Forecast.Solar, Open-Meteo Solar Forecast, Solcast, Zendure, Claude, ChatGPT, Google Gemini, Ollama, Roborock, Dreame sowie Melder von Shelly und deCONZ
+
+### Geändert
+- **Store · Aufbau:** Nach Themen sortiert, auf dem Handy zum Wischen. Verbundene Dienste stehen kompakt oben
+- **Store · Vorschläge:** Die Startseite zeigt nur Dienste für eingeschaltete Module. „Alle Dienste zeigen“ öffnet den Rest
+- **Store · Punkt in der Leiste:** Er erscheint nur noch, wenn einem Modul wirklich ein Dienst fehlt
+- **Store · Suche:** Findet auch Marken wie Easee oder aWATTar
+- **Store · tado°:** Hinweise auf die begrenzten Abrufe seit Januar 2026 und auf tado X
+
+### Behoben
+- **Store · X-Sense:** Die Integration ist umgezogen, der Link führt jetzt zur neuen Quelle
+- **Store · WeatherFlow Tempest:** Der Link führte ins Leere. Jetzt gibt es die lokale und die Cloud-Variante
+- **Store · Zugang:** „Konto nötig“ stand auch bei Diensten ohne Konto, etwa beim Deutschen Wetterdienst
+- **Seitenleiste am iPad:** Nach dem Wechsel aus einer anderen App füllt sie sich schneller
+
+### Sicherheit
+- **Octopus Energy:** E-Mail und Passwort bleiben in Home Assistant und stehen nie in den Sicherungen von Strom & Wärme
+
+### Für Entwickler
+- `stromanbieter.py` wählt den direkt verbundenen Anbieter (Tibber oder Octopus). Neue Befehle `oc_get`, `oc_test` und `oc_set`
+
+### Hinweise
+- **Octopus Energy:** Noch nicht mit einem echten Konto geprüft. Rückmeldungen gern über den Support
+- **Intelligent Octopus:** Octopus steuert das Laden selbst. Dann bleibt die Planung in Modul 8 besser aus
+- **X-Sense:** Neue Versionen brauchen Home Assistant 2026.12.2 oder neuer
+
 ## [2027.1.1n42] - 2026-12-30
 
 Zweiundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen für die Seitenleiste am iPad und das Energiebuch.
