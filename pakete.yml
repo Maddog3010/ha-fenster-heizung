@@ -3370,13 +3370,13 @@ pakete:
     lounge: nein
     weglassen: "Ohne dieses Paket meldet ein nicht erreichbares Tesla-Klima einen Programmfehler."
   - id: n2-sparpilot-3
-    name: "Sparpilot 3 (Test): gedachte Linie im Sparbuch"
+    name: "Sparpilot 3 (Test) und alle Sparpiloten im Sparbuch"
     art: funktion
     modul: bt
     kanal: next2
     versionen: [2027.1.1n37]
     commits:
-      next2: ["40ce405d"]
+      next2: ["40ce405d", "59f44291"]
     braucht: [n2-sparpilot-2]
     ruhend: []
     risiko: niedrig
