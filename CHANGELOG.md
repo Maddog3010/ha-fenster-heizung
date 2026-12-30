@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n42] - 2026-12-30
+
+Zweiundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Korrekturen für die Seitenleiste am iPad und das Energiebuch.
+
+### Geändert
+- **Startseite „Heute“ · Kosten im Monat:** Groß steht jetzt nur der Strom, passend zu Balken und Liste. Weitere Kosten und „Alles zusammen“ stehen darunter
+- **Seitenleiste:** Auf niedrigen Bildschirmen rücken die Einträge enger zusammen, statt dass die Leiste scrollt
+
+### Behoben
+- **Seitenleiste am iPad:** Nach dem Wechsel aus einer anderen App blieb die Leiste leer. Sie baut sich jetzt nach der Rückkehr neu auf
+- **Energiebuch · Gas und Wasser:** „Teils geschätzt“ stand auch bei täglichen Zählerständen da. Jetzt nur noch, wenn Stände fehlen, mit dem Datum des letzten
+- **Energiebuch · Gerätebilder:** Geräte ohne gewählten Typ zeigten eine Steckdose. Jetzt zählt wie in Modul 4 der Name
+
 ## [2027.1.1n41] - 2026-12-30
 
 Einundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: das Energiebuch, eine Seite für alle Kosten.
