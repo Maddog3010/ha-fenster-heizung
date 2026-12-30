@@ -2,6 +2,16 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n40] - 2026-12-30
+
+Vierzigste Vorabversion der neuen Oberfläche für Sponsor Max: klarere Texte zur Fensterregelung im Raumblatt.
+
+### Geändert
+- **Modul 1 · Fensterregelung in diesem Raum:** Der Text unter dem Schalter sagt jetzt, was gerade gilt, statt immer nur „Aus“ zu erklären. Ist als Fensteraktion „Nichts tun“ eingestellt, steht das dabei
+
+### Behoben
+- **Modul 1 · „von Hand geändert“ am Thermostat:** Hatte die Fensterpause oder der Elektroheizer das Thermostat abgesenkt, stand dort fälschlich „von Hand geändert“. Jetzt heißt es „abgesenkt: Fensterpause“ oder „abgesenkt: Der Elektroheizer läuft“. Auch der Fehler-Check meldet dann keinen Eingriff mehr. Die Regelung selbst war richtig
+
 ## [2027.1.1n39] - 2026-12-30
 
 Neununddreißigste Vorabversion der neuen Oberfläche für Sponsor Max: Die Einstellungen von Modul 11 öffnen sich auch auf dem Tablet.
