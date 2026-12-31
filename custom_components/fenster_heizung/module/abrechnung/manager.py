@@ -42,7 +42,7 @@ class Modul(FestesModul):
         self._day = _now().date().isoformat()
         self._dyn: dict[str, Any] = {"t": 0.0, "res": None, "busy": False}
         for c in ("get", "contract", "contract_del", "meter", "meter_del", "check", "read", "read_del", "swap", "opts", "abplan", "pay", "pay_del", "vgl",
-                  "inv", "inv_del", "inv_learn", "beleg_get", "car", "car_del", "entry", "entry_del", "item", "item_del", "book", "book_del", "switch", "m3", "imp", "entries"):
+                  "inv", "inv_del", "inv_learn", "beleg_get", "car", "car_del", "entry", "entry_del", "item", "item_del", "book", "book_del", "switch", "m3", "imp", "entries", "gem", "gem_check", "gem_del"):
             self.core.cmd(c, getattr(self, f"_c_{c}"))
         self.core.provide("preis_anbieter", self)
         self.core.provide("abrechnung", self)  # für Tags & Karten (Zählerstand, Tankbeleg, Vorrat entnommen)
@@ -58,6 +58,12 @@ class Modul(FestesModul):
                     if done:
                         self.core.log("info", "Modul 20: Gasvertrag aus Modul 3 berichtigt – " + ", ".join(done))
             self.data["fixes"].append("m3b33")
+            self._save(0)
+        if "vb46" not in self.data["fixes"]:
+            done = L.fix_verbrauch(self.data["opts"]["verbrauch"])
+            if done:
+                self.core.log("info", "Modul 20: üblicher Jahresverbrauch berichtigt – " + ", ".join(L.SP_NAME[k] for k in done))
+            self.data["fixes"].append("vb46")
             self._save(0)
         self.core.every(300, self._tick)
         await self._mirror()
@@ -341,7 +347,7 @@ class Modul(FestesModul):
                 u = {**u, "jetzt": jetzt["ct"] if jetzt else None, **self._dyn_src()}
             start = L.billing_start(c, today)
             ms = [mets[i] for i in c["meters"] if i in mets]
-            k = L.cost(c, ms, start, today + timedelta(days=1), avg) if ms else None
+            k = L.cost(c, L.abr_meters(ms, today), start, today + timedelta(days=1), avg) if ms else None
             try:
                 fc = L.forecast(c, ms, today, self.data["opts"]["verbrauch"][sp], avg, self._temps.get("t") if sp == "gas" else None)
             except Exception:  # noqa: BLE001 - eine fehlerhafte Hochrechnung darf die Seite nicht sperren
@@ -353,7 +359,7 @@ class Modul(FestesModul):
             last = m["readings"][-1] if m["readings"] else None
             live = self._meter_val(m)
             meters.append({**{k: v for k, v in m.items() if k != "readings"}, "n": len(m["readings"]), "last": last, "live": live, "rate": L.rate(m),
-                           "expect": L.expect(m, now), "rows": L.daily(m)[-40:][::-1], "used": [c["id"] for c in self.data["contracts"] if m["id"] in c["meters"]]})
+                           "expect": L.expect(m, now), "rows": L.daily(m)[-40:][::-1], **self._gem_view(m, today), "used": [c["id"] for c in self.data["contracts"] if m["id"] in c["meters"]]})
         d_now, d_avg, d_src = self._dyn_ct(dt_util.now()), self._dyn_avg(), self._dyn_src()
         def u_of(c: dict[str, Any]) -> dict[str, Any] | None:
             if c["sparte"] != "strom":
@@ -401,6 +407,19 @@ class Modul(FestesModul):
                 "events": L.events(self.data, today), "managed": self.managed(), "haus": dict((getattr(haus, "data", None) or {}).get("price") or {}),
                 "tibber": self._dyn_ct(dt_util.now()) is not None, "m8": m8_names, "energy": self._energy, "max": self._is_max(), "m3gas": bool(self._m3_gas()), "imp_n": sum(1 for x in self._imp_items() if x["ok"]), "geraete": self._devices(today), "outdoor": self._temps.get("ent") or "", "muell": self._muell(), "muell_on": self.hass.data.get(DOMAIN, {}).get("muell") is not None, "ha_n": len(self._vals.get("keys") or []), "ents": bool(self.hass.data.get(DOMAIN, {}).get("abr_ent")), "gas_m3": self._gas_m3(), "dyncmp": self._dyn.get("res"), "sum": self._sum(cards),
                 "ebuch": DOMAIN in self.hass.data and "ebuch" in self.hass.data[DOMAIN]}
+
+    def _gem_view(self, m: dict[str, Any], today: Any) -> dict[str, Any]:
+        """Gemeldete Stände mit dem eigenen Stand daneben und die Stichtage, für die gemeldet werden kann."""
+        c = self._gem_contract(m, today)
+        gem = []
+        for x in reversed(m["gemeldet"]):
+            chk = L.check_gemeldet(m, x, _now())
+            gem.append({**x, "wert": L.abr_wert(m, x, today), "mess": chk.get("mess"), "diff": chk.get("diff")})
+        return {"gemeldet": gem, "stich": L.stichtage(c, today) if c else []}
+
+    def _gem_contract(self, m: dict[str, Any], today: Any) -> dict[str, Any] | None:
+        c = L.active_contract(self.data["contracts"], L.ARTEN[m["art"]][0], today)
+        return c if c is not None and m["id"] in c["meters"] else None
 
     @staticmethod
     def _sum(cards: dict[str, Any]) -> dict[str, Any]:
@@ -473,6 +492,7 @@ class Modul(FestesModul):
         if not raw.get("id"):
             raw["id"] = self._new_id("m")
         raw["readings"] = old["readings"] if old else []
+        raw["gemeldet"] = old["gemeldet"] if old else []
         m = L.clean_meter(raw)
         if m is None:
             raise ModulFehler("Bitte die Art des Zählers wählen.")
@@ -536,6 +556,57 @@ class Modul(FestesModul):
         self._save()
         return self._view()
 
+    # ---- Gemeldete Stände: damit rechnet die Jahresabrechnung am Stichtag
+    def _gem_parse(self, data: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+        m, v, ts = self._parse(data)
+        x = next(iter(L.clean_gemeldet([{**data, "v": v, "t": ts.isoformat()}])), None)
+        c = self._gem_contract(m, _now().date())
+        if c is None:
+            raise ModulFehler("Der Zähler gehört zu keinem laufenden Vertrag. Ordne ihn zuerst beim Vertrag zu.")
+        if x is None or x["d"] not in [*(s["d"] for s in L.stichtage(c, _now().date())), *(y["d"] for y in m["gemeldet"])]:
+            raise ModulFehler("Bitte den Stichtag wählen.")
+        return m, x
+
+    async def _c_gem_check(self, data: dict[str, Any], admin: bool) -> Any:
+        """Prüfung beim Tippen, ohne zu speichern. eur: Wert der Abweichung zum Arbeitspreis."""
+        m, x = self._gem_parse(data)
+        chk = L.check_gemeldet(m, x, _now())
+        today = _now().date()
+        c = self._gem_contract(m, today)
+        u = L.unit_price(c, today, self._dyn_avg() if c["sparte"] == "strom" else None)
+        if chk.get("diff") is not None and u and u.get("ct") is not None:
+            chk["eur"] = round(abs(chk["diff"]) * u["ct"] / 100 * (L.gas_factor(c) if c["sparte"] == "gas" else 1), 2)
+        return chk
+
+    async def _c_gem(self, data: dict[str, Any], admin: bool) -> Any:
+        """Gemeldeten Stand speichern (je Stichtag einer). Ohne Sensor zählt er auch als Ablesung am Ablesetag."""
+        self._need_admin(admin)
+        m, x = self._gem_parse(data)
+        chk = L.check_gemeldet(m, x, _now())
+        if chk["level"] == "bad" or (chk["level"] == "warn" and not data.get("force")):
+            return {"check": chk, "saved": False}
+        self._gem_weg(m, x["d"])
+        if not m["sensor"] and not any(r["t"][:10] == x["t"][:10] and abs(r["v"] - x["v"]) < 1e-9 for r in m["readings"]):
+            from custom_components.fenster_heizung.verlauf import WHO  # noqa: PLC0415
+            L.add_reading(m, L.clean_reading({"t": x["t"], "v": x["v"], "src": "manuell", "gm": x["d"], "who": WHO.get(""), "note": "dem Versorger gemeldet"}))
+        m["gemeldet"] = L.clean_gemeldet([*m["gemeldet"], x])
+        self._save()
+        return {**self._view(), "check": chk, "saved": True}
+
+    @staticmethod
+    def _gem_weg(m: dict[str, Any], d: str) -> None:
+        m["gemeldet"] = [y for y in m["gemeldet"] if y["d"] != d]
+        m["readings"] = [r for r in m["readings"] if r.get("gm") != d]
+
+    async def _c_gem_del(self, data: dict[str, Any], admin: bool) -> Any:
+        self._need_admin(admin)
+        m = self._meter(data.get("id"))
+        if not any(y["d"] == data.get("d") for y in m["gemeldet"]):
+            raise ModulFehler("Gemeldeter Stand nicht gefunden.")
+        self._gem_weg(m, data["d"])
+        self._save()
+        return self._view()
+
     async def _c_swap(self, data: dict[str, Any], admin: bool) -> Any:
         """Zählerwechsel: Endstand des alten und Anfangsstand des neuen Zählers, neue Nummer und Eichfrist."""
         self._need_admin(admin)
@@ -563,10 +634,13 @@ class Modul(FestesModul):
         self._need_admin(admin)
         o = data.get("opts") if isinstance(data.get("opts"), dict) else {}
         cur = self.data["opts"]
-        merged = {**cur, **{k: o[k] for k in ("mirror", "notify", "remind", "tol", "todo", "solar", "sensoren", "muell") if k in o},
+        merged = {**cur, **{k: o[k] for k in ("mirror", "notify", "remind", "tol", "todo", "solar", "sensoren", "muell", "vgl") if k in o},
                   "verbrauch": {**cur["verbrauch"], **(o.get("verbrauch") if isinstance(o.get("verbrauch"), dict) else {})}}
         self.data["opts"] = L.clean_data({"opts": merged})["opts"]
         self._save()
+        if self.data["opts"]["vgl"] != cur["vgl"]:
+            self._dyn["t"] = 0.0
+            await self._dyn_refresh()
         ch = await self._mirror()
         return {**self._view(), "mirrored": ch}
 
@@ -1192,10 +1266,13 @@ class Modul(FestesModul):
                 for mid in c["meters"]:
                     m = next((x for x in self.data["meters"] if x["id"] == mid), None)
                     key = f"st_{mid}_{stich.isoformat()}"
-                    if m is None or m["sensor"] or key in sent:
+                    if m is None or key in sent or L.gemeldet_am(m, e) or (m["sensor"] and not m["gemeldet"]):
                         continue
                     when = "heute" if o["remind"]["tage"] == 0 else f"am {stich.strftime('%d.%m.')}"
-                    await self._push(f"Zählerstand {m['name']}", f"Stichtag {when}: Bitte den Zähler ablesen – ein Tipp öffnet die Eingabe.", self._url(abr="read", m=mid), key)
+                    if m["gemeldet"]:  # hier wurde schon einmal gemeldet: gleich die Eingabe für den gemeldeten Stand öffnen
+                        await self._push(f"Zählerstand {m['name']}", f"Stichtag {when}: Bitte den Stand dem Versorger melden und hier eintragen.", self._url(abr="gem", m=mid), key)
+                    else:
+                        await self._push(f"Zählerstand {m['name']}", f"Stichtag {when}: Bitte den Zähler ablesen – ein Tipp öffnet die Eingabe.", self._url(abr="read", m=mid), key)
                     sent[key] = today.isoformat()
         for it in self.data["vorraete"]:
             st = L.stock(it, today)

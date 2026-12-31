@@ -640,3 +640,117 @@ def test_energy_used_einspeisung_export():
     assert L.energy_used(alt) == {"sensor.p": ["flow_from"], "sensor.v": ["flow_to"]}
     fest = [{"type": "grid", "number_energy_price": 0.3, "number_energy_price_export": 0.08, "entity_energy_price_export": None}]
     assert L.energy_used(fest) == {"#fest": ["flow_from", "flow_to"]}
+
+
+# --------------------------------------------------------------------------- Gemeldete Zählerstände (Jahresabrechnung)
+def _strom(**kw):
+    return L.clean_contract({"id": "c1", "sparte": "strom", "beginn": "2024-01-01", "abr": "01-01", "meters": ["m1"], "abschlag": {"betrag": 100, "tag": 1},
+                             "periods": [{"ab": "2024-01-01", "ap": 30, "gp": 10}], **kw})
+
+
+def _taeglich(d0, n, v0, je, **kw):
+    """Sensor-Zähler: jeden Tag um 0 Uhr ein Stand, je kWh am Tag."""
+    from datetime import timedelta
+    reads = [{"t": (datetime.combine(d0, datetime.min.time()) + timedelta(days=i)).isoformat(), "v": v0 + je * i, "src": "sensor"} for i in range(n)]
+    return L.clean_meter({"id": "m1", "art": "strom_bezug", "name": "Strom", "digits": 6, "sensor": "sensor.z", "readings": reads, **kw})
+
+
+def _kwh(c, m, a, b, today):
+    return L.cost(c, L.abr_meters([m], today), a, b)["menge"]
+
+
+def test_gemeldet_teilt_die_jahre_ohne_luecke():
+    c, today = _strom(), date(2026, 3, 1)
+    roh = _taeglich(date(2025, 1, 1), 425, 10000, 10)      # 1.1.2026: 13.650
+    a, s, e = date(2025, 1, 1), date(2026, 1, 1), date(2026, 3, 1)
+    alt, neu = _kwh(c, roh, a, s, today), _kwh(c, roh, s, e, today)
+    assert (alt, neu) == (3650, 590)
+    for v in (13570, 13650, 13730):      # zu niedrig, genau und zu hoch gemeldet
+        m = L.clean_meter({**roh, "gemeldet": [{"d": "2026-01-01", "v": v, "t": "2025-12-31T12:00"}]})
+        assert _kwh(c, m, a, s, today) == v - 10000 and _kwh(c, m, s, e, today) == 14240 - v
+        assert m["readings"] == roh["readings"]      # eigene Stände bleiben, wie sie sind
+        x = L.abr_meters([m], today)
+        assert L.abr_meters(x, today)[0] is x[0]
+
+
+def test_gemeldet_hochgerechnet_auf_den_stichtag():
+    m = _taeglich(date(2025, 1, 1), 425, 10000, 10, gemeldet=[{"d": "2026-01-01", "v": 13545, "t": "2025-12-21T00:00", "modus": "hoch"}])
+    x = m["gemeldet"][0]      # am 21.12. zeigte der eigene Zähler 13.540, elf Tage später 13.650
+    assert L.abr_wert(m, x, date(2026, 3, 1)) == 13655
+    assert L.abr_wert(m, x, date(2025, 12, 25)) is None
+    assert _kwh(_strom(), m, date(2025, 1, 1), date(2026, 1, 1), date(2026, 3, 1)) == 3655
+
+
+def test_gemeldet_endstand_macht_das_jahr_fest():
+    c, today = _strom(), date(2026, 12, 20)
+    m = _taeglich(date(2026, 1, 1), 354, 10000, 10)      # 20.12.: 13.530
+    vor = L.forecast(c, [m], today, 3500)
+    assert vor["hi"] > vor["lo"] and "gemeldet" not in vor
+    m = L.clean_meter({**m, "gemeldet": [{"d": "2027-01-01", "v": 13600, "t": "2026-12-20T10:00"}]})
+    f = L.forecast(c, [m], today, 3500)
+    assert f["fest"] and f["menge"] == 3600 and f["lo"] == f["hi"] == f["total"] == round(3600 * 0.3 + 120, 2)
+    assert abs(f["monate"][-1]["cum_k"] - f["total"]) < 0.06
+    assert f["gemeldet"][0]["k"] == "ende" and f["ergebnis"] == round(1200 - f["total"], 2)
+    # im neuen Jahr: Beginn mit dem gemeldeten Stand
+    m2 = L.clean_meter({**m, "readings": m["readings"] + [{"t": "2027-01-11T00:00", "v": 13750, "src": "sensor"}]})
+    g = L.forecast(c, [m2], date(2027, 1, 10), 3500)
+    assert g["menge_bisher"] == 150 and g["gemeldet"][0]["k"] == "beginn" and not g["fest"]
+
+
+def test_gemeldet_ohne_eigene_staende_davor():
+    m = L.clean_meter({"id": "m1", "art": "strom_bezug", "sensor": "sensor.z", "readings": [{"t": "2026-03-01T00:00", "v": 11000}], "gemeldet": [{"d": "2026-01-01", "v": 10410, "t": "2026-01-01T12:00"}]})
+    assert _kwh(_strom(), m, date(2026, 1, 1), date(2026, 3, 1), date(2026, 3, 1)) == 590
+
+
+def test_gemeldet_zaehlerwechsel_und_ueberlauf():
+    c, today = _strom(), date(2026, 3, 1)
+    m = L.clean_meter({"id": "m1", "art": "strom_bezug", "digits": 6, "gemeldet": [{"d": "2026-01-01", "v": 13640, "t": "2025-12-31T12:00"}], "readings": [
+        {"t": "2025-01-01T00:00", "v": 10000}, {"t": "2026-01-01T00:00", "v": 13650}, {"t": "2026-02-01T00:00", "v": 13960}, {"t": "2026-02-01T00:01", "v": 5, "start": True, "src": "start"}, {"t": "2026-03-01T00:00", "v": 285}]})
+    assert _kwh(c, m, date(2025, 1, 1), date(2026, 1, 1), today) == 3640 and _kwh(c, m, date(2026, 1, 1), date(2026, 3, 1), today) == 320 + 280
+    o = L.clean_meter({"id": "m1", "art": "strom_bezug", "digits": 6, "gemeldet": [{"d": "2026-01-01", "v": 20, "t": "2025-12-31T12:00"}], "readings": [
+        {"t": "2025-01-01T00:00", "v": 996000}, {"t": "2025-12-01T00:00", "v": 999700}, {"t": "2026-03-01T00:00", "v": 620}]})
+    assert _kwh(c, o, date(2025, 1, 1), date(2026, 1, 1), today) == 4020 and _kwh(c, o, date(2026, 1, 1), date(2026, 3, 1), today) == 600
+
+
+def test_gemeldet_pruefung():
+    now = datetime(2026, 1, 5, 12)
+    m = _taeglich(date(2025, 1, 1), 370, 10000, 10, gemeldet=[{"d": "2025-01-01", "v": 10000, "t": "2025-01-01T12:00"}])
+
+    def chk(v, **k):
+        return L.check_gemeldet(m, L.clean_gemeldet([{"d": "2026-01-01", "v": v, "t": "2025-12-31T12:00", **k}])[0], now)
+    assert chk(13648)["level"] == "ok" and chk(13648)["diff"] == -2
+    assert chk(13500)["level"] == "warn"
+    assert chk(31650)["level"] == "bad" and chk(9000)["level"] == "bad" and chk(1e6)["level"] == "bad"
+    assert chk(13650, t="2026-02-01T12:00")["level"] == "bad" and chk(13650, t="2025-06-01T12:00")["level"] == "bad"
+    assert "gemeldeten Stand" in chk(9000)["msg"]
+
+
+def test_gemeldet_stichtage_und_termine():
+    c = _strom()
+    s = L.stichtage(c, date(2026, 12, 31))
+    assert [(x["bis"], x["k"], x.get("vor", False)) for x in s] == [("2026-12-31", "ende", True), ("2025-12-31", "beginn", False), ("2024-12-31", "vorjahr", False)]
+    assert L.stichtage(c, date(2027, 1, 10))[1].get("vor")
+    assert len(L.stichtage(_strom(beginn="2026-05-01"), date(2026, 12, 31))) == 2
+    m = L.clean_meter({"id": "m1", "art": "strom_bezug", "readings": [{"t": "2026-01-01T00:00", "v": 1}]})
+    ev = lambda m: [e["k"] for e in L.events({"contracts": [c], "meters": [m]}, date(2026, 12, 20)) if e["k"] in ("ablesen", "melden")]  # noqa: E731
+    g = {"v": 5, "t": "2026-12-20T10:00"}
+    assert ev(m) == ["ablesen"] and ev({**m, "gemeldet": [{**g, "d": "2027-01-01"}]}) == []
+    assert ev({**m, "sensor": "sensor.z"}) == [] and ev({**m, "sensor": "sensor.z", "gemeldet": [{**g, "d": "2026-01-01"}]}) == ["melden"]
+
+
+def test_gemeldet_in_der_rechnungspruefung():
+    c, today = _strom(), date(2026, 3, 1)
+    m = _taeglich(date(2025, 1, 1), 425, 10000, 10, gemeldet=[{"d": "2026-01-01", "v": 13600, "t": "2025-12-27T12:00"}, {"d": "2025-01-01", "v": 10000, "t": "2025-01-01T12:00"}])
+
+    def pruef(**k):
+        inv = L.clean_invoice({"id": "r1", "von": "2025-01-01", "bis": "2025-12-31", "anfang": 10000, "ende": 13600, "menge": 3600, "betrag": 1200, "angerechnet": 1200, **k})
+        return {x["k"]: x for x in L.invoice_view(c, [m], inv, 2.0, today, None)["pruefung"]}
+    r = pruef()
+    assert r["menge"]["lv"] == r["ende"]["lv"] == r["preis"]["lv"] == "ok" and "gemeldet 13.600,0" in r["ende"]["t"]
+    r = pruef(ende=13900, menge=3900, geschaetzt=True)
+    assert r["ende"]["lv"] == "warn" and "geschätzt, statt deinen Stand" in r["ende"]["t"] and r["menge"]["lv"] == "warn"
+
+
+def test_jahresverbrauch_mit_tausenderpunkt_berichtigt():
+    vb = {"strom": 3.5, "gas": 14000.0, "wasser": 90.0, "einspeisung": 1.0}
+    assert L.fix_verbrauch(vb) == ["strom", "einspeisung"] and vb == {"strom": 3500.0, "gas": 14000.0, "wasser": 90.0, "einspeisung": 4000.0}

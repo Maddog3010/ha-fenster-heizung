@@ -32,6 +32,11 @@ export default (api) => {
 
   /* ---------- Helfer ---------- */
   const pn = (v) => { const t = String(v == null ? "" : v).trim().replace(/\s/g, ""); if (!t) return null; const x = Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t); return isFinite(x) ? x : null; };
+  /* Ganze Zahlen wie Jahresverbrauch und Kilometer: Ein Punkt vor drei Ziffern trennt immer die Tausender */
+  const pnG = (v) => { const t = String(v == null ? "" : v).trim().replace(/\s/g, ""); return /^\d{1,3}(\.\d{3})+$/.test(t) ? Number(t.replace(/\./g, "")) : pn(t); };
+  /* Zählerstand: „28.700“ ist Tausenderpunkt, „527.123“ am Wasserzähler können Nachkommastellen sein. Es gilt, was näher am bekannten Stand liegt. */
+  const pnS = (mt, v) => { const t = String(v == null ? "" : v).trim().replace(/\s/g, ""), x = pn(t); if (x == null || !/^\d{1,3}(\.\d{3})+$/.test(t)) return x == null && /^\d{1,3}(\.\d{3})+$/.test(t) ? Number(t.replace(/\./g, "")) : x;
+    const y = Number(t.replace(/\./g, "")), e = mt && (mt.expect != null ? mt.expect : mt.last ? mt.last.v : null); return e == null ? (mt && mt.unit === "m³" ? x : y) : Math.abs(y - e) <= Math.abs(x - e) ? y : x; };
   const de = (iso) => { if (!iso) return "–"; if (/^\d{1,2}\.\d{1,2}\.\d{2,4}$/.test(String(iso).trim())) return String(iso).trim(); const [y, m, d] = String(iso).slice(0, 10).split("-"); return `${d}.${m}.${y}`; };
   const deS = (iso) => { if (!iso) return "–"; const [, m, d] = String(iso).slice(0, 10).split("-"); return `${d}.${m}.`; };
   const iso = (t) => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/.exec(String(t || "").trim()); if (!m) return /^\d{4}-\d{2}-\d{2}$/.test(String(t || "")) ? t : ""; const y = m[3].length === 2 ? "20" + m[3] : m[3]; return `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; };
@@ -85,6 +90,13 @@ export default (api) => {
   const tabs = (s) => `<div class="abtabs" role="tablist">${[["ov", "Übersicht"], ["con", "Verträge"], ["met", "Zähler & Ablesungen"], ["ab", "Abschläge"], ["inv", "Rechnungen"], ["fk", "Fahrtkosten"], ["vr", "Vorräte"]].map(([k, l]) => `<button class="${s.tab === k ? "on" : ""}" role="tab" aria-selected="${s.tab === k}" data-act="fmxa" data-fm="${ID}" data-a="tab" data-k="${k}">${l}</button>`).join("")}</div>`;
 
   /* ---------- Übersicht ---------- */
+  /* Gemeldete Zählerstände, mit denen das laufende Abrechnungsjahr rechnet */
+  const stN = (v, dec) => num(v, Number.isInteger(v) ? 0 : Math.min(dec, 3));   /* Stand ohne überflüssige Nullen */
+  const gemV = (x) => `${stN(x.v, x.dec)} ${x.unit}`;
+  const gemNote = (f) => { const g = f.gemeldet || [], a = g.filter((x) => x.k === "beginn"), e = g.filter((x) => x.k === "ende"), t = [];
+    if (a.length) t.push(`Beginnt mit dem gemeldeten Stand ${a.map(gemV).join(" und ")}`);
+    if (e.length) t.push(f.fest ? `Endstand ${e.map(gemV).join(" und ")} gemeldet, der Verbrauch steht fest` : `Gemeldet: ${e.map(gemV).join(" und ")}, wird auf den Stichtag umgerechnet`);
+    return t.map((x) => `<div class="mut sm">${ic("check", 13)} ${esc(x)}</div>`).join(""); };
   /* Spartenkarte 2.0: vier Kennzahlen, Deckungsbalken, Ampel in Worten. Ohne Hochrechnung die Preise wie in v0.1. */
   const spCard = (p, D, k) => {
     const X = D.cards[k], [nm, g, col, unit] = SP[k];
@@ -101,7 +113,7 @@ export default (api) => {
       rows = [row("Vergütung bisher", eur(f.bisher)), row(`Abschläge erhalten (${nE})`, eur(f.gezahlt)), row(`Hochrechnung bis ${end}`, eur(f.total)), row(`Abschläge bis ${end}`, eur(f.ab_total))];
       if (f.abzug) rows.splice(3, 0, row(`davon Abzug ${num(f.abzug.kwh, 0)} kWh`, `−${eur(f.abzug.eur)}`));
       bar = Math.min(100, f.deckung || 0); foot = [`${de(f.start).slice(0, 6)}–${end} · ${prog} %`, `${f.deckung} % ausgezahlt`];
-      amp = f.ergebnis >= 0 ? ["ok", `${sg(f.ergebnis)} Nachzahlung an dich erwartet (± ${num(band, 0)} €)`] : ["wa", `${sg(f.ergebnis)} Rückzahlung erwartet (± ${num(band, 0)} €)`];
+      amp = f.ergebnis >= 0 ? ["ok", `${sg(f.ergebnis)} Nachzahlung an dich erwartet${band ? ` (± ${num(band, 0)} €)` : ""}`] : ["wa", `${sg(f.ergebnis)} Rückzahlung erwartet${band ? ` (± ${num(band, 0)} €)` : ""}`];
     } else if (k === "einspeisung") {
       rows = [row("Gutschrift bisher", eur(f.bisher)), row("eingespeist", `${num(f.menge_bisher, 0)} kWh`), row(`Hochrechnung bis ${end}`, eur(f.total)), row(u.mix ? "Mischsatz" : "Vergütung", ct(u.ct, "kWh"))];
       bar = prog; foot = [`Zeitraum ${prog} %`, ""]; amp = ["ok", `≈ ${num(f.total, 0)} € Gutschrift erwartet`];
@@ -114,13 +126,13 @@ export default (api) => {
       bar = Math.min(100, f.deckung || 0); foot = [`${de(f.start).slice(0, 6)}–${end} · ${prog} %`, `${f.deckung} % gedeckt`];
       const e = f.empf && f.empf.show ? ` · Abschlag ${f.empf.diff > 0 ? "+" : "−"}${num(Math.abs(f.empf.diff), 0)} € empfohlen` : "";
       const band = Math.round((f.erg_hi - f.erg_lo) / 2);
-      amp = f.ergebnis >= 0 ? ["ok", `${sg(f.ergebnis)} Guthaben erwartet (± ${num(band, 0)} €)${e}`] : ["wa", `${sg(f.ergebnis)} Nachzahlung erwartet (± ${num(band, 0)} €)${e}`];
+      amp = f.ergebnis >= 0 ? ["ok", `${sg(f.ergebnis)} Guthaben erwartet${band ? ` (± ${num(band, 0)} €)` : ""}${e}`] : ["wa", `${sg(f.ergebnis)} Nachzahlung erwartet${band ? ` (± ${num(band, 0)} €)` : ""}${e}`];
     } else {
       rows = [row("Kosten bisher", eur(f.bisher)), row(`Hochrechnung bis ${end}`, eur(f.total)), row("Verbrauch erwartet", `${num(f.jahr_v, 0)} ${unit} im Jahr`), row("Abschlag", "keiner eingetragen")];
       bar = prog; foot = [`Zeitraum ${prog} %`, ""]; amp = ["mu", `Ohne Abschlag: ${num(f.total, 0)} € fällig mit der Rechnung`];
     }
     if (f.einmal && f.einmal.length) { const t = f.einmal.reduce((a, x) => a + x.betrag, 0); rows.splice(3, 0, row(f.einmal.length === 1 ? `davon ${esc(f.einmal[0].text)}` : `davon ${f.einmal.length} einmalige Gebühren`, `${k === "einspeisung" ? "−" : ""}${eur(t)}`)); }
-    const note = (f.basis === "jahresverbrauch" ? `<div class="mut sm abhint">${ic("info", 14)} Geschätzt aus dem Jahresverbrauch – mit zwei Ablesungen wird es genauer.</div>` : f.geschaetzt ? `<div class="mut sm">bis heute geschätzt aus der letzten Ablesung</div>` : "") + (f.wetter ? `<div class="mut sm abwx">${ic("thermo", 13)} wetterbereinigt · ${f.wetter.abw > 0 ? "+" : "−"}${num(Math.abs(f.wetter.abw), 0)} % Gradtage gegen normal</div>` : "");
+    const note = (f.basis === "jahresverbrauch" ? `<div class="mut sm abhint">${ic("info", 14)} Geschätzt aus dem Jahresverbrauch – mit zwei Ablesungen wird es genauer.</div>` : f.geschaetzt && !f.fest ? `<div class="mut sm">bis heute geschätzt aus der letzten Ablesung</div>` : "") + gemNote(f) + (f.wetter ? `<div class="mut sm abwx">${ic("thermo", 13)} wetterbereinigt · ${f.wetter.abw > 0 ? "+" : "−"}${num(Math.abs(f.wetter.abw), 0)} % Gradtage gegen normal</div>` : "");
     return `<div class="abc" style="--c:${col}" data-act="fmxa" data-fm="${ID}" data-a="csel" data-k="${esc(c.id)}" role="button" tabindex="0">${head}${rows.join("")}
       <div class="abbar"><i style="width:${bar}%"></i></div><div class="abbf"><span>${foot[0]}</span><span>${foot[1]}</span></div><div class="abamp ${amp[0]}"><i></i>${esc(amp[1])}</div>${note}</div>`;
   };
@@ -164,7 +176,7 @@ export default (api) => {
           ${r.abdeckung < 90 ? `<div class="mut sm">Preise für ${r.abdeckung} % des Bezugs vorhanden.</div>` : ""}`;
     return `<div class="card"><h2>${ic("bolt", 18)}Dynamisch oder fest?<span class="hzrt">eigenes Stundenprofil</span></h2>${body}${adm ? `<div class="gbtns" style="margin-top:10px">${btn("vgl", "pencil", v ? "Vergleichspreis ändern" : "Vergleichspreis eintragen")}</div>` : ""}</div>`;
   };
-  const evCard = (D) => `<div class="card"><h2>${ic("clock", 18)}Als Nächstes<span class="hzrt">${(D.events || []).length} ${(D.events || []).length === 1 ? "Termin" : "Termine"}</span></h2>${(D.events || []).length ? D.events.slice(0, 6).map((e) => `<div class="abev ${e.c}${e.k === "ablesen" || e.k === "vorrat" ? " lnk" : ""}"${e.k === "ablesen" ? ` data-act="fmxa" data-fm="${ID}" data-a="read" data-k="${esc(e.m)}" role="button"` : e.k === "vorrat" ? ` data-act="fmxa" data-fm="${ID}" data-a="tab" data-k="vr" role="button"` : ""}><span class="abei">${ic(e.k === "preis" ? "chart" : e.k === "eich" ? "gauge" : e.k === "garantie" ? "shield" : e.k === "abschlag" ? "euro" : e.k === "ablesen" ? "gauge" : e.k === "vorrat" ? "package" : "clock", 18)}</span><span class="abet"><b>${esc(e.t)}</b><small>${esc(e.s)}</small></span><span class="abed"><b>${e.tage <= 0 ? "heute" : e.tage < 60 ? `in ${e.tage} Tagen` : de(e.d)}</b>${e.tage > 0 && e.tage < 60 ? `<small>${de(e.d)}</small>` : ""}</span></div>`).join("") : `<div class="mut sm">Keine Fristen in den nächsten Monaten. Trage Laufzeit und Kündigungsfrist im Vertrag ein, dann erscheinen sie hier.</div>`}</div>`;
+  const evCard = (D) => `<div class="card"><h2>${ic("clock", 18)}Als Nächstes<span class="hzrt">${(D.events || []).length} ${(D.events || []).length === 1 ? "Termin" : "Termine"}</span></h2>${(D.events || []).length ? D.events.slice(0, 6).map((e) => `<div class="abev ${e.c}${e.k === "ablesen" || e.k === "melden" || e.k === "vorrat" ? " lnk" : ""}"${e.k === "ablesen" ? ` data-act="fmxa" data-fm="${ID}" data-a="read" data-k="${esc(e.m)}" role="button"` : e.k === "melden" ? ` data-act="fmxa" data-fm="${ID}" data-a="gopen" data-k="${esc(e.m)}" role="button"` : e.k === "vorrat" ? ` data-act="fmxa" data-fm="${ID}" data-a="tab" data-k="vr" role="button"` : ""}><span class="abei">${ic(e.k === "preis" ? "chart" : e.k === "eich" ? "gauge" : e.k === "garantie" ? "shield" : e.k === "abschlag" ? "euro" : e.k === "ablesen" || e.k === "melden" ? "gauge" : e.k === "vorrat" ? "package" : "clock", 18)}</span><span class="abet"><b>${esc(e.t)}</b><small>${esc(e.s)}</small></span><span class="abed"><b>${e.tage <= 0 ? "heute" : e.tage < 60 ? `in ${e.tage} Tagen` : de(e.d)}</b>${e.tage > 0 && e.tage < 60 ? `<small>${de(e.d)}</small>` : ""}</span></div>`).join("") : `<div class="mut sm">Keine Fristen in den nächsten Monaten. Trage Laufzeit und Kündigungsfrist im Vertrag ein, dann erscheinen sie hier.</div>`}</div>`;
   /* v0.7: welche Module mit den Verträgen rechnen */
   const links = (p, D) => {
     const mg = D.managed || {}, g3 = D.gas_m3, cars = (D.fahrzeuge || []).filter((v) => v.m8), L2 = [
@@ -183,7 +195,6 @@ export default (api) => {
       <div class="lsec">${ic("link", 15)}Angebunden</div>${links(p, D)}</div>`;
   };
   /* v1.0: die Stufenkarte entfällt, die Anleitung steht in der Fußzeile */
-  const DOC = "https://github.com/Maddog3010/ha-fenster-heizung/blob/main/docs/Anleitung_Modul20_Abrechnungen.pdf";
   /* v0.9: Sensoren in Home Assistant und Energie-Dashboard */
   const ENT = "sensor.strom_waerme_abrechnung_";
   const ED = [["preis_strom", "Strom", "Netzbezug", "flash", "flow_from"], ["verguetung_einspeisung", "Einspeisung", "Rückspeisung ins Netz", "sun", "flow_to"], ["preis_gas", "Gas (Zähler in kWh)", "Gasverbrauch", "flame", "gas"], ["preis_gas_m3", "Gas (Zähler in m³)", "Gasverbrauch", "flame", "gas"], ["preis_wasser", "Wasser", "Wasserverbrauch", "water", "water"]];
@@ -305,6 +316,15 @@ export default (api) => {
   };
 
   /* ---------- Zähler & Ablesungen ---------- */
+  const vorTag = (d) => new Date(Date.parse(d) - 864e5).toISOString().slice(0, 10);
+  const gemCard = (D, m, adm) => {
+    if (!m.stich) return "";
+    const dec = Math.min(m.dec, 1), G = m.gemeldet || [];
+    const rows = G.map((x) => { const dif = x.diff == null ? "" : Math.abs(x.diff) < 0.5 / 10 ** dec ? "passt zum eigenen Stand" : `eigener Stand ${num(x.mess, dec)} (${x.diff > 0 ? "+" : "−"}${num(Math.abs(x.diff), dec)})`;
+      return `<div class="abgm"><span><small>Stichtag</small><b>${de(vorTag(x.d))}</b></span><span><small>gemeldet</small><b>${stN(x.v, m.dec)} ${m.unit}</b></span><span class="i"><small>abgelesen ${de(x.t)}${dif ? ` · ${dif}` : ""}${x.modus === "hoch" ? x.wert != null ? ` · umgerechnet ${num(x.wert, dec)} ${m.unit}` : " · wird am Stichtag umgerechnet" : ""}${x.note ? ` · ${esc(x.note)}` : ""}</small></span>${adm ? `<button class="ibtn sm" data-act="fmxa" data-fm="${ID}" data-a="gopen" data-k="${esc(m.id)}" data-v="${esc(x.d)}" aria-label="Gemeldeten Stand zum ${de(vorTag(x.d))} bearbeiten">${ic("pencil", 15)}</button>` : ""}</div>`; }).join("");
+    return `<div class="card"><h2>${ic("gauge", 18)}Für die Jahresabrechnung gemeldet<span class="hzrt">${esc(m.name)}</span></h2>${rows || `<div class="mut sm">Trage hier den Stand ein, den du deinem Versorger gemeldet hast. Kosten, Guthaben und Nachzahlung rechnen dann ab dem Stichtag mit genau diesem Stand.</div>`}
+      ${!m.stich.length ? `<div class="mut sm" style="margin-top:6px">${ic("info", 14)} Dafür muss der Zähler einem laufenden Vertrag zugeordnet sein.</div>` : adm ? `<div class="gbtns" style="margin-top:10px">${btn("gopen", "plus", "Gemeldeten Stand eintragen", { k: m.id })}</div>` : ""}</div>`;
+  };
   const meters = (p, D, s) => {
     const adm = p._admin();
     if (!D.meters.length) return `<div class="card empty">${gx(p, "meter", 44)}<div style="margin:10px 0 4px;font-weight:700">Noch kein Zähler</div>Lege deine Zähler an: Strom, Gas, Wasser. Mit einem Sensor wird der Stand jeden Tag um 0 Uhr gespeichert, ohne Sensor liest du von Hand ab.${adm ? `<div class="gbtns" style="margin-top:12px;justify-content:center">${D.imp_n ? btn("impopen", "download", "Aus den Modulen übernehmen", { pri: 1 }) : ""}${btn("mnew", "plus", "Zähler hinzufügen", { pri: !D.imp_n })}</div>` : ""}</div>`;
@@ -313,6 +333,7 @@ export default (api) => {
       return `<button class="abm${m.id === sel.id ? " sel" : ""}" data-act="fmxa" data-fm="${ID}" data-a="msel" data-k="${esc(m.id)}"><div class="abmh">${gx(p, A[2], 30)}<span><b>${esc(m.name)}</b><small>${m.name === A[0] ? A[1] : `${A[0]} · ${A[1]}`}</small></span></div>${rolls(m, v)}<div class="abmf"><span>${m.unit}${m.last ? ` · ${m.live != null ? "jetzt" : de(m.last.t)}` : ""}</span>${src ? `<em class="abq ${m.live != null ? "auto" : m.last.src}">${src}</em>` : ""}</div></button>`; }).join("");
     const rows = sel.rows.map((r) => `<div class="abrd"><b>${de(r.t)}</b><span>${num(r.v, Math.min(sel.dec, 3))} ${sel.unit}</span><span class="mut">${r.start ? (r.note || "Startstand") : r.per != null ? `${r.per >= 0 ? "+" : ""}${num(r.per, r.per < 10 ? 2 : 1)} ${sel.unit}/Tag` : ""}</span><em class="abq ${r.src}">${SRC[r.src] || r.src}</em><span class="mut sm">${esc(r.who || "")}${r.note && !r.start ? " · " + esc(r.note) : ""}</span>${adm ? `<button class="ibtn sm" data-act="fmxa" data-fm="${ID}" data-a="rdel" data-k="${esc(sel.id)}" data-v="${esc(r.t)}" aria-label="Ablesung vom ${de(r.t)} löschen">${ic("trash", 15)}</button>` : "<span></span>"}</div>`).join("");
     return `<div class="abms">${cards}${adm ? `<button class="abm add" data-act="fmxa" data-fm="${ID}" data-a="mnew">${ic("plus", 22)}<b>Zähler hinzufügen</b></button>` : ""}</div>
+      ${gemCard(D, sel, adm)}
       <div class="ab2 w"><div class="card"><h2>${ic("list", 18)}Ablesungen ${esc(sel.name)}<span class="hzrt">Prüfung gegen den Verlauf</span></h2>${rows ? `<div class="abrds">${rows}</div>${sel.n > sel.rows.length ? `<div class="mut sm" style="margin-top:6px">Die letzten ${sel.rows.length} von ${sel.n} Ständen.</div>` : ""}` : `<div class="mut sm">Noch keine Ablesung. Der erste Stand ist der Startstand.</div>`}
         <div class="gbtns" style="margin-top:12px">${btn("read", "gauge", "Zählerstand erfassen", { pri: 1, k: sel.id })}</div></div>
       <div class="card"><h2>${ic("tools", 18)}${esc(sel.name)}</h2><div class="abr"><span>Zählernummer</span><b>${esc(mask(sel.nr)) || "–"}</b></div><div class="abr"><span>Sensor</span><b>${sel.sensor ? esc(sel.sensor) : "keiner – von Hand"}</b></div><div class="abr"><span>Verbrauch zuletzt</span><b>${sel.rate != null ? `${num(sel.rate, sel.rate < 10 ? 2 : 1)} ${sel.unit}/Tag` : "–"}</b></div><div class="abr"><span>Eichfrist</span><b>${sel.eich ? "bis " + sel.eich : "–"}</b></div><div class="abr"><span>Gehört zu</span><b>${sel.used.map((i) => C(D, i)).filter(Boolean).map((c) => esc(cname(c))).join(", ") || "keinem Vertrag"}</b></div>
@@ -436,13 +457,14 @@ export default (api) => {
       <div class="mut sm">${ic("info", 14)} Kosten zählen beim Verbrauch, nicht beim Kauf: bewertet mit dem gleitenden Durchschnittspreis.${D.opts.todo ? ` Unter dem Mindestbestand kommt ein Eintrag auf ${esc(D.opts.todo)}.` : " Unter dem Mindestbestand kommt eine Mitteilung – auf Wunsch auch ein Eintrag in eine To-do-Liste (Einstellungen → Modul 20)."}</div>`;
   };
 
-  /* Direktlink aus einer Handy-Mitteilung (Stichtag, NFC-Tag): ?modul=abrechnung&abr=read&m=<Zähler> · abr=fuel&v=<Fahrzeug> · abr=stock&s=<Vorrat> */
+  /* Direktlink aus einer Handy-Mitteilung (Stichtag, NFC-Tag): ?modul=abrechnung&abr=read&m=<Zähler> · abr=gem&m=<Zähler> · abr=fuel&v=<Fahrzeug> · abr=stock&s=<Vorrat> */
   const deep = (p, D, s) => {
     let q; try { q = new URLSearchParams(location.search); } catch (_) { return; }
     const a = q.get("abr"); if (!a) return;
     try { history.replaceState(null, "", location.pathname + "?modul=" + ID); } catch (_) { /* egal */ }
     setTimeout(() => {
       if (a === "read" && M(D, q.get("m"))) { s.tab = "met"; s.mid = q.get("m"); p._modal = { type: "fmx", id: ID, k: "r", mid: q.get("m"), src: q.get("src") === "nfc" ? "nfc" : "manuell", f: { v: "", note: "", ...nowF() }, chk: null }; p._render(); p._renderModal(); }
+      if (a === "gem" && M(D, q.get("m"))) { s.tab = "met"; s.mid = q.get("m"); p._render(); actFn(p, "gopen", { dataset: { k: q.get("m") } }); }
       if (a === "fuel") { s.tab = "fk"; actFn(p, "entnew", { dataset: { k: q.get("v") || "", v: "tanken" } }); }
       if (a === "meter") { s.tab = "met"; if (M(D, q.get("m"))) s.mid = q.get("m"); p._render(); }
       if (a === "stock") { s.tab = "vr"; p._render(); }
@@ -451,7 +473,7 @@ export default (api) => {
   /* next2 N4.11: Inhalte für die Hülle der Schablone (Satz, Bilanz, Aktionen, Reiter, Seite, Fußzeile) */
   const n2Data = (p, D, s, m) => {
     const S0 = D.sum || {}, nx = (D.events || [])[0], has = S0.ergebnis != null, act = D.contracts.filter((c) => c.aktiv).length, adm = p._admin();
-    const sub = !D.contracts.length ? "Lege zuerst einen Vertrag an – danach rechnen alle Module mit deinem Preis." : has ? `Abrechnungsjahr bis ${de(D.today)}: ${sg(S0.ergebnis)} ${S0.ergebnis >= 0 ? "voraussichtlich zurück" : "Nachzahlung erwartet"}${S0.lo != null ? ` (Bandbreite ${sg(S0.lo)} bis ${sg(S0.hi)})` : ""}.` : nx ? `Als Nächstes: ${nx.t} am ${de(nx.d)}.` : "Trage beim Vertrag einen Abschlag ein, dann siehst du hier, ob es reicht.";
+    const sub = !D.contracts.length ? "Lege zuerst einen Vertrag an – danach rechnen alle Module mit deinem Preis." : has ? `Abrechnungsjahr bis ${de(D.today)}: ${sg(S0.ergebnis)} ${S0.ergebnis >= 0 ? "voraussichtlich zurück" : "Nachzahlung erwartet"}${S0.lo != null && S0.lo !== S0.hi ? ` (Bandbreite ${sg(S0.lo)} bis ${sg(S0.hi)})` : ""}.` : nx ? `Als Nächstes: ${nx.t} am ${de(nx.d)}.` : "Trage beim Vertrag einen Abschlag ein, dann siehst du hier, ob es reicht.";
     const bil = [
       { titel: "Ergebnis", wert: has ? sg(S0.ergebnis) : "–", einheit: "", art: has ? (S0.ergebnis >= 0 ? "gut" : "warnung") : "info", vergleich: has ? (S0.ergebnis >= 0 ? "voraussichtlich zurück" : "Nachzahlung erwartet") : "noch keine Hochrechnung" },
       { titel: "Verträge", wert: String(act), einheit: "", art: "info", vergleich: act === 1 ? "aktiver Vertrag" : "aktive Verträge" },
@@ -460,8 +482,7 @@ export default (api) => {
     ];
     const aktionen = btn("read", "gauge", "Zählerstand erfassen", { pri: 1, dis: !D.meters.length }) + (adm ? (D.imp_n ? btn("impopen", "download", `Aus den Modulen übernehmen (${D.imp_n})`) : btn("cnew", "plus", "Vertrag hinzufügen")) : "");
     const body = s.tab === "con" ? contracts(p, D, s) : s.tab === "met" ? meters(p, D, s) : s.tab === "ab" ? payments(p, D, s) : s.tab === "inv" ? invoices(p, D, s) : s.tab === "fk" ? cars(p, D, s) : s.tab === "vr" ? stocks(p, D, s) : overview(p, D, s);
-    const foot = `<div class="stleg abfoot">${ic("package", 14)} Modul 20 · v${esc(api.MV.abrechnung.v)} Build ${api.MV.abrechnung.b} · alles bleibt lokal in Home Assistant · <a class="lnk" href="${DOC}" target="_blank" rel="noopener">Anleitung</a></div>`;
-    return { satz: sub, bil, tabs: tabs(s), body, aktionen, foot, adm };
+    return { satz: sub, bil, tabs: tabs(s), body, aktionen, adm };
   };
   const page = (p, m) => {
     load(p); const s = S(p), D = s.d;
@@ -469,7 +490,48 @@ export default (api) => {
     if (!s.deep) { s.deep = true; deep(p, D, s); }
     if (p._n2AbrechnungAn && p._n2AbrechnungAn() && p._n2AbrechnungPage) { const o = n2Data(p, D, s, m); if (o) return p._n2AbrechnungPage(o); }   /* Strom & Wärme next2: Hülle der Schablone */
     const body = s.tab === "con" ? contracts(p, D, s) : s.tab === "met" ? meters(p, D, s) : s.tab === "ab" ? payments(p, D, s) : s.tab === "inv" ? invoices(p, D, s) : s.tab === "fk" ? cars(p, D, s) : s.tab === "vr" ? stocks(p, D, s) : overview(p, D, s);
-    return `${hero(p, D)}${tabs(s)}<div class="abpg">${body}</div><div class="stleg abfoot">${ic("package", 14)} Modul 20 · v${esc(api.MV.abrechnung.v)} Build ${api.MV.abrechnung.b} · ${{ dev: "In Entwicklung", beta: "Beta", vorab: "Vorabversion", stabil: "Stabil" }[(m.ad || {}).stage] || "Stabil"} · alles bleibt lokal in Home Assistant · <a class="lnk" href="${DOC}" target="_blank" rel="noopener">Anleitung</a>${p._admin() ? ` · <button class="lnk" data-act="fmxa" data-fm="${ID}" data-a="settings">Einstellungen</button>` : ""}</div>`;
+    return `${hero(p, D)}${tabs(s)}<div class="abpg">${body}</div>`;
+  };
+
+  /* ---------- Einstellungen (v1.8) ----------
+     Aufbau wie in Modul 13: eine Übersicht, jede Zeile nennt den Stand, Antippen öffnet nur dieses Thema (m.pg). Gespeichert wird alles zusammen.
+     Alles steckt in einer section: So ordnet die Seite „Einstellungen › Module“ den Inhalt nicht noch einmal in Karten um. */
+  const slug = (t) => String(t).toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").replace(/['’]/g, "_").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  /* notify.mobile_app_… → Name des Geräts aus Home Assistant, sonst lesbar gemacht */
+  const geraet = (p, n) => { const k = n.replace(/^notify\./, "").replace(/^mobile_app_/, ""), d = Object.values((p._hass || {}).devices || {}).find((x) => slug(x.name || "") === k); if (d) return d.name_by_user || d.name;
+    return k.replace(/_/g, " ").replace(/(^|\s)(\S)/g, (_, x, y) => x + y.toUpperCase()).replace(/\biphone\b/gi, "iPhone").replace(/\bipad\b/gi, "iPad"); };
+  const setModal = (p, D, s, m) => {
+    if (!m.f || !D) return wrap(hd("Abrechnungen einstellen", "Gilt für alle Nutzer") + `<div class="mut sm" style="padding:18px 0">${s.err ? esc(s.err) : "Wird geladen …"}</div>`, true);
+    const f = m.f, emb = !!(p._stEmb && p._stEmb()), dyn = !!(D.cards.strom && D.cards.strom.u && D.cards.strom.u.dyn), pg = m.pg || "";
+    const sym = (k) => `<i aria-hidden="true">${(p._gx && p._gx(k, 28, { on: 1 })) || ic(k, 24)}</i>`;
+    const z = (k, t, u, r = "") => `<div class="be">${sym(k)}<span><b>${t}</b>${u ? `<small>${u}</small>` : ""}</span>${r}</div>`;
+    const sw = (a, on, l) => `<button class="sw ${on ? "on" : ""}" data-act="fmxa" data-fm="${ID}" data-a="${a}" aria-pressed="${!!on}" aria-label="${esc(l)}"></button>`;
+    const nav = (k, sy, t, u, a = "spg") => `<button class="be" data-act="fmxa" data-fm="${ID}" data-a="${a}" data-k="${k}">${sym(sy)}<span><b>${t}</b><small>${u}</small></span><em aria-hidden="true">›</em></button>`;
+    const fld = (k, l, u, w = "") => `<label class="absin ${w}"><input data-f="fmxf" data-fm="${ID}" data-k="${k}" type="text" ${w ? "" : 'inputmode="decimal"'} value="${esc(f[k] == null ? "" : f[k])}" aria-label="${esc(l)}" maxlength="30" autocomplete="off">${u ? `<span>${u}</span>` : ""}</label>`;
+    const svc = [...new Set([...(D.notify_svc || []).filter((n) => n !== "send_message").map((n) => "notify." + n), ...(f.notify || [])])], N = f.notify || [], tage = +f.tage || 0;
+    const wann = tage ? `${tage} ${tage === 1 ? "Tag" : "Tage"} vorher` : "am Stichtag", todoN = (e) => { const st = (p._hass.states || {})[e]; return (st && st.attributes && st.attributes.friendly_name) || e.replace("todo.", "").replace(/_/g, " "); };
+    const SOL = { null: ["Kostenlos", "Nur was du wirklich bezahlst"], einsp: ["Entgangene Vergütung", "Was du fürs Einspeisen bekommen hättest"], vertrag: ["Bezugspreis", "Was das Auto ohne Solaranlage kosten würde"] };
+    const sps = SPK.filter((k) => D.cards[k]), SPV = sps.length ? sps : SPK, misst = (k) => D.cards[k] && D.cards[k].fc && D.cards[k].fc.basis === "zaehler";
+    const T = {
+      preise: ["Preise und Anbindung", () => `<div class="beg">${z("price", "Vertragspreis an die Module geben", f.mirror ? "Strom, Einspeisung und Gas gelten im ganzen Haus" : "Es gelten die Werte von vorher", sw("smir", f.mirror, "Vertragspreis an die Module geben"))}${z("energyMix", "Sensoren in Home Assistant", "Preise, Ergebnis, Termine und Fahrtkosten, auch fürs Energie-Dashboard", sw("ssens", f.sens, "Sensoren in Home Assistant"))}</div>
+        ${dyn ? `<h4 class="beu">Dynamisch oder fest?</h4><div class="beg">${z("chart", "Fester Vergleichstarif", "Zum Beispiel vom Vergleichsportal", fld("vg_name", "Name des Tarifs", "", "t"))}${z("price", "Arbeitspreis", "Leer: kein Vergleich", fld("vg_ap", "Arbeitspreis", "ct/kWh"))}${z("euro", "Grundpreis", "", fld("vg_gp", "Grundpreis", "€/Monat"))}</div>` : ""}`],
+      laden: ["Solarstrom beim Laden", () => `<p class="abstx">So zählt Sonnenstrom, den du zuhause ins Auto lädst, in den Fahrtkosten.</p><div class="beg" role="radiogroup" aria-label="Solarstrom beim Laden">${Object.entries(SOL).map(([k, [t, u]]) => `<button class="be" role="radio" aria-checked="${f.solar === k}" data-act="fmxa" data-fm="${ID}" data-a="ssol" data-k="${k}"><span><b>${t}</b><small>${u}</small></span><span class="abrad ${f.solar === k ? "on" : ""}" aria-hidden="true"></span></button>`).join("")}</div>`],
+      melden: ["Meldungen", () => `<h4 class="beu">An wen?</h4>${svc.length ? `<div class="gschips">${svc.map((n) => chip("snot", n, esc(geraet(p, n)), N.includes(n))).join("")}</div>` : `<p class="abstx">Kein Gerät gefunden. Mit der Home-Assistant-App am Handy gibt es hier Einträge.</p>`}
+        <h4 class="beu">Wofür?</h4><div class="beg">${z("clock", "Zählerstand am Stichtag", "Für Zähler ohne Sensor und Zähler, deren Stand du dem Versorger meldest", sw("srem", f.rem, "Erinnerung am Stichtag"))}${f.rem ? z("bell", "Wann?", "", `<select data-f="fmxf" data-fm="${ID}" data-k="tage" aria-label="Wann erinnern">${[...new Set([0, 1, 2, 3, 5, 7, 10, 14, tage])].sort((a, b) => a - b).map((t) => `<option value="${t}" ${t === tage ? "selected" : ""}>${t ? `${t} ${t === 1 ? "Tag" : "Tage"} vorher` : "Am Stichtag"}</option>`).join("")}</select>`) : ""}${z("package", "Vorrat geht zur Neige", "Meldung beim Mindestbestand, auf Wunsch auch auf eine Liste", `<select data-f="fmxf" data-fm="${ID}" data-k="todo" aria-label="Liste zum Nachkaufen"><option value="">Keine Liste</option>${[...new Set([...(D.todos || []), ...(f.todo ? [f.todo] : [])])].map((e) => `<option value="${esc(e)}" ${f.todo === e ? "selected" : ""}>${esc(todoN(e))}</option>`).join("")}</select>`)}</div>`],
+      rechnen: ["Hochrechnung und Prüfung", () => `<h4 class="beu">Üblicher Verbrauch im Jahr</h4><div class="beg">${SPV.map((k) => z(SP[k][1], SP[k][0], misst(k) ? "Wird gemessen, zählt nur anfangs mit" : "Gilt, bis zwei Ablesungen da sind", fld("v_" + k, `${SP[k][0]} im Jahr`, k === "wasser" ? "m³" : "kWh"))).join("")}</div>
+        <h4 class="beu">Rechnungen prüfen</h4><div class="beg">${z("chart", "Erlaubte Abweichung", "Darüber wird der Verbrauch einer Rechnung markiert", fld("tol", "Erlaubte Abweichung", "%"))}</div>`],
+      muell: ["Müllabfuhr", () => `<div class="beg">${z("bin", "Grundgebühr im Jahr", "Steht im Gebührenbescheid. Zusatzleerungen kommen aus dem Müll-Modul", fld("mu_grund", "Grundgebühr im Jahr", "€"))}</div>`],
+    };
+    const cur = T[pg], nM = D.meters.length, gem = D.meters.reduce((a, x) => a + (x.gemeldet || []).length, 0), nF = (D.fahrzeuge || []).length, nV = (D.vorraete || []).length, nC = D.contracts.length;
+    const kv = SPV.map((k) => (f["v_" + k] ? `${SP[k][0].split(" ")[0]} ${esc(f["v_" + k])} ${k === "wasser" ? "m³" : "kWh"}` : "")).filter(Boolean);
+    const liste = () => `<div class="beg">${nav("preise", "price", T.preise[0], `${f.mirror ? "Vertragspreis gilt im ganzen Haus" : "Vertragspreis bleibt hier"}, Sensoren ${f.sens ? "an" : "aus"}`)}
+      ${nF || D.m8 && D.m8.length ? nav("laden", "sun", T.laden[0], SOL[f.solar][0]) : ""}
+      ${nav("melden", "bell", T.melden[0], N.length ? `${f.rem ? `Ablesen ${wann}` : "Vorräte und NFC"}, an ${esc(N.map((n) => geraet(p, n)).join(", "))}` : "Noch kein Gerät gewählt")}
+      ${nav("rechnen", "chart", T.rechnen[0], kv.join(", "))}
+      ${D.muell_on ? nav("muell", "bin", T.muell[0], f.mu_grund ? `Grundgebühr ${esc(f.mu_grund)} € im Jahr` : "Grundgebühr fehlt noch") : ""}</div>
+      ${emb ? `<h4 class="beu">Im Modul</h4><div class="beg">${nav("con", "euro", "Verträge", `${nC} ${nC === 1 ? "Vertrag" : "Verträge"}`, "sgo")}${nav("met", "meter", "Zähler und Ablesungen", `${nM} Zähler${gem ? `, ${gem} ${gem === 1 ? "gemeldeter Stand" : "gemeldete Stände"}` : ""}`, "sgo")}${nav("fk", "car", "Fahrtkosten", `${nF} ${nF === 1 ? "Fahrzeug" : "Fahrzeuge"}`, "sgo")}${nav("vr", "package", "Vorräte", `${nV} ${nV === 1 ? "Vorrat" : "Vorräte"}`, "sgo")}</div>` : ""}`;
+    return wrap(hd(cur ? cur[0] : "Abrechnungen einstellen", `Modul 20 · v${esc(api.MV.abrechnung.v)} · gilt für alle Nutzer`) + `<section class="abse">${cur ? `<button class="bez" data-act="fmxa" data-fm="${ID}" data-a="spg" data-k="">‹ Alle Einstellungen</button>${emb ? `<h4 class="beu">${cur[0]}</h4>` : ""}${cur[1]()}` : liste()}</section>
+      <div class="foot2">${btn("close2", "", "Abbrechen")}${btn("ssave", "check", "Speichern", { pri: 1 })}</div>`, true);
   };
 
   /* ---------- Fenster ---------- */
@@ -731,12 +793,30 @@ export default (api) => {
     }
     if (m.k === "r") {
       const mt = M(D, m.mid) || D.meters[0]; if (!mt) return "";
-      const v = pn(f.v), chk = m.chk, lv = chk ? chk.level : "";
+      const v = pnS(mt, f.v), chk = m.chk, lv = chk ? chk.level : "";
       return wrap(hd("Zählerstand erfassen", mt.name === ART[mt.art][0] ? esc(mt.name) : `${esc(mt.name)} · ${ART[mt.art][0]}`) + `${D.meters.length > 1 ? `<div class="gschips">${D.meters.map((x) => chip("rmeter", x.id, esc(x.name), x.id === mt.id)).join("")}</div>` : ""}
         <div class="abrin">${rolls(mt, v != null ? v : mt.last ? mt.last.v : null)}<div class="mut sm">${mt.last ? `Letzter Stand ${num(mt.last.v, Math.min(mt.dec, 3))} ${mt.unit} vom ${de(mt.last.t)}${mt.expect != null && mt.rate ? ` · erwartet heute etwa ${num(mt.expect, mt.dec > 1 ? 1 : 0)}` : ""}` : "Erster Stand dieses Zählers."}</div></div>
         <div class="abfs">${inp("v", "Zählerstand", f.v, { num: 1, unit: mt.unit, ph: mt.expect != null ? num(mt.expect, 1) : "" })}${inp("d", "Datum", f.d, { ph: "TT.MM.JJJJ" })}${inp("hh", "Stunde", f.hh, { num: 1, max: 2 })}${inp("mm", "Minute", f.mm, { num: 1, max: 2 })}${inp("note", "Notiz", f.note, { ph: "optional", wide: 1, max: 60 })}</div>
         ${chk ? `<div class="abchk ${lv}">${ic(lv === "ok" ? "check" : "alert", 16)}<span>${esc(chk.msg === "plausibel" ? "Plausibel – passt zum Verlauf." : chk.msg)}</span></div>` : ""}
+        ${p._admin() && (mt.stich || []).length ? `<button class="lnk" style="margin-top:10px" data-act="fmxa" data-fm="${ID}" data-a="gfrom" data-k="${esc(mt.id)}">Dem Versorger gemeldet? Für die Jahresabrechnung eintragen</button>` : ""}
         <div class="foot2" style="margin-top:14px">${btn("close2", "", "Abbrechen")}${btn("rsave", "check", lv === "warn" ? "Trotzdem speichern" : "Speichern", { pri: 1, dis: v == null || lv === "bad" })}</div>`);
+    }
+    if (m.k === "g") {
+      const mt = M(D, m.mid); if (!mt) return "";
+      const sts = mt.stich || [], c = D.contracts.find((x) => x.aktiv && x.meters.includes(mt.id)), jahr = !c || c.zahl === "jahr" || !c.zahl, dec = Math.min(mt.dec, 1);
+      const old = (mt.gemeldet || []).find((x) => x.d === f.st), cur = sts.find((x) => x.d === f.st), chk = m.chk, lv = chk ? chk.level : "", v = pnS(mt, f.v), ab = iso(f.d), bis = f.st ? vorTag(f.st) : "";
+      const nm = (x) => (x.k === "ende" ? (jahr ? "Ende dieses Jahres" : "Ende des Zeitraums") : c && c.beginn === x.d ? "Vertragsbeginn" : x.k === "beginn" ? (jahr ? "Beginn dieses Jahres" : "Beginn des Zeitraums") : "davor");
+      const MZ = D.meters.filter((x) => (x.stich || []).length || x.id === mt.id), chips = sts.some((x) => x.d === f.st) || !f.st ? sts : [{ d: f.st, bis, k: "alt" }, ...sts];
+      const was = !cur ? "" : cur.k === "ende" ? "Der Stand schließt das laufende Abrechnungsjahr ab. Das nächste beginnt mit ihm." : cur.k === "beginn" ? "Das laufende Abrechnungsjahr beginnt mit diesem Stand." : "Endstand des vorletzten und Anfangsstand des letzten Abrechnungsjahres, für die Rechnungsprüfung.";
+      const weit = ab && bis && Math.abs(Date.parse(ab) - Date.parse(bis)) > 864e5;
+      const wirk = chk && lv !== "bad" && chk.diff != null && Math.abs(chk.diff) >= 0.5 / 10 ** dec ? `${num(Math.abs(chk.diff), dec)} ${mt.unit} ${chk.diff < 0 ? "weniger" : "mehr"} als gemessen${chk.eur ? ` (≈ ${eur(chk.eur)})` : ""}. ${chk.diff < 0 ? "Sie zählen erst im Jahr nach dem Stichtag." : "Sie zählen schon im Jahr vor dem Stichtag."}` : "";
+      return wrap(hd("Gemeldeter Zählerstand", `${esc(mt.name)} · für die Jahresabrechnung`) + `${MZ.length > 1 && !old ? `<div class="gschips">${MZ.map((x) => chip("gmeter", x.id, esc(x.name), x.id === mt.id)).join("")}</div>` : ""}
+        <div class="lsec">${ic("clock", 15)}Stichtag der Abrechnung</div><div class="gschips">${chips.map((x) => chip("gst", x.d, `${de(x.bis)}${x.k === "alt" ? "" : ` · ${nm(x)}`}`, x.d === f.st)).join("")}</div>${was ? `<div class="mut sm" style="margin:2px 0 8px">${was}</div>` : ""}
+        <div class="abfs">${inp("v", "Gemeldeter Stand", f.v, { num: 1, unit: mt.unit, ph: mt.expect != null && cur && cur.k === "ende" ? num(mt.expect, 0) : "" })}${inp("d", "Abgelesen am", f.d, { ph: "TT.MM.JJJJ" })}${inp("note", "Notiz", f.note, { ph: "z. B. online gemeldet", wide: 1, max: 60 })}</div>
+        ${weit ? `<div class="lsec">${ic("chart", 15)}So rechnet dein Versorger</div><div class="gschips">${chip("gmod", "genau", "Mit genau diesem Stand", f.modus !== "hoch")}${chip("gmod", "hoch", "Auf den Stichtag umgerechnet", f.modus === "hoch")}</div><div class="mut sm">${f.modus === "hoch" ? "Der Verbrauch zwischen Ablesetag und Stichtag kommt aus deinen eigenen Ständen dazu oder weg." : "Der Stand gilt unverändert für den Stichtag. Welche Variante stimmt, zeigt der Endstand auf der Rechnung."}</div>` : ""}
+        ${chk ? `<div class="abchk ${lv}" style="margin-top:10px">${ic(lv === "ok" ? "check" : "alert", 16)}<span>${esc(chk.msg)}${wirk ? `<br>${esc(wirk)}` : ""}</span></div>` : ""}
+        <div class="mut sm" style="margin-top:10px">${ic("info", 14)} ${mt.sensor ? "Die täglichen Stände vom Sensor bleiben unverändert." : "Der Stand wird auch als Ablesung gespeichert."} An den Versorger wird nichts gesendet.</div>
+        <div class="foot2" style="margin-top:14px">${!old ? btn("close2", "", "Abbrechen") : m.del ? btn("gdel2", "trash", "Wirklich löschen", { dng: 1 }) : btn("gdel", "trash", "Löschen")}${btn("gsave", "check", lv === "warn" ? "Trotzdem speichern" : "Speichern", { pri: 1, dis: v == null || !f.st || lv === "bad" })}</div>`);
     }
     if (m.k === "ab") {
       const c = C(D, m.cid); if (!c) return "";
@@ -791,40 +871,12 @@ export default (api) => {
         <div class="gst">${ic("info", 15)}<span>Anbieter, Vertragsnummer, Laufzeit und Kündigungsfrist kennt Modul 3 nicht – die trägst du danach unter „Bearbeiten“ ein.${P.monate_abweichend.length ? ` Einzeln abweichende Abschlags-Monate (${esc(P.monate_abweichend.join(", "))}) werden nicht übernommen; trag sie bei Bedarf als Zahlung ein.` : ""}</span></div>
         <div class="foot2" style="margin-top:14px">${btn("close2", "", "Abbrechen")}${btn("m3go", "check", m.busy ? "Wird angelegt …" : "Übernehmen", { pri: 1, dis: m.busy })}</div>`, true);
     }
-    if (m.k === "set") {
-      /* v1.0: Einstellungen wie die Module im Kern – in den Haupt-Einstellungen geöffnet, ohne Modul 20 zu verlassen */
-      if (!m.f || !D) return wrap(hd("Abrechnungen", "Modul 20 · gilt für alle Nutzer") + `<div class="mut sm" style="padding:18px 0">${s.err ? esc(s.err) : "Wird geladen …"}</div>`, true);
-      const svc = D.notify_svc || [], td = D.todos || [], dyn = !!(D.cards.strom && D.cards.strom.u && D.cards.strom.u.dyn), vg = D.opts.vgl;
-      const sw = (a, on, l, sub) => `<div class="vrow"><span>${l}${sub ? `<small class="mut" style="display:block">${sub}</small>` : ""}</span><button class="sw ${on ? "on" : ""}" data-act="fmxa" data-fm="${ID}" data-a="${a}" aria-pressed="${!!on}" aria-label="${esc(l)}"></button></div>`;
-      const go = (t, i, l, sub) => `<button class="stck abgo" data-act="fmxa" data-fm="${ID}" data-a="sgo" data-k="${t}">${ic(i, 18)}<span class="sxt"><b>${l}</b><small>${sub}</small></span><span class="stgo">Öffnen ${ic("chev", 14)}</span></button>`;
-      const nC = D.contracts.length, nM = D.meters.length, nF = (D.fahrzeuge || []).length, nV = (D.vorraete || []).length;
-      return wrap(hd("Abrechnungen", `Modul 20 · v${esc(api.MV.abrechnung.v)} · gilt für alle Nutzer`) + `
-        <div class="lsec">${ic("link", 15)}Preise und Anbindung</div>
-        ${sw("smir", m.f.mirror, "Vertragspreis an die Module geben", "Fester Strompreis und Einspeisevergütung in die Haus-Werte, der Gasvertrag in Modul 3. Aus: Der Stand von vorher kommt zurück.")}
-        ${sw("ssens", m.f.sens, "Sensoren in Home Assistant", "Preise fürs Energie-Dashboard, erwartetes Ergebnis, nächster Termin, Fahrtkosten und Vorräte als sensor.strom_waerme_abrechnung_…")}
-        ${dyn ? `<div class="vrow"><span>Vergleichspreis für den dynamischen Tarif<small class="mut" style="display:block">${vg ? `${esc(vg.name || "Fester Preis")} · ${num(vg.ap, 2)} ct/kWh · ${num(vg.gp, 2)} €/Monat` : "Noch keiner – dann gibt es keinen Vergleich dynamisch gegen fest."}</small></span><span class="abvb">${btn("vgl", "pencil", vg ? "Ändern" : "Festlegen")}</span></div>` : ""}
-        <div class="lsec">${ic("sun", 15)}Solarstrom beim Laden zuhause</div><div class="mut sm" style="margin:0 0 6px">Wie der Solaranteil der Ladungen aus Modul 8 in die Fahrtkosten eingeht.</div><div class="gschips">${[["null", "kostenlos"], ["einsp", "entgangene Vergütung"], ["vertrag", "Bezugspreis"]].map(([k, l]) => chip("ssol", k, l, m.f.solar === k)).join("")}</div>
-        <div class="mut sm" style="margin:4px 0 0">${{ null: "Sonne vom Dach zählt mit 0 € – die Fahrtkosten zeigen nur, was du wirklich bezahlst.", einsp: "Was du fürs Einspeisen bekommen hättest – ehrlichste Rechnung, wenn du sonst einspeisen würdest.", vertrag: "Als hättest du den Strom gekauft – zeigt, was das Auto ohne Solaranlage kosten würde." }[m.f.solar]}</div>
-        <div class="lsec">${ic("bell", 15)}Mitteilungen und Erinnerungen</div>
-        <div class="mut sm" style="margin:0 0 6px">Ans Handy: Stichtag zum Ablesen, NFC-Tag, Mindestbestand bei Vorräten.</div>
-        <div class="gschips">${svc.map((n) => chip("snot", "notify." + n, n.replace(/^mobile_app_/, "Handy "), (m.f.notify || []).includes("notify." + n))).join("") || `<span class="mut sm">Kein Mitteilungsdienst gefunden (Home-Assistant-App einrichten).</span>`}</div>
-        ${sw("srem", m.f.rem, "Erinnerung am Stichtag", "Für Zähler ohne Sensor: Mitteilung mit Link direkt in die Eingabe.")}
-        ${m.f.rem ? `<div class="abfs one">${inp("tage", "Tage vor dem Stichtag", m.f.tage, { num: 1, ph: "0 = am Stichtag" })}</div>` : ""}
-        <div class="mut sm" style="margin:8px 0 6px">To-do-Liste für „nachkaufen“</div><div class="gschips">${chip("stodo", "", "keine", !m.f.todo)}${td.map((e) => chip("stodo", e, e.replace("todo.", ""), m.f.todo === e)).join("")}</div>
-        <div class="lsec">${ic("chart", 15)}Hochrechnung und Rechnungsprüfung</div>
-        <div class="mut sm" style="margin:0 0 6px">Jahresverbrauch gilt, solange Ablesungen fehlen. Die Toleranz bestimmt, ab wann der Verbrauch einer Rechnung markiert wird.</div>
-        <div class="abfs">${inp("v_strom", "Strom", m.f.v_strom, { num: 1, unit: "kWh" })}${inp("v_gas", "Gas", m.f.v_gas, { num: 1, unit: "kWh" })}${inp("v_wasser", "Wasser", m.f.v_wasser, { num: 1, unit: "m³" })}${inp("v_einspeisung", "Einspeisung", m.f.v_einspeisung, { num: 1, unit: "kWh" })}${inp("tol", "Toleranz Rechnungsprüfung", m.f.tol, { num: 1, unit: "%" })}</div>
-        ${D.muell_on ? `<div class="lsec">${ic("trash", 15)}Müllabfuhr <span class="mut sm">· Modul 17</span></div><div class="mut sm" style="margin:0 0 6px">Die Grundgebühr steht im Gebührenbescheid. Zusatzleerungen und ihre Gebühr kommen aus Modul 17.</div><div class="abfs one">${inp("mu_grund", "Grundgebühr im Jahr", m.f.mu_grund, { num: 1, unit: "€" })}</div>` : ""}
-        <div class="lsec">${ic("list", 15)}Daten</div>
-        <div class="abgos">${go("con", "euro", "Verträge", `${nC} ${nC === 1 ? "Vertrag" : "Verträge"} · Preise, Abschlag, Fristen`)}${go("met", "gauge", "Zähler & Ablesungen", `${nM} ${nM === 1 ? "Zähler" : "Zähler"} · Sensor, Ablesungen, Tausch`)}${go("fk", "car", "Fahrtkosten", `${nF} ${nF === 1 ? "Fahrzeug" : "Fahrzeuge"} · Modul 8, Fixkosten`)}${go("vr", "package", "Vorräte", `${nV} ${nV === 1 ? "Lager" : "Lager"} · Mindestbestand, Füllstand`)}</div>
-        <div class="mut sm" style="margin-top:8px">${ic("book", 14)} <a class="lnk" href="${DOC}" target="_blank" rel="noopener">Anleitung zu Modul 20 (PDF)</a></div>
-        <div class="foot2" style="margin-top:14px">${btn("close2", "", "Abbrechen")}${btn("ssave", "check", "Speichern", { pri: 1 })}</div>`, true);
-    }
+    if (m.k === "set") return setModal(p, D, s, m);
     if (m.k === "inv") {
       const cs = D.contracts.filter((c) => c.aktiv || (c.rechnungen || []).length || c.id === f.cid), c = C(D, f.cid), sp = c && c.sparte, zu = sp === "gas" || sp === "wasser" ? "m³" : "kWh";
       return wrap(hd(f.id ? "Rechnung bearbeiten" : "Rechnung hinzufügen", c ? `${esc(cname(c))} · ${SP[sp][0]}` : "Modul 20 · gilt für alle Nutzer") + `<div class="gschips">${cs.map((x) => chip("icon", x.id, `${SP[x.sparte][0].split(" ")[0]} · ${esc(cname(x))}`, x.id === f.cid)).join("")}</div>
         ${c ? `<div class="lsec">${ic("clock", 15)}Zeitraum</div><div class="abfs">${inp("von", "von", f.von, { ph: "TT.MM.JJJJ" })}${inp("bis", "bis", f.bis, { ph: "TT.MM.JJJJ" })}${inp("datum", "Rechnung vom", f.datum, { ph: "TT.MM.JJJJ" })}${inp("nr", "Rechnungsnummer", f.nr, { ph: "optional, bleibt lokal", max: 30 })}</div>
-        <div class="lsec">${ic("gauge", 15)}Zähler und Menge laut Rechnung</div><div class="abfs">${inp("anfang", "Anfangsstand", f.anfang, { num: 1, unit: zu })}${inp("ende", "Endstand", f.ende, { num: 1, unit: zu })}${inp("menge", "Verbrauch", f.menge, { num: 1, unit: sp === "wasser" ? "m³" : "kWh" })}${sp === "gas" ? inp("brennwert", "Brennwert", f.brennwert, { num: 1, unit: "kWh/m³" }) + inp("zustand", "Zustandszahl", f.zustand, { num: 1 }) : ""}</div>
+        <div class="lsec">${ic("gauge", 15)}Zähler und Menge laut Rechnung</div><div class="abfs">${inp("anfang", "Anfangsstand", f.anfang, { num: 1, unit: zu, ph: gemPh(D, c, iso(f.von)) })}${inp("ende", "Endstand", f.ende, { num: 1, unit: zu, ph: gemPh(D, c, iso(f.bis), 1) })}${inp("menge", "Verbrauch", f.menge, { num: 1, unit: sp === "wasser" ? "m³" : "kWh" })}${sp === "gas" ? inp("brennwert", "Brennwert", f.brennwert, { num: 1, unit: "kWh/m³" }) + inp("zustand", "Zustandszahl", f.zustand, { num: 1 }) : ""}</div>
         <div class="gschips">${chip("igesch", "1", "Endstand vom Versorger geschätzt", !!f.geschaetzt)}</div>
         <div class="lsec">${ic("euro", 15)}Beträge</div><div class="abfs">${inp("betrag", sp === "einspeisung" ? "Gutschrift gesamt" : "Kosten gesamt (brutto)", f.betrag, { num: 1, unit: "€" })}${inp("angerechnet", sp === "einspeisung" ? "Abschläge erhalten" : "Abschläge angerechnet", f.angerechnet, { num: 1, unit: "€", ph: m.abHint || "" })}${inp("ergebnis", "Ergebnis (+ Guthaben, − Nachzahlung)", f.ergebnis, { num: 1, unit: "€", ph: "wird gerechnet" })}${sp !== "einspeisung" ? inp("neu_abschlag", "Neuer Abschlag laut Rechnung", f.neu_abschlag, { num: 1, unit: "€" }) : ""}${inp("note", "Notiz", f.note, { wide: 1, max: 80, ph: "optional" })}</div>
         <div class="lsec">${ic("upload", 15)}Beleg <span class="mut sm">· PDF oder Foto, bleibt lokal in Home Assistant</span></div>
@@ -886,11 +938,19 @@ export default (api) => {
   const period = (f, ab) => { const o = { ab, brutto: f.brutto !== false, note: f.note || "", mode: f.mode === "dyn" ? "dyn" : "fix", gjahr: f.gjahr === true, pos: (f.pos || []).map((x) => ({ t: x.t || "", v: pn(x.v), e: x.e || "m" })).filter((x) => x.v != null) }; PK.slice(1).forEach((k) => { const x = pn(f[k]); if (x != null) o[k] = x; }); return o; };
   const nowF = () => { const n = new Date(); return { d: n.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }), hh: String(n.getHours()), mm: String(n.getMinutes()).padStart(2, "0") }; };
   const ts = (f) => { const d = iso(f.d); if (!d) return null; const h = Math.min(23, Math.max(0, parseInt(f.hh, 10) || 0)), mi = Math.min(59, Math.max(0, parseInt(f.mm, 10) || 0)); return `${d}T${String(h).padStart(2, "0")}:${String(mi).padStart(2, "0")}`; };
-  const check = (p) => { const m = p._modal, v = pn(m.f.v), t = ts(m.f); if (v == null || !t) { m.chk = null; p._renderModal(); return; } api.call(ID, "check", { id: m.mid, v, t }).then((r) => { if (p._modal === m) { m.chk = r; p._renderModal(); } }).catch(() => {}); };
+  const check = (p) => { const m = p._modal, v = pnS(M(S(p).d, m.mid), m.f.v), t = ts(m.f); if (v == null || !t) { m.chk = null; p._renderModal(); return; } api.call(ID, "check", { id: m.mid, v, t }).then((r) => { if (p._modal === m) { m.chk = r; p._renderModal(); } }).catch(() => {}); };
   /* Vorbelegung einer neuen Rechnung: das letzte abgeschlossene Abrechnungsjahr des Vertrags */
   const invDefaults = (D, c) => { if (!c) return { cid: "" }; const fc = (D.cards[c.sparte] || {}).id === c.id ? D.cards[c.sparte].fc : null, s0 = fc ? fc.start : D.today, y = +s0.slice(0, 4);
     const bis = new Date(Date.parse(s0) - 864e5).toISOString().slice(0, 10), von = `${y - 1}${s0.slice(4)}`;
     return { cid: c.id, von: de(von), bis: de(bis), datum: "", nr: "", anfang: "", ende: "", menge: "", betrag: "", angerechnet: "", ergebnis: "", neu_abschlag: "", brennwert: c.sparte === "gas" ? num(c.brennwert, 3) : "", zustand: c.sparte === "gas" ? num(c.zustand, 4) : "", geschaetzt: false, note: "" }; };
+  /* Rechnung: gemeldeter Stand als Hinweis im leeren Feld. plus: Tag nach „bis“ */
+  const gemPh = (D, c, d, plus) => { if (!d || !c) return ""; const t = plus ? new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10) : d;
+    const ms = c.meters.map((i) => M(D, i)).filter((x) => x && x.art !== "garten"), g = ms.length === 1 && (ms[0].gemeldet || []).find((x) => x.d === t); return g ? `gemeldet ${stN(g.v, ms[0].dec)}` : ""; };
+  /* Gemeldeter Zählerstand: heute gilt die Uhrzeit, für frühere Tage 12 Uhr */
+  const gData = (D, m) => { const f = m.f, d = iso(f.d), n = nowF(); return { id: m.mid, d: f.st, v: pnS(M(D, m.mid), f.v), t: d ? (d === iso(n.d) ? ts(n) : `${d}T12:00`) : null, modus: d && f.st && Math.abs(Date.parse(d) - Date.parse(vorTag(f.st))) > 864e5 && f.modus === "hoch" ? "hoch" : "genau", note: f.note || "" }; };
+  const gCheck = (p) => { const m = p._modal, q = gData(S(p).d, m); if (q.v == null || !q.t || !q.d) { m.chk = null; p._renderModal(); return; } api.call(ID, "gem_check", q).then((r) => { if (p._modal === m) { m.chk = r; p._renderModal(); } }).catch((e) => { if (p._modal === m) { m.chk = { level: "bad", msg: (e && e.message) || "Prüfung nicht möglich" }; p._renderModal(); } }); };
+  const gForm = (mt, st) => { const o = (mt.gemeldet || []).find((x) => x.d === st), n = nowF(), bis = st ? vorTag(st) : "";
+    return o ? { st, v: String(o.v).replace(".", ","), d: de(o.t), modus: o.modus, note: o.note } : { st, v: "", d: bis && bis < iso(n.d) ? de(bis) : n.d, modus: "genau", note: "" }; };
   const abHint = (D, m) => { m.abHint = ""; };
   const actFn = (p, a, el) => {
     const s = S(p), D = s.d, k = el.dataset.k, v = el.dataset.v, adm = p._admin();
@@ -898,7 +958,7 @@ export default (api) => {
       /* Aus den Haupt-Einstellungen: dort bleiben. Aus Modul 20 (Fußzeile, Deep-Link): Seite bleibt Modul 20. */
       if (!p._stOpen && p._mdActiveSet) { p._mdActiveSet(ID); p._render(); }
       if (!adm) { p._toast("Die Einstellungen ändert ein Administrator"); return; }
-      const fill = (X) => { const o = X.opts, vb = o.verbrauch; return { mirror: !!o.mirror, notify: [...o.notify], rem: o.remind.on, tage: String(o.remind.tage), tol: num(o.tol, 1), todo: o.todo, solar: o.solar || "einsp", sens: o.sensoren !== false, mu_grund: (o.muell || {}).grund ? num(o.muell.grund, 2) : "", v_strom: num(vb.strom, 0), v_gas: num(vb.gas, 0), v_wasser: num(vb.wasser, 0), v_einspeisung: num(vb.einspeisung, 0) }; };
+      const fill = (X) => { const o = X.opts, vb = o.verbrauch; return { mirror: !!o.mirror, notify: [...o.notify], rem: o.remind.on, tage: String(o.remind.tage), tol: num(o.tol, 1), todo: o.todo, solar: o.solar || "einsp", sens: o.sensoren !== false, mu_grund: (o.muell || {}).grund ? num(o.muell.grund, 2) : "", vg_name: (o.vgl || {}).name || "", vg_ap: o.vgl ? num(o.vgl.ap, 2) : "", vg_gp: o.vgl ? num(o.vgl.gp, 2) : "", v_strom: num(vb.strom, 0), v_gas: num(vb.gas, 0), v_wasser: num(vb.wasser, 0), v_einspeisung: num(vb.einspeisung, 0) }; };
       p._modal = { type: "fmx", id: ID, k: "set", f: D ? fill(D) : null }; p._renderModal();
       if (!D) api.call(ID, "get", {}).then((d) => { s.d = d; s.ts = Date.now(); s.err = ""; if (p._modal && p._modal.k === "set") { p._modal.f = fill(d); p._renderModal(); } }).catch((e) => { s.err = (e && e.message) || "Keine Antwort"; p._renderModal(); });
       return; }
@@ -937,7 +997,7 @@ export default (api) => {
     if (a === "efix") { m.f.fix = k; p._renderModal(); return; }
     if (a === "entsave") { const f = m.f, d = iso(f.d); if (!d) { p._toast("Bitte das Datum als TT.MM.JJJJ eingeben"); return; }
       const t = f.id && f.t0 && String(f.t0).slice(0, 10) === d ? f.t0 : `${d}T12:00`;
-      send(p, "entry", { vid: f.vid, entry: { ...(f.id ? { id: f.id } : {}), art: f.art, t, menge: pn(f.menge), preis: pn(f.preis), betrag: pn(f.betrag), km: pn(f.km), voll: f.voll !== false, fix: f.fix, note: f.note || "", src: m.src || "manuell" } }, f.id ? "Eintrag geändert" : "Eintrag gespeichert"); return; }
+      send(p, "entry", { vid: f.vid, entry: { ...(f.id ? { id: f.id } : {}), art: f.art, t, menge: pn(f.menge), preis: pn(f.preis), betrag: pn(f.betrag), km: pnG(f.km), voll: f.voll !== false, fix: f.fix, note: f.note || "", src: m.src || "manuell" } }, f.id ? "Eintrag geändert" : "Eintrag gespeichert"); return; }
     if (a === "bknew") { const I = D.vorraete || []; if (!I.length) { s.tab = "vr"; p._render(); return; } const it = I.find((x) => x.id === k) || I[0]; p._modal = { type: "fmx", id: ID, k: "bk", f: { id: it.id, art: el.dataset.v || (adm ? "kauf" : "entnahme"), menge: "", betrag: "", liefer: "", note: "", d: nowF().d } }; p._renderModal(); return; }
     if (a === "bkid") { m.f.id = k; p._renderModal(); return; }
     if (a === "bkart") { m.f.art = k; p._renderModal(); return; }
@@ -945,9 +1005,19 @@ export default (api) => {
       const now = new Date(), t = d === new Date(now.getTime() - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) ? null : `${d}T12:00`;
       send(p, "book", { id: f.id, art: f.art, menge: x, betrag: pn(f.betrag) || 0, liefer: f.liefer || "", note: f.note || "", t }, { kauf: "Einkauf gebucht", entnahme: "Entnahme gebucht", zaehlung: "Bestand gespeichert" }[f.art]); return; }
     if (a === "take") { send(p, "book", { id: k, art: "entnahme", menge: 1 }, "", () => { p._render(); p._toast("1 entnommen"); }); return; }
-    if (a === "rsave") { const x = pn(m.f.v), t = ts(m.f); if (x == null) { p._toast("Bitte den Zählerstand eingeben"); return; } if (!t) { p._toast("Bitte das Datum als TT.MM.JJJJ eingeben"); return; }
+    if (a === "rsave") { const x = pnS(M(D, m.mid), m.f.v), t = ts(m.f); if (x == null) { p._toast("Bitte den Zählerstand eingeben"); return; } if (!t) { p._toast("Bitte das Datum als TT.MM.JJJJ eingeben"); return; }
       send(p, "read", { id: m.mid, v: x, t, note: m.f.note || "", src: m.src || "manuell", force: !!(m.chk && m.chk.level === "warn") }, "", (r) => { if (r.saved) { s.mid = m.mid; p._modal = null; p._renderModal(); p._render(); p._toast("Zählerstand gespeichert"); } else { m.chk = r.check; p._renderModal(); } }); return; }
     if (!adm) { p._toast("Nur Administratoren können das ändern"); return; }
+    /* Gemeldeter Stand für die Jahresabrechnung */
+    if (a === "gopen" || a === "gfrom" || a === "gmeter") { const x = M(D, k); if (!x) return; const st = a === "gopen" && v ? v : ((x.stich || []).find((y) => y.vor) || {}).d || "", f = gForm(x, st);
+      if (a === "gfrom" && m) { if (m.f.v) f.v = m.f.v; f.d = m.f.d; f.note = m.f.note || f.note; }
+      p._modal = { type: "fmx", id: ID, k: "g", mid: x.id, f, chk: null }; if (f.v) gCheck(p); else p._renderModal(); return; }
+    if (a === "gst") { const x = M(D, m.mid), o = (x.gemeldet || []).some((y) => y.d === k), war = (x.gemeldet || []).some((y) => y.d === m.f.st); m.del = false; m.f = o || war ? gForm(x, k) : { ...m.f, st: k, d: gForm(x, k).d }; m.chk = null; gCheck(p); return; }
+    if (a === "gmod") { m.f.modus = k; gCheck(p); return; }
+    if (a === "gdel") { m.del = true; p._renderModal(); return; }
+    if (a === "gdel2") { send(p, "gem_del", { id: m.mid, d: m.f.st }, "Gemeldeter Stand gelöscht"); return; }
+    if (a === "gsave") { const q = gData(D, m); if (q.v == null) { p._toast("Bitte den gemeldeten Stand eingeben"); return; } if (!q.t) { p._toast("Bitte das Datum als TT.MM.JJJJ eingeben"); return; }
+      send(p, "gem", { ...q, force: !!(m.chk && m.chk.level === "warn") }, "", (r) => { if (r.saved) { s.mid = m.mid; p._modal = null; p._renderModal(); p._render(); p._toast("Gespeichert. Die Abrechnung rechnet jetzt damit."); } else { m.chk = r.check; p._renderModal(); } }); return; }
     if (a === "mirror") { send(p, "opts", { opts: { mirror: !D.opts.mirror } }, "", (r) => { p._render(); p._toast((r.mirrored || []).length ? "Haus-Werte aktualisiert" : D.opts.mirror ? "Ausgeschaltet" : "Eingeschaltet"); }); return; }
     /* Verträge */
     if (a === "cnew") { p._modal = { type: "fmx", id: ID, k: "c", f: { meters: [], abr: "01-01", abschlag: { rhythmus: "monat", tag: 1 }, p: { brutto: true } } }; if (k && SP[k]) { const t = TPL.find((x) => x[2].sparte === k); if (t) return actFn(p, "tpl", { dataset: { k: t[0] } }); } p._renderModal(); return; }
@@ -1021,15 +1091,15 @@ export default (api) => {
     if (a === "m3go") { if (m.busy) return; m.busy = true; p._renderModal(); api.call(ID, "m3", { go: true }).then((r) => { s.d = r; s.ts = Date.now(); s.tab = "con"; s.cid = r.saved; p._modal = null; p._renderModal(); if (p._stOpen) p._stOpen = false; p._mdActiveSet && p._mdActiveSet(ID); p._render(); p._toast("Gasvertrag und Zähler aus Modul 3 übernommen"); }).catch((e) => { m.busy = false; m.err = ""; p._toast((e && e.message) || "Das hat nicht geklappt"); p._renderModal(); }); return; }
     if (a === "smir") { m.f.mirror = !m.f.mirror; p._renderModal(); return; }
     if (a === "sgo") { p._modal = null; p._renderModal(); if (p._stOpen) p._stOpen = false; s.tab = k; p._mdActiveSet && p._mdActiveSet(ID); p._render(); const sc = p._scroller && p._scroller(); if (sc) sc.scrollTop = 0; return; }
+    if (a === "spg") { m.pg = k; p._renderModal(); const sh = p.shadowRoot.querySelector("#modal .sheet"); if (sh) sh.scrollTop = 0; const se = p._stEmb && p._stEmb() && p.shadowRoot.querySelector("#stpage .abse"); if (se) { se.style.scrollMarginTop = "110px"; se.scrollIntoView({ block: "start" }); } return; }
     if (a === "srem") { m.f.rem = !m.f.rem; p._renderModal(); return; }
-    if (a === "stodo") { m.f.todo = k; p._renderModal(); return; }
     if (a === "ssens") { m.f.sens = !m.f.sens; p._renderModal(); return; }
     if (a === "swnew") { const c = C(D, k); if (!c) return; const X = D.cards[c.sparte] || {}, f = X.fc || {};
       p._modal = { type: "fmx", id: ID, k: "sw", f: { cid: c.id, name: "", ap: "", gp: "", bonus: "", laufzeit: "12", garantie: "12", menge: f.jahr_v ? num(f.jahr_v, 0).replace(/\./g, "") : "" }, res: null }; p._renderModal(); return; }
     if (a === "swcalc") { const f = m.f; api.call(ID, "switch", { cid: f.cid, menge: pn(f.menge) || 0, offer: { name: f.name, ap: pn(f.ap), gp: pn(f.gp) || 0, bonus: pn(f.bonus) || 0, laufzeit: pn(f.laufzeit) || 0, garantie: pn(f.garantie) || 0 } })
       .then((r) => { m.res = r.res; m.err = ""; p._renderModal(); }).catch((e) => { m.err = (e && e.message) || "Fehler"; m.res = null; p._renderModal(); }); return; }
     if (a === "ssol") { m.f.solar = k; p._renderModal(); return; }
-    if (a === "ssave") { const f = m.f; send(p, "opts", { opts: { mirror: !!f.mirror, notify: f.notify, remind: { on: !!f.rem, tage: pn(f.tage) || 0 }, tol: pn(f.tol) || 2, todo: f.todo || "", solar: f.solar, sensoren: !!f.sens, muell: { grund: pn(f.mu_grund) || 0 }, verbrauch: { strom: pn(f.v_strom), gas: pn(f.v_gas), wasser: pn(f.v_wasser), einspeisung: pn(f.v_einspeisung) } } }, "Einstellungen gespeichert"); return; }
+    if (a === "ssave") { const f = m.f; send(p, "opts", { opts: { mirror: !!f.mirror, notify: f.notify, remind: { on: !!f.rem, tage: pn(f.tage) || 0 }, tol: pn(f.tol) || 2, todo: f.todo || "", solar: f.solar, sensoren: !!f.sens, muell: { grund: pn(f.mu_grund) || 0 }, vgl: { name: f.vg_name || "", ap: pn(f.vg_ap), gp: pn(f.vg_gp) || 0 }, verbrauch: { strom: pnG(f.v_strom), gas: pnG(f.v_gas), wasser: pnG(f.v_wasser), einspeisung: pnG(f.v_einspeisung) } } }, "Einstellungen gespeichert"); return; }
     /* Rechnungen */
     if (a === "invnew") { const c = D.contracts.find((x) => x.aktiv && x.sparte !== "einspeisung") || D.contracts[0]; p._modal = { type: "fmx", id: ID, k: "inv", f: invDefaults(D, c) }; abHint(D, p._modal); p._renderModal(); return; }
     if (a === "icon") { m.f = { ...invDefaults(D, C(D, k)), id: m.f.id }; abHint(D, m); p._renderModal(); return; }
@@ -1054,7 +1124,7 @@ export default (api) => {
     if (a === "cardel2") { send(p, "car_del", { id: m.f.id }, "Fahrzeug gelöscht"); return; }
     if (a === "carsave") { const f = m.f, fix = {}; Object.keys(FX).forEach((q) => { fix[q] = pn((f.fix || {})[q]) || 0; });
       send(p, "car", { car: { id: f.id || "", name: f.name || "", antrieb: f.antrieb, tank: pn(f.tank) || 0, akku: pn(f.akku) || 0, sensor: f.sensor || "", m8: f.m8 || "", fix } }, "", (r) => {
-        const km = pn(f.start_km); if (km && !f.id) api.call(ID, "entry", { vid: r.saved, entry: { art: "km", t: new Date().toISOString().slice(0, 16), km, note: "Startstand" } }).then((d2) => { s.d = d2; p._render(); }).catch(() => {});
+        const km = pnG(f.start_km); if (km && !f.id) api.call(ID, "entry", { vid: r.saved, entry: { art: "km", t: new Date().toISOString().slice(0, 16), km, note: "Startstand" } }).then((d2) => { s.d = d2; p._render(); }).catch(() => {});
         s.tab = "fk"; p._modal = null; p._renderModal(); p._render(); p._toast("Fahrzeug gespeichert"); }); return; }
     if (a === "entdel") { send(p, "entry_del", { vid: k, id: v }, "", () => { p._render(); p._toast("Eintrag gelöscht"); }); return; }
     if (a === "itemnew" || a === "itemedit") { const it = a === "itemedit" ? (D.vorraete || []).find((x) => x.id === k) : null; p._modal = { type: "fmx", id: ID, k: "item", f: it ? { id: it.id, art: it.art, name: it.name, unit: it.unit, lager: it.lager ? num(it.lager, 2) : "", min: it.min ? num(it.min, 2) : "", liefer: String(it.liefer), sensor: it.sensor } : { art: "", name: "", unit: "", lager: "", min: "", liefer: "7", sensor: "", start: "" } }; p._renderModal(); return; }
@@ -1103,6 +1173,7 @@ export default (api) => {
     if (typeof el.dataset.k !== "string") return;
     put(m, el.dataset.k, el.value);
     if (m.k === "r" && ["v", "d", "hh", "mm"].includes(el.dataset.k)) check(p);
+    if (m.k === "g" && ["v", "d"].includes(el.dataset.k)) gCheck(p);
   };
 
   const css = `
@@ -1151,12 +1222,16 @@ export default (api) => {
 .abmh{display:flex;gap:10px;align-items:center}.abmh b{display:block}.abmh small{color:var(--mut);font-size:.74rem}.abmf{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;color:var(--mut)}
 .abroll{display:flex;gap:3px}.abroll i{font-style:normal;font-variant-numeric:tabular-nums;font-weight:800;font-size:1.25rem;width:1.35em;height:1.55em;display:grid;place-items:center;border-radius:6px;background:#0b0f14;color:#f1f5f9;box-shadow:inset 0 0 0 1px #2a3440}.abroll i.r{background:#7f1d1d;color:#fff}.abroll .e{color:var(--mut);font-size:.84rem;padding:8px 0}
 .abq{font-style:normal;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--line);color:var(--mut);white-space:nowrap;justify-self:start}.abq.auto,.abq.sensor{background:color-mix(in srgb,#34d399 20%,transparent);color:#6ee7b7}.abq.nfc{background:color-mix(in srgb,#a78bfa 22%,transparent);color:#c4b5fd}.abq.rechnung,.abq.start{background:color-mix(in srgb,#f5c451 22%,transparent);color:#f5c451}
+.abse .beg{margin-bottom:14px}.abstx{margin:4px 2px 12px;font:500 14.5px/1.5 var(--sw-schrift-familie,inherit);color:var(--primary-text-color)}
+.absin{display:flex;align-items:center;gap:8px;font:600 14px var(--sw-schrift-familie,inherit);color:var(--primary-text-color)}.absin input{box-sizing:border-box;width:92px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--sw-linie2,var(--line));background:color-mix(in srgb,var(--sw-akzent,#2dd4bf) 14%,var(--sw-blatt,transparent));color:inherit;font:600 16px var(--sw-schrift-familie,inherit);text-align:right}.absin span{min-width:44px}.absin.t input{width:170px;text-align:left}.absin input:focus-visible{outline:3px solid var(--sw-akzent,#2dd4bf);outline-offset:1px}
+.be>span.abrad{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--sw-linie2,var(--line));box-sizing:border-box}.be>span.abrad.on{border:7px solid var(--sw-akzent,#2dd4bf)}
+@media(max-width:480px){.absin.t input{width:120px}.absin input{width:84px}}
+.abgm{display:grid;grid-template-columns:96px 130px minmax(0,1fr) 30px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}.abgm:first-of-type{border-top:0}.abgm small{display:block;color:var(--mut);font-size:.76rem}.abgm b{white-space:nowrap}@media(max-width:700px){.abgm{grid-template-columns:88px minmax(0,1fr) 30px}.abgm .i{grid-column:1/-1;grid-row:2}}
 .abrds{display:flex;flex-direction:column;max-height:420px;overflow:auto}.abrd{display:grid;grid-template-columns:86px 110px minmax(70px,1fr) auto minmax(0,1fr) 30px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:.86rem}.abrd:first-child{border-top:0}@media(max-width:700px){.abrd{grid-template-columns:78px 1fr auto 30px}.abrd>span:nth-of-type(2),.abrd>span.sm{display:none}}
 .absh .abfs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.abf{display:flex;flex-direction:column;gap:4px;font-size:.76rem;color:var(--mut);min-width:0}.abf.w{grid-column:1/-1}.abf em{font-style:normal;opacity:.8}.abf input{font:inherit;font-size:.95rem;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--primary-text-color);min-width:0;width:100%;box-sizing:border-box}.abf input:focus{outline:2px solid #f5c451;border-color:transparent}
 @media(max-width:480px){.absh .abfs{grid-template-columns:1fr}}.absh .btn2{display:inline-flex;gap:6px;align-items:center;justify-content:center}.absh .btn2.pri{background:#f5c451;border-color:#f5c451;color:#2a1d02}.absh .btn2.dng{background:#ef4444;border-color:#ef4444;color:#fff}
 .abrin{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--line) 40%,transparent);margin:8px 0;text-align:center}.abrin .abroll i{font-size:1.6rem}
 .abchk{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:.86rem;margin-top:4px}.abchk.ok{background:color-mix(in srgb,#34d399 14%,transparent);color:#6ee7b7}.abchk.warn{background:color-mix(in srgb,#f59e0b 16%,transparent);color:#fbbf24}.abchk.bad{background:color-mix(in srgb,#ef4444 16%,transparent);color:#fca5a5}
-.abfoot{margin-top:6px}
 /* v0.3: Banner mit Szene */
 .a-${ID} .big small{font-size:1.05rem;font-weight:600;margin-left:10px;color:#fde68a;letter-spacing:0}.a-${ID} .abband{display:block;margin-top:3px;font-size:.8rem;opacity:.75}
 .a-${ID}.abhs{min-height:236px}.a-${ID}.abhs .mlogo{top:16px;right:16px;transform:none;width:64px;height:64px;border-radius:19px;background:rgba(15,23,42,.42);backdrop-filter:blur(8px);color:#fff;border-color:rgba(255,255,255,.25)}
@@ -1214,13 +1289,13 @@ export default (api) => {
 .abgrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:1100px){.abgrid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.abgrid.g3{grid-template-columns:minmax(0,1fr)}}
 .abvr{cursor:pointer;margin:0}.abvrh{display:flex;gap:14px;align-items:center}.abvrh>div{flex:1;min-width:0}.abvrh>div>b{display:block;font-size:1.02rem}.abvrh>div>small{color:var(--mut);font-size:.76rem;display:block;margin-bottom:4px}
 .abtank .tk{fill:#0b0f14;stroke:#3a4654;stroke-width:2.5}.abtank .tc{fill:#3a4654}.abtank text{fill:#fff;font-weight:800;font-size:15px;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px}
-.abev.lnk{cursor:pointer}.abev.lnk:hover .abet b{text-decoration:underline}.abfoot .lnk{font:inherit;color:#f5c451}
+.abev.lnk{cursor:pointer}.abev.lnk:hover .abet b{text-decoration:underline}
 :host([style*="color-scheme: light"]) .abroll i{background:#1f2937}:host([style*="color-scheme: light"]) .abem b span{color:#a16207}:host([style*="color-scheme: light"]) .abr b.hl,:host([style*="color-scheme: light"]) .abr.hl b,:host([style*="color-scheme: light"]) .abtll .kb,:host([style*="color-scheme: light"]) .absrc.m,:host([style*="color-scheme: light"]) .abst em{color:#a16207}
 `;
   const art = `<rect x="10" y="12" width="44" height="42" rx="6" class="f"/><rect x="10" y="12" width="44" height="42" rx="6"/><path d="M18 24h28M18 34h12M18 44h12"/><path d="M44 31a6 6 0 1 0 0 14M36 36h7M36 40h7"/>`;
   const search = [
     { id: "contracts", t: "Abrechnungen: Verträge und Preise", k: "vertrag verträge preis arbeitspreis grundpreis strom gas wasser abwasser einspeisung tarif kündigung frist preisgarantie bonus", h: "Verträge mit allen Preis-Bestandteilen, Preiswechseln und Fristen." },
-    { id: "meters", t: "Abrechnungen: Zähler und Ablesungen", k: "zähler zählerstand ablesung ablesen gaszähler wasseruhr stromzähler eichfrist zählerwechsel", h: "Zähler anlegen, Stände erfassen und prüfen." },
+    { id: "meters", t: "Abrechnungen: Zähler und Ablesungen", k: "zähler zählerstand ablesung ablesen gaszähler wasseruhr stromzähler eichfrist zählerwechsel gemeldet melden versorger stichtag jahresabrechnung", h: "Zähler anlegen, Stände erfassen und prüfen." },
     { id: "preis", t: "Abrechnungen: Preise für alle Module", k: "preisdienst haus-werte strompreis einspeisevergütung spiegeln", h: "Der Vertragspreis geht an die anderen Module." },
     { id: "rechnung", t: "Abrechnungen: Rechnungen und Belege", k: "rechnung jahresrechnung beleg prüfung prüfen guthaben nachzahlung brennwert zustandszahl", h: "Rechnung eintragen, prüfen lassen und Werte übernehmen." },
     { id: "fahrt", t: "Abrechnungen: Fahrtkosten", k: "fahrtkosten auto elektroauto verbrenner tanken laden kilometer verbrauch liter tankbeleg 100 km", h: "Kosten je 100 km, Verbrauch und Vollkosten je Fahrzeug." },

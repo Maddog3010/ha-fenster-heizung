@@ -240,7 +240,7 @@ def clean_reading(raw: Any) -> dict[str, Any] | None:
     if ts is None or v != v or v < 0 or v > 1e9:
         return None
     return {"t": ts.isoformat(timespec="minutes"), "v": round(v, 4), "src": r.get("src") if r.get("src") in QUELLEN else "manuell",
-            **({"start": True} if r.get("start") else {}), **({"who": _t(r.get("who"), 30)} if r.get("who") else {}), **({"note": _t(r.get("note"), 60)} if r.get("note") else {})}
+            **({"start": True} if r.get("start") else {}), **({"gm": _d(r.get("gm"))} if _d(r.get("gm")) else {}), **({"who": _t(r.get("who"), 30)} if r.get("who") else {}), **({"note": _t(r.get("note"), 60)} if r.get("note") else {})}
 
 
 def clean_meter(raw: Any) -> dict[str, Any] | None:
@@ -251,7 +251,19 @@ def clean_meter(raw: Any) -> dict[str, Any] | None:
     reads = sorted((x for x in (clean_reading(y) for y in r.get("readings") or []) if x), key=lambda x: x["t"])
     return {"id": mid, "art": art, "name": _t(r.get("name"), 30) or art, "nr": _t(r.get("nr"), 30), "unit": ARTEN[art][1], "dec": int(_f(r.get("dec"), 0, 4, 1 if ARTEN[art][1] == "kWh" else 3)),
             "digits": int(_f(r.get("digits"), 3, 9, 6 if ARTEN[art][1] == "kWh" else 5)), "sensor": str(r.get("sensor") or "") if _ENT.match(str(r.get("sensor") or "")) else "",
-            "eich": int(_f(r.get("eich"), 0, 2100, 0)), "readings": thin(reads)}
+            "eich": int(_f(r.get("eich"), 0, 2100, 0)), "readings": thin(reads), "gemeldet": clean_gemeldet(r.get("gemeldet"))}
+
+
+def clean_gemeldet(raw: Any) -> list[dict[str, Any]]:
+    """Dem Versorger gemeldete Stände, je Stichtag einer. d = erster Tag des neuen Abrechnungsjahres (0 Uhr), v = gemeldeter Stand, t = wann abgelesen.
+    modus: genau (der Versorger rechnet mit genau diesem Stand) · hoch (er rechnet ihn vom Ablesetag auf den Stichtag um)."""
+    out: dict[str, dict[str, Any]] = {}
+    for x in raw if isinstance(raw, list) else []:
+        x = x if isinstance(x, dict) else {}
+        d, r = _d(x.get("d")), clean_reading({"t": x.get("t"), "v": x.get("v")})
+        if d and r:
+            out[d] = {"d": d, "v": r["v"], "t": r["t"], "modus": "hoch" if x.get("modus") == "hoch" else "genau", "note": _t(x.get("note"), 60)}
+    return [out[k] for k in sorted(out)][-30:]
 
 
 def thin(reads: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -261,6 +273,15 @@ def thin(reads: list[dict[str, Any]]) -> list[dict[str, Any]]:
     lim = (parse_ts(reads[-1]["t"]) - timedelta(days=400)).isoformat()
     out = [r for r in reads if r["src"] != "sensor" or r["t"] >= lim or r["t"][8:10] == "01"]
     return out[-KEEP_READ:] if len(out) > KEEP_READ else out
+
+
+def fix_verbrauch(vb: dict[str, float]) -> list[str]:
+    """Bis 2027.1.1n45 wurde „3.500“ beim Speichern der Einstellungen als 3,5 gelesen. Unter 100 kWh im Jahr ist kein echter Wert: zurückrechnen."""
+    done = [k for k in ("strom", "gas", "einspeisung") if vb.get(k, 0) < 100]
+    for k in done:
+        x = round(vb[k] * 1000, 1)
+        vb[k] = x if vb[k] > 1 else DEF_VERBRAUCH[k]  # 1 = untere Grenze, der alte Wert ist verloren
+    return done
 
 
 def clean_data(raw: Any) -> dict[str, Any]:
@@ -453,7 +474,12 @@ def events(data: dict[str, Any], today: date) -> list[dict[str, Any]]:
                             "s": f"{_eur(nx['betrag'])}{' · gebucht' if nx['src'] != 'plan' else ''}", "c": ""})
         if c["sparte"] != "einspeisung" and c.get("zahl") != "monat" and (not c["ende"] or c["ende"] >= today.isoformat()):
             stich = bounds(c, today)[1] - timedelta(days=1)
-            hand = [m for m in data["meters"] if m["id"] in c["meters"] and not m["sensor"]]
+            offen = [m for m in data["meters"] if m["id"] in c["meters"] and not gemeldet_am(m, stich + timedelta(days=1))]
+            hand = [m for m in offen if not m["sensor"]]
+            meld = [m for m in offen if m["sensor"] and m.get("gemeldet")]  # Zähler mit Sensor: nur wenn schon einmal ein Stand gemeldet wurde
+            if meld and 0 <= (stich - today).days <= 30:
+                out.append({"k": "melden", "d": stich.isoformat(), "tage": (stich - today).days, "t": f"Zählerstand melden {SP_NAME[c['sparte']].split(' ')[0]}",
+                            "s": f"Stichtag · {', '.join(m['name'] for m in meld)}", "c": "", "m": meld[0]["id"]})
             if hand and 0 <= (stich - today).days <= 30:
                 out.append({"k": "ablesen", "d": stich.isoformat(), "tage": (stich - today).days, "t": f"Ablesung {SP_NAME[c['sparte']].split(' ')[0]}",
                             "s": f"Stichtag · {', '.join(m['name'] for m in hand)}", "c": "", "m": hand[0]["id"]})
@@ -550,6 +576,122 @@ def usage(m: dict[str, Any], t0: datetime, t1: datetime) -> dict[str, Any] | Non
     if a is None or b is None:
         return None
     return {"v": max(0.0, b[0] - a[0]), "est": a[1] or b[1], "ab": max(t0, c[0][0]).isoformat(timespec="minutes"), "kurz": t0 < c[0][0]}
+
+
+# --------------------------------------------------------------------------- Gemeldete Stände für die Jahresabrechnung
+def stand_at(m: dict[str, Any], ts: datetime) -> float | None:
+    """Zählerstand (wie auf dem Zählwerk) zum Zeitpunkt aus den eigenen Ablesungen, dazwischen und danach geschätzt."""
+    ip = interp(m, ts)
+    if ip is None:
+        return None
+    _, cum, r = [x for x in cumulative(m) if x[0] <= ts][-1]
+    return (r["v"] + ip[0] - cum) % 10 ** m["digits"]
+
+
+def _anker(reads: list[dict[str, Any]], ts: datetime, w: float, span: float) -> list[dict[str, Any]]:
+    """Stand w zum Stichtag einsetzen. Eigene Stände davor zählen höchstens bis w, danach erst ab w: So wird jede Einheit genau einmal
+    abgerechnet, im alten oder im neuen Jahr. Ein Zählerwechsel begrenzt die Wirkung auf den Zähler, der am Stichtag eingebaut war."""
+    key = ts.isoformat(timespec="minutes")
+    if any(r["t"] == key and r.get("start") for r in reads):
+        return reads
+    vor = [dict(r) for r in reads if r["t"] < key]
+    nach = [dict(r) for r in reads if r["t"] > key]
+    for r in reversed(vor):
+        if not 0 < r["v"] - w < span / 2:
+            break
+        r["v"] = w
+        if r.get("start"):
+            break
+    for r in nach:
+        if r.get("start") or not 0 < w - r["v"] < span / 2:
+            break
+        r["v"] = w
+    return [*vor, {"t": key, "v": round(w, 4), "src": "manuell", "gm": ts.date().isoformat()}, *nach]
+
+
+def abr_wert(m: dict[str, Any], x: dict[str, Any], today: date) -> float | None:
+    """Stand, mit dem die Abrechnung am Stichtag rechnet. None: wird noch umgerechnet, der Stichtag liegt in der Zukunft."""
+    if x["modus"] != "hoch":
+        return x["v"]
+    ts = _day0(parse_date(x["d"]))
+    if ts.date() > today:
+        return None
+    a, b = interp(m, parse_ts(x["t"])), interp(m, ts)
+    return max(0.0, x["v"] + b[0] - a[0]) if a and b else x["v"]
+
+
+def abr_meters(meters: list[dict[str, Any]], today: date) -> list[dict[str, Any]]:
+    """Zähler, wie der Versorger sie abrechnet: mit den gemeldeten Ständen am Stichtag. Die eigenen Ablesungen bleiben unverändert gespeichert."""
+    out = []
+    for m in meters:
+        if m.get("abr") or not m.get("gemeldet"):
+            out.append(m)
+            continue
+        reads = m["readings"]
+        for x in m["gemeldet"]:
+            w = abr_wert(m, x, today)
+            if w is not None:
+                reads = _anker(reads, _day0(parse_date(x["d"])), w, 10 ** m["digits"])
+        out.append({**m, "readings": reads, "abr": True})
+    return out
+
+
+def gemeldet_am(m: dict[str, Any], d: date) -> dict[str, Any] | None:
+    return next((x for x in m.get("gemeldet") or [] if x["d"] == d.isoformat()), None)
+
+
+def stichtage(c: dict[str, Any], today: date) -> list[dict[str, Any]]:
+    """Stichtage, für die ein Stand gemeldet werden kann: Ende und Beginn des laufenden Abrechnungsjahres und der Beginn davor.
+    d = erster Tag danach, bis = letzter Tag davor. vor: Vorschlag für die Eingabe (kurz vor dem Ende das Ende, sonst der Beginn)."""
+    s, e = bounds(c, today)
+    out = [{"d": e.isoformat(), "bis": (e - timedelta(days=1)).isoformat(), "k": "ende"}, {"d": s.isoformat(), "bis": (s - timedelta(days=1)).isoformat(), "k": "beginn"}]
+    b = parse_date(c.get("beginn"))
+    if not b or b < s:
+        v = bounds(c, s - timedelta(days=1))[0]
+        out.append({"d": v.isoformat(), "bis": (v - timedelta(days=1)).isoformat(), "k": "vorjahr"})
+    out[0 if (e - today).days <= min(60, (e - s).days // 2) else 1]["vor"] = True
+    return out
+
+
+def check_gemeldet(m: dict[str, Any], x: dict[str, Any], now: datetime) -> dict[str, Any]:
+    """Gemeldeten Stand prüfen. level wie check_reading; mess = eigener Stand am Stichtag (bzw. jetzt), diff = gemeldet minus gemessen."""
+    dec = min(m["dec"], 1)
+    ts, d, v, span = parse_ts(x["t"]), parse_date(x["d"]), x["v"], 10 ** m["digits"]
+    own = {**m, "readings": [r for r in m["readings"] if r.get("gm") != x["d"]]}  # ohne die Ablesung, die zu dieser Meldung gehört
+    if ts > now + timedelta(minutes=10):
+        return {"level": "bad", "msg": "Der Ablesetag liegt in der Zukunft."}
+    if v >= span:
+        return {"level": "bad", "msg": f"Der Zähler hat nur {m['digits']} Stellen vor dem Komma."}
+    if abs((ts.date() - d).days) > 92:
+        return {"level": "bad", "msg": "Der Ablesetag liegt mehr als drei Monate vom Stichtag entfernt."}
+    starts = [r["t"][:10] for r in m["readings"] if r.get("start")]
+    for y in m.get("gemeldet") or []:
+        a, b = sorted((y, x), key=lambda z: z["d"])
+        if a["d"] == b["d"] or any(a["d"] <= t <= b["d"] for t in starts):
+            continue
+        if a["v"] > b["v"] and a["v"] - b["v"] < span / 2:
+            return {"level": "bad", "msg": f"Passt nicht zum gemeldeten Stand {_n(y['v'], dec)} {m['unit']} für den {_de((parse_date(y['d']) - timedelta(days=1)).isoformat())}."}
+    if not own["readings"]:
+        return {"level": "ok", "msg": "Damit beginnt die Rechnung an diesem Stichtag."}
+    if not m["sensor"] and not any(r["t"][:10] == x["t"][:10] and abs(r["v"] - v) < 1e-9 for r in own["readings"]):
+        chk = check_reading(own, v, ts, now)
+        if chk["level"] != "ok":
+            return {"level": chk["level"], "msg": chk["msg"]}
+    ref = ts if x["modus"] == "hoch" else min(_day0(d), now)
+    mess = stand_at(own, ref)
+    near = mess is not None and min(abs((parse_ts(r["t"]) - ref).total_seconds()) for r in own["readings"]) <= 3 * 86400
+    if not near:
+        return {"level": "ok", "msg": "Am Stichtag gibt es keinen eigenen Stand zum Vergleich. Gerechnet wird mit dem gemeldeten."}
+    diff = v - mess
+    if abs(diff) > span / 2:
+        diff -= math.copysign(span, diff)
+    out = {"mess": round(mess, 3), "diff": round(diff, 3)}
+    r = rate(own) or 0.0
+    if abs(diff) > max(r * 366, 1000.0 if m["unit"] == "kWh" else 100.0):
+        return {**out, "level": "bad", "msg": f"Weit weg vom eigenen Stand ({_n(mess, dec)} {m['unit']}). Bitte die Ziffern prüfen."}
+    if abs(diff) > max(r * 10, 5.0 if m["unit"] == "kWh" else 1.0):
+        return {**out, "level": "warn", "msg": f"Dein eigener Stand war etwa {_n(mess, dec)} {m['unit']}. Stimmt der gemeldete Stand so?"}
+    return {**out, "level": "ok", "msg": f"Passt zum eigenen Stand ({_n(mess, dec)} {m['unit']})."}
 
 
 def _swaps(v: float) -> list[float]:
@@ -809,6 +951,7 @@ def forecast(c: dict[str, Any], meters: list[dict[str, Any]], today: date, verbr
     Bandbreite: je kürzer der Verlauf, desto breiter; mit eigenem Vorjahr schmal.
     Ergebnis = Abschläge bis zum Ende – Kosten bis zum Ende (+ Guthaben, – Nachzahlung). Bei Einspeisung: Gutschrift."""
     sp = c["sparte"]
+    meters = abr_meters(meters, today)
     s, e = bounds(c, today)
     t1 = min(e, today + timedelta(days=1))
     learned = learned_profile(meters, today)
@@ -848,9 +991,16 @@ def forecast(c: dict[str, Any], meters: list[dict[str, Any]], today: date, verbr
     else:
         r0 = _rest(c, s, t1, annual, prof, gfrac, dyn_ct)
         bis = {"eur": r0["arbeit"] + r0["grund"], "arbeit": r0["arbeit"], "menge": r0["menge"], "est": True}
-    r = _rest(c, t1, e, annual, prof, gfrac, dyn_ct) if t1 < e else {"arbeit": Decimal(0), "grund": Decimal(0), "menge": 0.0}
+    # Endstand schon gemeldet: Der Verbrauch bis zum Stichtag steht fest, hochgerechnet wird nichts mehr
+    end_gm = [gemeldet_am(m, e) for m in main]
+    fest = measured and all(x and x["modus"] == "genau" for x in end_gm)
+    if fest and t1 < e:
+        kr = cost(c, meters, t1, e, dyn_ct, roh=True)
+        r = {"arbeit": Decimal(str(kr["arbeit"])), "grund": Decimal(str(kr["grund"])), "menge": kr["menge"]}
+    else:
+        r = _rest(c, t1, e, annual, prof, gfrac, dyn_ct) if t1 < e else {"arbeit": Decimal(0), "grund": Decimal(0), "menge": 0.0}
     total = bis["eur"] + r["arbeit"] + r["grund"]
-    pct = 0.08 if learned and measured else 0.10 + 0.15 * (1 - w) if measured else 0.2
+    pct = 0.0 if fest else 0.08 if learned and measured else 0.10 + 0.15 * (1 - w) if measured else 0.2
     unsicher = (r["arbeit"] + (bis["arbeit"] if not measured else Decimal(0))) * Decimal(str(pct))
     plan = schedule(c, s, e)
     if sp == "einspeisung" and (c.get("abschlag") or {}).get("rhythmus") == "var":
@@ -880,6 +1030,10 @@ def forecast(c: dict[str, Any], meters: list[dict[str, Any]], today: date, verbr
         "profil": "vorjahr" if learned else "standard", "basis": "zaehler" if measured else "jahresverbrauch", "bonus": bonus,
         "abschlaege": [{**x, "bezahlt": x["d"] <= today.isoformat()} for x in plan], "gezahlt": round(paid, 2), "ab_total": round(ab_total, 2),
     }
+    gm = [{"k": k0, "m": m["name"], "v": x["v"], "modus": x["modus"], "unit": m["unit"], "dec": m["dec"]} for k0, d0 in (("beginn", s), ("ende", e)) for m in meters for x in [gemeldet_am(m, d0)] if x]
+    if gm:
+        res["gemeldet"] = gm
+        res["fest"] = fest
     if measured and bis["menge"] > 0 and sp != "wasser":
         res["avg_ct"] = round(float(bis["eur"]) * 100 / bis["menge"], 2)  # Ø Preis inkl. Grundpreis-Anteil
     if bezug and ab_total > 0:
@@ -901,7 +1055,7 @@ def forecast(c: dict[str, Any], meters: list[dict[str, Any]], today: date, verbr
         res["wetter"] = wx
     res["empf"] = recommend(c, res, today)
     res["gruende"] = reasons(c, res, today, implied if w > 0 else None, base_annual, w)
-    res["monate"] = months(c, meters, s, e, today, annual, prof, gfrac, dyn_ct, plan, pct)
+    res["monate"] = months(c, meters, s, e, today, annual, prof, gfrac, dyn_ct, plan, pct, fest)
     if abz:  # fester kWh-Abzug auch in der Monatsreihe, tagesgenau verteilt
         cum, span = 0.0, max(1, (e - s).days)
         for mo in res["monate"]:
@@ -966,7 +1120,7 @@ def reasons(c: dict[str, Any], f: dict[str, Any], today: date, implied: float | 
 
 
 def months(c: dict[str, Any], meters: list[dict[str, Any]], s: date, e: date, today: date, annual: float, prof: tuple[float, ...], gfrac: float,
-           dyn_ct: float | None, plan: list[dict[str, Any]], pct: float) -> list[dict[str, Any]]:
+           dyn_ct: float | None, plan: list[dict[str, Any]], pct: float, fest: bool = False) -> list[dict[str, Any]]:
     """Monatsreihe für die Jahreskurve: Kosten (gemessen bzw. hochgerechnet) und Abschläge je Monat, dazu die Summen."""
     out: list[dict[str, Any]] = []
     main = [m for m in meters if m["art"] != "garten"]
@@ -992,9 +1146,12 @@ def months(c: dict[str, Any], meters: list[dict[str, Any]], s: date, e: date, to
             kosten += k_bis
             g_frac = (m1 - a).days / (b - a).days
         if b > t1:
-            r = _rest(c, max(a, t1), b, annual, prof, gfrac, dyn_ct)
-            kosten += r["arbeit"] + r["grund"]
-            unsicher = r["arbeit"] * Decimal(str(pct))
+            if fest:
+                kosten += Decimal(str(cost(c, meters, max(a, t1), b, dyn_ct, roh=True)["eur"]))
+            else:
+                r = _rest(c, max(a, t1), b, annual, prof, gfrac, dyn_ct)
+                kosten += r["arbeit"] + r["grund"]
+                unsicher = r["arbeit"] * Decimal(str(pct))
         sg = -1 if c["sparte"] == "einspeisung" else 1
         for x in einmal_in(c, a, b):
             kosten += Decimal(str(sg * x["betrag"]))
@@ -1171,7 +1328,15 @@ def check_invoice(c: dict[str, Any], meters: list[dict[str, Any]], inv: dict[str
         t = _day0(bis + timedelta(days=1))
         near = [(abs((parse_ts(r["t"]) - t).total_seconds()), m, r) for m in meters if m["art"] != "garten" for r in m["readings"] if r["src"] not in ("rechnung", "geschaetzt")]
         near = [x for x in near if x[0] <= 3 * 86400]
-        if near:
+        gm = [(g, abr_stand(m, g)) for m in meters if m["art"] != "garten" for g in m.get("gemeldet") or [] if abs((parse_date(g["d"]) - t.date()).days) <= 3]
+        if gm:
+            g, w = min(gm, key=lambda x: min(abs(inv["ende"] - x[0]["v"]), abs(inv["ende"] - x[1])))
+            diff = min(inv["ende"] - g["v"], inv["ende"] - w, key=abs)
+            ok = abs(diff) <= 1.0 or (g["modus"] == "hoch" and abs(diff) <= abs(inv_z or 0) * tol / 100)
+            out.append({"k": "ende", "lv": "ok" if ok else "warn",
+                        "t": f"Endstand laut Rechnung {_n(inv['ende'], 1)} {zu} · gemeldet {_n(g['v'], 1)} {zu}" + (" – der Versorger hat geschätzt, statt deinen Stand zu nehmen" if inv["geschaetzt"] and not ok else ""),
+                        "v": "passt" if ok else f"Δ {_n(abs(diff), 1)} {zu}"})
+        elif near:
             _, m, r = min(near, key=lambda x: x[0])
             ip = interp(m, t)
             # eigener Stand auf den Stichtag umgerechnet (fortlaufender Verbrauch → Zählerstand über die letzte Ablesung)
@@ -1200,7 +1365,13 @@ def check_invoice(c: dict[str, Any], meters: list[dict[str, Any]], inv: dict[str
     return out
 
 
+def abr_stand(m: dict[str, Any], g: dict[str, Any]) -> float:
+    """Stand am Stichtag einer Meldung aus abr_meters (bei „hoch“ umgerechnet), sonst der gemeldete selbst."""
+    return next((r["v"] for r in m["readings"] if m.get("abr") and r.get("gm") == g["d"] and r["t"][:10] == g["d"] and r["t"][11:] == "00:00"), g["v"])
+
+
 def invoice_view(c: dict[str, Any], meters: list[dict[str, Any]], inv: dict[str, Any], tol: float, today: date, fc: dict[str, Any] | None) -> dict[str, Any]:
+    meters = abr_meters(meters, today)
     chk = check_invoice(c, meters, inv, tol)
     warn = sum(1 for x in chk if x["lv"] == "warn")
     learn = []

@@ -547,7 +547,7 @@ const MV_STG = [
 const MV = {
   mu: { v: "1.0", b: 9, d: "2026-12-23", p: "2027.1.1n4", log: [["1.0", 9, "2027.1.1n4", "Fest eingebaut: kein Addon mehr, ein- und ausschalten unter Einstellungen › Module"]] },
   li: { v: "0.9", b: 14, d: "2026-12-23", p: "2027.1.1n4", log: [["0.9", 14, "2027.1.1n4", "Fest eingebaut: kein Addon mehr, ein- und ausschalten unter Einstellungen › Module"]] },
-  abrechnung: { v: "1.7", b: 3, d: "2026-12-23", p: "2027.1.1n4", log: [["1.7", 3, "2027.1.1n4", "Fest eingebaut: kein Addon mehr, ein- und ausschalten unter Einstellungen › Module"]] },
+  abrechnung: { v: "1.8", b: 1, d: "2026-12-31", p: "2027.1.1n46", log: [["1.8", 1, "2027.1.1n46", "Gemeldeten Zählerstand je Stichtag eintragen: Kosten, Guthaben und Rechnungsprüfung rechnen damit. Einstellungen nach Themen geordnet"], ["1.7", 3, "2027.1.1n4", "Fest eingebaut: kein Addon mehr, ein- und ausschalten unter Einstellungen › Module"]] },
   saugroboter: { v: "0.1", b: 5, d: "2026-12-23", p: "2027.1.1n4", log: [["0.1", 5, "2027.1.1n4", "Fest eingebaut: kein Addon mehr, ein- und ausschalten unter Einstellungen › Module"]] },
   eb: { v: "0.1", b: 1, d: "2026-12-30", p: "2027.1.1n41", log: [["0.1", 1, "2027.1.1n41", "Stromkosten nach Modulen, weitere Kosten wie Gas und Grundpreis, eigene Auswertungen mit Vergleich, Buchungen mit CSV, Bericht als PDF"]] },
   be: { v: "0.1", b: 2, d: "2026-12-23", p: "2027.1.1n5", log: [["0.1", 2, "2027.1.1n5", "Einstellungen-Knopf öffnet die Mitteilungen"], ["0.1", 1, "2027.1.1n4", "Monatsbericht in einem Satz, Ziele mit Hochrechnung, Verlauf aller Mitteilungen"]] },

@@ -223,7 +223,8 @@ def zaehler(data: dict[str, Any], heute: date, L: Any) -> dict[str, Any]:
                 continue
             da.add(mid)
             reads = [x["t"][:10] for x in m["readings"]]
-            um = lambda s: any((s - timedelta(days=7)).isoformat() <= r <= (s + timedelta(days=STICH_NACH)).isoformat() for r in reads)  # noqa: E731, B023
+            gem = {x["d"] for x in m.get("gemeldet") or []}
+            um = lambda s: (s + timedelta(days=1)).isoformat() in gem or any((s - timedelta(days=7)).isoformat() <= r <= (s + timedelta(days=STICH_NACH)).isoformat() for r in reads)  # noqa: E731, B023
             vor, s = a - timedelta(days=1), e - timedelta(days=1)
             if (heute - vor).days <= STICH_NACH and not um(vor) and (c.get("beginn") or "0") < vor.isoformat() and reads:
                 s = vor

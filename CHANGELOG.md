@@ -2,6 +2,32 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n46] - 2026-12-31
+
+Sechsundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Die Jahresabrechnung rechnet mit dem Zählerstand, den du deinem Versorger gemeldet hast.
+
+### Neu
+- **Modul 20 · Gemeldeter Zählerstand:** Unter „Zähler & Ablesungen“ trägst du je Stichtag den gemeldeten Stand ein. Kosten, Hochrechnung, Guthaben und Nachzahlung rechnen ab dem Stichtag damit
+- **Modul 20 · Ablesetag und Stichtag:** Wurde früher oder später abgelesen, wählst du, ob der Versorger mit genau diesem Stand rechnet oder ihn umrechnet
+- **Modul 20 · Prüfung beim Eintippen:** Vergleicht mit dem eigenen Stand und zeigt die Abweichung in kWh oder m³ und in Euro
+- **Modul 20 · Endstand gemeldet:** Der Verbrauch des laufenden Jahres steht dann fest, die Bandbreite entfällt
+
+### Geändert
+- **Modul 20 · Rechnungsprüfung:** Vergleicht den Endstand der Rechnung mit dem gemeldeten Stand und weist darauf hin, wenn der Versorger stattdessen geschätzt hat
+- **Modul 20 · Erinnerung zum Stichtag:** Entfällt, sobald der Stand eingetragen ist. Hast du für einen Zähler mit Sensor schon einmal gemeldet, wirst du auch dort erinnert
+
+- **Modul 20 · Einstellungen:** Neu aufgebaut wie in Modul 13. Eine Übersicht zeigt je Thema den Stand, Antippen öffnet nur dieses Thema. Geräte stehen mit ihrem Namen da, der Vergleichstarif lässt sich direkt eintragen
+- **Modul 20 · Fußzeile:** Version und Link zur Anleitung unter der Seite entfallen. Die Version steht in den Einstellungen
+
+### Behoben
+- **Modul 20 · Zählerstand mit Tausenderpunkt:** „28.700“ wurde beim Erfassen als 28,7 gelesen, ebenso der Kilometerstand
+- **Modul 20 · Üblicher Jahresverbrauch:** Beim Speichern der Einstellungen wurde aus 3.500 kWh ein Wert von 3,5 kWh. Betroffene Werte werden beim Start einmalig berichtigt
+
+### Hinweise
+- **Eigene Ablesungen:** Bleiben unverändert. Ohne Sensor wird der gemeldete Stand zusätzlich als Ablesung gespeichert
+- **Energiebuch:** Zeigt weiter den gemessenen Verbrauch je Monat
+- **An den Versorger:** Wird nichts gesendet
+
 ## [2027.1.1n45] - 2026-12-31
 
 Fünfundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 15 Wartung ist fertig, und die Haus-Akte gibt es auch für Android.

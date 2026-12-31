@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n45   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n46   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3626,3 +3626,19 @@ pakete:
     lounge: ja
     erfolge: [wartungs_held]
     weglassen: "Ohne dieses Paket bleibt Modul 15 beim einfachen Terminplan ohne Erinnerungen, und die Haus-Akte steht weiter in den Labs."
+  - id: n2-m20-gemeldet
+    name: "Modul 20: gemeldeter Zählerstand für die Jahresabrechnung, Einstellungen nach Themen, Tausenderpunkt-Fehler behoben"
+    art: funktion
+    modul: 20
+    kanal: next2
+    versionen: [2027.1.1n46]
+    commits:
+      next2: []
+    braucht: [n2-wartung-fertig]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-31
+    status: offen
+    lounge: ja
+    weglassen: "Ohne dieses Paket rechnet Modul 20 am Stichtag nur mit den eigenen Ablesungen, und beim Speichern der Einstellungen wird aus 3.500 kWh Jahresverbrauch 3,5 kWh."

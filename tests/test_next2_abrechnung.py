@@ -100,3 +100,26 @@ def test_handy_ohne_ueberlauf(browser):
     ctx, pg, _ = _seite(browser, "iphone")
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2ab') && document.documentElement.scrollWidth <= window.innerWidth + 1")
     ctx.close()
+
+
+def test_einstellungen_nach_themen(browser):
+    """v1.8: Übersicht mit Stand je Zeile, ein Thema je Seite; gespeichert wird alles zusammen, auch „3.500“ als 3500."""
+    ctx, pg, fehler = _seite(browser, "iphone")
+    pg.evaluate("""async (src) => { window.__ruf = []; const a = { ...el._fmApi(), call: (id, cmd, x) => { window.__ruf.push([cmd, x]); return Promise.resolve(el._fmX.abrechnung.d); } };
+      const mod = await import(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); el._fmDefs = { abrechnung: mod.default(a) }; el._admin = () => true; Object.assign(el._fmX.abrechnung.d, { notify_svc: ['mobile_app_test_s_iphone', 'send_message'] });
+      el._hass.devices.x = { name: 'Test’s iPhone' }; el._fmDefs.abrechnung.act(el, 'settings', { dataset: {} }); }""", ADDON)
+    q = lambda s: pg.evaluate("(s) => [...el.shadowRoot.querySelectorAll('#modal ' + s)].map((x) => x.textContent.trim().replace(/\\s+/g, ' '))", s)  # noqa: E731
+    k = lambda s: (pg.evaluate("(s) => el.shadowRoot.querySelector('#modal ' + s).click()", s), pg.wait_for_timeout(150))  # noqa: E731
+    pg.wait_for_timeout(400)
+    assert q(".abse .be b") == ["Preise und Anbindung", "Meldungen", "Hochrechnung und Prüfung"] and not q("a")
+    k("[data-a=spg][data-k=melden]")
+    assert q(".gsch") == ["Test’s iPhone"]
+    k("[data-a=snot]")
+    k(".bez")
+    assert "an Test’s iPhone" in q(".abse .be small")[1]
+    k("[data-a=ssave]")
+    o = [x for c, x in pg.evaluate("() => __ruf") if c == "opts"][0]["opts"]
+    assert o["verbrauch"] == {"strom": 3500, "gas": 15000, "wasser": 90, "einspeisung": 0} and o["notify"] == ["notify.mobile_app_test_s_iphone"] and o["remind"] == {"on": True, "tage": 14}
+    assert pg.evaluate("() => !el.shadowRoot.querySelector('.abfoot') && document.documentElement.scrollWidth <= window.innerWidth + 1")
+    assert not [f for f in fehler if "dwd.de" not in f]
+    ctx.close()
