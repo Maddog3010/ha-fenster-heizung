@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n44   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n45   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3609,3 +3609,20 @@ pakete:
     status: offen
     lounge: ja
     weglassen: "Ohne dieses Paket zeigen die Labs nur vier alte Einträge."
+  - id: n2-wartung-fertig
+    name: "Modul 15 Wartung fertig: Erinnerungen, neue Seite, Termine anderer Module, Vorschläge, PDF und Haus-Akte für Android"
+    art: funktion
+    modul: 15
+    kanal: next2
+    versionen: [2027.1.1n45]
+    commits:
+      next2: ["2e96fe7d"]
+    braucht: [n2-store-aktuell, n2-labs-aktuell]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2026-12-31
+    status: offen
+    lounge: ja
+    erfolge: [wartungs_held]
+    weglassen: "Ohne dieses Paket bleibt Modul 15 beim einfachen Terminplan ohne Erinnerungen, und die Haus-Akte steht weiter in den Labs."
