@@ -55,7 +55,10 @@ def test_jeder_eintrag_ist_vollstaendig_und_stimmig(pg):
     cat = pg.evaluate("() => el._stoCat()")
     ids = [x["id"] for x in cat]
     assert len(ids) == len(set(ids)) >= 45
+    assert [x["id"] for x in cat if x.get("app")] == ["hausakte"]
     for x in cat:
+        if x.get("app"):
+            continue  # eigene App statt Dienst: eigenes Blatt, siehe test_haus_akte_im_store
         assert x["n"] and x["desc"] and x["feats"] and x["steps"] and x["mods"] and x["conn"] and x["src"], x["id"]
         assert "undefined" not in str([x["mods"], x["steps"], x["feats"], x["note"], x["st"]]), x["id"]
         assert pg.evaluate("(i) => !!ICONS[i]", x["i"]), (x["id"], x["i"])
@@ -115,11 +118,11 @@ def test_schon_eingerichtet_aber_ohne_geraet(pg):
 
 def test_jeder_dienst_hat_drei_eigene_beispielbilder(pg):
     r = pg.evaluate("""() => { const d = document.createElement('div'); document.body.append(d); const aus = []; const tit = new Set();
-      for (const x of el._stoCat()) for (const n of [0, 1, 2]) { const s = el._stoBild(x, n); d.innerHTML = s; const v = d.querySelector('svg'), b = v.getBoundingClientRect();
+      const C = el._stoCat().filter((x) => !x.app); for (const x of C) for (const n of [0, 1, 2]) { const s = el._stoBild(x, n); d.innerHTML = s; const v = d.querySelector('svg'), b = v.getBoundingClientRect();
         if (/undefined|NaN|null/.test(s) || v.querySelectorAll('*').length < 12 || !v.getAttribute('aria-label').includes(x.n)) aus.push(x.id + n + ' leer');
         if (s.includes('§')) aus.push(x.id + n + ' Platzhalter'); const da = new Set([...v.querySelectorAll('[id]')].map((q) => q.id)); for (const m of s.matchAll(/url\\(#([^)]+)\\)/g)) if (!da.has(m[1])) aus.push(`${x.id}${n} Verlauf fehlt: ${m[1]}`); if (/<image|https?:|data:/.test(s)) aus.push(x.id + n + ' kein reiner Vektor'); for (const t of v.querySelectorAll('text')) { const q = t.getBoundingClientRect(); if (q.left < b.left - 1 || q.right > b.right + 1) aus.push(`${x.id}${n} ragt raus: ${t.textContent}`); }
         if (!n) tit.add(s.replaceAll(x.n, '').replaceAll('sb' + x.id + '0', '')); }
-      d.remove(); return [aus, tit.size, el._stoCat().length]; }""")
+      d.remove(); return [aus, tit.size, C.length]; }""")
     assert r[0] == [] and r[1] == r[2]  # kein Titelbild doppelt
 
 
@@ -131,6 +134,18 @@ def test_regale_springen_beim_neuzeichnen_nicht_zurueck(browser):
     pos = pg.evaluate("""async () => { const q = () => el.shadowRoot.querySelector('[data-reihe=auto]'), r = q(); r.style.scrollSnapType = 'none'; r.scrollLeft = 200; const a = r.scrollLeft; el._render(); const gleich = q() === r;
       el._tbD = { d: { connected: true, home: 'Neu' }, ts: Date.now() + 1e9 }; el._render(); await new Promise((f) => setTimeout(f, 150)); return [a, gleich, q().scrollLeft > 100, el.shadowRoot.getElementById('main').scrollWidth <= innerWidth + 1]; }""")
     assert pos == [200, True, True, True] and not [f for f in fehler if "ERR_" not in str(f)]
+    ctx.close()
+
+
+def test_haus_akte_im_store(browser):
+    """Die eigene App steht im Store mit Beschreibung und Max-Hinweis; auf dem Tisch-Rechner gibt es keinen Installieren-Knopf."""
+    ctx, pg, fehler = U.neue_seite(browser, "iphone")
+    pg.evaluate("() => { swMethodenSync(); el._igOpen = true; el._render(); }")
+    x = pg.evaluate("() => el._stoCat().find((x) => x.app)")
+    assert x["id"] == "hausakte" and x["n"] == "Haus-Akte" and x["desc"]
+    t = pg.evaluate("() => el._haBlatt()")
+    assert "Sponsor Max" in t and "undefined" not in t
+    assert not [f for f in fehler if "ERR_" not in str(f)]
     ctx.close()
 
 

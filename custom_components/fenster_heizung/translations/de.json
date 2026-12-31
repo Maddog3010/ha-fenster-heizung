@@ -357,6 +357,24 @@
           "description": "Optional: Temperatur bei Abwesenheit und Urlaub."
         }
       }
+    },
+    "wartung_erledigt": {
+      "name": "Wartung erledigt (Modul 15)",
+      "description": "Trägt einen Termin als erledigt ein, auch Termine aus Modul 11 und 21.",
+      "fields": {
+        "termin": {
+          "name": "Termin",
+          "description": "Name wie in Modul 15 oder die Kennung."
+        },
+        "kosten": {
+          "name": "Kosten",
+          "description": "Kosten in Euro, erscheinen im Heft und im Energiebuch."
+        },
+        "notiz": {
+          "name": "Notiz",
+          "description": "Kurzer Text zum Eintrag."
+        }
+      }
     }
   },
   "issues": {

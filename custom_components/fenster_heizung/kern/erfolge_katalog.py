@@ -1231,8 +1231,13 @@ ERFOLGE = [
 "150"
 ],
 "tier": None,
-"metrik": None,
-"schwellen": None
+"metrik": "wartungen",
+"schwellen": [
+5,
+25,
+75,
+150
+]
 },
 {
 "id": "keine_tonne_vergessen",

@@ -255,7 +255,7 @@ Eine neue Funktion hebt die Modulversion um 0.1 und setzt den Build auf 1. Eine 
 | 12 | Pool & Sauna | In Entwicklung 0.1 | Konzept, Reiter „Jetzt“ |
 | 13 | Batteriespeicher | Beta 0.9.2 (neue Oberfläche) | Zendure oder anderer Speicher: Sparpilot nach Strompreis, Sonne und Wetter, Sparbuch, auf Wunsch Planung durch eine KI |
 | 14 | **Dynamischer Stromtarif** | Stabil 1.0 | Tibber oder Octopus Energy direkt oder Preis-Sensor, Viertelstunden heute und morgen, Preisband mit Woche, bestes Fenster je Gerät, Preisalarm, „Lohnt sich dein Tarif?“ |
-| 15 | Wartung & Erinnerungen | In Entwicklung 0.2 | Echte Termine (Schornsteinfeger, Filter, Wartung), auf Wunsch mit den Daten aus Modul 11 |
+| 15 | **Wartung & Erinnerungen** | Stabil 2.0 (neue Oberfläche) | Termine nach Zeit, festem Monat oder Zähler, Erinnerung aufs Handy, Termine aus den Modulen 11, 20 und 21, Vorschläge aus dem Wetter, Kalender und Sensor, Heft als PDF. Anleitung: [Anleitung_Modul15_Wartung.pdf](docs/Anleitung_Modul15_Wartung.pdf) |
 | 16 | **Solar-Prognose** | Stabil 1.0 | Sonnenbogen, Prognose gegen Ertrag je Stunde, korrigierte Prognose, Eigene Prognose mit Open-Meteo, Anlagen einzeln, Sensoren für Automationen |
 | 17 | **Müllabfuhr** | Stabil 1.0 | Straßen-Szene, bis zu 10 Abfallarten, Erinnerung mit Knöpfen, Reinholen, Wer ist dran, Verlauf, Sensor je Abfallart, Einrichtungs-Hilfe |
 | 18 | **Licht & Lampen** | Vorabversion 0.9 | Lampen verwalten und Räumen zuordnen, Regeln, dimmen, Lichtfarbe, Szenenknöpfe |
@@ -263,7 +263,7 @@ Eine neue Funktion hebt die Modulversion um 0.1 und setzt den Build auf 1. Eine 
 | 20 | **Abrechnungen** | Stabil 1.7 | „Bekomme ich Geld zurück?“: Hochrechnung, Abschläge mit Empfehlung, Rechnungsprüfung mit Beleg, Fahrtkosten mit allen Einträgen für E-Auto und Verbrenner, Vorräte, Preise für alle Module |
 | 21 | Saugroboter | In Entwicklung 0.1 | Roboter-Karte, Raum-Kacheln mit Ampel, Karte, Woche, Wartung |
 
-Die Module 5, 6, 7, 10, 12 und 13 zeigen **Konzeptseiten** zum Durchklicken (mit eigenem Szenen-Banner). Alle Zahlen dort sind Beispiele, diese Module schalten nichts. Modul 15 zeigt schon deine echten Termine.
+Die Module 5, 6, 7, 10, 12 und 13 zeigen **Konzeptseiten** zum Durchklicken (mit eigenem Szenen-Banner). Alle Zahlen dort sind Beispiele, diese Module schalten nichts.
 
 <details>
 <summary><b>Räume</b> (neu, ersetzt Modul 0)</summary>

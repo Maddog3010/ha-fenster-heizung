@@ -97,6 +97,7 @@
   }
   _mdChange(t) {
     const f = t.dataset.f, m = this._modal;
+    if (f === "mzxwtzeit") { this._wtMelSet({ zeit: t.value }); return true; }
     if (f === "mzxhandy") { this._wtGn = t.value; this._wtGarAct("waxgnotify", t); return true; }
     if (f.startsWith("ww")) return this._wwChange(t);
     if (f.startsWith("en")) return this._enChange(t);

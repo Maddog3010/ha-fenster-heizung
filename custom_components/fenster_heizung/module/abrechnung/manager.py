@@ -1247,6 +1247,15 @@ class Modul(FestesModul):
         return False, "Unbekannte Aktion"
 
     # ---- Messwerk, Start, Einstellungen
+    def faehigkeiten(self) -> dict[str, Any]:
+        return {"wartung.quelle": self.kern_wartung}
+
+    def kern_wartung(self) -> dict[str, Any]:
+        """Eichfristen und Stichtage zum Ablesen als Termine für Modul 15."""
+        from custom_components.fenster_heizung.wartung_quellen import zaehler  # noqa: PLC0415
+
+        return zaehler(self.data, _now().date(), L)
+
     def messwerk(self) -> list[dict[str, Any]]:
         return [{"id": m["id"], "name": f"Zähler · {m['name']}", "eid": m["sensor"], "why": WHY[m["art"]], "group": "strom" if m["art"].startswith("strom") else "wasser", "unit": m["unit"], "tab": "meter"} for m in self.data["meters"] if m["sensor"]]
 

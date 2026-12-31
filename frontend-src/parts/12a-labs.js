@@ -75,13 +75,7 @@
         needs: () => [["Lampen in Home Assistant (light.*)", Object.keys(this._hass.states).some((k) => k.startsWith("light."))], ["Räume (Bereiche) für die Lampen (optional)", Object.values(this._hass.entities || {}).some((e) => e && e.entity_id && e.entity_id.startsWith("light.") && (e.area_id || e.device_id))]],
         after: "Ausgeschaltet verschwindet Modul 18. Es wird nichts mehr geschaltet, die Einstellungen (verknüpfte Szenen, Räume) bleiben gespeichert. Eingeschaltete Lampen bleiben, wie sie sind.",
         f: [] },
-      { id: "ga", k: "s", maxOnly: true, mid: "wa", mod: "Modul 15", mn: "Wartung & Erinnerungen", n: "Garantien aus der Haus-Akte", st: "Früh", i: "shield",
-        d: "Die iPhone-App „Haus-Akte“ meldet die Enddaten deiner Garantien. Sie erscheinen in der Wartung mit Ampel, vor dem Ablauf kommt eine Erinnerung. Nur für Sponsor Max.",
-        feats: ["Karte „Garantien aus der Haus-Akte“ unter den Terminen in Modul 15", "Ampel wie bei den Terminen: im Plan, bald, endet gleich, abgelaufen", "Erinnerung 7 bis 90 Tage vor dem Ablauf, jede Garantie einmal, als Ereignis oder über einen notify-Dienst"],
-        how: ["Die App schickt Name, Raum und Enddatum jeder Garantie per Webhook an Home Assistant. Keine Fotos, keine Preise, keine Belege.", "Die Verbindung ist aus, bis du sie in der Karte einschaltest. Die Adresse sehen nur Administratoren und sie lässt sich erneuern.", "Es wird nichts geschaltet. Endet der Max-Zugang, werden keine Garantien mehr angenommen und keine Meldungen mehr gesendet."],
-        needs: () => [["Sponsor Max", this._lgMax()], ["Modul 15 Wartung ist eingeschaltet", !!this._mdState().on.wa], ["Die iPhone-App „Haus-Akte“ (ab Version 0.9)", true]],
-        after: "Ausgeschaltet verschwindet die Karte aus der Wartung. Eine schon eingeschaltete Verbindung läuft im Hintergrund weiter. Zum Löschen der empfangenen Garantien erst in der Karte „Verbindung ausschalten“ wählen.",
-        f: [] },
+      /* „Garantien aus der Haus-Akte“ (ga) ist kein Lab mehr: Einstellungen › Verbinden › Haus-Akte */
       /* „Tags & Karten“ (tg) ist seit 2026.11.1b16 fest eingebaut: Einstellungen → Haus → Tags & Karten */
       /* „Lernfaktor für die Prognose“ (lf) ist seit Modul 16 v1.0 (2026.11.3b8) fest eingebaut: Korrigierte Prognose in den Einstellungen von Modul 16 */
     ];

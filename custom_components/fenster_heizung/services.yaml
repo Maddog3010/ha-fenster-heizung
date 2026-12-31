@@ -16,6 +16,26 @@ melder_geprueft:
       selector:
         entity:
           domain: binary_sensor
+wartung_erledigt:
+  fields:
+    termin:
+      required: true
+      example: Lüftungsfilter wechseln
+      selector:
+        text:
+    kosten:
+      example: 37.5
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.01
+          mode: box
+          unit_of_measurement: "€"
+    notiz:
+      example: Filter G4
+      selector:
+        text:
 sicherheit_selbsttest:
 advent_tuer_oeffnen:
   fields:

@@ -333,7 +333,7 @@ def _clean_look(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 MU_BLOCKS = {"tonnen", "next", "cal", "rem", "hint", "cost"}
-LAB_IDS = {"lx", "ae", "wl", "st", "vh", "dz", "ld", "mm", "li", "ga"}  # tg (Tags & Karten) seit 2026.11.1b16, lf (Lernfaktor, jetzt Modul 16) seit 2026.11.3b8 und lk (Ladeziel nach Kalender, jetzt Modul 8) seit 2026.11.3b22 fest eingebaut
+LAB_IDS = {"lx", "ae", "wl", "st", "vh", "dz", "ld", "mm", "li"}  # ga (Haus-Akte) ist seit 2027.1.1n37 kein Lab mehr: Einstellungen › Verbinden › Haus-Akte; tg (Tags & Karten) seit 2026.11.1b16, lf (Lernfaktor, jetzt Modul 16) seit 2026.11.3b8 und lk (Ladeziel nach Kalender, jetzt Modul 8) seit 2026.11.3b22 fest eingebaut
 LAB_NUM = {"lx_diff", "ae_cons", "ae_share", "wl_wind", "vh_dk", "vh_max", "dz_days", "dz_lead", "ld_wait", "ld_min", "lk_hi", "lk_dur"}
 
 
@@ -2481,33 +2481,71 @@ async def ws_wt_save(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_result(msg["id"], await mgr.async_save_task(msg["task"]))
 
 
-@websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wt_act", vol.Required("act"): vol.In(["done", "undo", "del"]), vol.Required("tid"): str,
-                                  vol.Optional("d"): str, vol.Optional("cost"): vol.Any(None, str, int, float), vol.Optional("note"): str})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wt_act", vol.Required("act"): vol.In(["done", "undo", "later", "apt", "aptweg", "eintrag", "del"]), vol.Optional("nr"): int, vol.Required("tid"): str,
+                                  vol.Optional("d"): str, vol.Optional("cost"): vol.Any(None, str, int, float), vol.Optional("note"): str, vol.Optional("sicher"): bool})
 @websocket_api.async_response
 async def ws_wt_act(hass: HomeAssistant, connection, msg: dict) -> None:
     mgr = _wt(hass, connection, msg)
     if mgr is None:
         return
-    tid = str(msg["tid"])[:16]
+    if msg["act"] == "del" and not connection.user.is_admin:   # abhaken darf jeder im Haushalt, löschen nur Administratoren
+        connection.send_error(msg["id"], "unauthorized", "Nur für Administratoren")
+        return
+    tid = str(msg["tid"])[:100]
     if msg["act"] == "done":
-        res = await mgr.async_done(tid, str(msg.get("d") or ""), msg.get("cost"), str(msg.get("note") or ""))
+        res = await mgr.async_done(tid, str(msg.get("d") or ""), msg.get("cost"), str(msg.get("note") or ""), who=str(getattr(connection.user, "name", "") or ""), sicher=bool(msg.get("sicher")))
     elif msg["act"] == "undo":
         res = await mgr.async_undo(tid)
+    elif msg["act"] == "eintrag":
+        res = await mgr.async_eintrag(tid, msg.get("nr"), msg.get("cost"), str(msg.get("note") or ""))
+    elif msg["act"] in ("apt", "aptweg"):
+        res = await mgr.async_anmelden(tid, str(msg.get("d") or ""), str(msg.get("note") or ""), weg=msg["act"] == "aptweg")
+    elif msg["act"] == "later":
+        res = await mgr.async_spaeter(tid)
     else:
         res = await mgr.async_delete(tid)
     connection.send_result(msg["id"], res)
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wt_gar", vol.Optional("on"): bool, vol.Optional("lead"): vol.Any(int, str), vol.Optional("notify"): str, vol.Optional("renew"): bool})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wt_vor", vol.Required("k"): str, vol.Required("was"): vol.In(["nie", "jahr", "fertig"])})
+@websocket_api.async_response
+async def ws_wt_vor(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Modul 15: einen Vorschlag abhaken, bis zur nächsten Saison oder dauerhaft ausblenden."""
+    mgr = _wt(hass, connection, msg)
+    if mgr is not None:
+        connection.send_result(msg["id"], await mgr.async_vorschlag(msg["k"], msg["was"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wt_quelle", vol.Required("modul"): str, vol.Required("an"): bool})
+@websocket_api.async_response
+async def ws_wt_quelle(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Modul 15: Termine eines anderen Moduls zeigen oder nicht."""
+    mgr = _wt(hass, connection, msg)
+    if mgr is not None:
+        connection.send_result(msg["id"], await mgr.async_quelle(msg["modul"], msg["an"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wt_mel", vol.Required("cfg"): dict})
+@websocket_api.async_response
+async def ws_wt_mel(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Modul 15: wer an fällige Termine erinnert wird, Uhrzeit und Nachhaken."""
+    mgr = _wt(hass, connection, msg)
+    if mgr is not None:
+        connection.send_result(msg["id"], await mgr.async_mel_set(msg["cfg"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/wt_gar", vol.Optional("on"): bool, vol.Optional("lead"): vol.Any(int, str), vol.Optional("notify"): str, vol.Optional("renew"): bool, vol.Optional("forget"): str})
 @websocket_api.async_response
 async def ws_wt_gar(hass: HomeAssistant, connection, msg: dict) -> None:
     """Modul 15: Verbindung zur Haus-Akte (Garantien) ein/aus, Vorlauf, Meldedienst, neue Adresse. Antwort enthält die Adresse, nur für Administratoren."""
     mgr = _wt(hass, connection, msg)
     if mgr is None:
         return
-    res = await mgr.async_gar_set(msg.get("on"), msg.get("lead"), msg.get("notify"), bool(msg.get("renew")))
+    res = await mgr.async_gar_set(msg.get("on"), msg.get("lead"), msg.get("notify"), bool(msg.get("renew")), str(msg.get("forget") or ""))
     path = mgr.gar_path()
     url = ""
     if path:
@@ -3926,7 +3964,7 @@ def async_register_api(hass: HomeAssistant) -> None:
         ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_mond, ws_raetsel_fund, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_rangliste, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,
         ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_mess, ws_wb_get, ws_wb_set, ws_away_get, ws_away_set, ws_wb_test, ws_wb_keba_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_once, ws_plan_heute, ws_eb_tage, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_oc_get, ws_oc_test, ws_oc_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,
-        ws_wt_get, ws_wt_save, ws_wt_act, ws_wt_gar, ws_wt_gar_addr, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_raeume_get, ws_raeume_karten, ws_raeume_tag, ws_raeume_belegung, ws_raeume_daten, ws_raeume_act, ws_raeume_plan, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_abo, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set, ws_ef_live,
+        ws_wt_get, ws_wt_save, ws_wt_act, ws_wt_vor, ws_wt_quelle, ws_wt_mel, ws_wt_gar, ws_wt_gar_addr, ws_saison_get, ws_saison_set, ws_saison_sim, ws_advent_get, ws_advent_open, ws_advent_set, ws_advent_reset, ws_advent_key, ws_advent_sign, ws_raeume_get, ws_raeume_karten, ws_raeume_tag, ws_raeume_belegung, ws_raeume_daten, ws_raeume_act, ws_raeume_plan, ws_sf_get, ws_sf_set, ws_sf_test, ws_sf_tested, ws_sf_press, ws_sf_ack, ws_sf_pause, ws_sf_resume, ws_sf_selftest, ws_sp_get, ws_sp_set, ws_labs_get, ws_mu_get, ws_mu_set, ws_mu_act, ws_mu_test, ws_abo, ws_tg_get, ws_tg_set, ws_tg_act, ws_tg_quick_set, ws_tg_quick, ws_ef_get, ws_ef_set, ws_ef_live,
         ws_tm_get, ws_tm_hello, ws_tm_set, ws_tm_test, ws_tm_check, ws_tm_pin, ws_tm_reset, ws_tm_del, ws_lf_get, ws_lf_set, ws_lf_cmd,
         ws_mess_rescue_get, ws_mess_rescue, ws_mess_rescue_ignore, ws_coach_get, ws_report_get, ws_wa_get, ws_wa_set, ws_ap_get, ws_ap_act, ws_spn_get, ws_spn_redeem, ws_spn_clear, ws_spn_prefs, ws_spn_admin_get, ws_spn_admin_setup, ws_spn_admin_act, ws_spn_gh, ws_support, ws_fehlercheck, ws_stats, ws_surveys, ws_ef_link, ws_ebuch, ws_energiebuch_get, ws_energiebuch_auswertung, ws_energiebuch_merken, ws_energiebuch_buchungen, ws_energiebuch_set,
         ws_mx_get, ws_mx_set, ws_mx_run, ws_mx_demo, ws_mx_tb, ws_mx_tb_set,

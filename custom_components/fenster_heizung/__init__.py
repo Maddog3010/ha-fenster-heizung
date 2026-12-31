@@ -117,7 +117,7 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = ["switch", "sensor", "binary_sensor", "button", "select"]
+PLATFORMS = ["switch", "sensor", "binary_sensor", "button", "select", "calendar"]
 RECHECK_SECONDS = 300
 PENDING_SECONDS = 60  # so oft wird ein Thermostat, das beim Zurückstellen nicht erreichbar war, erneut versucht
 PENDING_TRIES = 120  # … höchstens so oft (2 Stunden)
@@ -1793,6 +1793,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         from .wartung import WartungManager
         store["wartung"] = WartungManager(hass)
         await store["wartung"].async_start()
+        from .wartung_ent import async_register_services as wa_services
+        wa_services(hass)
     if "saison" not in store:  # Weihnachts-Theme (Build 1): Saison, Kerzen, Countdown, Datum simulieren
         from .saison import SaisonManager
         store["saison"] = SaisonManager(hass)

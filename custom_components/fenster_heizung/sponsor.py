@@ -23,6 +23,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .const import KAFFEE_POOL_ENDE as POOL_ENDE
 from .sponsor_github import GithubLink, clean_stufen
 from .kern import lounge_logic as _LG
 
@@ -112,6 +113,9 @@ def make_key(priv: str, name: str, bis: str, sid: str, stufe: str = "sponsor", i
         d["sb"] = sb
     raw = json.dumps(d, separators=(",", ":"), ensure_ascii=False).encode()
     return PREFIX + _b64e(raw) + "." + _b64e(k.sign(raw))
+
+
+POOL_STUFEN = (1, 7, 14, 30)  # so viele Tage vor dem Ende des PayPal-Pools bekommt der Entwickler Bescheid
 
 
 def priv_matches(priv: Any) -> bool:
@@ -245,6 +249,37 @@ class SponsorManager:
                 "notification_id": "fenster_heizung_sponsor_soon", "title": "Strom & Wärme: Sponsor-Schlüssel laufen bald ab",
                 "message": txt + "\n\nVerlängern: Sponsor-Lounge → Sponsoren verwalten."}, blocking=False)
 
+    def _pool(self) -> dict[str, Any] | None:
+        """Nur mit Entwickler-Schlüssel: Ablauf des PayPal-Pools, der in der App Haus-Akte verlinkt ist (ab 30 Tage vorher, bis 60 Tage danach)."""
+        if not self.priv:
+            return None
+        days = (date.fromisoformat(POOL_ENDE) - dt_util.now().date()).days
+        return {"ende": POOL_ENDE, "days": days} if -60 <= days <= 30 else None
+
+    async def _pool_check(self) -> None:
+        """Einmal je Stufe (30, 14, 7 und 1 Tag vorher, einmal danach) eine Meldung an den Entwickler. Andere Installationen haben keinen Schlüssel."""
+        p = self._pool()
+        if p is None:
+            return
+        d = p["days"]
+        stufe = -1 if d < 0 else min(s for s in POOL_STUFEN if s >= d)
+        marke = f"pool:{POOL_ENDE}:{stufe}"
+        if marke in self.remind_done:
+            return
+        tag = date.fromisoformat(POOL_ENDE).strftime("%d.%m.%Y")
+        titel = "PayPal-Pool ist abgelaufen" if d < 0 else "PayPal-Pool endet heute" if d == 0 else "PayPal-Pool endet morgen" if d == 1 else f"PayPal-Pool endet in {d} Tagen"
+        text = (f"Der „Strom & Wärme Pool“ nahm bis zum {tag} Geld an. Die Haus-Akte zeigt „Einen Kaffee spendieren“ nicht mehr an, bis ein neuer Pool in der App steht."
+                if d < 0 else f"Der „Strom & Wärme Pool“ läuft am {tag} ab. Leg einen neuen an und trag ihn in die Haus-Akte ein, sonst verschwindet der Kaffee-Knopf in der App.")
+        await self.hass.services.async_call("persistent_notification", "create", {"notification_id": "fenster_heizung_pool", "title": f"Strom & Wärme: {titel}", "message": text}, blocking=False)
+        svc = self.prefs.get("remind_svc") or ""
+        if svc:
+            try:
+                await self.hass.services.async_call(*svc.split(".", 1), {"title": titel, "message": text}, blocking=False)
+            except Exception:  # noqa: BLE001 - die Meldung in Home Assistant steht schon
+                _LOGGER.debug("Pool-Meldung über %s fehlgeschlagen", svc, exc_info=True)
+        self.remind_done = [*[x for x in self.remind_done if not x.startswith("pool:")], *[f"pool:{POOL_ENDE}:{s}" for s in (*POOL_STUFEN, -1) if s >= stufe]][-12:]
+        self._save()
+
     async def _remind_check(self) -> None:
         """Einmal am Tag: Erinnerung 14 und 3 Tage vor dem Ablauf des eigenen Sponsorings (läuft auch ohne geöffnetes Dashboard)."""
         snap = self.snapshot()
@@ -273,6 +308,10 @@ class SponsorManager:
             await self._soon_check()
         except Exception:  # noqa: BLE001 - die Meldung ist nur ein Zusatz
             _LOGGER.debug("Ablauf-Meldung fehlgeschlagen", exc_info=True)
+        try:
+            await self._pool_check()
+        except Exception:  # noqa: BLE001 - die Meldung ist nur ein Zusatz
+            _LOGGER.debug("Pool-Meldung fehlgeschlagen", exc_info=True)
         try:
             await self._remind_check()
         except Exception:  # noqa: BLE001 - Erinnerung ist ein Zusatz
@@ -388,6 +427,7 @@ class SponsorManager:
             "has_key": bool(self.key), "gh": self.gh.public(),
         }
         if admin and self.priv:
+            out["pool"] = self._pool()
             out["soon"] = len([s for s in self.admin_list()["items"] if s["state"] == "soon"])
         return out
 

@@ -90,6 +90,7 @@ CONF_DESIGN_TEMP = "design_temp"
 DEFAULT_HEAT_LOAD = 60.0
 DEFAULT_DESIGN_TEMP = -12.0
 
+KAFFEE_POOL_ENDE = "2027-06-30"  # PayPal-Pool in der Haus-Akte: danach nimmt er nichts mehr an. Neuer Pool: hier, in www/logic.js (DANK.ende) und MainActivity (KAFFEE) ändern
 PANEL_URL = "fenster-heizung"
 STATIC_URL = "/fenster_heizung_static"
 

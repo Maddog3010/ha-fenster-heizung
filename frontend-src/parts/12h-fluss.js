@@ -142,7 +142,7 @@
   /* Haus-Akte (Lab „Garantien“, ab b24): das erste Gerät der App mit der Art dieser Kachel. Nur wenn die Verbindung an ist. */
   _efxHaDev(n) {
     const G = this._wt && this._wt().gar;
-    if (!n || !n.ha || !G || !G.on || !this._labOn("ga")) return null;
+    if (!n || !n.ha || !G || !this._haAn()) return null;
     return (G.devs || []).find((d) => d.kind === n.ha) || null;
   }
   _efxHaModal() {
@@ -151,7 +151,7 @@
     const gar = d.gar ? (d.gar.days < 0 ? `abgelaufen am ${this._wtDay(d.end)}` : `bis ${this._wtDay(d.end)} (noch ${d.gar.days} Tage)`) : "";
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>${esc(d.name)}</b><span>Aus der Haus-Akte · ${esc(this._wtDevKind(d.kind))}${d.room ? " · " + esc(d.room) : ""}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       ${row("Hersteller", d.brand)}${row("Modell", d.model)}${row("Seriennummer", d.serial)}${row("Gekauft", d.buy ? this._wtDay(d.buy) : "")}${row("Alter", age ? age.replace(/ alt$/, "") : "")}${row("Garantie", gar)}
-      <div class="mut sm" style="margin-top:10px">Nur Anzeige. Belege, Fotos und das Handbuch bleiben in der Haus-Akte auf deinem iPhone.</div>
+      <div class="mut sm" style="margin-top:10px">Nur Anzeige. Belege, Fotos und das Handbuch bleiben in der App.</div>
       <div class="foot2" style="margin-top:12px">${d.name && d.name !== "Ding" ? `<a class="btn2" href="hausakte://ding?name=${encodeURIComponent(d.name)}" style="text-decoration:none;text-align:center">In der Haus-Akte öffnen</a>` : ""}<button class="btn2 pri" data-act="close">Schließen</button></div></div>`;
   }
   _efxSide(n, side, hub, hubW) {
@@ -472,7 +472,7 @@
     const GA = this._wt && this._wt().gar;
     if (!hub && this._wtLoad && !GA) this._wtLoad();
     const HK = [["", "Keins"], ["solar", "Solar"], ["speicher", "Speicher"], ["waermepumpe", "Wärmepumpe"], ["wallbox", "Wallbox"], ["sonstiges", "Sonstiges"]];
-    const haSec = hub || !this._labOn("ga") || !GA || !GA.on ? "" : `<div class="lsec">${ic("shield", 15)}Gerät aus der Haus-Akte</div>
+    const haSec = hub || !GA || !this._haAn() ? "" : `<div class="lsec">${ic("shield", 15)}Gerät aus der Haus-Akte</div>
       <div class="mut sm" style="margin:0 0 6px">Welche Art Gerät ist das? Die Kachel zeigt dann ein kleines Schild, ein Tipp öffnet den Steckbrief (Hersteller, Modell, Kaufdatum, Garantie) aus der App. Nur Anzeige.</div>
       <div class="gschips">${HK.map(([k, l]) => chip("efxhaset", k, l, (n.ha || "") === k)).join("")}</div>${n.ha && !(GA.devs || []).some((x) => x.kind === n.ha) ? `<div class="mut sm">In der App ist noch kein Ding mit „Gehört zu: ${esc((HK.find((x) => x[0] === n.ha) || [0, n.ha])[1])}“ eingetragen.</div>` : ""}`;
     const zst = hub ? "" : `${srcSec}${haSec}`+`<div class="lsec">${ic("image", 15)}Bild mit Zustand</div>

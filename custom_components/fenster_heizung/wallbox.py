@@ -1745,6 +1745,7 @@ class WallboxManager:
         try:
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("auto.status", "wallbox", self.kern_status, bedingung=bed)
+            r.anbieten("auto.km", "wallbox", self.kern_km, bedingung=bed)
             r.anbieten("wallbox.plan", "wallbox", self.kern_plan, bedingung=bed)   # next2 N3.1: für den Tagesplan
             from .kern.protokoll import rueckweg  # noqa: PLC0415 - next2 N7
             from .wallbox_protokoll import wege  # noqa: PLC0415
@@ -1772,6 +1773,16 @@ class WallboxManager:
                 fenster.append({"s": sl[w["s"]]["t"].isoformat(timespec="minutes"), "e": (sl[w["e"] - 1]["t"] + timedelta(hours=h)).isoformat(timespec="minutes"),
                                 "kwh": w["kwh"], "share": w["share"], "cost": w["cost"]})
         return {"veh": pv.get("veh") or "", "soc": pv.get("soc"), "target": pv.get("target"), "deadline": pv.get("deadline"), "fenster": fenster, "once": pv.get("once")}
+
+    def kern_km(self) -> list[dict[str, Any]] | None:
+        """Kilometerstand je Fahrzeug, vom Sensor oder von Hand: [{"id", "name", "km"}]; None ohne einen Stand."""
+        out = []
+        for v in self.cfg["vehicles"]:
+            km = self._num(v["ent"].get("odo")) if v["ent"].get("odo") else None
+            km = km if km is not None and km > 0 else (self._st.get("odos") or {}).get(v["id"])
+            if km:
+                out.append({"id": v["id"], "name": v["name"], "km": round(float(km))})
+        return out or None
 
     def kern_status(self) -> dict[str, Any] | None:
         """Stand von Wallbox und Fahrzeug: {"ok", "fahrzeug", "ladestand", "ladung_faellig", "bedarf_kwh", "start", "nur_anzeige", "an", "steckt", "modus", "schnellstart"}; None, wenn Modul 8 nicht eingerichtet ist."""

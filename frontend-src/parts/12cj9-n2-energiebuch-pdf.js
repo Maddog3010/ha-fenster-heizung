@@ -26,7 +26,7 @@
   _ebPdfLogo() {
     if (this._ebLogo !== undefined) return this._ebLogo;
     this._ebLogo = null; const i = new Image();
-    i.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = 240; const x = c.getContext("2d"); x.fillStyle = "#0f5e57"; x.fillRect(0, 0, 240, 240); x.drawImage(i, 0, 0, 240, 240); const u = c.toDataURL("image/jpeg", 0.92); this._ebLogo = { u, jpg: atob(u.split(",")[1]), iw: 240, ih: 240 }; if ((this._modal || {}).type === "ebpdf") this._renderModal(); } catch (_) { /* ohne Logo */ } };
+    i.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = 240; const x = c.getContext("2d"); x.fillStyle = "#0f5e57"; x.fillRect(0, 0, 240, 240); x.drawImage(i, 0, 0, 240, 240); const u = c.toDataURL("image/jpeg", 0.92); this._ebLogo = { u, jpg: atob(u.split(",")[1]), iw: 240, ih: 240 }; if (["ebpdf", "wtpdf"].includes((this._modal || {}).type)) this._renderModal(); } catch (_) { /* ohne Logo */ } };
     i.src = ICON_URL; return null;
   }
   _ebPdfSeiten(D, m) {

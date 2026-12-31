@@ -46,21 +46,36 @@ def _seite(browser, modul, groesse="imac"):
 def test_seite_in_der_schablone(browser):
     ctx, pg, fehler = _seite(browser, "wa")
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2wa')")
-    assert pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2wa').getAttribute('satz')").startswith("1 Termin ist fällig")
-    assert pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-bilanz').getAttribute('werte')).map((x) => x.titel)") == ["Fällig", "Bald", "Im Plan", "Kosten 2026"]
-    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.wtr').length") == 4
+    assert pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2wa').getAttribute('satz')").startswith("Heizungswartung")
+    assert pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-bilanz').getAttribute('werte')).map((x) => x.titel)") == ["Jetzt dran", "In 30 Tagen", "Später", "Kosten 2026"]
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.wqz').length") == 2  # Späteres bleibt eingeklappt
     assert pg.evaluate("() => !el.shadowRoot.querySelector('.hero')")
     assert not [f for f in fehler if "dwd.de" not in f]
     ctx.close()
 
 
-def test_entwuerfe_als_reiter(browser):
+def test_termine_jahr_heft(browser):
     ctx, pg, fehler = _seite(browser, "wa")
-    n = pg.evaluate("() => el.shadowRoot.querySelectorAll('.gatabs button').length")
-    assert n >= 3
-    pg.evaluate("() => el.shadowRoot.querySelector('.gatabs button:not(.on)').click()")
-    pg.wait_for_timeout(300)
-    assert pg.evaluate("() => !!el.shadowRoot.querySelector('.gatabs button.on')")
+    klick = lambda q: (pg.evaluate("(q) => el.shadowRoot.querySelector(q).click()", q), pg.wait_for_timeout(250))  # noqa: E731
+    n = lambda q: pg.evaluate("(q) => el.shadowRoot.querySelectorAll(q).length", q)  # noqa: E731
+    klick("[data-act=waxtalle]")
+    assert n(".wqz") == 4
+    klick("[data-act=waxtans][data-k=j]")
+    assert n(".wqj button") == 12 and n(".wqj .on") == 1
+    klick("[data-act=waxtans][data-k=h]")
+    assert "Wartungsheft 2026" in pg.evaluate("() => el.shadowRoot.querySelector('.wqs sw-karte').getAttribute('titel')")
+    klick("[data-act=waxtans][data-k=t]")
+    assert not [f for f in fehler if "dwd.de" not in f]
+    ctx.close()
+
+
+def test_termin_erledigt_mit_kosten(browser):
+    """Ein Tipp auf die Zeile öffnet den Termin; Datum, Kosten und Notiz gehen mit „Erledigt“ mit."""
+    ctx, pg, fehler = _seite(browser, "wa", "iphone")
+    ruf = pg.evaluate("""() => { const L = []; el._wtCall = (m) => L.push(m); const act = (a, d) => el._wtAct(a, { dataset: d || {} });
+      act('waxtdet', { id: 't1' }); const blatt = el._wtBlatt(); act('waxtfin', { id: 't1' }); el._wtIn({ dataset: { k: 'f.cost' }, value: '1.118,50 €' }); el._wtIn({ dataset: { k: 'f.note' }, value: 'Düse neu' }); act('waxtfinok', { id: 't1' }); return [blatt, L]; }""")
+    assert "Heizungswartung" in ruf[0] and "Erledigt" in ruf[0] and "undefined" not in ruf[0]
+    assert ruf[1] == [{"type": "fenster_heizung/wt_act", "act": "done", "tid": "t1", "cost": 1118.5, "note": "Düse neu", "d": "2026-12-20"}]
     ctx.close()
 
 

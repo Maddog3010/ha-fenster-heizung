@@ -157,6 +157,7 @@
     for (const [d, n, desc, konto, hacs, wie, note] of RO) { const z = byDom(d, "vacuum").length;
       out.push({ id: d, d, n, sub: "Saugroboter", cat: "haus", c: "#0891b2", i: "robot", mids: ["saugroboter"], on: z > 0, da: comps.has(d), top: 1, neu: 1, hacs, conn: "Cloud und lokal", src: hacs ? "Community" : "Offiziell", konto, k: "staubsauger wischroboter mova xiaomi", st: z ? `${ein(z, "Roboter", "Roboter")} · genutzt von Modul 21` : "", desc,
         feats: ["Räume antippen und reinigen lassen", "Karte, Status und Verschleißteile auf einen Blick", "Verbrauchte Teile rechtzeitig sehen"], steps: [...(hacs ? GH("Dreame Vacuum") : [HA]), wie, "Modul 21 erkennt den Roboter automatisch"], note: note + " Modul 21 ist noch in Entwicklung." }); }
+    out.push(this._haStore());
     const aktiv = new Set(this._mdList().map((m) => m.id)), nr = (id) => (MODS.find((m) => m.id === id) || {}).n;
     out.forEach((x) => { x.mods = x.mids.map((m) => `Modul ${nr(m)}`); x.modt = "Modul " + x.mids.map(nr).join(", ").replace(/, (\d+)$/, " und $1"); x.aktiv = x.mids.some((m) => aktiv.has(m)); x.da = !x.on && !!x.da; x.tag = x.konto || "Ohne Konto"; });
     return out;
@@ -186,6 +187,7 @@
   _stoIcon(x, s = 24) { return `<span class="stoi" style="background:linear-gradient(145deg,color-mix(in srgb,${x.c} 78%,#fff),${x.c} 55%,color-mix(in srgb,${x.c} 78%,#000))">${ic(x.i, s)}</span>`; }
   /* Entdecken: Karte mit Beispielbild · Verbunden: schmale Karte mit kleinem Bild und Stand */
   _stoCard(x) {
+    if (x.app) return `<button class="stoc${x.on ? " klein" : ""}" data-act="stodet" data-k="${esc(x.id)}"><span class="stomb">${this._haBild()}</span>${x.on ? `<span class="ston"><b>${esc(x.n)}</b><small>${esc(x.st)}</small><span class="stos ok">● ${esc(x.zust)}</span></span><i class="stopf">${ic("chev", 18)}</i>` : `<span class="stocb"><span class="stot">${HA_SYMBOL}<span class="ston"><b>${esc(x.n)}</b><small>${esc(x.sub)} · ${esc(x.modt)}</small></span></span><span class="stod">${esc(x.desc)}</span><span class="stof"><span class="stos nt">${esc(x.zust)}</span><em${x.tat === "Installieren" ? ' class="pri"' : ""}>${esc(x.tat)}</em></span></span>`}</button>`;
     const nam = `${esc(x.n)}${x.neu && !x.on ? `<i class="stneu">Neu</i>` : ""}`;
     if (x.on || x.da) return `<button class="stoc klein" data-act="stodet" data-k="${esc(x.id)}"><span class="stomb">${this._stoBild(x)}</span><span class="ston"><b>${nam}</b><small>${esc(x.on ? x.st : `${x.sub} · ${x.modt}`)}</small><span class="stos ${x.on ? (x.bad ? "bad" : "ok") : "nt"}">${x.on ? `● ${x.bad ? "Nicht erreichbar" : "Verbunden"}` : "In Home Assistant vorhanden"}</span></span><i class="stopf">${ic("chev", 18)}</i></button>`;
     return `<button class="stoc" data-act="stodet" data-k="${esc(x.id)}"><span class="stomb">${this._stoBild(x)}</span><span class="stocb"><span class="stot">${this._stoIcon(x)}<span class="ston"><b>${nam}</b><small>${esc(x.sub)} · ${esc(x.modt)}</small></span></span><span class="stod">${esc(x.desc)}</span><span class="stof"><span class="stos ${x.konto && x.konto !== "Meist ohne Konto" ? "wn" : "nt"}">${esc(x.tag)}</span><em class="pri">Einrichten</em></span></span></button>`;
@@ -211,7 +213,7 @@
   }
   _stoZahl(n, a, b) { return `${n} ${n === 1 ? a : b}`; }
   _igRender() {
-    this._wbLoad(); this._tbLoad(); this._ocLoad(); this._sfxLoad(); if (this._mdState().on.sp) this._spLoad();
+    this._wbLoad(); this._tbLoad(); this._ocLoad(); this._sfxLoad(); this._wtLoad(); if (this._mdState().on.sp) this._spLoad();
     const sr = this.shadowRoot, mainEl = sr.getElementById("main"), ae = sr.activeElement;
     if (ae && mainEl.contains(ae) && (ae.tagName === "SELECT" || ae.classList.contains("stoq"))) return; /* offene Auswahl und Suchfeld nicht durch das automatische Aktualisieren stören */
     const prevOpen = [...mainEl.querySelectorAll("details")].map((d) => d.open), st = this._sto0(), cat = this._stoCat();
@@ -228,7 +230,7 @@
         <div class="stoch" data-reihe="chips">${chips.map(([k, t, sy, n]) => `<button class="${st.c === k ? "on" : ""}" data-act="stoc" data-k="${k}" aria-pressed="${st.c === k}">${ic(sy, 16)}${esc(t)}<small>${n}</small></button>`).join("")}</div>
         <div id="stofe">${this._stoFeat()}</div>
         <div id="stogrid">${this._stoGrid()}</div>
-        <div class="mut sm" style="margin:6px 4px 0">Der Store ist ein Katalog: Er zeigt, was zu deinen Modulen passt, erkennt, was in Home Assistant schon läuft, und führt dich durch die Einrichtung. Die Bilder sind gezeichnete Beispiele mit erfundenen Werten. Stand der Einträge: ${STO_STAND}.</div>
+        <div class="mut sm" style="margin:6px 4px 0">Der Store ist ein Katalog: Er zeigt Apps und Dienste, die zu deinen Modulen passen, erkennt, was in Home Assistant schon läuft, und führt dich durch die Einrichtung. Die Bilder sind gezeichnete Beispiele mit erfundenen Werten. Stand der Einträge: ${STO_STAND}.</div>
       </div></div>`;
     /* Nur neu zeichnen, wenn sich etwas geändert hat: Sonst springen die Regale beim Wischen zurück */
     if (this._stoAlt === seite && mainEl.querySelector(".stow")) return;
@@ -238,7 +240,8 @@
     const inp = mainEl.querySelector(".stoq"); if (inp) inp.addEventListener("input", () => { this._sto0().q = inp.value.trim(); const g = sr.getElementById("stogrid"), f = sr.getElementById("stofe"); if (g) g.innerHTML = this._stoGrid(); if (f) f.innerHTML = this._stoFeat(); });
   }
   _stoModal() {
-    const m = this._modal, x = this._stoCat().find((y) => y.id === m.id); if (!x) return `<div class="ov" data-act="close"></div>`;
+    const m = this._modal; if (m.id === "hausakte") return this._haBlatt();
+    const x = this._stoCat().find((y) => y.id === m.id); if (!x) return `<div class="ov" data-act="close"></div>`;
     const adm = this._admin(), add = `/config/integrations/dashboard/add?domain=${x.d}`, man = `/config/integrations/integration/${x.d}`;
     const btn = x.act ? `<button class="btn2 pri" data-act="stogo" data-k="${x.act}">${x.on ? "Verwalten" : "Einrichten"}</button>` : (adm ? (x.hacs && !x.on && !x.da && (this._stoMf || {})[x.d] !== true
       ? `<a class="btn2 pri" href="${x.hacs}" target="_blank" rel="noopener">Anleitung</a>${(this._stoMf || {})[x.d] === false ? "" : `<a class="btn2" href="${add}" target="_blank" rel="noopener">Einrichten</a>`}`

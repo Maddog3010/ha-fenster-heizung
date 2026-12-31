@@ -33,8 +33,8 @@ _LOGGER = logging.getLogger(__name__)
 FESTE: dict[str, dict[str, Any]] = {
     "muell": {"key": "mu", "braucht": "calendar", "text": "Noch kein Kalender in Home Assistant gefunden.", "bietet": ["muell.naechste_abholung"]},
     "licht": {"key": "li", "braucht": "light", "text": "Noch keine Lampe in Home Assistant gefunden.", "bietet": []},
-    "abrechnung": {"key": "abrechnung", "braucht": "", "text": "", "bietet": []},
-    "saugroboter": {"key": "saugroboter", "braucht": "vacuum", "text": "Noch kein Saugroboter in Home Assistant gefunden.", "bietet": []},
+    "abrechnung": {"key": "abrechnung", "braucht": "", "text": "", "bietet": ["wartung.quelle"]},
+    "saugroboter": {"key": "saugroboter", "braucht": "vacuum", "text": "Noch kein Saugroboter in Home Assistant gefunden.", "bietet": ["wartung.quelle"]},
 }
 LABS = {"mm": "muell", "li": "licht"}   # noch ältere Installationen: beide waren einmal Labs
 ALT_SPEICHER, ALT_ORDNER, SICHERUNG = f"{DOMAIN}_addons", "strom_waerme_addons", "strom_waerme_sicherung"
@@ -131,7 +131,7 @@ class FesteModule:
                 fns = m.faehigkeiten() or {}
                 for f in FESTE[aid]["bietet"]:
                     if callable(fns.get(f)):
-                        k.register.anbieten(f, f"modul:{aid}", fns[f])
+                        k.register.anbieten(f, f"modul:{aid}", fns[f], bedingung=k.next_erlaubt if f == "wartung.quelle" else None)
             except Exception:  # noqa: BLE001
                 _LOGGER.exception("Modul %s: Fähigkeiten nicht angemeldet", n)
 

@@ -62,6 +62,7 @@ class GeraeteManager:
         self.einspeisung = 0.0  # letzter Takt: Leistung ins Netz (W), für „Starte bei Sonne“
         self._flow = (0.0, 0.0, 0.0, 0.0)  # letzter Takt: Ladeleistung, Entladeleistung, Solarleistung, Netzbezug (W)
         self.sb: dict[str, list[float]] = {}  # v1.5 W2: Standby je Gerät [Wh, Sekunden] außerhalb der Läufe (gleitend, etwa 7 Tage)
+        self.zz: dict[str, list[float]] = {}  # Modul 15: je Gerät [Läufe, Betriebsstunden] fortlaufend, wird nie gekürzt
         self.yr: dict[str, dict[str, list[float]]] = {}  # v1.5 W7: je Jahr und Gerät [Läufe, Läufe mit Sonne (über 70 % eigen, Solar über 50 %), kWh, gespart €]  # v1.4: je Tag und Stunde die PV-Erzeugung in Wh (für die Prognose ohne Modul 16)
 
     # ---- Konfiguration aus dem Modul-Manager
@@ -103,6 +104,7 @@ class GeraeteManager:
         self.sb = {str(k): [float(v[0]), float(v[1])] for k, v in (saved.get("sb") or {}).items() if isinstance(v, list) and len(v) == 2}
         self.yr = {str(y): {str(k): [float(x) for x in v][:4] for k, v in (d or {}).items() if isinstance(v, list) and len(v) >= 4} for y, d in (saved.get("yr") or {}).items() if isinstance(d, dict)}
         self.bd = clean_bd(saved.get("bd"))
+        self.zz = {str(k): [max(float(v[0]), 0.0), max(float(v[1]), 0.0)] for k, v in (saved.get("zz") or {}).items() if isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v)}
         bt = saved.get("bat") if isinstance(saved.get("bat"), dict) else {}
         try:
             e, v, es = (max(float(bt.get(k) or 0), 0.0) for k in ("e", "v", "es"))
@@ -144,7 +146,7 @@ class GeraeteManager:
         self._rem_unsub.clear()
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"days": self.days, "last": self.last, "typ": self.typ, "durs": self.durs, "remind": self.remind, "rlog": self.rlog, "pvh": self.pvh, "sb": self.sb, "yr": self.yr, "bat": self.bat, "bd": self.bd}, 30)
+        self._store.async_delay_save(lambda: {"days": self.days, "last": self.last, "typ": self.typ, "durs": self.durs, "remind": self.remind, "rlog": self.rlog, "pvh": self.pvh, "sb": self.sb, "yr": self.yr, "bat": self.bat, "bd": self.bd, "zz": self.zz}, 30)
 
     async def async_config_changed(self) -> None:
         ids = {d["id"] for d in self._cfg()["devices"]}
@@ -278,6 +280,8 @@ class GeraeteManager:
                 row[3] += c
                 row[4] += sv
             run["peak"] = max(run["peak"], g)
+            if run["low"] is None:     # Nachlauf bis zum erkannten Ende zählt nicht als Betrieb
+                self.zz.setdefault(did, [0.0, 0.0])[1] += dt / 3600
             if run["low"] is not None and now - run["low"] >= d["end"] * 60:
                 self._finish(d, run, row, now)
         self._prune()
@@ -297,6 +301,7 @@ class GeraeteManager:
         if kwh < 0.005:
             return
         row[5] += 1
+        self.zz.setdefault(did, [0.0, 0.0])[0] += 1
         share = (run["e"][0] + run["e"][1]) / kwh * 100 if kwh else 0.0
         dur = max(now - run["start"] - dev["end"] * 60, 60.0)
         self.typ[did] = max(kwh * 3600 * 1000 / dur, 0.0)
@@ -443,6 +448,8 @@ class GeraeteManager:
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("geraete.uebersicht", "geraete", self.kern_uebersicht, bedingung=bed)
             r.anbieten("geraete.laufend", "geraete", self.kern_laufend, bedingung=bed)
+            r.anbieten("geraete.zaehler", "geraete", self.kern_zaehler, bedingung=bed)
+            r.anbieten("geraete.laeufe_seit", "geraete", self.kern_laeufe_seit, bedingung=bed)
             r.anbieten("raum.karte", "geraete", self.raum_karte, rang=40)   # next2 N9, Regel R14
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Geräte: Kern-Anmeldung fehlgeschlagen", exc_info=True)
@@ -475,6 +482,18 @@ class GeraeteManager:
                         "watt": round(sum(self._live.get(did, [0.0, 0.0, 0.0]))), "heute": period_sum(days, d0),
                         "beste_start": (best or {}).get("ts"), "beste_anteil": (best or {}).get("pct")})
         return out
+
+    def kern_zaehler(self) -> list[dict[str, Any]] | None:
+        """Fortlaufende Zähler je Gerät für die Wartung: [{"id", "name", "laeufe", "stunden", "dauer"}]; None, wenn das Modul aus ist."""
+        if not self.active():
+            return None
+        return [{"id": d["id"], "name": d["name"], "laeufe": int(self.zz.get(d["id"], [0, 0])[0]), "stunden": round(self.zz.get(d["id"], [0, 0])[1], 1), "dauer": bool(d.get("perm"))} for d in self._cfg()["devices"]]
+
+    def kern_laeufe_seit(self, did: str, tag: str) -> int | None:
+        """Läufe eines Geräts nach dem Tag (JJJJ-MM-TT); None, wenn die Aufzeichnung nicht so weit zurückreicht."""
+        if not self.active() or not self.days or min(self.days) > tag:
+            return None
+        return int(sum(v[did][5] for k, v in self.days.items() if k > tag and did in v))
 
     def kern_laufend(self) -> list[dict[str, Any]] | None:
         """Nur die Geräte, die gerade laufen (gleiche Felder wie die Übersicht); leere Liste, wenn keines läuft; None, wenn das Modul aus ist."""

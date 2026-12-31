@@ -165,7 +165,7 @@ def test_wintersonne_und_neujahr():
 
 def test_neue_messungen_im_katalog():
     n = sum(1 for e in K.ERFOLGE if e["metrik"])
-    assert n == 34
+    assert n == 35   # W6: „Wartungs-Held“
     for e in K.ERFOLGE:
         if e["metrik"]:
             assert len(e["schwellen"]) == (4 if e["stufen"] else 1)

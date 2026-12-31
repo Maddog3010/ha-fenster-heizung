@@ -444,6 +444,7 @@ export default (api) => {
     setTimeout(() => {
       if (a === "read" && M(D, q.get("m"))) { s.tab = "met"; s.mid = q.get("m"); p._modal = { type: "fmx", id: ID, k: "r", mid: q.get("m"), src: q.get("src") === "nfc" ? "nfc" : "manuell", f: { v: "", note: "", ...nowF() }, chk: null }; p._render(); p._renderModal(); }
       if (a === "fuel") { s.tab = "fk"; actFn(p, "entnew", { dataset: { k: q.get("v") || "", v: "tanken" } }); }
+      if (a === "meter") { s.tab = "met"; if (M(D, q.get("m"))) s.mid = q.get("m"); p._render(); }
       if (a === "stock") { s.tab = "vr"; p._render(); }
     }, 50);
   };

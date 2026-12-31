@@ -152,15 +152,9 @@
     if (id === "ga") return this._dsKarte(this._dsNav("sprout", "#34d399", "Gartenplan", "Beete, Pflanzen und Leitungen zeichnest du im Modul", "mdgo", "ga")) + H;
     return (this.constructor.MS_BSP.includes(id) ? this._dsKarte(this._dsZeile("Dieses Modul entsteht noch", "Die Seite zeigt Beispiele. Es schaltet nichts und braucht noch keine Einstellungen.")) : "") + H;
   }
-  _msWartung() {
-    this._wtLoad(); const D = this._wt(), G = D.gar; if (!this._wtD) return this._dsKarte(this._dsZeile("", "Wird geladen …"));
-    if (!G || !this._labOn("ga")) return this._dsKarte(this._dsNav("wrench", "#94a3b8", "Termine", "Wartungen legst du im Modul an", "mdgo", "wa"));
-    const S = G.sum || {}, sw = (an) => `<button class="sw ${an ? "on" : ""}" data-act="${an ? "waxgoff" : "waxgon"}" role="switch" aria-checked="${an}" aria-label="Garantien aus der Haus-Akte"></button>`;
-    const N = Object.keys((this._hass.services || {}).notify || {}).filter((n) => !["send_message", "persistent_notification", "reload"].includes(n)).map((n) => "notify." + n).sort(), cur = G.notify || "", A = this._wtGa;
-    return this._dsKarte(this._dsNav("wrench", "#94a3b8", "Termine", `${(D.tasks || []).length} eingetragen`, "mdgo", "wa")) + this._dsKarte(this._dsKopf("shield", "#34d399", "Garantien aus der Haus-Akte", "", G.on ? `${S.total || 0} Garantien` : "Enddaten aus der iPhone-App übernehmen", sw(!!G.on)) + (!G.on ? "" : `${this._wtGoff ? `<div class="syp"><p>Beim Ausschalten werden die übertragenen Garantien gelöscht.</p><div class="syb">${this._syKnopf("Ausschalten und löschen", "waxgoff", true)}${this._syKnopf("Abbrechen", "waxgnot")}</div></div>` : ""}
-      ${this._dsZeile("Vorher Bescheid geben", "", `<div class="seg dsg" role="group" aria-label="Vorher Bescheid geben">${(G.leads || []).map((n) => `<button class="${n === G.lead ? "sel" : ""}" aria-pressed="${n === G.lead}" data-act="waxglead" data-v="${n}">${n} Tage</button>`).join("")}</div>`)}
-      ${this._dsZeile("Handy", "", `<span class="dss"><select data-f="mzxhandy" aria-label="Handy"><option value="">Keine Meldung</option>${[...new Set([...N, ...(cur ? [cur] : [])])].map((n) => `<option value="${esc(n)}" ${n === cur ? "selected" : ""}>${esc(n.replace(/^notify\.(mobile_app_)?/, "").replace(/_/g, " "))}</option>`).join("")}</select></span>`)}
-      ${A ? `<div class="tmbl"><code>${esc(A.url || A.path)}</code>${this._syKnopf("Kopieren", "waxgcopy")}</div>${this._dsZeile("", "Diese Adresse trägst du in der Haus-Akte ein. Behandle sie wie ein Passwort.", this._syKnopf("Neue Adresse", "waxgrenew"))}` : this._dsZeile("Adresse für die App", "", this._syKnopf("Anzeigen", "waxgaddr"))}`));
+  _msWartung() {   /* die Haus-Akte hat ihre eigene Seite: Einstellungen › Verbinden › Haus-Akte */
+    this._wtLoad(); const D = this._wt(); if (!this._wtD) return this._dsKarte(this._dsZeile("", "Wird geladen …"));
+    return this._wtMelSeite() + this._wtQuellSeite() + this._dsKarte(this._dsNav("wrench", "#94a3b8", "Termine", `${(D.tasks || []).length} eingetragen`, "mdgo", "wa") + `<button class="sxrow st3r" data-act="waxgset">${HA_SYMBOL}<span class="sxt"><b>Haus-Akte</b><small>${(D.gar || {}).on ? "Garantien und Geräte aus der App · Verbunden" : "Garantien und Geräte aus der App"}</small></span><span class="sxg">${ic("chev", 16)}</span></button>`);
   }
   _n2MsModal() {
     const id = (this._modal || {}).id, m = MODS.find((x) => x.id === id); if (!m) return "";

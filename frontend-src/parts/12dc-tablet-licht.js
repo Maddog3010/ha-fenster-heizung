@@ -92,7 +92,6 @@
   }
   _tm2S6Modal(m) {
     if (m.type === "tm2s6li") return this._tm2LiRoomModal(m);
-    if (m.type === "tm2s6wt") return this._wtEd ? `<div class="ov" data-act="waxtcancel"></div><div class="sheet wide tm2wted" role="dialog" aria-modal="true">${this._wtEditor()}</div>` : "";
     return "";
   }
 

@@ -374,9 +374,26 @@ class SicherheitManager:
         try:
             r, bed = kern.register, kern.next_erlaubt
             r.anbieten("sicherheit.status", "sicherheit", self.kern_status, bedingung=bed)
+            r.anbieten("wartung.quelle", "sicherheit", self.kern_wartung, bedingung=bed)   # Modul 15, Schritt W4
             r.anbieten("raum.karte", "sicherheit", self.raum_karte, rang=20)   # next2 N9, Regel R14
         except Exception:  # noqa: BLE001 - der Kern darf das Modul nie stören
             _LOGGER.debug("Sicherheit: Kern-Anmeldung fehlgeschlagen", exc_info=True)
+
+    def kern_wartung(self) -> dict[str, Any] | None:
+        """Prüfung, Batterie und Austausch der Melder als Termine für Modul 15; None, wenn Modul 11 aus ist."""
+        from .wartung_quellen import melder  # noqa: PLC0415
+
+        return melder(self, dt_util.now())
+
+    def melder_getauscht(self, ids: list[str]) -> None:
+        """Modul 15 hat den Austausch abgehakt: Die Lebensdauer beginnt neu."""
+        for e in ids:
+            self._notes.pop(f"life:{e}", None)
+            self._add(f"Melder ausgetauscht: {self._name(e)}.", "ok")
+        self.gespeichert()
+
+    def gespeichert(self) -> None:
+        self._save()
 
     def raum_karte(self, _raum: dict[str, Any], ents: list[str]) -> dict[str, Any] | None:
         """Karte „Sicherheit“ auf der Raum-Seite: Melder des Raums mit Zustand und Batterie."""

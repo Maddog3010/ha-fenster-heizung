@@ -555,18 +555,21 @@ def test_tablet_markise_nur_einfahren(seite, g):
 
 def test_wartung_editor_und_zeile(seite):
     pg = seite(mit_markise())
-    pg.evaluate("""() => { el._mdState().on.wa = true; el._wtD = { ts: Date.now() + 1e10, d: { today: '2027-07-14', sum: { due: 1, ok: 0, next: null }, zaehler: [{ e: 'cover.kueche', name: 'Küche', n: 5012 }],
-      tasks: [{ id: 'abcd', name: 'Rollladen prüfen', every: 2, unit: 'y', st: 'due', days: 0, due: '2027-07-14', last: '2026-07-01', hist: [], cov: 'cover.kueche', ziel: 5000, stand: 0, fahrten: 5012, voll: true }] } };
+    pg.evaluate("""() => { el._mdState().on.wa = true; el._wtD = { ts: Date.now() + 1e10, d: { today: '2027-07-14', sum: { due: 1, ok: 0, next: null }, zaehler: [{ typ: 'fahrten', id: 'cover.kueche', name: 'Küche', n: 5012 }],
+      tasks: [{ id: 'abcd', name: 'Rollladen prüfen', every: 2, unit: 'y', st: 'due', days: 0, due: '2027-07-14', last: '2026-07-01', hist: [], art: 'zeit', zae: { typ: 'fahrten', id: 'cover.kueche', ziel: 5000, stand: 0, ab: '2026-07-01', zu: 5012 }, zahl: 5012, voll: true }] } };
       el._mdActiveSet('wa'); el._render(); }""")
     pg.wait_for_timeout(300)
-    t = _t(pg, ".wtr")[0]
-    assert "5.012 von 5.000 Fahrten" in t and "nach 5.012 Fahrten fällig" in t
+    t = _t(pg, ".wqz")[0]
+    assert "nach 5.012 Fahrten fällig" in t and "5.012 von 5.000 Fahrten" in t
+    _klick(pg, '[data-act="waxtdet"]')
     pg.evaluate("() => { window.__wt = []; el._wtCall = (m) => window.__wt.push(m); }")
+    pg.wait_for_timeout(200)
     _klick(pg, '[data-act="waxtedit"]')
-    pg.evaluate("() => { const i = el.shadowRoot.querySelector('[data-f=wtf][data-k=ziel]'); i.value = '800'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }")
+    _klick(pg, '[data-act="waxtfeld"][data-k="ziel"]')
+    pg.evaluate("() => { const i = el.shadowRoot.querySelector('[data-f=wtf][data-k=\\'z.ziel\\']'); i.value = '800'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }")
     _klick(pg, '[data-act="waxtsave"]')
     m = pg.evaluate("() => window.__wt[0].task")
-    assert m["cov"] == "cover.kueche" and m["ziel"] == 800 and "stand" not in m and "voll" not in m
+    assert m["zae"] == {"typ": "fahrten", "id": "cover.kueche", "ziel": 800} and m["art"] == "zeit" and "voll" not in m   # der Stand kommt nie aus der Oberfläche
 
 
 def test_abfahrt_zeigt_rolllaeden(seite):

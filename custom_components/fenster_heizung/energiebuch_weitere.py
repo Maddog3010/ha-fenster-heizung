@@ -193,7 +193,7 @@ def quelle(hass: HomeAssistant, seit: str = "") -> dict[str, Any]:
         if ab is not None and modul_an(hass, "abrechnung"):
             q["abr"] = ab.data
         if wa is not None:
-            q["wartung"] = wa.tasks
+            q["wartung"] = wa.kosten_termine()
         if mu is not None and modul_an(hass, "muell"):
             q["muell"] = {"ev": mu.ev, "cost": mu.cfg["cost"], "hist": mu.hist, "skip": mu.skip.get("rest") or "", "since": mu.hist_since}
         return sammeln(q, L)

@@ -160,6 +160,9 @@ class ErfolgeManager:
             except Exception:  # noqa: BLE001
                 _LOGGER.debug("Module nicht lesbar", exc_info=True)
         m["module"] = self.zaehler.get("module", 0.0)
+        wa = self.hass.data.get(DOMAIN, {}).get("wartung")   # „Wartungs-Held“: pünktlich erledigte Termine aus Modul 15
+        self.zaehler["wartungen"] = max(self.zaehler.get("wartungen", 0.0), float(getattr(wa, "puenkt", 0) or 0))
+        m["wartungen"] = self.zaehler["wartungen"]
         bm = self.hass.data.get(DOMAIN, {}).get("bilder")
         if bm is not None:
             try:

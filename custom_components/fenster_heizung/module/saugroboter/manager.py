@@ -21,6 +21,7 @@ from custom_components.fenster_heizung.modul_basis import ModulFehler, FestesMod
 
 from custom_components.fenster_heizung.kern.raeume import raum_liste
 
+from custom_components.fenster_heizung import wartung_quellen as W
 from . import logic as L
 
 _LOGGER = logging.getLogger(__name__)
@@ -74,6 +75,7 @@ class Modul(FestesModul):
         self.last: dict[str, float] = {k: float(v) for k, v in (d.get("last") or {}).items() if isinstance(v, (int, float))}
         self.runs: list[dict[str, Any]] = [r for r in d.get("runs") or [] if isinstance(r, dict)]
         self.open: dict[str, dict[str, Any]] = {k: v for k, v in (d.get("open") or {}).items() if isinstance(v, dict)}
+        self.teile: dict[str, dict[str, Any]] = {k: v for k, v in (d.get("teile") or {}).items() if isinstance(v, dict) and isinstance(v.get("hist"), list)}   # Verschleißteile für Modul 15
         self.pending: dict[str, dict[str, Any]] = {}
         self._seg: dict[str, tuple[float, dict[str, str]]] = {}
         self._watch: list[str] = []
@@ -95,7 +97,7 @@ class Modul(FestesModul):
         self._save(0)
 
     def _save(self, delay: float = 5) -> None:
-        self.store.async_delay_save(lambda: {"cfg": self.cfg, "last": self.last, "runs": self.runs[-L.RUNS_KEEP:], "open": self.open}, delay)
+        self.store.async_delay_save(lambda: {"cfg": self.cfg, "last": self.last, "runs": self.runs[-L.RUNS_KEEP:], "open": self.open, "teile": self.teile}, delay)
 
     # ---- Roboter und Geräte
     def _robots(self) -> list[str]:
@@ -262,12 +264,79 @@ class Modul(FestesModul):
 
     async def _tick(self, _now: Any = None) -> None:
         self._rewatch()
+        self._teile_lesen()
         now = time.time()
         for ent in list(self.open):
             if self._st(ent) not in L.ACTIVE and self._st(ent) != "error":
                 self._close(ent, now)
             elif now - self.open[ent]["t0"] > 6 * 3600:  # hängt fest oder Zustand kam nie zurück
                 self._close(ent, now)
+
+    # ---- Verschleißteile als Termine für Modul 15 (Schritt W4)
+    def _teile_lesen(self) -> None:
+        """Restlaufzeiten merken. Springt eine nach oben, wurde das Teil gewechselt: Der Termin hakt sich selbst ab."""
+        neu, heute = {}, dt_util.now().date().isoformat()
+        for rob in self._robots():
+            for key, e in self._dev(rob)["part"]:
+                p = L.part_of(key)
+                k = f"{rob}:{p[0]}"
+                if k in neu:      # zwei Sensoren für dasselbe Teil: der erste zählt
+                    continue
+                s = self.hass.states.get(e)
+                x = W.teil_lesen(self.teile.get(k), L.consumable(key, s.state, s.attributes.get("unit_of_measurement", "")) if s is not None else None, p[2], heute)
+                if x is not None:
+                    if x["r"] > 0:
+                        x.pop("voll", None)
+                    else:
+                        x.setdefault("voll", heute)
+                    neu[k] = x
+        weg = {k: v for k, v in self.teile.items() if k not in neu and k.rsplit(":", 1)[0] in self._robots()}   # Sensor gerade nicht da: letzter Stand bleibt
+        if {**neu, **weg} != self.teile:
+            self.teile = {**neu, **weg}
+            self._save(60)
+
+    def _knopf(self, rob: str, key: str) -> str:
+        """Taste „Restlaufzeit zurücksetzen“ am Gerät, falls es eine gibt."""
+        for e in self.core.device_entities(rob):
+            n = f"{e.translation_key or ''} {e.entity_id.split('.', 1)[1]}".lower()
+            if e.entity_id.startswith("button.") and "reset" in n and next((p[0] for p in L.PARTS if p[0] in n), "") == key:
+                return e.entity_id
+        return ""
+
+    def faehigkeiten(self) -> dict[str, Any]:
+        return {"wartung.quelle": self.kern_wartung}
+
+    def kern_wartung(self) -> dict[str, Any]:
+        """Verschleißteile als Termine für Modul 15. Das Datum ist aus den Fahrten der letzten Wochen geschätzt."""
+        self._teile_lesen()
+        now, heute, T = time.time(), dt_util.now().date(), []
+        for rob in self._robots():
+            rate = W.stunden_je_tag(self.runs, rob, now)
+            for k, x in self.teile.items():
+                r, key = k.rsplit(":", 1)
+                p = next((p for p in L.PARTS if p[0] == key), None)
+                if r == rob and p is not None:
+                    T.append(W.teil_termin(rob, self._name(rob), key, p[1], x, rate, heute, bool(self._knopf(rob, key))))
+        return {"modul": "saugroboter", "name": "Saugroboter", "termine": T, "fertig": self._teil_fertig, "zurueck": self._teil_zurueck}
+
+    async def _teil_fertig(self, i: str, sicher: bool = True) -> Any:
+        """Abgehakt in Modul 15. Mit `sicher` wird auch die Restlaufzeit am Roboter zurückgesetzt, wenn er dafür eine Taste hat."""
+        x = self.teile.get(i)
+        if x is None:
+            return None
+        rob, key = i.rsplit(":", 1)
+        heute = dt_util.now().date().isoformat()
+        knopf = self._knopf(rob, key) if sicher else ""
+        if knopf:
+            await self.hass.services.async_call("button", "press", {"entity_id": knopf}, blocking=True)
+        self.teile[i] = {**x, "ab": heute, "hist": [*(d for d in x["hist"] if d != heute), heute][-W.MAX_HIST:]}
+        self._save()
+        return None if knopf else {"hist": x["hist"]}
+
+    def _teil_zurueck(self, i: str, z: Any) -> None:
+        if i in self.teile and isinstance(z, dict):
+            self.teile[i] = {**{k: v for k, v in self.teile[i].items() if k != "ab"}, "hist": z.get("hist") or []}
+            self._save()
 
     # ---- Werte
     def _num(self, ent: str) -> float | None:

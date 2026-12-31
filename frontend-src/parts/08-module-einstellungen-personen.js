@@ -139,11 +139,13 @@
       ["me", "bell", "Mitteilungen", "Ruhezeit und wer was bekommt", this._meD && this._meD.ruhe.an ? `<em class="sxc ok">Ruhe</em>` : "", "Allgemein", "#60a5fa"],
       ["md", "modules", "Module", `${act.length} an · ${off.length} aus`, "", "Module", "#fb923c"],
       ["tk", "people", "Familie · Tikko", "Aufgaben der Familie am Wandtablet", this._tk && this._tk.cfg ? (this._tk.cfg.verbunden ? `<em class="sxc ok">Verbunden</em>` : `<em class="sxc off">Aus</em>`) : "", "Verbinden", "#f0505a"],
+      ["ak", "akte", "Haus‑Akte", "Android-App und Garantien", this._wtD ? this._haStatus() : "", "Verbinden", "#4d94e6"],
       ["gd", "plug", "Geräte &amp; Dienste", `Store, Sensoren${this._labCount() ? " · " + this._labCount() + " Labs" : ""}`, mwBad ? `<em class="sxc wa">${mwBad}</em>` : "", "Verbinden", "#2dd4bf"],
       ["lk", "palette", "Darstellung", "Farben, Startseite, Tablet-Modus", "", "Ansicht &amp; System", "#c084fc"],
       ["sy", "shield", "System", "Fehler-Check, Sichern, Verlauf, Versionen", (adm && this._umfOpenList().length ? `<em class="sxc ok">Umfrage</em>` : "") + (this._upd && vgt(this._upd.latest, this._ver) ? `<em class="sxc warn">Update</em>` : ""), "Ansicht &amp; System", "#94a3b8"],
       ["sp", "star", "Sponsor", "Schlüssel und Extras", "", "", "#fbbf24"]];
-    const hx = (k, col, s = 26) => `<span class="sthx" style="--c:${col}">${this._gx(k, s)}</span>`;
+    if (adm) this._wtLoad();
+    const hx = (k, col, s = 26) => `<span class="sthx" style="--c:${col}">${k === "akte" ? HA_SYMBOL.replace('width="44" height="44"', `width="${Math.round(s * .8)}" height="${Math.round(s * .8)}"`) : this._gx(k, s)}</span>`;
     const embA = this._stEmb() ? this._stEmbD()[3] : "";
     const area = embA || (AREAS.some((a) => a[0] === this._stA) ? this._stA : wide ? "ov" : "");
     const card = (body, ttl) => `<div class="card sxl stcard">${ttl ? `<div class="stch">${ttl}</div>` : ""}${body}</div>`;
@@ -173,7 +175,7 @@
           ${row("flask", "Labs", "Experimentelle Funktionen ansehen und einschalten", "labopen", "", `<em class="sxc ${this._labCount() ? "ok" : "off"}">${this._labCount() ? this._labCount() + " an" : "Aus"}</em>`)}
 `),
       sy: () => this._sySeite(),
-      tk: () => this._tkSeite(card, row, lv),
+      tk: () => this._tkSeite(card, row, lv), ak: () => this._haSeite(),
       sp: () => card(this._spnRow()),
       gd: () => { const T = ["ex", "mw"].includes(this._stGd) ? this._stGd : "ex";
         return `<div class="sttabs" role="tablist">${[["ex", "plug", "#2dd4bf", "Store &amp; Labs"], ["mw", "sensor", "#2dd4bf", "Sensoren"]].map(([k, g, c, t]) => `<button class="${T === k ? "sel" : ""}" data-act="mdstgd" data-k="${k}" role="tab" aria-selected="${T === k}">${hx(g, c, 18)}${t}</button>`).join("")}</div>${page[T]()}`; },

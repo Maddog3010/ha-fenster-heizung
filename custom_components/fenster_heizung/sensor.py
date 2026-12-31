@@ -29,6 +29,7 @@ from . import licht_ent
 from . import saison_ent
 from . import raum_sensoren
 from . import mx_ent
+from . import wartung_ent
 
 SP_OWNER = "sp_sensor_owner"
 SP_KEYS = ("sp_today", "sp_tomorrow", "sp_rest", "sp_corr", "sp_best")
@@ -57,12 +58,35 @@ async def async_setup_entry(
         abr_ent.register(hass, async_add_entities, AbrSensor, entry.async_on_unload)  # Modul 20: Preise, Ergebnis, Termine
         licht_ent.register(hass, async_add_entities, LichtSensor, entry.async_on_unload)  # Modul 18: Lampen an, Licht heute, Längste an
         raum_sensoren.register(hass, "sensor", async_add_entities, RaumSensor, entry.async_on_unload)  # next2 N9: Raum-Sensoren (nur wenn eingeschaltet)
+        wartung_ent.register(hass, "sensor", async_add_entities, WartungSensor, entry.async_on_unload)  # Modul 15: fällige Wartungen
         mx_ent.register(hass, "sensor", async_add_entities, MxSensor, entry.async_on_unload)  # Sponsor-Max-Extras 2026.11.4.4b4
     async_add_entities(
         [PausedMinutesSensor(entry, key, SCOPES[key]) for key in _pausen_keys(hass, entry)]   # veraltet: nur noch, wo etwas sie benutzt
         + [PlanTargetSensor(entry), ModeSensor(entry), WaermeSensor(entry), PuenktlichSensor(entry)]
         + extra
     )
+
+
+class WartungSensor(wartung_ent.Base, SensorEntity):
+    """Modul 15: Zahl der Wartungen, die fällig oder überfällig sind, mit Namen und nächstem Termin."""
+
+    _attr_unique_id = f"{DOMAIN}_wartung_faellig"
+    _attr_name = "Strom & Wärme Fällige Wartungen"
+    _attr_icon = "mdi:wrench-clock"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self) -> None:
+        self.entity_id = "sensor.strom_waerme_wartung_faellig"
+
+    @property
+    def native_value(self) -> int | None:
+        m = wartung_ent.manager(self.hass)
+        return m.ha_stand()["faellig"] if m is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        m = wartung_ent.manager(self.hass)
+        return {k: v for k, v in m.ha_stand().items() if k != "faellig"} if m is not None else {}
 
 
 def _pausen_keys(hass: HomeAssistant, entry: ConfigEntry) -> list[str]:

@@ -357,6 +357,24 @@
           "description": "Optional: temperature while away or on vacation."
         }
       }
+    },
+    "wartung_erledigt": {
+      "name": "Maintenance done (module 15)",
+      "description": "Marks a maintenance task as done, including tasks supplied by modules 11 and 21.",
+      "fields": {
+        "termin": {
+          "name": "Task",
+          "description": "Name as shown in module 15, or its ID."
+        },
+        "kosten": {
+          "name": "Cost",
+          "description": "Cost in euros, shown in the maintenance log and the energy book."
+        },
+        "notiz": {
+          "name": "Note",
+          "description": "Short text for the entry."
+        }
+      }
     }
   },
   "issues": {

@@ -2,6 +2,38 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n45] - 2026-12-31
+
+Fünfundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 15 Wartung ist fertig, und die Haus-Akte gibt es auch für Android.
+
+### Neu
+- **Modul 15 · Erinnern:** Eine Meldung am Tag mit allem Fälligen, mit „Erledigt“ und „In 3 Tagen“. Dazu Hinweise auf „Heute“ und im Briefing
+- **Modul 15 · Neue Seite:** Termine, Jahr und Heft. Kosten und Notizen lassen sich beim Abhaken eintragen und später ergänzen
+- **Modul 15 · Fälligkeit:** Nach Zeit, festem Monat, Läufen, Stunden, Kilometern oder Fahrten. „Anmelden“ für Termine beim Fachbetrieb
+- **Module 11, 20 und 21 · Termine:** Melder, Zählerstände und Verschleißteile erscheinen von selbst in Modul 15, je Modul abschaltbar
+- **Modul 15 · Vorschläge:** Bei Frost, Reifenwetter und nach Sturm, zur Heizzeit und für neue Geräte. Angelegt wird erst nach deinem Tipp
+- **Modul 15 · Home Assistant:** Kalender, Sensor „Fällige Wartungen“, Dienst `wartung_erledigt` und zwei Ereignisse für Automationen
+- **Modul 15 · Heft als PDF:** Für ein Jahr oder alle Jahre, mit Auswahl von Kosten, Namen und Garantien. Für Sponsoren
+- **Haus-Akte · Android:** Installation über den Store am Tablet oder Smartphone. Die Verbindung zu Strom & Wärme gehört zu Sponsor Max
+- **Modul 15 · Gehört zu:** Verknüpft einen Termin mit einem Ding aus der Haus-Akte und zeigt Alter und Garantie
+- **Erfolge · Wartungs-Held:** Zählt pünktlich erledigte Wartungen
+- **Anleitung:** `docs/Anleitung_Modul15_Wartung.pdf`
+
+### Geändert
+- **Modul 15 · Abhaken:** Darf jetzt jeder im Haushalt. Anlegen, ändern und löschen bleibt bei Administratoren
+- **Haus-Akte:** Steht im Store und unter Einstellungen → Verbinden, nicht mehr in den Labs. Die iPhone-App funktioniert unverändert weiter
+- **Modul 21 · Restlaufzeit:** Hat der Roboter dafür eine Taste, setzt „Erledigt“ sie nach einer Rückfrage zurück
+
+### Behoben
+- **Haus-Akte · Handy-Auswahl:** Die Auswahl des Geräts für Meldungen wurde nicht gespeichert
+- **Haus-Akte · Meldungen auf Android:** Der Knopf nutzt jetzt den Link, den Android zum Öffnen der App braucht
+
+### Hinweise
+- **Neustart:** Home Assistant nach dem Update neu starten, sonst fehlen Kalender und Sensor
+- **Bestehende Termine:** Werden mit Verlauf und Kosten übernommen. Ohne ausgewähltes Gerät kommt keine Erinnerung
+- **Tablet-Modus:** Zeigt alle Termine, Kosten und Vorschläge dort folgen
+- **Haus-Akte für Android:** Der Download erscheint im Store, sobald die erste Version der App veröffentlicht ist
+
 ## [2027.1.1n44] - 2026-12-31
 
 Vierundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Die Labs sind auf dem aktuellen Stand und sehen aus wie der Store.

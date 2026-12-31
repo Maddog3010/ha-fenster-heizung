@@ -423,6 +423,7 @@
     if (m.type === "rbset" || m.type === "btset") { box.innerHTML = `<div class="sheet dsp"><div class="msort"></div></div>`; return; }
     if (m.type === "evaus") { box.innerHTML = this._msEvFrage(); return; }
     if (m.type === "msver") { box.innerHTML = this._msVer(); return; }
+    if (m.type === "wted") { box.innerHTML = this._wtBlatt(); return; }
     if (m.type === "msset") { box.innerHTML = this._n2MsModal(); return; }
     if (m.type === "sfset") { box.innerHTML = this._sfxModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "spset") { box.innerHTML = this._spModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
@@ -464,6 +465,7 @@
     if (m.type === "wbgoe") { box.innerHTML = this._goeModal(); return; }
     if (m.type === "wbbulk") { box.innerHTML = this._bulkModal(); return; }
     if (m.type === "wbasg") { box.innerHTML = this._asgModal(); return; }
+    if (m.type === "wtpdf") { box.innerHTML = this._wtPdfModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }   /* Modul 15: Heft als PDF */
     if (m.type === "ebpdf") { box.innerHTML = this._ebPdfModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }   /* E2: Energiebuch als PDF */
     if (m.type === "wbpdf") { box.innerHTML = this._wbPdfModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "wbveh") { box.innerHTML = this._wbVehModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
