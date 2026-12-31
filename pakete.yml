@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n43   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n44   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3593,3 +3593,19 @@ pakete:
     status: offen
     lounge: ja
     weglassen: "Ohne dieses Paket bleibt der alte Store mit veralteten Links und Angaben."
+  - id: n2-labs-aktuell
+    name: "Labs auf aktuellem Stand: Experimente, Module und Dienste in Erprobung, neue Bilder"
+    art: optik
+    modul: alle
+    kanal: next2
+    versionen: [2027.1.1n44]
+    commits:
+      next2: ["c22cf31e", "413b2023"]
+    braucht: [n2-store-aktuell]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2026-12-31
+    status: offen
+    lounge: ja
+    weglassen: "Ohne dieses Paket zeigen die Labs nur vier alte Einträge."
