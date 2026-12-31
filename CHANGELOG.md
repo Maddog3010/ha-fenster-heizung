@@ -2,6 +2,25 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n44] - 2026-12-31
+
+Vierundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Die Labs sind auf dem aktuellen Stand und sehen aus wie der Store.
+
+### Neu
+- **Labs · Module in Erprobung:** Zeigt jedes Modul, das noch nicht stabil ist, mit Stufe, Version und Schalter. Antippen erklärt die Stufe und was zuletzt dazukam
+- **Labs · Dienste in Erprobung:** Octopus Energy, KEBA und Andere Wallbox direkt aus dem Store
+- **Labs · Weitere Experimente:** Neue Zielberechnung (Modul 1) und Sparpilot mit KI (Modul 13) mit aktuellem Stand und Weg zur Einstellung
+- **Labs · Aus den Labs ins Haus:** Elf frühere Labs, die heute fest eingebaut sind, mit Weg zum richtigen Modul
+
+### Geändert
+- **Labs · Aufbau:** Banner, Filter und Karten wie im Store, auf dem Handy zum Wischen. Experimente schaltest du direkt auf der Karte
+- **Labs · Bilder:** Gezeichnete Bilder für alle Einträge ersetzen die alten Fotos
+- **Labs · Hausfluss:** Steht nicht mehr unter den Experimenten, weil er längst ein stabiles Modul ist
+
+### Hinweise
+- **Alle Labs aus:** Schaltet nur die Experimente mit eigenem Schalter aus, keine Module
+- **Changelog zu 2027.1.1n43:** Der Satz zu den Zugangsdaten von Octopus Energy ist jetzt genauer
+
 ## [2027.1.1n43] - 2026-12-30
 
 Dreiundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Octopus Energy als Stromanbieter und ein neuer Store mit Bildern.
@@ -26,7 +45,7 @@ Dreiundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Octopus E
 - **Seitenleiste am iPad:** Nach dem Wechsel aus einer anderen App füllt sie sich schneller
 
 ### Sicherheit
-- **Octopus Energy:** E-Mail und Passwort bleiben in Home Assistant und stehen nie in den Sicherungen von Strom & Wärme
+- **Octopus Energy:** E-Mail und Passwort werden nur in Home Assistant gespeichert, gehen nur an Octopus und stehen nie in den Sicherungen von Strom & Wärme
 
 ### Für Entwickler
 - `stromanbieter.py` wählt den direkt verbundenen Anbieter (Tibber oder Octopus). Neue Befehle `oc_get`, `oc_test` und `oc_set`
