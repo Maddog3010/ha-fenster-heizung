@@ -21,17 +21,17 @@ export class SwKarte extends LitElement {
 }
 define("sw-karte", SwKarte);
 
-export interface BilanzWert { titel: string; wert: string; einheit?: string; vergleich?: string; art?: Art; trend?: "auf" | "ab" | ""; gut?: boolean }
+export interface BilanzWert { titel: string; wert: string; einheit?: string; vergleich?: string; art?: Art; trend?: "auf" | "ab" | ""; gut?: boolean; mehr?: string }
 
 /**
- * Bilanz: 3–4 große Zahlen mit Vergleich in einer Karte. Ordnet sich nach eigener Breite: 4 nebeneinander, 2×2 oder untereinander.
+ * Bilanz: 3–4 große Zahlen mit Vergleich in einer Karte. Mit „mehr“ lässt sich eine Zahl antippen, das meldet „sw-mehr“. Ordnet sich nach eigener Breite: 4 nebeneinander, 2×2 oder untereinander.
  * <sw-bilanz .werte=${[{titel:"Erzeugt", wert:"412", einheit:"kWh", vergleich:"+18 % zum Vormonat", art:"sonne", trend:"auf", gut:true}]}></sw-bilanz>
  */
 export class SwBilanz extends LitElement {
   static properties = { werte: { type: Array }, _sp: { state: true } };   /* als Eigenschaft oder als JSON-Attribut (Seiten aus dem Panel) */
   declare werte: BilanzWert[]; declare _sp: number;
   private _ro?: ResizeObserver;
-  static styles = css`
+  static styles = [fokus, css`
     :host { display: block; min-width: 0; }
     .b { display: grid; ${SCHEIBE} border-radius: var(--sw-rund-karte); overflow: hidden; }
     .z { padding: 14px 18px; min-width: 0; }
@@ -42,8 +42,10 @@ export class SwBilanz extends LitElement {
     .w { font: var(--sw-schrift-anzeige); font-size: 30px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin-top: 4px; white-space: nowrap; }
     .w small { font: var(--sw-schrift-text); font-weight: 600; color: var(--sw-leise); margin-left: 4px; }
     .v { font: var(--sw-schrift-klein); color: var(--sw-leise); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    button.z { all: unset; box-sizing: border-box; cursor: pointer; padding: 14px 18px; min-width: 0; } .z + button.z { border-left: 1px solid var(--sw-linie); }
+    .b.s2 button.z:nth-child(odd), .b.s1 button.z { border-left: 0; } .b.s2 button.z:nth-child(n+3), .b.s1 .z + button.z { border-top: 1px solid var(--sw-linie); }
     .v.gut { color: var(--sw-gut); } .v.schlecht { color: var(--sw-schlecht); }
-  `;
+  `];
   constructor() { super(); this.werte = []; this._sp = 4; }
   connectedCallback() {
     super.connectedCallback();
@@ -58,8 +60,9 @@ export class SwBilanz extends LitElement {
     const W = (this.werte || []).slice(0, 4), s = Math.min(this._sp, W.length || 1);
     return html`<div class="b s${s}" role="group" aria-label="Bilanz" style="grid-template-columns:repeat(${s},minmax(0,1fr))">${W.map((w) => {
       const pf = w.trend === "auf" ? "↑ " : w.trend === "ab" ? "↓ " : "", kl = w.gut === true ? "gut" : w.gut === false ? "schlecht" : "";
-      return html`<div class="z"><div class="t">${w.titel}</div><div class="w" style="color:${farbe(w.art)}">${w.wert}${w.einheit ? html`<small>${w.einheit}</small>` : nothing}</div>
-        ${w.vergleich ? html`<div class="v ${kl}">${pf}${w.vergleich}</div>` : nothing}</div>`;
+      const inhalt = html`<div class="t">${w.titel}${w.mehr ? " ›" : ""}</div><div class="w" style="color:${farbe(w.art)}">${w.wert}${w.einheit ? html`<small>${w.einheit}</small>` : nothing}</div>
+        ${w.vergleich ? html`<div class="v ${kl}">${pf}${w.vergleich}</div>` : nothing}`;
+      return w.mehr ? html`<button class="z" @click=${() => melde(this, "sw-mehr", { mehr: w.mehr })}>${inhalt}</button>` : html`<div class="z">${inhalt}</div>`;
     })}</div>`;
   }
 }

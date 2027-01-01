@@ -85,12 +85,12 @@ def test_eauto_wallbox_abfrage_und_neue_werte_halten_die_position(browser_liste)
         pg.evaluate(E.MOCK)
         U.zeige(pg, "ev")
         pg.wait_for_timeout(500)
-        pg.evaluate("() => window.scrollTo(0, 700)")
+        pg.evaluate("() => window.scrollTo(0, 300)")
         for i in range(3):
             pg.evaluate("""(i) => { const S = Object.assign({}, window.__states); S['sensor.id4_soc'] = Object.assign({}, S['sensor.id4_soc'], { state: String(55 + i), last_updated: new Date().toISOString() });
               window.__states = S; el.hass = window.__mkHass(S); }""", i)
             pg.wait_for_timeout(700)
-        assert pg.evaluate("() => scrollY") == 700, bname
+        assert pg.evaluate("() => scrollY") == 300, bname
         ctx.close()
 
 

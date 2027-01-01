@@ -80,6 +80,9 @@
     const sun = d.charging && pw > 0 && w.surplus_w != null ? Math.max(0, Math.min(100, w.surplus_w / pw * 100)) : null;
     let done = null;
     if (d.charging && pw > 500 && need != null && need > 0.05) { const t = new Date(Date.now() + need / (pw / 1000) * 36e5); if (t - Date.now() < 36 * 36e5) done = t; }
+    /* Mit Plan gilt dessen Ende, sonst stünden zwei Fertig-Zeiten auf der Seite */
+    const F = (this._wbFcD && this._wbFcD.data) || {}, PL = F.plan || {}, lw = (PL.wins || [])[(PL.wins || []).length - 1], lh = lw && (F.hours || [])[lw.e - 1];
+    if (sn.planAn && done) done = PL.ok && PL.need > 0.05 ? (PL.left > 0.05 ? new Date(PL.deadline) : lh ? new Date(new Date(lh.t).getTime() + (F.slot_min || 60) * 6e4) : null) : null;
     const MN = { off: "Aus", pv: "Sonne", minpv: "Sonne + Netz", now: "Voll" }, wv = who && who.kind === "vehicle" ? c.vehicles.find((x) => x.id === who.id || x.name === who.name) : null;
     const mode = who ? (wv ? wv.mode : who.kind === "guest" ? c.guest.mode : c.mode) : c.mode;
     const tm = (t) => t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
@@ -155,43 +158,6 @@
         <div class="big">${N.soc != null ? (d.est ? "≈" : "") + num(N.soc, 0) + "<small>%</small>" : "–"}${N.soc != null && N.goal > N.soc + 0.5 ? `<span class="evto">→ ${N.goal} %</span>` : ""}</div>
         <div class="sub">${esc(line)}</div>${chips.length ? `<div class="chips">${chips.join("")}</div>` : ""}</div></div>`;
   }
-  /* A2: ein Satz, was gerade passiert – mit den Hinweisen der bisherigen Statusleiste */
-  _evSay(d) {
-    const N = this._evNow(d), s = N.sn, H = (this._wbHints ? this._wbHints() : []).filter((n) => n[1] !== "wb");
-    let ico = "sun", cls = "ok", t = "";
-    if (!N.wbOn) { ico = "wallbox"; cls = "off"; t = "<b>Keine Wallbox verbunden.</b> Verbinde sie im Store – go-e oder KEBA direkt, oder jede andere Wallbox über Home Assistant."; }
-    else if (!s.ok) { ico = "wallbox"; cls = "bad"; t = "<b>Wallbox nicht erreichbar.</b> Prüfe Strom und WLAN der Wallbox."; }
-    else if (!N.c.enabled) { ico = "wallbox"; cls = "off"; t = "<b>Regelung aus.</b> Die Wallbox lädt nach ihren eigenen Einstellungen."; }
-    else if (d.charging) { const sun = N.sun != null && N.sun >= 50; ico = sun ? "sun" : "grid"; t = `<b>Alles läuft.</b> ${esc(d.veh ? d.veh.name : "Das Auto")} lädt ${sun ? "mit Sonne" : "mit Netzstrom"}.${N.doneT ? ` Bei gleicher Leistung ist das Ziel um ca. ${N.doneT} Uhr erreicht.` : ""}`; }
-    else if (d.plugged) { ico = "schedule"; cls = "info"; t = `<b>${N.soc != null && N.soc >= N.goal ? "Ziel erreicht." : "Angesteckt."}</b> ${esc(N.w.reason || "")}`; }
-    else { const aw = this._evAway(d.veh); ico = "car"; cls = "off"; t = aw && !aw.home ? `<b>${esc(d.veh.name)} ist unterwegs</b> mit ${esc(aw.name)}${aw.zone ? " (" + esc(aw.zone) + ")" : ""}. Beim Ankommen gilt der Ladeplan.` : `<b>Kein Auto angesteckt.</b>${N.dep ? ` Nächste Abfahrt ${esc(N.dep.time)} Uhr, Ziel ${N.dep.soc} %.` : ""}`; }
-    if (N.wbOn && s.dimmed) H.unshift([`§ 14a: Der Netzbetreiber dimmt gerade – die Wallbox lädt höchstens mit ${num((N.c.dim || {}).kw || 4.2, 1)} kW.`]);
-    if (N.wbOn && s.stale) H.unshift(["Der Netz-Sensor meldet seit Minuten keinen neuen Wert. Bis dahin wird mit Sonne nicht mehr erhöht.", "", ""]);
-    return `<div class="evsay ${cls}">${this._gx(ico, 30, { on: cls === "ok" ? 1 : 0 })}<span>${t}</span></div>${H.map((n) => `<div class="gst on" style="margin:0 0 10px">${ic("info", 15)}<span>${n[0]}${n[1] ? ` <button class="lnk" data-act="wbgo" data-k="${n[1]}">${n[2]}</button>` : ""}</span></div>`).join("")}`;
-  }
-  /* A3: Ladeband jetzt → Ziel */
-  _evBand(d) {
-    const N = this._evNow(d);
-    if (N.soc == null) return d.veh && this._admin() ? `<div class="card evband"><div class="mut sm">Ohne Ladestand gibt es kein Ladeband, kein Ladelimit und keinen Ladeplan. <button class="lnk" data-act="n2eaauf" data-k="v:${esc(d.veh.id)}">Sensor wählen oder Ladestand eingeben</button></div></div>` : "";
-    const s = Math.max(0, Math.min(100, N.soc)), g = Math.max(s, Math.min(100, N.goal)), lim = Math.min(100, N.limit);
-    return `<div class="card evband"><div class="evbb" role="img" aria-label="Ladestand ${num(s, 0)} %, Ziel ${N.goal} %"><i class="f" style="width:${s}%"></i>${g > s ? `<i class="g${d.charging ? " run" : ""}" style="left:${s}%;width:${g - s}%"></i>` : ""}
-      <span class="mk${g > 88 ? " r" : g < 12 ? " l" : ""}" style="left:${g}%"><b>Ziel ${N.goal} %${N.dep ? " · " + esc(N.dep.time) : ""}</b></span>${lim > g + 2 ? `<span class="mk lm" style="left:${lim}%"></span>` : ""}</div>
-      ${d.est ? `<div class="mut sm" style="margin:6px 0 -2px">Geschätzt${d.est.stale ? " – seit dem Abstecken unsicher" : ""}. <button class="lnk" data-act="n2eaauf" data-k="v:${esc(d.veh.id)}">Ladestand eingeben</button></div>` : ""}
-      <div class="evbl"><span><b>${d.est ? "≈ " : ""}${num(s, 0)} %</b> jetzt${d.range != null ? " · " + num(d.range, 0) + " km" : ""}</span><span>${N.need > 0.05 ? `noch <b>${num(N.need, 1)} kWh</b>${N.doneT ? " · fertig ca. " + N.doneT : ""}` : "Ziel erreicht"}</span><span class="evbr">Limit ${N.limit} %</span></div></div>`;
-  }
-  /* A4: Kacheln 2.0 – kein Wert doppelt, HD-Symbole, Herkunfts-Ring an der Ladeleistung */
-  _evTiles(d) {
-    const N = this._evNow(d), T = (this._wbStD && this._wbStD.data) || null, td = ((n) => `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`)(new Date()), r = T && (T.days || []).find((x) => x.d === td);
-    if (N.wbOn) this._wbStatLoad();
-    const k = (img, l, v, u, sub, st) => `<div class="evk ${st || ""}"><span class="evkd"></span><div class="evkh">${img}<span>${l}</span></div><div class="evkv">${v}${u ? `<small>${u}</small>` : ""}</div><div class="evks">${sub}</div></div>`;
-    const ses = N.i.session_wh != null ? N.i.session_wh / 1000 : null, kwh = r ? r.pv + r.grid : 0, sh = kwh > 0 ? r.pv / kwh * 100 : 0;
-    const mix = d.charging && N.sun != null ? { pv: N.sun / 100, net: 1 - N.sun / 100 } : { pv: 0, net: 0 };
-    return `<div class="evks4">
-      ${k(this._gx("battery", 38, { lvl: N.soc, z: true }), "Ladestand", N.soc != null ? num(N.soc, 0) : "–", N.soc != null ? "%" : "", N.soc == null ? (d.veh && this._admin() ? `<button class="lnk" data-act="n2eaauf" data-k="v:${esc(d.veh.id)}">Ladestand eingeben</button>` : "kein Sensor") : d.est ? "geschätzt" + (N.dep ? ` · Ziel ${N.goal} %` : "") : N.dep ? `Ziel ${N.goal} % bis ${esc(N.dep.time)}` : `Limit ${N.limit} %`, N.soc != null && N.soc < 20 ? "warn" : d.charging ? "on" : "")}
-      ${k(d.charging ? this._gxRing("wallbox", mix, 44) : this._gx("wallbox", 38), "Ladeleistung", d.charging && d.power != null ? num(d.power / 1000, 1) : "0", "kW", d.charging ? [N.i.phases ? `${N.i.phases} ${N.i.phases === 1 ? "Phase" : "Phasen"}` : "", N.i.cur != null ? num(N.i.cur, 0) + " A" : "", N.sun != null ? num(N.sun, 0) + " % Sonne" : ""].filter(Boolean).join(" · ") : N.w.surplus_w != null ? `Überschuss ${wfmt(N.w.surplus_w)}` : d.plugged ? "angesteckt" : "nicht angesteckt", d.charging ? "on" : "")}
-      ${k(this._gx("bolt", 38), N.wbOn ? "Diese Ladung" : "Ladung", ses != null ? num(ses, 1) : "–", ses != null ? "kWh" : "", N.wbOn && r ? `heute ${num(kwh, 1)} kWh · ${num(sh, 0)} % Sonne · ${num(r.cost, 2)} €` : N.wbOn ? "heute noch nichts geladen" : "braucht eine Wallbox", d.charging ? "on" : "")}
-      ${k(this._gx("car", 38), "Reichweite", d.range != null ? num(d.range, 0) : "–", d.range != null ? "km" : "", d.odo != null ? `${num(d.odo, 0)} km gesamt` : "kein Sensor", "")}</div>`;
-  }
   /* A5: Modus-Karten mit Wirkung in einem Satz, dazu Regelung an/aus und Schnellstart */
   /* „Wer lädt gerade?“ von Hand – z. B. Gastfahrzeug ohne eigene Karte. Gilt bis zum Abstecken. */
   _evWhoRow(N) {
@@ -201,89 +167,8 @@
     const chip = (k, t, g) => `<button class="gsch ${set === k ? "sel" : ""}" data-act="wbwho" data-k="${esc(k)}" aria-pressed="${set === k}" ${adm ? "" : "disabled"}>${g ? this._gx(g, 18) : ""}${esc(t)}</button>`;
     return `<div class="lsec" style="margin-top:12px">${ic("car", 15)}Wer lädt gerade?</div>
       <div class="gschips evwho">${chip("", auto && det ? `Automatisch · ${det}` : "Automatisch")}${vs.map((v) => chip(v.id, v.name)).join("")}${chip("guest", "Gastfahrzeug", "people")}</div>
-      <div class="mut sm" style="margin:2px 0 0">${set ? `Von Hand gewählt – gilt bis zum Abstecken${set === "guest" ? `. Es gelten Modus „${N.MN[c.guest.mode] || "–"}“ und Limit ${c.guest.limit} % des Gastfahrzeugs (Einstellungen → Fahrzeuge)` : ""}.` : "Automatisch: an der Karte erkannt, sonst das Fahrzeug „ohne Karte“."}</div>`;
-  }
-  /* Build 10: Hinweis nach dem Anstecken, wenn „Beim Anstecken“ den Modus gesetzt hat */
-  _evPlugRow(d) {
-    const p = (this._wbSnap() || {}).plugInfo;
-    if (!p || !p.veh) return "";
-    const ML = { off: "Aus", pv: "Sonne", minpv: "Sonne + Netz", now: "Voll" }, t = String(p.t || "").slice(11, 16);
-    const ch = p.prev && p.prev !== p.mode;
-    return `<div class="gst" style="margin:10px 0 0">${ic("plug", 15)}<span><b>Angesteckt${t ? " " + esc(t) : ""} · ${esc(p.veh)}</b><br>Startet mit „${esc(ML[p.mode] || p.mode)}“ – Einstellung beim Anstecken.${ch ? ` Zuletzt war „${esc(ML[p.prev] || p.prev)}“ gewählt.` : ""} Umstellen gilt bis zum Abstecken.</span></div>`;
-  }
-  _evModes(d) {
-    const N = this._evNow(d), c = N.c, adm = this._admin(), X = this._wbxParts();
-    const M = [["off", "Aus", "plug", "Wallbox lädt nicht"], ["pv", "Sonne", "sun", "Nur mit Überschuss"], ["minpv", "Sonne + Netz", "grid", "Mindeststrom, mehr bei Sonne"], ["now", "Voll", "bolt", "Sofort mit voller Leistung"]];
-    const who = N.who, wv = who && who.kind === "vehicle" ? who.name : who && who.kind === "guest" ? "das Gastfahrzeug" : "";
-    return `<div class="card evmc"><h2>${this._gx("wallbox", 24)}Wie soll geladen werden?<span class="evmr">${esc(this._wbName())}</span></h2>
-      <div class="vrow"><span>Laderegelung<small class="mut" style="display:block">${c.enabled ? "Strom &amp; Wärme steuert Start, Ladestrom und Phasen." : "Aus: Es wird nichts an der Wallbox verändert."}</small></span><button class="sw ${c.enabled ? "on" : ""}" data-act="wbsw" data-k="wbon" aria-pressed="${c.enabled}" aria-label="Laderegelung" ${adm ? "" : "disabled"}></button></div>
-      <div class="evmodes">${M.map(([k, t, g, s]) => `<button class="evmode ${N.mode === k ? "sel" : ""}" data-act="wbmode" data-k="${k}" aria-pressed="${N.mode === k}" ${adm && c.enabled ? "" : "disabled"}>${this._gx(g, 34, { on: N.mode === k ? 1 : 0 })}<span><b>${t}</b><small>${s}</small></span></button>`).join("")}</div>
-      ${this._evPlugRow(d)}
-      ${this._evWhoRow(N)}
-      <div class="mut sm" style="margin:8px 0 0">${wv ? `Gilt für <b>${esc(wv)}</b>${N.card ? " (" + N.card + ")" : ""}.` : "Gilt, solange kein Fahrzeug erkannt ist."}${c.enabled && N.w.reason ? ` ${esc(N.w.reason)}` : ""}</div>
-      ${c.enabled ? `<div class="lsec" style="margin-top:12px">${ic("energy", 15)}Schnellstart</div>${X.quick}<div class="mut sm" style="margin-top:6px">Auch ohne App: NFC-Tag an der Wallbox mit „1 Stunde voll“, „Heute nur Sonne“ oder „Stopp“ – Einstellungen → Haus → Tags &amp; Karten.</div>` : ""}</div>`;
+      <div class="mut sm" style="margin:2px 0 0">${set ? `Von Hand gewählt – gilt bis zum Abstecken${set === "guest" ? `. Es gelten Modus „${N.MN[c.guest.mode] || "–"}“ und Limit ${c.guest.limit} % des Gastfahrzeugs (Einstellungen › Gast)` : ""}.` : "Automatisch: an der Karte erkannt, sonst das Fahrzeug „ohne Karte“."}</div>`;
   }
   /* A6: Heute als Zeitleiste – neu (b24): Ausschnitt nur um die Ladungen, Ladungen als beschriftete Balken mit Sonnenanteil,
      geplante Fenster in eigener Zeile, Kennzahlen oben und eine kurze Liste darunter. Teile einer Ladung (vor b23 getrennt gezählt)
      werden hier zusammengefasst, wenn höchstens 15 Minuten dazwischen liegen. */
-  _evToday() {
-    this._wbStatLoad(); this._wbFcLoad();
-    const T = (this._wbStD && this._wbStD.data) || {}, F = (this._wbFcD && this._wbFcD.data) || {}, now = new Date(), d0 = new Date(now); d0.setHours(0, 0, 0, 0);
-    const tm = (t) => t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), isToday = (t) => t.toDateString() === now.toDateString();
-    /* Auch Ladungen, die gestern begonnen haben und heute noch laufen bzw. heute endeten (z. B. Nachtladung ab 21 Uhr) */
-    const raw = (T.sessions || []).map((x) => { const a0 = new Date(x.start), b = x.running ? now : new Date(a0.getTime() + Math.max(1, x.min || 1) * 6e4); return { a0, a: a0 < d0 ? new Date(d0) : a0, b, kwh: x.kwh || 0, pv: x.pv || 0, cost: x.cost || 0, run: !!x.running, n: 1, y: a0 < d0 }; })
-      .filter((x) => x.b >= d0 && x.a0 < new Date(d0.getTime() + 864e5)).sort((p, q) => p.a - q.a);
-    const ses = []; raw.forEach((x) => { const l = ses[ses.length - 1]; if (l && x.a - l.b <= 15 * 6e4) { l.b = new Date(Math.max(l.b, x.b)); l.kwh += x.kwh; l.pv += x.pv; l.cost += x.cost; l.run = l.run || x.run; l.n++; } else ses.push({ ...x }); });
-    const P = F.plan || {}, H = F.hours || [], SL = (F.slot_min || 60) / 60;
-    const plan = (P.wins || []).map((w) => { const a1 = H[w.s] && new Date(H[w.s].t), b1 = a1 && new Date(a1.getTime() + (w.e - w.s) * SL * 36e5); return a1 && isToday(a1) && b1 > now ? { a: new Date(Math.max(a1, now)), b: b1, kwh: w.kwh, sh: w.share } : null; }).filter(Boolean);
-    const td = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`, r = (T.days || []).find((x) => x.d === td);
-    const useR = r && r.pv + r.grid > 0.01, kwh = useR ? r.pv + r.grid : ses.reduce((s2, x) => s2 + x.kwh, 0), pvk = useR ? r.pv : ses.reduce((s2, x) => s2 + x.pv, 0), cost = useR ? r.cost : ses.reduce((s2, x) => s2 + x.cost, 0), sh = kwh > 0 ? pvk / kwh * 100 : 0;
-    // Ausschnitt: von der ersten Ladung (oder 2 h vor jetzt) bis nach jetzt bzw. zum letzten geplanten Fenster, mindestens 6 Stunden
-    const hr = (t) => (t - d0) / 36e5, items = [...ses, ...plan];
-    let h0 = Math.floor(Math.min(hr(now) - 2, ...items.map((x) => hr(x.a))) - 0.5), h1 = Math.ceil(Math.max(hr(now) + 1, ...items.map((x) => hr(x.b))) + 0.5);
-    if (h1 - h0 < 6) { const m = 6 - (h1 - h0); h0 -= Math.ceil(m / 2); h1 += Math.floor(m / 2); }
-    h0 = Math.max(0, h0); h1 = Math.min(24, h1); if (h1 - h0 < 6) { if (h0 === 0) h1 = Math.min(24, 6); else h0 = Math.max(0, h1 - 6); }
-    const pos = (t) => Math.max(0, Math.min(100, (hr(t) - h0) / (h1 - h0) * 100)), step = h1 - h0 > 12 ? 3 : h1 - h0 > 8 ? 2 : 1;
-    const ticks = []; for (let h = Math.ceil(h0 / step) * step; h <= h1; h += step) ticks.push(h);
-    const bar = (x, cls) => { const l = pos(x.a), w = Math.max(1.2, pos(x.b) - l), sp = x.kwh > 0 ? x.pv / x.kwh * 100 : 0, nar = this._evNarrow(), wide = w > (nar ? 30 : 16);
-      return `<div class="evtb ${cls || ""}${x.run ? " run" : ""}" style="left:${l}%;width:${w}%;--s:${sp}%" title="${tm(x.a)}–${x.run ? "jetzt" : tm(x.b)} · ${num(x.kwh, 1)} kWh · ${num(sp, 0)} % Sonne">${wide ? `<span>${num(x.kwh, 1)} kWh${nar ? "" : ` · ${num(sp, 0)} %&thinsp;☀`}</span>` : ""}</div>`; };
-    const pbar = (x) => { const l = pos(x.a), w = Math.max(1.2, pos(x.b) - l); return `<div class="evtp" style="left:${l}%;width:${w}%" title="geplant ${tm(x.a)}–${tm(x.b)} · ${num(x.kwh, 1)} kWh">${w > (this._evNarrow() ? 30 : 14) ? `<span>${num(x.kwh, 1)} kWh</span>` : ""}</div>`; };
-    const lane = (lbl, inner) => `<div class="evtln"><span class="evtll">${lbl}</span><div class="evtlt">${ticks.map((h) => `<i class="g" style="left:${(h - h0) / (h1 - h0) * 100}%"></i>`).join("")}${inner}<i class="n" style="left:${pos(now)}%"></i></div></div>`;
-    const k = (l, v, sub, c) => `<div class="evtk" style="--a:${c}"><small>${l}</small><b>${v}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
-    const list = ses.slice().reverse().map((x) => { const sp = x.kwh > 0 ? x.pv / x.kwh * 100 : 0, mins = Math.round((x.b - (x.a0 || x.a)) / 6e4);
-      return `<div class="evtr"><span class="evtrt"><b>${x.y ? "gestern " + tm(x.a0) : tm(x.a)} – ${x.run ? "jetzt" : tm(x.b)}</b><small>${mins >= 60 ? num(mins / 60, 1) + " h" : mins + " Min."}${x.run ? " · läuft" : ""}</small></span><span class="evtrb"><i style="width:${sp}%"></i></span><span class="evtrv"><b>${num(x.kwh, 1)} kWh</b><small>${num(sp, 0)} % Sonne · ${num(x.cost, 2)} €</small></span></div>`; }).join("");
-    return `<div class="card evday"><h2>${this._gx("schedule", 24)}Heute</h2>
-      <div class="evtks">${k("Geladen", `${num(kwh, 1)} kWh`, `${ses.length} ${ses.length === 1 ? "Ladung" : "Ladungen"}`, "#2dd4bf")}${k("Sonne", `${num(sh, 0)} %`, `${num(pvk, 1)} kWh`, "#facc15")}${k("Kosten", `${num(cost, 2)} €`, "nur Netzstrom", "#f59e0b")}${plan.length ? k("Geplant", `${num(plan.reduce((s2, x) => s2 + (x.kwh || 0), 0), 1)} kWh`, `ab ${tm(plan[0].a)}`, "#60a5fa") : ""}</div>
-      ${ses.length || plan.length ? `<div class="evtw">${lane("Geladen", ses.map((x) => bar(x)).join(""))}${plan.length ? lane("Geplant", plan.map(pbar).join("")) : ""}
-        <div class="evtax"><span class="evtll"></span><div>${ticks.filter((h) => Math.abs((h - h0) / (h1 - h0) * 100 - pos(now)) > (this._evNarrow() ? 12 : 7)).map((h) => `<span style="left:${(h - h0) / (h1 - h0) * 100}%">${String(h).padStart(2, "0")}:00</span>`).join("")}<em style="left:${pos(now)}%">jetzt</em></div></div></div>
-        <div class="gsleg" style="margin-top:8px"><span><i style="background:var(--teal)"></i>Sonne</span><span><i style="background:var(--amber)"></i>Netz</span>${plan.length ? `<span><i style="background:transparent;outline:1.5px dashed #60a5fa"></i>geplant</span>` : ""}</div>
-        ${list ? `<div class="evtrs">${list}</div>` : ""}` : `<div class="mut sm">Heute wurde noch nicht geladen${F.plan && F.plan.ok ? " und es ist keine Ladung geplant" : ""}.</div>`}</div>`;
-  }
-  /* A7: „Warum gerade so?“ – Entscheidungen mit Grund, wie die Zeitleiste in Modul 1 */
-  _evWhy() {
-    /* Build 10: bleibt nach einem Neustart erhalten, mit Filter (Befehle, Fehler, Karten) */
-    const all = this._wbSnap().log || [], F = this._wbLogF || "", kind = (e) => e.k || "info";
-    const L = (this._wbLogAll && F ? all.filter((e) => kind(e) === F) : all).slice(0, this._wbLogAll ? 50 : 5);
-    const FL = [["", "Alle"], ["cmd", "Befehle"], ["err", "Fehler"], ["card", "Karten"]];
-    const chips = this._wbLogAll && all.length > 5 ? `<div class="gschips" style="margin:0 0 8px">${FL.map(([k, l]) => `<button class="gsch ${F === k ? "sel" : ""}" data-act="wblogf" data-k="${k}" aria-pressed="${F === k}">${l}${k ? ` (${all.filter((e) => kind(e) === k).length})` : ""}</button>`).join("")}</div>` : "";
-    const col = (x) => /nicht erreichbar|fehlgeschlagen|abgelehnt/i.test(x) ? "var(--red,#f87171)" : /Hausanschluss|gedrosselt|von Hand/i.test(x) ? "var(--amber)" : /Karte|erkannt|Fahrzeug/i.test(x) ? "#60a5fa" : /Schnellstart/i.test(x) ? "#a78bfa" : "var(--teal)";
-    const tm = (iso) => { const t = new Date(iso); return isFinite(t) ? t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : ""; };
-    const split = (x) => { const m = String(x || "").match(/^(.+?[.:])\s+(.+)$/); return m ? [m[1].replace(/[.:]$/, ""), m[2]] : [String(x || ""), ""]; };
-    return `<div class="card evwhy"><h2>${this._gx("meter", 24)}Warum gerade so?</h2>${chips}${L.length ? `<div class="evwl">${L.map((e) => { const [a, b] = split(e.x); return `<div style="--c:${col(e.x)}"><time>${tm(e.t)}</time><i></i><span><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ""}</span></div>`; }).join("")}</div>${(this._wbSnap().log || []).length > 5 ? `<button class="lnk" data-act="wblog">${this._wbLogAll ? "Weniger" : `Mehr anzeigen (${all.length})`}</button>` : ""}` : F ? `<div class="mut sm">Keine Einträge dieser Art.</div><button class="lnk" data-act="wblogf" data-k="">Alle anzeigen</button>` : `<div class="mut sm">Noch keine Entscheidungen. Sobald die Regelung läuft, steht hier, was sie tut und warum.</div>`}</div>`;
-  }
-  /* Register (A10) und Seite in der neuen Optik */
-  _evTabsNew() {
-    const t = this._wbStT(), b = (k, l, g) => `<button class="${t === k ? "sel" : ""}" data-act="wbtab" data-k="${k}" aria-pressed="${t === k}">${this._gx(g, 20, { on: t === k ? 1 : 0 })}<span>${l}</span></button>`;
-    return `<div class="evtabs" role="tablist">${b("laden", "Laden", "bolt")}${b("plan", "Planung", "schedule")}${b("stat", "Statistik", "meter")}</div>`;
-  }
-  _evPageNew(d) {
-    const wbOn = this._wbOn(), t = this._wbStT(), box = this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.");
-    if (!wbOn) return `${box}${this._evSay(d)}${this._evBand(d)}${this._evTiles(d)}${this._wbCard(d)}${this._wbAwaySec()}`;
-    const back = this._tmOn && this._tmOn() && false && this._evWallFull ? `<button class="btn2 evwback" data-act="wbwall" data-k="">${ic("home", 18)}Zur Wandansicht</button>` : "";
-    if (this._n2EvJa && this._n2EvJa() && t !== "laden") return `${box}${this._n2EvPage(d)}`;   /* next2 N4.5b: alle Register in der Schablone */
-    const head = `${back}${box}${this._evTabsNew()}${this._evSay(d)}${this._wbLockBox()}`;
-    if (t === "plan") return `${head}${this._evPlanNew(d)}`;
-    if (t === "stat") { const st = this._evStatNew(); return `${head}${st}${this._evAwIn ? "" : this._wbAwaySec()}`; }
-    if (this._n2EvJa && this._n2EvJa()) return `${box}${this._n2EvPage(d)}`;   /* next2 N4.5a: Register Laden in der Schablone */
-    return `${head}${this._evBand(d)}${this._evSurplus(d)}${this._evTiles(d)}<div class="evcols"><div>${this._evModes(d)}${this._evToday()}</div><div>${this._evWhy()}</div></div>`;
-  }

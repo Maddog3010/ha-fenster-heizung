@@ -427,6 +427,7 @@ class FensterHeizungPanel extends HTMLElement {
     if (a.startsWith("n2eb")) return this._n2EbAct(a, k);   /* E1: Energiebuch */
     if (a.startsWith("n2me")) return this._n2BeAct(a, k);
     if (a.startsWith("n2rb")) return this._n2RbAct(a, k);   /* Modul 6: Rollläden */
+    if (a === "n2evb") return this._n2EvbAct(a, k);   /* Modul 8: Blatt der Auswertung */
     if (a.startsWith("n2ea")) return this._n2EaAct(a, k);   /* Modul 8: Einstellungen */
     if (a.startsWith("n2bt")) return this._n2BtAct(a, k);   /* Modul 13: Speicher steuern */
     if (a.startsWith("n2pn")) return this._n2PnAct(a, k);   /* N10: Hausplan */

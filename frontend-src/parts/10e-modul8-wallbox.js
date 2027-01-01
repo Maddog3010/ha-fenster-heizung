@@ -1,30 +1,3 @@
-  /* Laderegelung der Wallbox in Modul 8 (Modus, Ladeplan, Schwellen; angelehnt an das Prinzip von evcc) */
-  _wbCard(d) {
-    this._wbLoad();
-    const s = this._wbSnap(), c = s.cfg, i = s.info, w = s.want, adm = this._admin(), soc = d.soc != null ? d.soc : s.soc;
-    if (!this._wbOn()) return `<div class="card lusoon">${ic("energy", 26)}<div><b>Laderegelung</b><span class="mut">Verbinde zuerst deine Wallbox im Store: go-e oder KEBA direkt, oder jede andere Wallbox über Home Assistant.</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;flex:none">${adm ? `<button class="btn2 pri" data-act="igopen">Integrationen</button>` : ""}<button class="btn2" data-act="igwbinfo">${ic("info", 16)} Welche Wallbox passt?</button></div></div>`;
-    const modes = [["off", "Aus", "close"], ["pv", "Sonne", "sun"], ["minpv", "Sonne + Netz", "bolt"], ["now", "Voll", "energy"]];
-    const wsn = s.who, wveh = wsn && wsn.kind === "vehicle" ? c.vehicles.find((x) => x.name === wsn.name) : null, em = wsn ? (wveh ? wveh.mode : wsn.kind === "guest" ? c.guest.mode : c.mode) : c.mode;
-    const info = { off: "Es wird nicht geladen.", pv: "Lädt nur mit Überschuss aus der Solaranlage. Ohne Überschuss pausiert die Ladung.", minpv: "Lädt immer mit dem Mindeststrom und nutzt zusätzlich den PV-Überschuss.", now: "Lädt sofort mit dem eingestellten Höchststrom, unabhängig von der Sonne." }[em];
-    const tile = (t, v, sub) => `<div class="luroom"><span class="mut">${t}</span><span class="lv">${v}</span><span class="mut">${sub}</span></div>`;
-    const sw = (lab, key, on, hint) => `<div class="vrow"><span>${lab}${hint ? `<small class="mut" style="display:block">${hint}</small>` : ""}</span><button class="sw ${on ? "on" : ""}" data-act="wbsw" data-k="${key}" aria-pressed="${on}" aria-label="${lab}" ${adm ? "" : "disabled"}></button></div>`;
-    const hhmm = (iso) => { const t = iso ? new Date(iso) : null; return t && isFinite(t) ? t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : ""; };
-    const pw = i.power != null ? wfmt(i.power) : "–", pl = s.plan || {};
-    const status = !s.ok ? ["Nicht erreichbar", s.error || "keine Antwort"] : c.enabled ? [i.car_text || "–", (w.state === "pausiert" ? "Regelung pausiert" : w.state === "pv" ? "Lädt mit PV-Überschuss" : w.state === "voll" ? "Lädt mit voller Leistung" : w.state === "minpv" ? "Mindeststrom plus PV" : w.state === "wartet" ? "Wartet auf Überschuss" : w.state === "plan_wartet" ? "Wartet auf das Ladefenster" : w.state === "gesperrt" ? "Wartet auf eine Karte" : w.state === "rauch" ? "Gestoppt: Rauchalarm" : w.state === "limit" ? "Ladelimit erreicht" : w.state === "fertig" ? "Fertig geladen" : "Wallbox ist aus")] : [i.car_text || "–", "Regelung ist aus"];
-    const X = this._wbxParts();
-    const mainCard = `<div class="card ocard"><h2>${ic("energy", 18)}Wallbox · ${esc(this._wbName())}</h2>
-        ${s.ok && i.ctrl === false ? `<div class="gst on" style="margin:0 0 8px">${ic("info", 15)}<span>Für diese Wallbox ist keine Schalter-Entität gewählt. Strom &amp; Wärme zeigt nur an und regelt nicht. <button class="lnk" data-act="igwbha">Entitäten wählen</button></span></div>` : ""}
-        ${sw("Laderegelung aktiv", "wbon", c.enabled, c.enabled ? "Strom &amp; Wärme steuert Start, Ladestrom und Phasen." : "Aus: Es wird nichts an der Wallbox verändert.")}
-        <div class="seg3 wbm" style="grid-template-columns:repeat(4,1fr)">${modes.map(([k, l, ic_]) => `<button class="${em === k ? "sel" : ""}" data-act="wbmode" data-k="${k}" aria-pressed="${em === k}" ${adm ? "" : "disabled"}>${ic(ic_, 22)}${l}</button>`).join("")}</div>
-        <div class="mut sm" style="margin:-2px 0 10px">${info + " " + (wsn ? (wveh ? `Gilt für <b>${esc(wveh.name)}</b> (${!wsn.auto ? "Karte " + esc(String(wsn.card)) : this._wbNoCard() ? "fest zugeordnet" : "ohne Karte"}).` : "Gilt für das Gastfahrzeug.") : "Gilt, solange kein Fahrzeug an einer Karte erkannt wird.")}</div>
-        <div class="lugrid">${tile("Status", esc(status[0]), esc(status[1]))}${tile("Ladeleistung", pw, i.cur != null ? `${num(i.cur, 0)} A · ${i.phases || "–"} ${i.phases === 1 ? "Phase" : "Phasen"}` : "–")}${tile("PV-Überschuss", w.surplus_w != null ? wfmt(w.surplus_w) : "–", c.enabled ? "aus dem Netz-Sensor (Haus-Werte)" : "bei aktiver Regelung")}${tile("Ladestand", soc != null ? num(soc, 0) + " %" : "–", soc != null ? `Limit ${c.limit} %` : "kein Sensor gewählt")}</div>
-        ${c.enabled && w.reason ? `<div class="gst">${ic("info", 15)}${esc(w.reason)}</div>` : ""}${this._wbLockBox()}
-        ${i.session_wh != null ? `<div class="mut sm" style="margin-top:6px">Diese Ladung: ${num(i.session_wh / 1000, 1)} kWh · gesamt ${i.total_wh != null ? num(i.total_wh / 1000, 0) + " kWh" : "–"}${i.fw ? " · Firmware " + esc(i.fw) : ""}</div>` : ""}</div>`;
-    const logCard = `<div class="card ocard"><h2>${ic("list", 18)}Letzte Entscheidungen</h2>${s.log.length ? `<div class="rev">${s.log.slice(0, this._wbLogAll ? 12 : 4).map((e) => `<div style="--c:var(--teal)"><time>${hhmm(e.t)}</time><i></i><span>${esc(e.x)}</span></div>`).join("")}${s.log.length > 4 ? `<button class="lnk" data-act="wblog" style="margin-top:6px">${this._wbLogAll ? "Weniger anzeigen" : `Alle ${Math.min(12, s.log.length)} anzeigen`}</button>` : ""}</div>` : `<div class="mut sm">Noch nichts. Hier steht, wann die Regelung die Wallbox umgestellt hat und warum.</div>`}</div>`;
-    return `${mainCard}
-      <div class="card ocard"><h2>${ic("energy", 18)}Schnellstart</h2>${X.quick}</div>
-      ${logCard}`;
-  }
   /* Preissperre: Zustand, Warnung zum Ladeziel und „Trotzdem laden“ */
   _wbLockBox() {
     const s = this._wbSnap(), c = s.cfg, L = (s.want || {}).lock;
@@ -49,11 +22,10 @@
     if (a === "wbwall") { this._evWallFull = b.dataset.k === "full"; this._render(); return; }
     if (a.startsWith("wbv")) return this._evStAct(a, b);
     if (a.startsWith("wbx") || a === "wbcsv") return this._wbxAct(a, b);
-    if (a === "wbtab" || a === "wbblatt" || a === "wbgo" || a === "wbsper" || a === "wbswhat" || a === "wbsby" || a === "wbnav") return this._wbStAct(a, b);
+    if (a === "wbtab" || a === "wbblatt" || a === "wbgo") return this._wbStAct(a, b);
     if (a.startsWith("wbaw")) { this._wbAwayAct(a, b); return; }
-    if (a === "wblog") { this._wbLogAll = !this._wbLogAll; if (!this._wbLogAll) this._wbLogF = ""; this._render(); return; }
-    if (a === "wblogf") { this._wbLogF = b.dataset.k || ""; this._render(); return; }
     const c = this._wb(), k = b.dataset.k;
+    if (a === "wbab") { const v = this._evVeh(); if (v) this._evDep({ on: !(v.dep || {}).on }); return; }
     if (a === "wbmode") { const who = this._wbSnap().who, v = who && who.kind === "vehicle" ? c.vehicles.find((x) => x.name === who.name) : null; if (v) this._wbSave({ vehicles: c.vehicles.map((x) => (x.id === v.id ? { ...x, mode: k } : x)) }); else if (who && who.kind === "guest") this._wbSave({ guest: { ...c.guest, mode: k } }); else this._wbSave({ mode: k }); }
     else if (a === "wbsw" && k === "wbon") { if (c.enabled) this._wbSave({ enabled: false }, true); else { this._modal = { type: "wbon" }; this._renderModal(); return; } }
     else if (a === "wbyes") { this._wbSave({ enabled: true }, true); this._modal = null; this._renderModal(); this._toast("Laderegelung ist an"); }
@@ -69,4 +41,6 @@
   _wbChange(t) { const f = t.dataset.f;
     if (f === "wbsescost") { this._sesGrab(); return true; }
     if (f === "wbpdfct" || f === "wbpdfname") { const c = this._wb(), p = { ...(c.pdf || { ct: 30, name: "" }) }; if (f === "wbpdfct") { const v = parseFloat(String(t.value).replace(",", ".")); if (isFinite(v)) p.ct = Math.max(0, Math.min(200, v)); } else p.name = String(t.value || "").replace(/[<>"'&]/g, "").slice(0, 60); this._wbSave({ pdf: p }); this._renderModal(); return true; }
+    if (f === "wbabz") { this._evZeit(t.value); return true; }
+    if (f === "wbabs") { this._evDep({ soc: Number(t.value) }); return true; }
     return false; }

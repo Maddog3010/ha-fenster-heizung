@@ -75,7 +75,7 @@ this._tm2AbExit(); }
     const Q = [["h1", "1 Stunde voll", "h1"], ["goal", "Bis zum Ziel", "goal"], ["sun", "Heute nur Sonne", "sonly"]];
     const can = adm && c.enabled, vs = c.vehicles || [], warn = this._tm2EvWarn(d, N), price = this._evPriceChip();
     const who = vs.length > 1 || sn.who_set ? `<button class="tm2mini" data-act="tm2x" data-k="ev" data-id="who">${ic("car", 16)}${esc(sn.who_set === "guest" ? "Gastfahrzeug" : sn.who && sn.who.kind === "guest" ? "Gast lädt" : d.veh ? d.veh.name : "Wer lädt?")}</button>` : "";
-    const over = `${warn ? `<div class="tm2evw">${ic("alert", 18)}<span>${esc(warn)}</span></div>` : ""}<div class="tm2evtr">${price}${who}${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tm2evfull" data-k="set" aria-label="Fahrzeuge und Wallbox">${ic("lock", 16)}Fahrzeuge &amp; Wallbox</button>` : ""}</div>`;
+    const over = `${warn ? `<div class="tm2evw">${ic("alert", 18)}<span>${esc(warn)}</span></div>` : ""}<div class="tm2evtr">${price}${who}${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tm2evfull" data-k="set" aria-label="Einstellungen">${ic("lock", 16)}Einstellungen</button>` : ""}</div>`;
     const modes = `<div class="tm2evm">${M.map(([k, t, g, sub, kc]) => `<button class="${N.mode === k ? "sel" : ""}" style="--k:${kc}" data-act="wbmode" data-k="${k}" aria-pressed="${N.mode === k}" ${can ? "" : "disabled"}>${this._tm2EvScn(g)}<b>${t}</b><small>${sub}</small>${this._tm2EvDisc(g, 52)}</button>`).join("")}</div>`;
     const min = sn.quick && sn.quick.until ? Math.max(1, Math.ceil((sn.quick.until * 1000 - Date.now()) / 6e4)) : 0;
     const quick = q ? `<div class="tm2evq on">${this._tm2EvDisc(q === "h1" ? "h1" : q === "goal" ? "goal" : "sonly", 40)}<span><b>Schnellstart läuft: ${esc((Q.find((x) => x[0] === q) || ["", ""])[1])}</b><small>${q === "h1" ? `noch ${min} Minuten` : q === "goal" ? "bis zum Ladelimit oder zum Abstecken" : "bis Mitternacht, nur mit Überschuss"}</small></span><button class="stop" data-act="wbxq" data-k="" ${adm ? "" : "disabled"}>Stopp</button></div>`
@@ -174,32 +174,32 @@ this._tm2AbExit(); }
   }
   /* ---------- Statistik ---------- */
   _tm2EvSlots(D, S, R) {
-    const days = D.sdays || D.days || [], MON = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"], out = [];
-    if (S.per === "y") for (let m = 0; m < 12; m++) { const a = new Date(R.d0.getFullYear(), m, 1), x = this._evAgg(days, a, new Date(R.d0.getFullYear(), m + 1, 1)); out.push({ l: MON[m], pv: x.pv, grid: x.grid, go: a, per: "m" }); }
-    else if (S.per === "d") (D.sessions || []).filter((x) => { const t = new Date(x.start); return t >= R.d0 && t < R.d1; }).reverse().forEach((x) => out.push({ l: new Date(x.start).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), pv: x.pv, grid: x.kwh - x.pv }));
-    else for (let t = new Date(R.d0); t < R.d1; t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) { const x = this._evAgg(days, t, new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)); out.push({ l: S.per === "w" ? ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][t.getDay()] : String(t.getDate()), pv: x.pv, grid: x.grid, go: new Date(t), per: "d" }); }
+    const days = D.days || [], MON = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"], out = [];
+    if (S.per === "y") for (let m = 0; m < 12; m++) { const a = new Date(R.d0.getFullYear(), m, 1), x = this._evAgg(days, a, new Date(R.d0.getFullYear(), m + 1, 1)); out.push({ l: MON[m], pv: x.pv, grid: x.grid, aw: x.aw, go: a, per: "m" }); }
+    else if (S.per === "d") (D.sessions || []).filter((x) => { const t = new Date(x.start); return t >= R.d0 && t < R.d1; }).reverse().forEach((x) => out.push({ l: new Date(x.start).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), pv: x.pv, grid: x.src === "away" ? 0 : x.kwh - x.pv, aw: x.src === "away" ? x.kwh : 0 }));
+    else for (let t = new Date(R.d0); t < R.d1; t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) { const x = this._evAgg(days, t, new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)); out.push({ l: S.per === "w" ? ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][t.getDay()] : String(t.getDate()), pv: x.pv, grid: x.grid, aw: x.aw, go: new Date(t), per: "d" }); }
     return out;
   }
   _tm2EvStatChart(box, w, h) {
-    const D = (this._wbStD && this._wbStD.data) || {}, S = this._evSt(), R = this._evRange(S.per, S.at), slots = this._tm2EvSlots(D, S, R);
-    if (!slots.some((s) => s.pv + s.grid > 0.05)) { box.innerHTML = `<div class="tm2none">${ic("car", 40)}<div>In diesem Zeitraum wurde nicht geladen.</div></div>`; return; }
-    const mx = Math.max(1, ...slots.map((s) => s.pv + s.grid)) * 1.18, step = enStep(mx), top = Math.ceil(mx / step) * step;
+    const D = this._wbAwMerge((this._wbStD && this._wbStD.data) || {}), S = this._evSt(), R = this._evRange(S.per, S.at), slots = this._tm2EvSlots(D, S, R);
+    if (!slots.some((s) => s.pv + s.grid + (s.aw || 0) > 0.05)) { box.innerHTML = `<div class="tm2none">${ic("car", 40)}<div>In diesem Zeitraum wurde nicht geladen.</div></div>`; return; }
+    const mx = Math.max(1, ...slots.map((s) => s.pv + s.grid + (s.aw || 0))) * 1.18, step = enStep(mx), top = Math.ceil(mx / step) * step;
     const rich = h >= 210, x0 = 44, x1 = w - 8, y0 = rich ? 30 : 18, y1 = h - (rich ? 50 : 22), bw = (x1 - x0) / slots.length, bar = Math.max(4, Math.min(46, bw * 0.66)), Y = (v) => y1 - v / top * (y1 - y0);
-    const tots = slots.map((s) => s.pv + s.grid), act = tots.filter((t) => t > 0.05), avg = act.reduce((a, b) => a + b, 0) / (act.length || 1), best = Math.max(...tots), today = new Date(); today.setHours(0, 0, 0, 0);
-    let g = `<defs><linearGradient id="ss§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#99f6e4"/><stop offset=".55" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0f766e"/></linearGradient><linearGradient id="sn§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><text x="${x0 - 8}" y="${rich ? y0 - 14 : 11}" class="tm2ax" text-anchor="end">kWh</text>`;
+    const tots = slots.map((s) => s.pv + s.grid + (s.aw || 0)), act = tots.filter((t) => t > 0.05), avg = act.reduce((a, b) => a + b, 0) / (act.length || 1), best = Math.max(...tots), today = new Date(); today.setHours(0, 0, 0, 0);
+    let g = `<defs><linearGradient id="ss§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><linearGradient id="sn§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93c5fd"/><stop offset="1" stop-color="#3b82f6"/></linearGradient><linearGradient id="sa§" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#99f6e4"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs><text x="${x0 - 8}" y="${rich ? y0 - 14 : 11}" class="tm2ax" text-anchor="end">kWh</text>`;
     for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${x0}" x2="${x1}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tm2gl"/><text x="${x0 - 8}" y="${(Y(v) + 4).toFixed(1)}" class="tm2ax" text-anchor="end">${num(v, step < 1 ? 1 : 0)}</text>`;
     const every = Math.max(1, Math.ceil(26 / bw)), WD = ["S", "M", "D", "M", "D", "F", "S"], lab = bw >= 20;
     const bars = slots.map((s, i) => {
-      const cx = x0 + i * bw + bw / 2, x = cx - bar / 2, tot = s.pv + s.grid, we = s.go && s.per === "d" && (s.go.getDay() === 0 || s.go.getDay() === 6), isT = s.go && s.per === "d" && s.go.getTime() === today.getTime();
-      const r = (from, to, fill) => (to - from > 0.01 ? `<rect x="${x.toFixed(1)}" y="${Y(to).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(2, Y(from) - Y(to)).toFixed(1)}" rx="${rich ? 5 : 4}" fill="${rich ? `url(#${fill}§)` : fill === "ss" ? "#2dd4bf" : "#f59e0b"}"/>` : "");
+      const cx = x0 + i * bw + bw / 2, x = cx - bar / 2, haus = s.pv + s.grid, tot = haus + (s.aw || 0), we = s.go && s.per === "d" && (s.go.getDay() === 0 || s.go.getDay() === 6), isT = s.go && s.per === "d" && s.go.getTime() === today.getTime();
+      const r = (from, to, fill) => (to - from > 0.01 ? `<rect x="${x.toFixed(1)}" y="${Y(to).toFixed(1)}" width="${bar.toFixed(1)}" height="${Math.max(2, Y(from) - Y(to)).toFixed(1)}" rx="${rich ? 5 : 4}" fill="${rich ? `url(#${fill}§)` : fill === "ss" ? "#fbbf24" : fill === "sn" ? "#60a5fa" : "#2dd4bf"}"/>` : "");
       let o = `<g ${s.go ? `data-act="wbvgo" data-k="${s.go.getTime()}" data-p="${s.per}" style="cursor:pointer"` : ""}><title>${esc(s.l)}: ${num(tot, 1)} kWh</title>`;
       if (rich && we) o += `<rect x="${(x0 + i * bw).toFixed(1)}" y="${y0 - 6}" width="${bw.toFixed(1)}" height="${y1 - y0 + 6}" fill="currentColor" opacity=".06"/>`;
-      o += `<rect x="${(x0 + i * bw).toFixed(1)}" y="${y0}" width="${bw.toFixed(1)}" height="${y1 - y0}" fill="transparent"/>${r(0, s.pv, "ss")}${r(s.pv, tot, "sn")}`;
+      o += `<rect x="${(x0 + i * bw).toFixed(1)}" y="${y0}" width="${bw.toFixed(1)}" height="${y1 - y0}" fill="transparent"/>${r(0, s.pv, "ss")}${r(s.pv, haus, "sn")}${r(haus, tot, "sa")}`;
       if (rich && lab && tot > 0.05) o += `<text x="${cx.toFixed(1)}" y="${(Y(tot) - (tot === best ? 18 : 6)).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">${num(tot, tot >= 10 ? 0 : 1)}</text>`;
       if (rich && tot === best && tot > 0.05 && bw >= 14) o += `<path transform="translate(${cx.toFixed(1)},${(Y(tot) - 9).toFixed(1)}) scale(.85)" d="M0 -8 L2.4 -2.4 L8 -2 L3.6 1.6 L5 7.4 L0 4.2 L-5 7.4 L-3.6 1.6 L-8 -2 L-2.4 -2.4Z" fill="#fde047" stroke="#a16207" stroke-width=".8"/>`;
       if (i % every === 0) o += `<text x="${cx.toFixed(1)}" y="${rich && s.go && s.per === "d" && S.per === "m" ? y1 + 26 : rich ? y1 + 16 : h - 5}" class="tm2ax" text-anchor="middle"${isT ? ' font-weight="700" fill="#fbbf24"' : ""}>${esc(s.l)}</text>`;
       if (rich && s.go && s.per === "d" && S.per === "m" && i % every === 0 && bw >= 14) o += `<text x="${cx.toFixed(1)}" y="${y1 + 13}" class="tm2ax" text-anchor="middle" font-size="9">${WD[s.go.getDay()]}</text>`;
-      if (rich && tot > 0.05 && bw >= 12 && i % every === 0) { const q = s.pv / tot, c = q >= 0.8 ? "#34d399" : q >= 0.6 ? "#fbbf24" : "#f87171"; o += `<circle cx="${cx.toFixed(1)}" cy="${y1 + 40}" r="5" fill="${c}" opacity=".25"/><circle cx="${cx.toFixed(1)}" cy="${y1 + 40}" r="3.3" fill="${c}"/>`; }
+      if (rich && haus > 0.05 && bw >= 12 && i % every === 0) { const q = s.pv / haus, c = q >= 0.8 ? "#34d399" : q >= 0.6 ? "#fbbf24" : "#f87171"; o += `<circle cx="${cx.toFixed(1)}" cy="${y1 + 40}" r="5" fill="${c}" opacity=".25"/><circle cx="${cx.toFixed(1)}" cy="${y1 + 40}" r="3.3" fill="${c}"/>`; }
       return o + "</g>";
     }).join("");
     const avgl = rich && act.length > 1 ? `<line x1="${x0}" x2="${x1}" y1="${Y(avg).toFixed(1)}" y2="${Y(avg).toFixed(1)}" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="6 4"/><rect x="${x1 - 92}" y="${y0 - 24}" width="90" height="17" rx="8.5" fill="#4c1d95"/><text x="${x1 - 47}" y="${y0 - 12}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ddd6fe">Ø ${num(avg, 1)} kWh</text>` : "";
@@ -210,23 +210,23 @@ this._tm2AbExit(); }
     this._wbStatLoad();
     const D = this._wbStD && this._wbStD.data, adm = this._admin();
     if (!D || D.error) return this._tm2None("chart", D ? "Die Statistik konnte gerade nicht geladen werden." : "Statistik wird geladen …");
-    const S = this._evSt(), R = this._evRange(S.per, S.at), days = D.sdays || D.days || [], T = this._evAgg(days, R.d0, R.d1), run = R.d1 > new Date();
+    const S = this._evSt(), R = this._evRange(S.per, S.at), M = this._wbAwMerge(D), days = M.days, T = this._evAgg(days, R.d0, R.d1), run = R.d1 > new Date();
     const MONL = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"], fd = (t) => t.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
     const title = S.per === "d" ? R.d0.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "long" }) : S.per === "w" ? `${fd(R.d0)} – ${fd(new Date(R.d1 - 864e5))}` : S.per === "m" ? `${MONL[R.d0.getMonth()]} ${R.d0.getFullYear()}` : String(R.d0.getFullYear());
-    const ses = (D.sessions || []).filter((x) => { const t = new Date(x.start); return t >= R.d0 && t < R.d1; });
-    const sh = T.kwh > 0 ? T.pv / T.kwh * 100 : 0, d100 = T.km > 0 ? T.cost / T.km * 100 : null;
+    const ses = M.sessions.filter((x) => { const t = new Date(x.start); return t >= R.d0 && t < R.d1; });
+    const sh = T.pv + T.grid > 0 ? T.pv / (T.pv + T.grid) * 100 : 0, d100 = T.km > 0 ? T.cost / T.km * 100 : null;
     const tiles = [
       this._tm2Tile4("Geladen", num(T.kwh, 1), "kWh", `${ses.length} ${ses.length === 1 ? "Ladung" : "Ladungen"} · ${num(sh, 0)} % Sonne`, "#2dd4bf", this._tm2EvDisc("kwh", 58)),
-      this._tm2Tile4("Kosten", `${num(T.cost, 2)} €`, "", "nur Netzstrom", "#f87171", this._tm2EvDisc("euro", 58)),
+      this._tm2Tile4("Kosten", `${num(T.cost, 2)} €`, "", T.aw > 0.05 ? "mit unterwegs" : "nur Netzstrom", "#f87171", this._tm2EvDisc("euro", 58)),
       this._tm2Tile4("Kilometer", T.km > 0 ? num(T.km, 0) : "–", T.km > 0 ? "km" : "", d100 != null ? `${num(d100, 2)} € je 100 km` : "braucht den Kilometerstand", "#60a5fa", this._tm2EvDisc("road", 58)),
       this._tm2Tile4("Gespart", `${num(Math.max(0, T.full - T.cost), 2)} €`, "", "gegenüber nur Netzstrom", "#34d399", this._tm2EvDisc("save", 58))].join("");
     const seg = [["d", "Tag"], ["w", "Woche"], ["m", "Monat"], ["y", "Jahr"]].map(([k, l]) => `<button class="${S.per === k ? "sel" : ""}" data-act="wbvper" data-k="${k}" aria-pressed="${S.per === k}">${l}</button>`).join("");
     const per = this._tm2Land() ? (window.innerHeight < 700 ? 3 : window.innerHeight < 760 ? 5 : 8) : window.innerHeight < 1100 ? 2 : 4, p = this._tm2Page("evses", ses.length, per);
     const rows = ses.slice(p.from, p.to).map((x) => { const t = new Date(x.start), s2 = x.kwh > 0 ? x.pv / x.kwh * 100 : 0;
-      return `<div class="tm2ses">${this._tm2EvDisc("car", 38)}<span><b>${t.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}</b><small>${t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}${x.running ? " · läuft" : ""}</small></span><span class="n"><b>${esc(x.veh || "Unbekannt")}</b><small>${num(s2, 0)} % Sonne</small></span><span class="v"><b>${num(x.kwh, 1)} kWh</b><small>${x.cost != null ? `${num(x.cost, 2)} €` : "&nbsp;"}</small></span></div>`; }).join("");
+      return `<div class="tm2ses">${this._tm2EvDisc("car", 38)}<span><b>${t.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}</b><small>${t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}${x.running ? " · läuft" : ""}</small></span><span class="n"><b>${esc(x.veh || "Unbekannt")}</b><small>${x.src === "away" ? esc(x.note || "von dir eingetragen") : `${num(s2, 0)} % Sonne`}</small></span><span class="v"><b>${num(x.kwh, 1)} kWh</b><small>${x.cost != null ? `${num(x.cost, 2)} €` : "&nbsp;"}</small></span></div>`; }).join("");
     return `<div class="tm2bar"><div class="tm2seg">${seg}</div><div class="tm2per"><button data-act="wbvnav" data-k="-1" aria-label="Zurück">${ic("back", 20)}</button><b>${esc(title)}</b><button class="nx" data-act="wbvnav" data-k="1" aria-label="Weiter" ${run ? "disabled" : ""}>${ic("back", 20)}</button></div></div>
       <div class="tm2sums">${tiles}</div>
-      <div class="tm2stat"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}${S.per === "d" ? "Ladungen an diesem Tag" : S.per === "y" ? "Geladen je Monat" : "Geladen je Tag"}</span><span class="tm2legend"><i style="background:#2dd4bf"></i>Sonne <i style="background:#f59e0b"></i>Netz <i style="background:#34d399"></i>ab 80 % Sonne <i style="background:#f87171"></i>unter 60 %</span></div><div class="tm2ch" data-tm2ch="evst"></div></div>
+      <div class="tm2stat"><div class="card tm2cc"><div class="tm2sh"><span>${ic("chart", 18)}${S.per === "d" ? "Ladungen an diesem Tag" : S.per === "y" ? "Geladen je Monat" : "Geladen je Tag"}</span><span class="tm2legend"><i style="background:#fbbf24"></i>Sonne <i style="background:#60a5fa"></i>Netz ${T.aw > 0.05 ? `<i style="background:#2dd4bf"></i>Unterwegs ` : ""}<i style="background:#34d399"></i>ab 80 % Sonne <i style="background:#f87171"></i>unter 60 %</span></div><div class="tm2ch" data-tm2ch="evst"></div></div>
         <div class="card tm2cc tm2sesc" data-sw="evses"><div class="tm2sh"><span>${ic("list", 18)}Ladungen</span>${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tm2evfull" data-k="stat">${ic("lock", 16)}Bearbeiten</button>` : ""}</div>
           ${rows ? `<div class="tm2sesl">${rows}</div>${this._tm2Pager("evses", p, "")}` : `<div class="mut tm2nox">Keine Ladungen in diesem Zeitraum.</div>`}</div></div>`;
   }

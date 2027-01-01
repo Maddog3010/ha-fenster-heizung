@@ -73,7 +73,6 @@
     if (id === "gs") return this._gsPage();
     if (id === "mu" && this._muOn()) return this._muPage();
     if (id === "li" && this._liOn()) return this._liPage();
-    if (id === "ev" && this._evWallOn()) return this._evWall();
     if (id === "abrechnung" && this._tm2AbFull) return `<button class="btn2 tm2abback" data-act="tm2abfull" data-k="off">${ic("back", 18)}Zur Übersicht</button>${this._fmSeite(m)}`;
     if (m.fest) return this._fmSeite(m);
     if (m.beta) return this._betaPage(id);

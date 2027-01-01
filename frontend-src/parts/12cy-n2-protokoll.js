@@ -126,7 +126,6 @@
       return true;
     }
     if (a === "n2peb") { this._n2PeZu(); this._n2Befehl(k); return true; }
-    if (a === "n2pet") { setTimeout(() => { this._n2PeT = !this._n2PeT; this._render(); }, 0); return true; }
     if (a === "n2per" || a === "n2peu") {
       if (!B || B.busy) return true;
       B.busy = true; B.fehler = ""; this._n2PeNeu();

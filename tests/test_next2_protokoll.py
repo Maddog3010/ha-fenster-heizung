@@ -314,7 +314,7 @@ def test_karte_in_den_modulen(seite, modul, anzahl):
     if modul == "fh":   # seit 2027.1.1n6 ein Reiter der Auswertung
         pg.locator("[data-act=fhtabw][data-k=v]").click()
         pg.wait_for_timeout(200)
-    k = pg.locator("sw-karte.fhau" if modul == "fh" else "sw-karte.n2pem")
+    k = pg.locator("sw-karte.fhau" if modul == "fh" else ".n2pem")
     assert k.locator(".n2pez").count() == anzahl
     k.locator("[data-act=n2pev]").first.click()
     expect(pg.locator("sw-blatt.n2peb .n2pec .on")).to_have_text({"fh": "Heizung", "ww": "Warmwasser", "ev": "E-Auto"}[modul])
@@ -344,12 +344,14 @@ def test_eauto_reiter_am_handy(seite):
     r = pg.evaluate("""() => { const q = el.shadowRoot.querySelector('sw-modulseite'), B = [...el.shadowRoot.querySelectorAll('.evtabs button')].map((x) => x.getBoundingClientRect()),
       ek = q.shadowRoot.querySelector('.ek').getBoundingClientRect(), t = q.shadowRoot.querySelector('h1').getBoundingClientRect(), x = el.shadowRoot.querySelector('.evtabs');
       return { rechts: Math.max(...B.map((b) => b.right)), breit: B.map((b) => Math.round(b.width)), y: new Set(B.map((b) => b.top)).size, hoch: B[0].height, ek: [ek.top, ek.right], titel: [t.top, t.right], sw: x.scrollWidth - x.clientWidth, n: B.length }; }""")
-    assert r["n"] == 3 and r["y"] == 1 and len(set(r["breit"])) == 1 and 370 <= r["rechts"] <= 390 and r["sw"] <= 0 and r["hoch"] >= 44, r
+    assert r["n"] == 2 and r["y"] == 1 and len(set(r["breit"])) == 1 and 370 <= r["rechts"] <= 390 and r["sw"] <= 0 and r["hoch"] >= 44, r
     assert r["ek"][0] <= r["titel"][0] + 10 and r["ek"][1] <= 390, r
 
 
 def test_wallbox_protokoll_bleibt_erreichbar(seite):
     pg = seite(modul="ev")
-    assert pg.locator(".n2pet .evwhy").count() == 0
-    pg.locator(".n2pet summary").click()
-    expect(pg.locator(".n2pet .evwhy")).to_have_count(1)
+    pg.evaluate("() => { el._wbD.snap.log = [{ t: new Date().toISOString(), x: 'Laden an, 10 A.', k: 'cmd' }, { t: new Date().toISOString(), x: 'Wallbox nicht erreichbar.', k: 'err' }]; el._eaAuf('log'); }")
+    b = pg.locator("sw-blatt.n2eab")
+    expect(b.locator(".m8li > div")).to_have_count(2)
+    b.locator("[data-act=n2eal][data-k=err]").click()
+    expect(b.locator(".m8li > div")).to_have_count(1)

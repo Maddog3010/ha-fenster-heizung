@@ -2050,7 +2050,7 @@ a.btn2{text-decoration:none;color:inherit;display:inline-flex;align-items:center
 .evkmc{display:flex;align-items:flex-end;gap:3px;height:140px;margin-top:6px;border-bottom:1px solid var(--line);padding-bottom:16px;position:relative}
 .evkmc button{all:unset;flex:1;min-width:3px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;position:relative}
 .evkmc button i{display:block;width:100%;height:var(--h);border-radius:4px 4px 1px 1px;background:linear-gradient(0deg,var(--amber) var(--g),var(--teal) var(--g))}
-.evkmc button.nl i{background:#60a5fa}.evkmc button.z i{background:color-mix(in srgb,var(--primary-text-color,#e6edf3) 10%,transparent)}.evkmc button:hover i{filter:brightness(1.2)}
+.evkmc button.nl i{background:#94a3b8}.evkmc button.z i{background:color-mix(in srgb,var(--primary-text-color,#e6edf3) 10%,transparent)}.evkmc button:hover i{filter:brightness(1.2)}
 .evkmc button span{position:absolute;bottom:-16px;font-size:.68rem;color:var(--mut);white-space:nowrap}
 .evkmm{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,#60a5fa 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#60a5fa 28%,var(--line))}.evkmm>.ic{color:var(--t-blau,#60a5fa);flex:none;margin-top:2px}.evkmm>div{flex:1;min-width:0}.evkmm small{display:block;color:var(--mut);font-size:.8rem}
 .evkmr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.evkmr>span{flex:1 1 160px;font-weight:650}.evkmr input{width:120px;text-align:right;flex:none}.evkmr .btn2{flex:none;width:auto;padding:8px 16px}

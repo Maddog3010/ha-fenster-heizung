@@ -50,26 +50,26 @@ def _seite(browser, groesse="imac"):
 
 def test_seite_in_der_schablone(browser):
     ctx, pg, fehler = _seite(browser)
-    assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2ev')")
     assert pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2ev').getAttribute('satz')").startswith("ID.4 lädt mit Sonne, 54 % → Ziel 80 %")
-    assert pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-bilanz').getAttribute('werte')).map((x) => x.titel)") == ["Ladestand", "Ladeleistung", "Heute geladen", "Reichweite"]
     assert pg.evaluate("() => el.hasAttribute('n2mod')")
     assert not pg.evaluate("() => !!el.shadowRoot.querySelector('.hero.mh')"), "kein zweiter Banner über der Seite"
-    assert pg.evaluate("() => !!el.shadowRoot.querySelector('.evband') && !!el.shadowRoot.querySelector('.evmc') && !!el.shadowRoot.querySelector('.evday') && !!el.shadowRoot.querySelector('.n2pem') && !!el.shadowRoot.querySelector('.n2pet')")
+    assert pg.locator(".m8 > .card h2, .m82 > .card h2").all_inner_texts() == pg.locator(".m8 h2").all_inner_texts()
+    t = " ".join(pg.locator(".m8 h2").all_inner_texts())
+    assert [x in t for x in ("ID.4", "Bis zur Abfahrt", "So lädt es", "Heute")] == [True] * 4, t
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.m8 details').length") == 0, "nichts zum Aufklappen"
     assert not fehler, fehler
     ctx.close()
 
 
-def test_register_bleiben_und_wechseln(browser):
+def test_zwei_register(browser):
     ctx, pg, fehler = _seite(browser)
-    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('sw-modulseite.n2ev .evtabs button').length") == 3
-    pg.evaluate("() => el.shadowRoot.querySelector('.evtabs [data-k=plan]').click()")
-    pg.wait_for_timeout(500)
-    assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2ev[breitbild]')"), "Planung steht in der Schablone, volle Breite"
-    assert pg.evaluate("() => el._wbStT()") == "plan"
-    pg.evaluate("() => el.shadowRoot.querySelector('.evtabs [data-k=laden]').click()")
-    pg.wait_for_timeout(500)
-    assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2ev')")
+    assert pg.locator("sw-modulseite.n2ev .evtabs button").all_inner_texts() == ["Laden", "Auswertung"]
+    pg.locator(".evtabs [data-k=stat]").click()
+    pg.wait_for_timeout(400)
+    assert pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('.m8 sw-bilanz').getAttribute('werte')).map((x) => x.titel)") == ["Geladen", "Sonne", "Kosten", "Gefahren"]
+    pg.evaluate("() => { el._wbTab = 'plan'; el._render(); }")   # alter Merker aus der Zeit mit vier Registern
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("() => el._wbStT()") == "laden" and pg.locator(".m8j").count() == 1
     assert not fehler, fehler
     ctx.close()
 
@@ -259,5 +259,130 @@ def test_tippen_und_gleich_speichern(browser):
     b.locator("[data-act=n2easave]").click()
     pg.wait_for_timeout(300)
     assert pg.evaluate("() => window.__gesendet.map((c) => c.vehicles[0].name)") == ["Flitzer"]
+    assert not fehler, fehler
+    ctx.close()
+
+
+# ---------------------------------------------------------------- Seite „Laden“ und „Auswertung“
+def _plan(pg, **k):
+    pg.evaluate("""(k) => { const n = new Date(); n.setMinutes(0, 0, 0); const H = Array.from({ length: 24 }, (_, i) => ({ t: new Date(+n + i * 36e5).toISOString(), price: 20 + i, pv: i < 4 ? 3 : 0 }));
+      el._wbD.snap.planAn = true; el._wbFcD = { ts: Date.now() + 1e10, data: { ok: true, hours: H, slot_min: 60, plan: Object.assign({ ok: true, vid: 'v1', target: 80, soc: 54, need: 20, left: 0, day_ok: true, deadline: new Date(+n + 12 * 36e5).toISOString(), plan: { kwh: 20, pv: 8, cost: 2.5 }, imm: { kwh: 20, cost: 5 }, wins: [{ s: 0, e: 3, kwh: 8, share: 95, cost: 0 }, { s: 8, e: 10, kwh: 12, share: 0, cost: 2.5 }] }, k) } }; el._render(); }""", k)
+    pg.wait_for_timeout(300)
+
+
+def test_abfahrt_mit_plan_in_einem_satz(browser):
+    for g in ("imac", "iphone", "ipad"):
+        ctx, pg, fehler = _seite(browser, g)
+        pg.evaluate(VOLL)
+        _plan(pg)
+        t = pg.locator(".m82 .card").first.inner_text()
+        assert "kostet etwa 2,50 €" in t and "Sofort voll laden: 5,00 €" in t and "Fertig" in t, (g, t)
+        assert pg.locator(".m8p rect.fs").count() == 1 and pg.locator(".m8p rect.fn").count() == 1
+        zeit = pg.evaluate("() => el._evNow(el._evData()).doneT")
+        assert zeit in t and f"fertig ca. {zeit} Uhr" in pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2ev').getAttribute('satz')"), "nur eine Fertig-Zeit auf der Seite"
+        assert pg.evaluate("() => document.scrollingElement.scrollWidth - innerWidth") <= 0, g
+        klein = pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.m8 button, .m8 select')].filter((b) => !b.matches('.sw')).map((b) => [b.textContent.trim().slice(0, 20), Math.round(b.getBoundingClientRect().height)]).filter((x) => x[1] < 36)")
+        assert not klein, (g, klein)
+        _plan(pg, need=0)
+        assert "Ziel ist schon erreicht" in pg.locator(".m82 .card").first.inner_text()
+        _plan(pg, ok=False, why="soc")
+        assert "Ohne Ladestand gibt es keinen Plan" in pg.locator(".m82 .card").first.inner_text()
+        pg.evaluate("() => { const s = el._wbD.snap; s.cfg.vehicles[0].mode = 'now'; s.who = { kind: 'vehicle', id: 'v1', name: 'ID.4', limit: 80, auto: true }; s.planAn = false; el._render(); }")
+        pg.wait_for_timeout(200)
+        assert "Bei „Voll“ lädt es sofort" in pg.locator(".m82 .card").first.inner_text()
+        assert not fehler, fehler
+        ctx.close()
+
+
+def test_abfahrt_direkt_auf_der_seite_aendern(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate(VOLL)
+    _plan(pg)
+    pg.locator(".m8 [data-tin=h]").fill("5")
+    pg.locator(".m8 [data-tin=m]").click()
+    pg.evaluate("() => el._render()")
+    pg.locator(".m8 [data-tin=m]").fill("45")
+    pg.locator(".m8 [data-tin=m]").blur()
+    pg.wait_for_timeout(900)
+    pg.locator(".m8 select").select_option("70")
+    pg.wait_for_timeout(900)
+    pg.locator(".m8 [data-act=wbab]").click()
+    pg.wait_for_timeout(900)
+    D = pg.evaluate("() => window.__gesendet.map((c) => c.vehicles[0].dep)")
+    assert D[-1]["time"] == "05:45" and D[-1]["soc"] == 70 and D[-1]["on"] is False, D
+    assert not [d for d in D if d["time"] == "05:00"], "Stunde allein wird nicht gespeichert"
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_hinweise_nur_bei_bedarf(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate("() => { el._wbD.snap.cfg.guard = { on: false }; el._render(); }")
+    pg.wait_for_timeout(300)
+    assert pg.locator(".m8h").count() == 0
+    pg.evaluate("() => { el._wbD.snap.cfg.enabled = false; el._wbD.snap.stale = true; el._render(); }")
+    pg.wait_for_timeout(300)
+    t = " ".join(pg.locator(".m8h").all_inner_texts())
+    assert "Laderegelung ist aus" in t and "Netz-Sensor" in t
+    assert pg.locator(".m8m button:disabled").count() == 4
+    pg.locator(".m8h [data-act=wbsw]").click()
+    pg.wait_for_timeout(200)
+    assert pg.evaluate("() => el._modal && el._modal.type") == "wbon", "Einschalten fragt nach"
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_auswertung_zahlen_antippen(browser):
+    for g in ("imac", "iphone"):
+        ctx, pg, fehler = _seite(browser, g)
+        pg.evaluate("() => { el._wbAwayD = { home: 30, loaded: true, rows: [] }; el._wbTab = 'stat'; el._render(); }")
+        pg.wait_for_timeout(400)
+        b = pg.locator("sw-blatt.n2evb")
+        for n, titel in ((0, "Alle Ladungen"), (1, "Zahlen im Vergleich"), (3, "Gefahren")):
+            pg.locator(".m8 sw-bilanz button").nth(n).click()
+            pg.wait_for_timeout(250)
+            assert b.evaluate("(x) => [x.offen, x.titel]") == [True, titel]
+            assert b.evaluate("(x) => { const i = x.shadowRoot.querySelector('.i'); return [i.scrollWidth - i.clientWidth, /undefined|NaN/.test(x.textContent)]; }") == [0, False], (g, titel)
+            pg.evaluate("() => el._evBZu()")
+            pg.wait_for_timeout(250)
+        pg.locator(".m8 [data-act=n2evb][data-k=mehr]").click()
+        assert "Ladenachweis" in b.inner_text() and "Aus der go-e übernehmen" in b.inner_text()
+        b.locator("[data-act=wbvpdf]").click()
+        pg.wait_for_timeout(300)
+        assert pg.evaluate("() => el._modal && el._modal.type") == "wbpdf" and b.evaluate("(x) => x.offen") is False, "das Fenster liegt nicht hinter dem Blatt"
+        assert not fehler, fehler
+        ctx.close()
+
+
+def test_unterwegs_eintragen(browser):
+    ctx, pg, fehler = _seite(browser, "iphone")
+    pg.evaluate("""() => { el._wbAwayD = { home: 30, loaded: true, rows: [] }; window.__weg = []; const o = el._hass.callWS; el._hass.callWS = async (m) => { if (/away_set$/.test(m.type)) { window.__weg.push(m.data.rows); return { ok: true, home: 30, rows: m.data.rows }; } return o(m); };
+      el._wbTab = 'stat'; el._render(); el._n2EvbAct('n2evb', 'unterwegs'); }""")
+    pg.wait_for_timeout(300)
+    b = pg.locator("sw-blatt.n2evb")
+    b.locator("[data-act=wbawadd]").click()
+    assert "geladenen kWh" in b.locator("#aw-err").inner_text()
+    b.locator("#aw-k").fill("38,5")
+    b.locator("#aw-e").fill("17,80")
+    pg.evaluate("() => el._render()")   # neue Werte aus dem Haus löschen die Eingabe nicht
+    pg.wait_for_timeout(200)
+    b.locator("[data-act=wbawadd]").click()
+    pg.wait_for_timeout(400)
+    assert pg.evaluate("() => window.__weg[0].map((r) => [r.kwh, r.eur])") == [[38.5, 17.8]]
+    assert "38,5 kWh" in b.inner_text() and not fehler, fehler
+    ctx.close()
+
+
+def test_tablet_zeigt_dieselben_zahlen(browser):
+    ctx, pg, fehler = _seite(browser, "ipad")
+    pg.evaluate("""() => { const d = new Date(), t = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; el._wbAwayD = { home: 30, loaded: true, rows: [{ id: 'a', d: t, o: 'Autohof', kwh: 30, eur: 15, km: 0 }] };
+      el._wbTab = 'stat'; el._render(); }""")
+    pg.wait_for_timeout(300)
+    a = pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('.m8 sw-bilanz').getAttribute('werte')).map((x) => x.wert)")
+    pg.evaluate("() => { el._tmOn = () => true; el._tmView = 'ev'; el._tm2Tab = () => 'stat'; el._render(); }")
+    pg.wait_for_timeout(500)
+    t = pg.evaluate("() => el.shadowRoot.querySelector('.tm2sums').textContent + el.shadowRoot.querySelector('.tm2stat').textContent")
+    assert a[2] in t and f"{a[1]} % Sonne" in t and "Unterwegs" in t, (a, t)
+    pg.evaluate("() => { el._tm2Unl = Date.now() + 1e9; el._act('tm2evfull', Object.assign(document.createElement('button'), {})); }")
     assert not fehler, fehler
     ctx.close()

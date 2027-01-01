@@ -55,6 +55,7 @@
     sr.addEventListener("sw-wechsel", (e) => { const t = e.target; if (!t || !t.dataset || !t.dataset.n2act) return; const b = document.createElement("button"); b.dataset.k = b.dataset.v = String((e.detail || {}).wert); this._act(t.dataset.n2act, b); });
     sr.addEventListener("sw-einstellungen", (e) => { const t = e.target; if (!t || !t.dataset || !t.dataset.n2act) return; if (this._n2SaAuf && this._n2SaAuf(t.getAttribute("modul"), t)) return; this._act(t.dataset.n2act, t); });   /* N8: zuerst die Sätze */
     sr.addEventListener("change", (e) => { const i = e.target; if (i && i.dataset && i.dataset.n2pf === "kal") this._n2PfAct("n2pfkal", i.value); });   /* N8: Kalender für das Urlaubs-Profil */
+    sr.addEventListener("sw-mehr", (e) => { const k = e.target && e.target.dataset && e.target.dataset.mehr; if (k) { const b = document.createElement("button"); b.dataset.k = String((e.detail || {}).mehr || ""); this._act(k, b); } });   /* Bilanz: eine Zahl angetippt */
     sr.addEventListener("sw-breite", () => { try { this._n2Leiste(); } catch (_) { /* egal */ } });
     /* Aufklappbereiche (<details>) merken: Home Assistant meldet laufend neue Werte, jeder Neuaufbau würde sie sonst wieder zuklappen (2026.11.4.3b5) */
     sr.addEventListener("toggle", (e) => { const d = e.target; if (d && d.tagName === "DETAILS" && !this._dkBusy) { const k = this._dKey(d); if (k) (this._dOpen = this._dOpen || {})[k] = d.open; } }, true);

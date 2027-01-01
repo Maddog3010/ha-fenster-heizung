@@ -366,6 +366,7 @@
   _stEmb() { const m = this._modal; return !!(m && this._stOpen && this._admin() && !m.first && this._stEmbD(m)); }
   _renderModal() { if (this._weg) return; return this._mlMit(() => this._renderModalJetzt()); }
   _renderModalJetzt() {
+    if (this._evB) setTimeout(() => this._evBNeu(), 0);   /* Modul 8: Das Blatt macht einem Fenster Platz und kommt danach wieder */
     if (!this._modal && this._fhxBack) this._fhxHeim();   /* Unterfenster von Modul 1 geschlossen: zurück ins Blatt */
     if (this._stEmb()) { if (this.shadowRoot.getElementById("stpage") && this._stPgT === this._stEmbK()) this._stPageFill(); else this._render(); return; }
     if (this._stEmbWas) { this._stEmbWas = false; this._renderModal0(); if (this._stOpen) { this._render(); return; } }

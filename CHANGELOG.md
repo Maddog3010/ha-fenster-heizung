@@ -4,7 +4,7 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n48] - 2027-01-01
 
-Achtundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 schützt jetzt auch dann, wenn du die Wallbox von Hand umstellst, und verliert keine Ladungen mehr. Alle Einstellungen stehen an einem Ort. Das sind die Schritte 1 und 2 der Überarbeitung von Modul 8.
+Achtundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 schützt jetzt auch dann, wenn du die Wallbox von Hand umstellst, und verliert keine Ladungen mehr. Aus vier Registern werden zwei, und alle Einstellungen stehen an einem Ort. Das sind die Schritte 1 bis 3 der Überarbeitung von Modul 8.
 
 ### Neu
 - **Modul 8 · Hausanschluss je Phase:** Liefert dein Zähler den Strom oder die Leistung für L1, L2 und L3, wählst du die drei Sensoren unter „Hausanschluss-Schutz“. Dann zählt die am stärksten belastete Phase
@@ -12,7 +12,11 @@ Achtundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 s
 - **Briefing · Ladeplan:** Nennt neben dem Ladestand auch, bis wann das Auto auf wie viel Prozent lädt und was es etwa kostet
 
 ### Geändert
-- **Modul 8 · Einstellungen an einem Ort:** Eine flache Liste, jede Zeile nennt den Stand. Sie öffnet sich über den Knopf auf der Seite und über Einstellungen › Module. Erst „Speichern“ übernimmt etwas. Die Register „Fahrzeuge“ und „Einstellungen“, die Aufklapp-Bereiche und die Sätze entfallen
+- **Modul 8 · Seite „Laden“:** Ladestand, Abfahrt, Modus und was heute passiert ist, stehen auf einer Seite. Uhrzeit und Ziel änderst du direkt dort. Der Plan nennt Fertig-Zeit und Netzkosten in einem Satz. Hinweise erscheinen nur, wenn etwas zu tun ist
+- **Modul 8 · „Auswertung“:** Ersetzt „Statistik“. Geladen, Sonne, Kosten und Kilometer lassen sich antippen. Ladung unterwegs, Ladenachweis, Tabelle und go-e-Import liegen hinter eigenen Knöpfen. Das Feld „Dein Strompreis zu Hause“ entfällt, der Preis kommt aus deinem Tarif
+- **Modul 8 · Farben:** Sonne ist überall gelb, Netz blau, unterwegs Geladenes türkis
+- **Modul 8 · Tablet:** „Abfahrt“ und „Auswertung“ heißen wie am Handy, unterwegs Geladenes zählt mit
+- **Modul 8 · Einstellungen an einem Ort:** Eine flache Liste, jede Zeile nennt den Stand. Sie öffnet sich über den Knopf auf der Seite und über Einstellungen › Module. Erst „Speichern“ übernimmt etwas. Die Register „Planung“, „Fahrzeuge“ und „Einstellungen“, die Aufklapp-Bereiche und die Sätze entfallen
 - **Modul 8 · „Startet mit“:** Steht am Auto und gilt bei jedem Anstecken. Was du auf der Seite wählst, gilt bis zum Abstecken
 - **Modul 8 · „Rechtzeitig fertig“:** Ein Schalter am Auto ersetzt Planung, Standard-Abfahrt und „Spätestens mit Netzstrom“. Zuerst lädt Sonne, der Rest kommt in den günstigsten Stunden. Die Auswahl „Nur Sonne“ und „Günstigster Preis“ entfällt
 - **Modul 8 · Hausakku:** Neu ist „Akku bis 30 %, dann das Auto“. „Akku nicht ins Auto entladen“ ist jetzt derselbe Schalter wie in Modul 13
@@ -20,6 +24,7 @@ Achtundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 s
 - **Modul 8 · Verbundene Wallbox hat Vorrang:** Die alten Sensoren für Stecker, Laden und Leistung zählen nur noch, wenn die Wallbox selbst nichts meldet
 
 ### Behoben
+- **Modul 8 · Zwei Fertig-Zeiten:** Oben stand die Zeit bei gleicher Leistung, im Plan eine andere. Mit Abfahrt gilt jetzt überall die Zeit aus dem Plan
 - **Modul 8 · Schutz nach Umstellen von Hand:** Ladelimit, § 14a und Hausanschluss-Schutz ruhten danach 30 Minuten. Jetzt gelten sie weiter, sonst bleibt deine Einstellung unverändert
 - **Modul 8 · Ladestatistik nach Stromausfall:** Im laufenden Betrieb wurde kaum gespeichert, nach einem Stromausfall konnten Ladungen fehlen. Jetzt wird beim Laden spätestens nach einer Minute gespeichert und direkt nach jeder Ladung
 - **Modul 8 · Kosten bei festem Strompreis:** Ladungen kosteten 0,00 €. Jetzt zählt der Preis aus Vertrag oder Haus-Werten

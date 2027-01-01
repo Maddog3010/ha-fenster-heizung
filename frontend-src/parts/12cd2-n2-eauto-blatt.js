@@ -42,10 +42,10 @@
     b.titel = b.seite && !B.seite && !B.wahl ? "" : titel; if (b._html !== html) { b.innerHTML = html; b._html = html; } if (!b.offen) b.offen = true;
   }
   _eaZu() { const b = this.shadowRoot.querySelector("sw-blatt.n2eab"); this._eaB = null; if (b) b.offen = false; this._msBlattZu("evset"); }
-  _eaTitel(B) { const v = this._eaV(); return { v: v && v.name, aus: "Name und Aussehen", gast: "Gast", laden: "Laden", akku: "Hausakku", preis: "Strompreis", schutz: "Schutz", box: "Wallbox", meld: "Meldungen" }[B.seite] || "Elektroauto und Wallbox einstellen"; }
+  _eaTitel(B) { const v = this._eaV(); return { v: v && v.name, aus: "Name und Aussehen", gast: "Gast", laden: "Laden", akku: "Hausakku", preis: "Strompreis", schutz: "Schutz", box: "Wallbox", log: "Wallbox-Protokoll", meld: "Meldungen" }[B.seite] || "Elektroauto und Wallbox einstellen"; }
   _eaForm(B) {
-    const S = { v: "_eaFAuto", aus: "_eaFAussehen", gast: "_eaFGast", laden: "_eaFLaden", akku: "_eaFAkku", preis: "_eaFPreis", schutz: "_eaFSchutz", box: "_eaFBox", meld: "_eaFMeld" }[B.seite], f = B.f;
-    const zu = B.seite === "aus" ? `<button class="bez" data-act="n2eas" data-k="v">‹ ${esc((this._eaV() || {}).name || "Zurück")}</button>` : `<button class="bez" data-act="n2eas" data-k="">‹ Alle Einstellungen</button>`;
+    const S = { v: "_eaFAuto", aus: "_eaFAussehen", gast: "_eaFGast", laden: "_eaFLaden", akku: "_eaFAkku", preis: "_eaFPreis", schutz: "_eaFSchutz", box: "_eaFBox", log: "_eaFLog", meld: "_eaFMeld" }[B.seite], f = B.f;
+    const zu = B.seite === "log" ? `<button class="bez" data-act="n2eas" data-k="box">‹ Wallbox</button>` : B.seite === "aus" ? `<button class="bez" data-act="n2eas" data-k="v">‹ ${esc((this._eaV() || {}).name || "Zurück")}</button>` : `<button class="bez" data-act="n2eas" data-k="">‹ Alle Einstellungen</button>`;
     return `${S ? `${zu}${this[S](f, B)}` : this._eaFListe(f, B)}${B.fehler ? this._btFInfo(esc(B.fehler), "rot") : ""}
       <div slot="fuss" class="n2pef"><div class="n2pekn"><button class="n2pek" data-act="n2eazu">Abbrechen</button><button class="n2pek h" data-act="n2easave" ${B.laeuft ? "disabled" : ""}>Speichern</button></div></div>`;
   }
@@ -153,7 +153,12 @@
       ${T && !T.busy ? this._btFInfo(T.ok ? `Verbindung steht: ${esc(T.type || "go-e Charger")}, Firmware ${esc(T.fw || "unbekannt")}.` : esc(T.error || "Keine Antwort"), T.ok ? "" : "rot") : ""}${s.ok && i.ctrl === false ? this._btFInfo("Es ist kein Schalter gewählt. Modul 8 zeigt nur an und regelt nicht.", "warn") : ""}
       <h4 class="beu">Welches Auto lädt hier?</h4><div class="beg">${f.vehicles.length ? this._btFZ("car", this._wbNoCard(f) ? "Dieses Auto" : "Ohne Karte", this._wbNoCard(f) ? "Diese Wallbox liest keine Karten" : "Gilt, wenn keine Karte angelegt wird", this._eaSel("defVeh", [["", "Keins"], ...f.vehicles.map((v) => [v.id, esc(v.name)])], f.defVeh || "", "Auto an dieser Wallbox")) : `<p class="bet o">Lege zuerst ein Auto an.</p>`}${this._wbNoCard(f) ? "" : this._btFZ("nfc", "Nur mit Karte laden", "Ohne Karte wartet die Wallbox", this._eaSw("lock", f.lock, "Nur mit Karte laden"))}</div>
       ${f.lock && s.lock_open ? this._btFInfo("Die go-e lädt trotzdem ohne Karte. Stelle in ihrer App die Zugangskontrolle auf „Authentifizierung erforderlich“.", "warn") : ""}
-      <h4 class="beu">Prüfung</h4><div class="beg eapr">${this._wbCheck()}</div>`;
+      <h4 class="beu">Prüfung</h4><div class="beg eapr">${this._wbCheck()}</div>
+      <div class="beg"><button class="be" data-act="n2eas" data-k="log"><i aria-hidden="true">${ic("list", 24)}</i><span><b>Wallbox-Protokoll</b><small>Befehle, Fehler und Karten im Einzelnen</small></span><em aria-hidden="true">›</em></button></div>`;
+  }
+  _eaFLog(f, B) {
+    const A = this._wbSnap().log || [], F = B.log || "", L = (F ? A.filter((e) => (e.k || "info") === F) : A).slice(0, 100), t = (iso) => { const x = new Date(iso); return isFinite(x) ? `${x.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}, ${x.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}` : ""; };
+    return `<div class="m8c">${[["", "Alle"], ["cmd", "Befehle"], ["err", "Fehler"], ["card", "Karten"]].map(([k, n]) => `<button class="${F === k ? "on" : ""}" aria-pressed="${F === k}" data-act="n2eal" data-k="${k}">${n}</button>`).join("")}</div>${L.length ? `<div class="m8li log">${L.map((e) => `<div><span><small>${t(e.t)}</small>${esc(e.x)}</span></div>`).join("")}</div>` : `<p class="m8t">${F ? "Keine Einträge dieser Art." : "Noch keine Einträge. Sobald die Regelung läuft, steht hier, was sie an der Wallbox umstellt."}</p>`}`;
   }
   _eaFMeld(f) {
     const N = f.notify, S = ((this._hass.services || {}).notify) || {}, L = [...new Set([...Object.keys(S).filter((n) => !["send_message", "reload", "persistent_notification", "notify"].includes(n)).sort().map((n) => `notify.${n}`), ...N.to])];
@@ -213,6 +218,7 @@
     if (a === "n2eago") { this._eaZu(); const b = document.createElement("button"); this._act(k, b); return true; }
     if (a === "n2eas") { B.weg = false; if (k === "neu") this._eaFahrzeugNeu(B); else if (k.startsWith("v:")) { B.seite = "v"; B.v = k.slice(2); } else B.seite = k; const b = this.shadowRoot.querySelector("sw-blatt.n2eab"); if (b && b.nachOben) b.nachOben(); }
     else if (a === "n2eap") { const [p, feld] = k.split("|"); B.wahl = { p, feld, q: "", t: feld === "ph" ? `Strom auf L${+p.slice(3) + 1}` : this.constructor.EA_FELD[feld][0] }; }
+    else if (a === "n2eal") B.log = k;
     else if (a === "n2eaz") B.wahl = null;
     else if (a === "n2eapw") { const p = B.wahl.p; B.wahl = null; this._eaFeld(p, k); return true; }
     else if (a === "n2eaw") { const [p, x] = k.split("|"); this._eaFeld(p, x); return true; }

@@ -3674,3 +3674,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket bleiben die Einstellungen von Modul 8 auf fünf Register, drei Fenster und die Sätze verteilt."
+  - id: n2-m8-seite
+    name: "Modul 8, Schritt 3: Seite „Laden“ und „Auswertung“ statt vier Registern, Tablet-Ansicht angeglichen"
+    art: funktion
+    modul: 8
+    kanal: next2
+    versionen: [2027.1.1n48]
+    commits:
+      next2: []
+    braucht: [n2-m8-einstellungen]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2027-01-01
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket fehlen die neue Seite und die Auswertung von Modul 8. Planung und Statistik bleiben eigene Register."

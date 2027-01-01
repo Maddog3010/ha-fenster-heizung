@@ -28,7 +28,7 @@
     const chart = sl.length ? `<div class="mut sm" style="margin:14px 0 0">${S.per === "y" ? "Kilometer je Monat" : "Kilometer je Tag"} – Farbe: woher der Strom kam, der in diesem Abschnitt geladen wurde</div>
       <div class="evkmc">${sl.map((s, i) => { const kw = s.x.kwh, g = kw > 0 ? (1 - s.x.pv / kw) * 100 : 0, cls = s.x.km <= 0 ? "z" : kw > 0 ? "" : "nl";
         return `<button class="${cls}" data-act="wbvgo" data-k="${s.go.getTime()}" data-p="${s.p}" style="--h:${s.x.km > 0 ? Math.max(4, s.x.km / mx * 100) : 3}%;--g:${g}%" title="${esc(s.l)}: ${num(s.x.km, 0)} km${kw > 0 ? ` · ${num(kw, 1)} kWh geladen · ${num(s.x.pv / kw * 100, 0)} % Sonne` : ""}" aria-label="${esc(s.l)}: ${num(s.x.km, 0)} km"><i></i><span>${lab(i) ? esc(s.l) : ""}</span></button>`; }).join("")}</div>
-      <div class="gsleg" style="margin-top:6px"><span><i style="background:var(--teal)"></i>mit Sonne</span><span><i style="background:var(--amber)"></i>mit Netzstrom</span><span><i style="background:#60a5fa"></i>an dem Tag nicht geladen</span></div>` : "";
+      <div class="gsleg" style="margin-top:6px"><span><i style="background:var(--teal)"></i>mit Sonne</span><span><i style="background:var(--amber)"></i>mit Netzstrom</span><span><i style="background:#94a3b8"></i>an dem Tag nicht geladen</span></div>` : "";
     const head = `<div class="card evkm"><h2>${this._gx("car", 24)}Kilometer &amp; Verbrauch<span class="evmr">${odoNow != null ? `Kilometerstand ${num(odoNow, 0)} km${v0 ? " · " + esc(v0.name) : ""}` : ""}</span></h2>${tiles}${chart}${manual}${hist}</div>`;
     return `${head}<div class="evkm2">${this._evKmTemp(days)}${this._evKmYear(days, v0, cv)}</div>`;
   }
@@ -66,7 +66,7 @@
       <div class="evkmyb"><i class="f" style="width:${km / sc * 100}%"></i>${proj != null && proj > km ? `<i class="p" style="left:${km / sc * 100}%;width:${(Math.min(proj, sc) - km) / sc * 100}%"></i>` : ""}${lim ? `<span class="m" style="left:${lim / sc * 100}%"></span>` : ""}</div>
       <div class="evbl"><span><b>${num(km, 0)} km</b> seit ${from === 1 ? "1. Januar" : fd(y0)}</span><span>${proj != null ? `Hochrechnung <b>${num(proj, 0)} km</b>` : "Hochrechnung ab 14 Tagen"}</span></div>
       ${st ? `<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span class="evkmst ${st[0]}">${st[0] === "ok" ? "✓" : "!"} ${st[1]}</span><span class="mut sm">${left > 0 ? `noch ${num(left, 0)} km bis zur Grenze · ca. ${num(left / wk, 0)} km/Woche übrig` : `Grenze um ${num(-left, 0)} km überschritten`}</span></div>` : ""}
-      <div class="mut sm" style="margin-top:8px">${kmP > 0 ? `Vorjahr: ${num(kmP, 0)} km. ` : ""}${late ? `Gezählt seit ${fd(new Date(first.d + "T12:00:00"))}, die Hochrechnung nutzt diesen Zeitraum. ` : ""}${lim ? "" : "Eine Grenze (z. B. Leasing) stellst du beim Fahrzeug unter „Aussehen &amp; Sensoren“ ein."}</div></div>`;
+      <div class="mut sm" style="margin-top:8px">${kmP > 0 ? `Vorjahr: ${num(kmP, 0)} km. ` : ""}${late ? `Gezählt seit ${fd(new Date(first.d + "T12:00:00"))}, die Hochrechnung nutzt diesen Zeitraum. ` : ""}${lim ? "" : "Eine Grenze (z. B. Leasing) stellst du in den Einstellungen bei deinem Auto ein."}</div></div>`;
   }
   /* 2026.11.4.1: Kilometerstände nachtragen oder korrigieren – z. B. wenn der Sensor tagelang keinen Wert lieferte und die ganze Strecke
      auf einem Tag gelandet ist. Zwischen zwei Ständen wird gleichmäßig auf die Tage verteilt, die bisherigen km im Zeitraum werden ersetzt. */
