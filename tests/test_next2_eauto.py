@@ -115,3 +115,28 @@ def test_einstellungen_im_blatt(browser):
     assert pg.evaluate("() => !el._modal")
     assert not fehler, fehler
     ctx.close()
+
+
+def test_verbundene_wallbox_hat_vorrang_vor_alten_sensoren(browser):
+    ctx, pg, fehler = _seite(browser)
+    r = pg.evaluate("""() => { const E = el._evState().ent; E.plug = 'binary_sensor.alt'; E.power = 'sensor.alt'; const S = window.__states;
+      S['binary_sensor.alt'] = { entity_id: 'binary_sensor.alt', state: 'off', attributes: {} }; S['sensor.alt'] = { entity_id: 'sensor.alt', state: '0', attributes: { unit_of_measurement: 'W' } }; el.hass = window.__mkHass(S);
+      const a = el._evData(); el._wbD.snap.ok = false; const b = el._evData(); return [a.plugged, a.charging, a.power, b.plugged, b.power]; }""")
+    assert r == [True, True, 5200, False, 0]
+    ctx.close()
+
+
+def test_hausanschluss_je_phase_waehlen_und_ohne_messwert(browser):
+    ctx, pg, fehler = _seite(browser, "iphone")
+    pg.evaluate("""() => { const S = window.__states; [1, 2, 3].forEach((n) => { S['sensor.zaehler_l' + n] = { entity_id: 'sensor.zaehler_l' + n, state: String(n * 3), attributes: { unit_of_measurement: 'A', friendly_name: 'Zähler L' + n } }; }); el.hass = window.__mkHass(S);
+      el._wbD.snap.cfg.guard = { on: true, maxA: 35 }; el._wbD.snap.guard = { blind: true, limited: true, max_a: 35 }; el._wbSecS().grd = true; el._modal = { type: 'wbset' }; el._renderModal(); }""")
+    pg.wait_for_timeout(500)
+    t = pg.evaluate("() => el.shadowRoot.querySelector('#modal .sheet').textContent")
+    assert "Kein Messwert vom Hausanschluss" in t and "Phase L3" in t and "gleichmäßig auf drei Phasen" in t
+    pg.evaluate("() => { for (const n of [0, 1, 2]) el._wbChange({ dataset: { f: 'wbgph', k: String(n) }, value: 'sensor.zaehler_l' + (n + 1) }); el._wbD.snap.guard = { house_a: 9, wb_a: 6, total_a: 15, max_a: 35, allowed_a: 26, ph3: true }; el._renderModal(); }")
+    assert pg.evaluate("() => el._wb().guard.ph") == ["sensor.zaehler_l1", "sensor.zaehler_l2", "sensor.zaehler_l3"]
+    t = pg.evaluate("() => el.shadowRoot.querySelector('#modal .sheet').textContent")
+    assert "am stärksten belastete Phase" in t and "auf der stärksten Phase" in t and "Zähler L2" in t
+    assert pg.evaluate("() => { const s = el.shadowRoot.querySelector('#modal .sheet'); return s.scrollWidth - s.clientWidth; }") <= 1
+    assert not fehler, fehler
+    ctx.close()

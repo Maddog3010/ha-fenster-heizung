@@ -76,8 +76,8 @@
     const v = this._evVeh(), L = this._evState().ent, E = { ...L, ...(v ? { soc: (v.ent || {}).soc, odo: (v.ent || {}).odo, range: (v.ent || {}).range } : {}) }, st = this._hass.states, S = (e) => (e && st[e] ? String(st[e].state).toLowerCase() : "");
     const sn = this._wbSnap(), wb = this._wbOn() && sn.ok ? sn.info : null;
     const est = v && !E.soc && (sn.est || {})[v.id] ? sn.est[v.id] : null;
-    const power = E.power ? this._evNum(E.power) : wb && wb.power != null ? wb.power : null, soc = est ? est.soc : this._evNum(E.soc), odo = this._evNum(E.odo), range = this._evNum(E.range);
-    if (wb && !E.plug && !E.charging && wb.car != null) return { soc, est, odo, range, power, charging: wb.car === 2, plugged: [2, 3, 4].includes(wb.car), any: true, veh: v };
+    const power = wb && wb.power != null ? wb.power : E.power ? this._evNum(E.power) : null, soc = est ? est.soc : this._evNum(E.soc), odo = this._evNum(E.odo), range = this._evNum(E.range);
+    if (wb && wb.car != null) /* die verbundene Wallbox hat Vorrang vor den alten Sensoren, die oft nachhängen */ return { soc, est, odo, range, power, charging: wb.car === 2, plugged: [2, 3, 4].includes(wb.car), any: true, veh: v };
     const ON = /^(on|true|yes|connected|plugged|plugged_in|ev_connected|vehicle_connected|charging|ready|waiting|complete|finished|preparing|suspended)/, OFF = /^(off|false|no|disconnected|unplugged|not_connected|available|unavailable|unknown|none)/;
     const chg = E.charging ? ON.test(S(E.charging)) && !OFF.test(S(E.charging)) : power != null && power >= 100;
     const plug = E.plug ? ON.test(S(E.plug)) && !OFF.test(S(E.plug)) : chg;

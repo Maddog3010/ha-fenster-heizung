@@ -2,6 +2,26 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n48] - 2027-01-01
+
+Achtundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 schützt jetzt auch dann, wenn du die Wallbox von Hand umstellst, und verliert keine Ladungen mehr. Das ist Schritt 1 der Überarbeitung von Modul 8.
+
+### Neu
+- **Modul 8 · Hausanschluss je Phase:** Liefert dein Zähler den Strom oder die Leistung für L1, L2 und L3, wählst du die drei Sensoren unter „Hausanschluss-Schutz“. Dann zählt die am stärksten belastete Phase
+
+### Geändert
+- **Modul 8 · Hausanschluss-Schutz ohne Messwert:** Meldet der Zähler nichts mehr, lädt die Wallbox nach einer Minute nur noch mit dem Mindeststrom. Nach fünf Minuten kommt eine Meldung aufs Handy. Bisher fiel der Schutz ohne Hinweis aus
+- **Modul 8 · Verbundene Wallbox hat Vorrang:** Die alten Sensoren für Stecker, Laden und Leistung zählen nur noch, wenn die Wallbox selbst nichts meldet
+
+### Behoben
+- **Modul 8 · Schutz nach Umstellen von Hand:** Ladelimit, § 14a und Hausanschluss-Schutz ruhten danach 30 Minuten. Jetzt gelten sie weiter, sonst bleibt deine Einstellung unverändert
+- **Modul 8 · Ladestatistik nach Stromausfall:** Im laufenden Betrieb wurde kaum gespeichert, nach einem Stromausfall konnten Ladungen fehlen. Jetzt wird beim Laden spätestens nach einer Minute gespeichert und direkt nach jeder Ladung
+- **Modul 8 · Kosten bei festem Strompreis:** Ladungen kosteten 0,00 €. Jetzt zählt der Preis aus Vertrag oder Haus-Werten
+
+### Hinweise
+- **Hausanschluss-Schutz ohne Netz-Sensor:** Ist der Schutz an, aber kein Sensor gewählt, lädt die Wallbox nur noch mit dem Mindeststrom. Wähle den Sensor in den Haus-Werten oder schalte den Schutz aus
+- **Frühere Ladungen mit 0,00 €:** Bleiben unverändert. Du kannst die Kosten beim Bearbeiten einer Ladung eintragen
+
 ## [2027.1.1n46] - 2026-12-31
 
 Sechsundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Die Jahresabrechnung rechnet mit dem Zählerstand, den du deinem Versorger gemeldet hast.

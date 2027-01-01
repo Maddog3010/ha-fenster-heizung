@@ -27,7 +27,7 @@ from .geraete_calc import grid_import_w, rate_eur, watts
 from . import keba
 from .wallbox_adapter import DIRECT, KNOWN, WALLBOXISH, known_names, GoeAdapter, HaAdapter, KebaAdapter, WallboxError, guess_roles, manual_change
 from .wallbox_calc import (
-    CAR_CHARGING, CAR_DONE, CAR_IDLE, CAR_WAIT, EXTERN_HOLD_S, SCHEMA, VOLT, cal_pick, clean_wb, clean_wbx, commands, decide, guard_limit, migrate_v2, parse_nrg,
+    CAR_CHARGING, CAR_DONE, CAR_IDLE, CAR_WAIT, EXTERN_HOLD_S, SCHEMA, VOLT, cal_pick, clean_wb, clean_wbx, commands, decide, guard_limit, guard_phases, migrate_v2, parse_nrg,
     plan_due, price_lock, resolve_who, valid_host, wbx_ready, dim_amp, surplus_adj,
     CMD_RETRIES, CMD_WAIT_S, MODE_NAMES, cmd_match, plug_target, soc_guess,
 )
@@ -43,6 +43,8 @@ SIGNAL_EV = f"{DOMAIN}_wallbox_update"
 _LOGGER = logging.getLogger(__name__)
 
 TICK_SECONDS = 10
+SAVE_DELAY_S, SAVE_LOAD_S, SAVE_IDLE_S = 25, 55, 900  # Ladestatistik: beim Laden spätestens nach einer Minute auf der Platte, sonst viertelstündlich
+BLIND_GRACE_S, BLIND_NOTE_S = 60, 300  # Hausanschluss-Schutz ohne Messwert: so lange gilt der letzte Wert, danach Mindeststrom, dann Meldung
 LOG_MAX = 200  # Build 10: so viele Entscheidungen werden gespeichert
 TIMEOUT_S = 5
 KEYS = ("car", "amp", "psm", "frc", "nrg", "wh", "eto", "fwv", "sse", "typ", "fna", "err", "alw", "acu", "pnp", "cbl", "ama", "trx", "cards", "acs")
@@ -200,6 +202,12 @@ class WallboxManager:
         self._prot_bereit, self._prot_an, self._prot_name = False, None, ""
         self._prot_strom: tuple[Any, Any, float] = (None, None, 0.0)
         self._hand_ts = 0.0  # zuletzt von Hand umgestellt
+        self._hand: dict[str, Any] | None = None  # was von Hand eingestellt wurde (gilt während der Pause, soweit der Schutz es zulässt)
+        self._st_due = 0.0  # ab wann die Ladestatistik wieder zum Speichern vorgemerkt wird
+        self._st_chg = False
+        self._guard_last: tuple[float, dict[str, Any]] | None = None
+        self._blind_ts: float | None = None
+        self._blind_said = False
 
     async def async_start(self) -> None:
         self.cfg = clean_wb(await self._store.async_load())
@@ -469,6 +477,26 @@ class WallboxManager:
                 return v
         return self._price_ct()
 
+    def _preisdienst(self, now: Any) -> dict[str, Any] | None:
+        """Gemeinsamer Preisdienst: Vertrag aus Modul 20, Stromtarif, Haus-Werte (auch Festpreis)."""
+        try:
+            kern = self.hass.data.get(DOMAIN, {}).get("kern")
+            a = kern.register.frage("preis.jetzt", sparte="strom") if kern is not None else None
+            if a is not None and a.ok:  # Pilot (P3f): der Preisdienst antwortet über den Kern
+                return a.wert
+            from .preisdienst import preis
+            return preis(self.hass, "strom", now)
+        except Exception:  # noqa: BLE001 - der Preis darf die Regelung nie stören
+            return None
+
+    def _cost_ct(self, now: Any) -> float | None:
+        """Preis für die Ladestatistik. Anders als _price_now auch Festpreis und Vertrag – die Preisgrenzen der Regelung bleiben davon unberührt."""
+        ct = self._price_now(now)
+        if ct is None:
+            p = self._preisdienst(now)
+            ct = float(p["ct"]) if p and p.get("ct") is not None else None
+        return ct
+
     def _price_view(self) -> dict[str, Any] | None:
         """Strompreis für den Chip im Banner (v0.9 Build 4): ct/kWh, Stufe und Quelle.
         Zuerst der Preis, mit dem die Regelung rechnet; sonst der Preisdienst (Modul 20, Haus-Werte, auch Festpreis)."""
@@ -477,16 +505,7 @@ class WallboxManager:
         if ct is not None:
             src = an[0] if an is not None and an[1].current_ct(now) is not None else "Preis-Sensor"
         else:
-            try:
-                kern = self.hass.data.get(DOMAIN, {}).get("kern")
-                a = kern.register.frage("preis.jetzt", sparte="strom") if kern is not None else None
-                if a is not None and a.ok:  # Pilot (P3f): der Preisdienst antwortet über den Kern
-                    p = a.wert
-                else:
-                    from .preisdienst import preis
-                    p = preis(self.hass, "strom", now)
-            except Exception:  # noqa: BLE001 - die Anzeige darf die Regelung nie stören
-                p = None
+            p = self._preisdienst(now)
             if not p or p.get("ct") is None:
                 return None
             ct, src = float(p["ct"]), {"modul20": "Vertrag", **NAMEN, "haus": "Haus-Werte"}.get(p.get("src"), "")
@@ -724,7 +743,7 @@ class WallboxManager:
         by_gid = {str(r.get("gid") or "") + str(r.get("start") or ""): r for r in rows}
         need = sorted({int(h[0]) // 3600 * 3600 for p in plan if p["st"] in ("new", "restore") for h in (by_gid.get(p["gid"] + p["start"], {}).get("hours") or []) if isinstance(h, list) and len(h) == 3})
         hp = await self._hist_prices(need[:2000])
-        now_ct = self._price_now(dt_util.now())
+        now_ct = self._cost_ct(dt_util.now())
         for p in plan:
             if p["st"] not in ("new", "restore"):
                 continue
@@ -764,7 +783,7 @@ class WallboxManager:
 
     async def async_import(self, rows: list[dict[str, Any]], take_kwh: bool) -> dict[str, Any]:
         now = dt_util.now()
-        ct = self._price_now(now) or 0.0
+        ct = self._cost_ct(now) or 0.0
         plan = [{**r, "ct": ct} for r in import_plan(self._st, self._import_rows(rows))]
         await self._price_rows(plan, rows)
         res = import_apply(self._st, plan, take_kwh, now)
@@ -1030,22 +1049,24 @@ class WallboxManager:
             self._hold_until = now_ts + EXTERN_HOLD_S
             self._hand_ts = now_ts
             self._last_set = {}
+            self._hand = None
             if cl.kind == "keba":
                 self._ext = [t for t in self._ext if now_ts - t < 86400] + [now_ts]
                 if len(self._ext) == 1:
                     self._n["ext"] = False
                 self._add("KEBA: Freigabe oder Ladestrom wurde von außen geändert. Steuert noch ein anderes System die Wallbox "
-                          "(z. B. SolarEdge-App, evcc, HA-Automation)? Die Regelung pausiert 30 Minuten.")
+                          "(z. B. SolarEdge-App, evcc, HA-Automation)? Die Regelung pausiert 30 Minuten, Ladelimit und Schutz gelten weiter.")
                 if len(self._ext) >= 3 and not self._n.get("ext"):
                     self._n["ext"] = True
                     await self._notify("off", "Zweite Steuerung an der Wallbox?",
                                        "Die KEBA wurde heute dreimal von außen umgestellt. Zwei Systeme geben ihr gegensätzliche Befehle. "
                                        "Bitte nur ein System die Wallbox steuern lassen.")
             else:
-                self._add("Wallbox von Hand umgestellt: Die Regelung pausiert 30 Minuten.")
+                self._add("Wallbox von Hand umgestellt: Die Regelung pausiert 30 Minuten, Ladelimit und Schutz gelten weiter.")
         if now_ts < self._hold_until:
-            self.want = {"state": "pausiert", "reason": "Von Hand umgestellt. Die Regelung pausiert kurz."}
+            await self._hand_schutz(cl, cfg, cur, pending)
             return
+        self._hand = None
         wb_w = self.info["power"] or 0.0
         if self._eingriff == "pause" and car != CAR_IDLE:  # next2 N7: Start zurückgenommen
             self._mem.update(above_since=None, below_since=None)
@@ -1161,7 +1182,7 @@ class WallboxManager:
             except Exception:  # noqa: BLE001 - die Temperatur ist nur für die Statistik
                 pass
         if charging and power > 0 and dt > 0:
-            add_energy(self._st, now, dt, power, self.sun_for_stats(power), self._price_now(now), veh, card)  # Sonne = Überschuss, höchstens die Solarleistung
+            add_energy(self._st, now, dt, power, self.sun_for_stats(power), self._cost_ct(now), veh, card)  # Sonne = Überschuss, höchstens die Solarleistung
             if cv and not cv["ent"].get("soc"):
                 est_add(self._st, cv["id"], power * dt / 3.6e6, self._cap())
             elif cv and cv["id"] in self._soc_trk:  # Build 10: für den Fall, dass der Ladestand-Sensor veraltet
@@ -1170,7 +1191,18 @@ class WallboxManager:
         if day != self._st_day:
             self._st_day = day
             prune(self._st, now.date())
-        self._st_store.async_delay_save(lambda: self._st, 60)
+        self._stats_sichern(ts, charging, bool(done))
+
+    def _stats_sichern(self, ts: float, charging: bool, done: bool) -> None:
+        """Ladestatistik regelmäßig schreiben. Ein vorgemerktes Speichern wird nicht jeden Takt neu verschoben –
+        sonst käme es im Betrieb nie dran, und nach einem Stromausfall fehlten die Ladungen seit dem letzten Start."""
+        if done or (self._st_chg and not charging):
+            self._st_store.async_delay_save(lambda: self._st, 1)
+            self._st_due = ts + SAVE_LOAD_S
+        elif ts >= self._st_due or (charging and not self._st_chg):
+            self._st_store.async_delay_save(lambda: self._st, SAVE_DELAY_S)
+            self._st_due = ts + (SAVE_LOAD_S if charging else SAVE_IDLE_S)
+        self._st_chg = charging
 
     def _fire_done(self, ses: dict[str, Any]) -> None:
         """B9: Ereignis „Ladung beendet“ für eigene Automationen (kWh, Sonne, Kosten, Fahrzeug, Karte)."""
@@ -1462,16 +1494,96 @@ class WallboxManager:
         x = self._num(eid)
         return x if x is not None and x >= 0 else None
 
+    async def _hand_schutz(self, cl: Any, cfg: dict[str, Any], cur: dict[str, Any], pending: bool) -> None:
+        """Während der Pause nach einer Umstellung von Hand gilt die Einstellung von Hand – Ladelimit, Hausanschluss und § 14a aber weiter.
+
+        Greift der Schutz nicht (mehr) ein, wird genau das wiederhergestellt, was von Hand eingestellt war. Ohne Eingriff kein Befehl."""
+        if self._hand is None or (not self._last_set and not pending):
+            self._hand = {k: cur.get(k) for k in ("frc", "amp", "psm")}
+        h = self._hand
+        laden = h["frc"] != 1
+        self.want = {"frc": 2 if laden else 1, "amp": h["amp"] or cfg["maxA"], "psm": h["psm"], "state": "pausiert",
+                     "reason": "Von Hand umgestellt. Die Regelung pausiert kurz, Ladelimit und Schutz gelten weiter."}
+        soc = self._soc()
+        if laden and soc is not None and soc >= cfg["limit"]:
+            self.want.update(frc=1, state="limit", reason=f"Ladelimit von {cfg['limit']} % erreicht. Es gilt auch nach einer Umstellung von Hand.")
+        else:
+            self._guard(cfg, self.info["power"] or 0.0)
+            self._dim()
+        if self.who is not None:
+            self.want["who"] = self.who
+        self._mem["frc_prev"] = self.want["frc"]  # „fertig“ nach unserem Stopp kommt nicht vom Auto
+        frc = 1 if self.want["frc"] == 1 else h["frc"]
+        cmd: dict[str, int] = {}
+        if frc is not None and frc != cur.get("frc"):
+            cmd["frc"] = frc
+        if frc != 1 and h["amp"] is not None and self.want["amp"] != cur.get("amp"):
+            cmd["amp"] = self.want["amp"]
+        if cmd:
+            await self._apply(cl, cmd, self.want["reason"])
+
+    def _phase_amps(self, g: dict[str, Any]) -> list[float] | None:
+        """Strom je Phase am Hausanschluss (A) aus drei Sensoren. Leistung mit Vorzeichen wie beim Netz-Sensor, Ampere als Betrag."""
+        out = []
+        for eid in g["ph"]:
+            st = self.hass.states.get(eid)
+            unit = str((st.attributes.get("unit_of_measurement") if st is not None else "") or "")
+            try:
+                v = float(str(st.state).replace(",", ".")) if st is not None else None
+            except ValueError:
+                v = None
+            if v is None or v != v:
+                return None
+            if unit in ("A", "mA"):
+                out.append(abs(v) / (1000 if unit == "mA" else 1))
+            else:
+                w = watts(st.state, unit)
+                if w is None:
+                    return None
+                out.append(grid_import_w(w, self._grid_src()[1]) / VOLT)
+        return out
+
+    def _guard_read(self, g: dict[str, Any], wb_w: float) -> dict[str, Any] | None:
+        """Belastung des Hausanschlusses: je Phase gemessen, sonst aus dem Netzbezug geschätzt. None = kein Messwert."""
+        if all(g["ph"]):
+            amps = self._phase_amps(g)
+            return None if amps is None else guard_phases(g, amps, wb_w, self.info.get("phases"), 1 if self.want.get("psm") == 1 else 3)
+        imp = self._grid_import()
+        return None if imp is None else guard_limit(g, imp, wb_w, self.info.get("phases"))
+
+    def _guard_blind(self, cfg: dict[str, Any], now_ts: float) -> dict[str, Any] | None:
+        """Kein Messwert: eine Minute gilt der letzte weiter, danach lädt die Wallbox nur mit dem Mindeststrom und es kommt eine Meldung."""
+        self._blind_ts = self._blind_ts or now_ts
+        last = self._guard_last
+        if last is not None and now_ts - last[0] < BLIND_GRACE_S:
+            return dict(last[1])
+        w, mn = self.want, cfg["minA"]
+        lim = w.get("frc") == 2 and w.get("amp", 0) > mn
+        if lim:
+            w.update(amp=mn, state="gedrosselt", reason=f"Hausanschluss-Schutz ohne Messwert: nur {mn} A. " + w.get("reason", ""))
+        self.guard = {"blind": True, "limited": lim, "max_a": int(cfg["guard"]["maxA"])}
+        if not self._blind_said and self.info.get("car") == CAR_CHARGING and now_ts - self._blind_ts >= BLIND_NOTE_S:
+            self._blind_said = True
+            txt = f"Der Zähler am Hausanschluss liefert keinen Wert. Die Wallbox lädt deshalb nur mit {mn} A. Bitte den Netz-Sensor prüfen."
+            self._add("Hausanschluss-Schutz: " + txt, "err")
+            self.hass.async_create_task(self._notify("off", "Hausanschluss-Schutz ohne Messwert", txt))
+        return None
+
     def _guard(self, cfg: dict[str, Any], wb_w: float) -> None:
         """Hausanschluss-Schutz: Die Wallbox drosseln, wenn Haus und Wallbox zusammen die Grenze überschreiten würden."""
         g = cfg["guard"]
         self.guard = None
         if not g["on"]:
             return
-        imp = self._grid_import()
-        if imp is None:
-            return
-        r = guard_limit(g, imp, wb_w, self.info.get("phases"))
+        now_ts = time.time()
+        r = self._guard_read(g, wb_w)
+        if r is None:
+            r = self._guard_blind(cfg, now_ts)
+            if r is None:
+                return
+        else:
+            self._guard_last, self._blind_ts, self._blind_said = (now_ts, r), None, False
+            r = dict(r)
         r["limited"] = False
         w = self.want
         if w.get("frc") == 2 and w.get("amp", 0) > r["allowed_a"]:

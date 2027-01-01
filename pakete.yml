@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n46   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n48   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3642,3 +3642,19 @@ pakete:
     status: offen
     lounge: ja
     weglassen: "Ohne dieses Paket rechnet Modul 20 am Stichtag nur mit den eigenen Ablesungen, und beim Speichern der Einstellungen wird aus 3.500 kWh Jahresverbrauch 3,5 kWh."
+  - id: n2-m8-schutz
+    name: "Modul 8, Schritt 1: Schutz gilt auch nach Umstellen von Hand, Hausanschluss je Phase, Statistik wird laufend gespeichert, Kosten bei Festpreis"
+    art: fehler
+    modul: 8
+    kanal: next2
+    versionen: [2027.1.1n48]
+    commits:
+      next2: []
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2027-01-01
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket ruhen Ladelimit, § 14a und Hausanschluss-Schutz 30 Minuten, sobald jemand die Wallbox von Hand umstellt, und nach einem Stromausfall fehlen Ladungen."

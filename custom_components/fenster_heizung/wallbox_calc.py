@@ -31,7 +31,7 @@ DEFAULT: dict[str, Any] = {
     "onMin": 1, "offMin": 3, "limit": 80, "plan": False, "planSoc": 80, "planTime": "07:00", "planDays": "all",
     "cap": 60, "batOn": True, "batSoc": 30, "priceOn": False, "priceMax": 18, "priceLock": False, "priceLockMax": 50, "priceLockPlan": False,
     "lock": False, "reset": True, "vehicles": [], "guest": {"mode": "off", "limit": 80, "plug": "last"}, "socAge": 45,
-    "guard": {"on": False, "maxA": 35}, "notify": {"start": True, "goal": True, "plan": True, "off": True, "long": False, "cmd": True, "to": []},
+    "guard": {"on": False, "maxA": 35, "ph": ["", "", ""]}, "notify": {"start": True, "goal": True, "plan": True, "off": True, "long": False, "cmd": True, "to": []},
     "planOn": False, "planStrat": "mix", "planSrc": "auto", "pvSrc": "auto", "baseW": 400,
     "vs": 2, "defVeh": "", "look": "new", "batProtect": True, "carFirst": False, "dim": {"on": False, "ent": "", "kw": 4.2}, "pdf": {"ct": 30.0, "name": "", "art": "cost"}, "wbx": {"kind": "goe", "plat": "", "name": "", "ent": {}, "ph": 3},
 }
@@ -116,7 +116,8 @@ def clean_wb(raw: Any) -> dict[str, Any]:
     out["reset"] = bool(raw.get("reset", True))
     out["vehicles"] = clean_vehicles(raw.get("vehicles"))
     gd = raw.get("guard") if isinstance(raw.get("guard"), dict) else {}
-    out["guard"] = {"on": bool(gd.get("on", False)), "maxA": _int(gd.get("maxA"), 10, 63, 35)}
+    gp = (list(gd.get("ph")) if isinstance(gd.get("ph"), (list, tuple)) else []) + ["", "", ""]
+    out["guard"] = {"on": bool(gd.get("on", False)), "maxA": _int(gd.get("maxA"), 10, 63, 35), "ph": [_eid(x) for x in gp[:3]]}  # ph: Sensoren für L1, L2, L3 (W oder A)
     nt = raw.get("notify") if isinstance(raw.get("notify"), dict) else {}
     out["notify"] = {k: bool(nt.get(k, d["notify"][k])) for k in ("start", "goal", "plan", "off", "long", "cmd")}
     out["notify"]["to"] = [x for x in dict.fromkeys(nt.get("to") if isinstance(nt.get("to"), list) else []) if isinstance(x, str) and re.fullmatch(r"notify\.[a-z0-9_]{1,60}", x)][:6]
@@ -520,6 +521,20 @@ def guard_limit(guard: dict[str, Any], grid_import_w: float, wb_w: float, phases
     wb_a = wb_w / (VOLT * ph) if wb_w > 0 else 0.0
     mx = float(guard["maxA"])
     return {"house_a": round(other_a, 1), "wb_a": round(wb_a, 1), "total_a": round(other_a + wb_a, 1), "max_a": int(mx), "allowed_a": int(max(mx - other_a, 0.0))}
+
+
+def guard_phases(guard: dict[str, Any], amps: list[float], wb_w: float, phases: int | None, want_ph: int) -> dict[str, Any]:
+    """Hausanschluss-Schutz mit drei Messwerten (Ampere je Phase): Es zählt die am stärksten belastete Phase.
+
+    An welcher Phase ein einphasig ladendes Auto hängt, ist nicht bekannt. Deshalb wird es nur von der stärksten Phase abgezogen;
+    das ergibt nie zu viel Strom. Soll von einer auf drei Phasen gewechselt werden, zählt die stärkste Phase ohne Abzug.
+    """
+    ph = phases if phases in (1, 3) else 3
+    wb_a = wb_w / (VOLT * ph) if wb_w > 0 else 0.0
+    top = max(amps)
+    other = max(top if ph == 1 and want_ph == 3 and wb_w > 0 else top - wb_a, 0.0)
+    mx = float(guard["maxA"])
+    return {"house_a": round(other, 1), "wb_a": round(wb_a, 1), "total_a": round(other + wb_a, 1), "max_a": int(mx), "allowed_a": int(max(mx - other, 0.0)), "ph3": True}
 
 
 def bat_split(mode: str, sign: str, one_w: float | None, chg_w: float | None, dis_w: float | None) -> tuple[float, float]:
