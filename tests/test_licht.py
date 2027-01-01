@@ -621,3 +621,20 @@ if __name__ == "__main__":
         if k.startswith("test_") and callable(f):
             f(); n += 1
     print(f"{n} Tests ok")
+
+
+def test_szenen_pruefen_und_alte_knoepfe():
+    Z = L.clean_szenen([{"id": "a", "n": " Film ", "i": "x", "room": "wohnen", "fade": 7, "s": [{"e": "light.a", "an": True, "br": 400, "rgb": [1, 2, 999], "kel": 2700}, {"e": "switch.b", "an": True}, {"e": "light.c", "br": 5}]},
+                        {"id": "a", "ha": "scene.x"}, {"id": "b", "ha": "light.x"}, {"id": "c", "ha": "script.kino", "s": [{"e": "light.a", "an": True}]}, "x"])
+    assert [z["id"] for z in Z] == ["a", "c"] and Z[1]["s"] == [] and Z[1]["ha"] == "script.kino"
+    assert Z[0] == {"id": "a", "n": "Film", "i": "palette", "room": "wohnen", "ha": "", "fade": 0, "kn": True, "s": [{"e": "light.a", "an": True, "br": 100, "rgb": [1, 2, 255]}, {"e": "light.c", "an": False}]}
+    alt = L.szenen_aus_layout({"night": "scene.nacht", "arrive": "", "cozy": "script.gem"})
+    assert [(z["id"], z["n"], z["ha"]) for z in alt] == [("night", "Gute Nacht", "scene.nacht"), ("cozy", "Gemütlich", "script.gem")] and L.szenen_aus_layout(None) == []
+
+
+def test_szene_schickt_nur_was_die_lampe_kann():
+    x = {"e": "light.a", "an": True, "br": 40, "kel": 1500}
+    assert L.szene_daten(x, {"supported_color_modes": ["onoff"]}, 5) == {}
+    assert L.szene_daten(x, {"supported_color_modes": ["color_temp"], "min_color_temp_kelvin": 2200, "supported_features": 32}, 5) == {"transition": 5, "brightness_pct": 40, "color_temp_kelvin": 2200}
+    assert L.szene_daten({**x, "rgb": [1, 2, 3]}, {"supported_color_modes": ["brightness"]}) == {"brightness_pct": 40}
+    assert L.buendeln([("light.a", True, {"b": 1}), ("light.b", False, {}), ("light.c", True, {"b": 1})]) == [(True, {"b": 1}, ["light.a", "light.c"]), (False, {}, ["light.b"])]

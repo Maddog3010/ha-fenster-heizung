@@ -4,19 +4,22 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n50] - 2027-01-01
 
-Fünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 18 zeigt deine Räume als Bilder, die mit dem Licht heller werden. Das Licht hört auf den Schalter, und die Regeln vergessen nach einem Neustart nichts mehr. Das sind die Schritte 1 und 2 der Fertigstellung von Modul 18. Die Nummern n47 und n49 wurden nicht veröffentlicht.
+Fünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 18 zeigt deine Räume als Bilder, die mit dem Licht heller werden. Das Licht hört auf den Schalter, und die Regeln vergessen nach einem Neustart nichts mehr. Eigene Szenen legst du jetzt direkt hier an. Das sind die Schritte 1 bis 3 der Fertigstellung von Modul 18. Die Nummern n47 und n49 wurden nicht veröffentlicht.
 
 ### Neu
 - **Modul 18 · Räume als Bild:** Jeder Raum zeigt sein Bild aus der Raumliste, so hell wie das Licht gerade ist, geordnet nach Etagen. Regler und Schalter sitzen direkt darunter. Darunter steht, warum das Licht so ist, zum Beispiel „Bewegung, seit 19:40“
+- **Modul 18 · Eigene Szenen:** Licht einstellen, „So wie jetzt speichern“ antippen, Namen vergeben. Für einen Raum oder das ganze Haus, mit weichem Übergang. Vorlagen: Hell, Gemütlich, Fernsehen und Gute Nacht
+- **Modul 18 · „Zurück“:** Stellt das Licht von vor der Szene wieder her
+- **Modul 18 · Szenen überall:** Auch als Schnellaktion auf „Heute“, auf NFC-Tags und im Tablet-Modus. Starten kann sie jeder im Haus, ändern nur ein Administrator
 - **Modul 18 · Raum-Blatt:** Antippen öffnet Helligkeit, Weißton und Farbe für den ganzen Raum, darunter jede Lampe und die Regeln, die hier gelten
 - **Modul 18 · Vergessenes Licht:** Brennt Licht zu lange und ist niemand im Raum, kommt eine Meldung aufs Handy mit dem Knopf „Ausschalten“, dazu ein Hinweis auf „Heute“. In der Ruhezeit wartet die Meldung. Welche Handys sie bekommen, wählst du in den Einstellungen von Modul 18
 - **Modul 18 · Nachtzeit:** Ab wann Regeln die Helligkeit für nachts nehmen, ist jetzt einstellbar
 
 ### Geändert
-- **Modul 18 · Zwei Ansichten:** „Räume“ und „Automatik“. Die Regeln selbst bleiben, wie sie sind
+- **Modul 18 · Drei Ansichten:** „Räume“, „Szenen“ und „Automatik“. Die Regeln selbst bleiben, wie sie sind
 - **Modul 18 · Einstellungen an einem Ort:** Eine Liste, jede Zeile nennt den Stand. Der Reiter „Lampen“ ist dorthin umgezogen
 - **Modul 18 · Regler bei ausgeschaltetem Licht:** Schaltet die dimmbaren Lampen im Raum mit dieser Helligkeit ein
-- **Modul 18 · Szenenknöpfe:** Erscheinen erst, wenn sie verknüpft sind
+- **Modul 18 · Szenenknöpfe:** Deine verknüpften Knöpfe werden zu Szenen in der neuen Liste. Vorhandene NFC-Tags und Schnellaktionen starten weiter dieselbe Szene
 - **Modul 18 · Entfallen:** „Optik wie bisher“, die Listenansicht und das Haus im Kopfbereich
 - **Modul 18 · Nachts:** Gilt ohne eigene Angabe wie die Ruhezeit der Mitteilungen, bisher fest von 22 bis 6 Uhr
 - **Modul 18 · Hinweis „Licht lange an“:** Lampen, die am Abend mit Absicht leuchten oder bei „Alle aus“ an bleiben sollen, zählen nicht mehr

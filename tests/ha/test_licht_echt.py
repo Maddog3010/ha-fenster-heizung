@@ -86,3 +86,32 @@ async def test_alarm_nachtzeit_und_meldung(licht):
     h.bus.async_fire("mobile_app_notification_action", {"action": m[0]["data"]["actions"][0]["action"]})
     await h.async_block_till_done()
     assert h.states.get("light.wohnen_t").state == "off"
+
+
+async def test_szenen_starten_zurueck_und_tags(licht):
+    h, r = licht.h, licht.rufe
+    h.states.async_set("light.flur_t", "off", {"friendly_name": "Flur", "supported_color_modes": ["brightness"]})
+    h.states.async_set("light.wohnen_t", "on", {"friendly_name": "Wohnen", "color_mode": "brightness", "supported_color_modes": ["brightness"], "brightness": 100})
+    h.states.async_set("light.weg_t", "unavailable", {"friendly_name": "Keller"})
+    S = [{"id": "night", "n": "Nacht", "s": [{"e": "light.flur_t", "an": True, "br": 10, "kel": 2200}, {"e": "light.wohnen_t", "an": False}, {"e": "light.weg_t", "an": False}]}]
+    with pytest.raises(Exception, match="Administratoren"):
+        await licht.M.async_call("licht", "set", {"szenen": S}, False)
+    await licht.M.async_call("licht", "set", {"szenen": S}, True)
+    st = await licht.M.async_call("licht", "act", {"a": "szene", "id": "night"}, False)   # starten darf jeder
+    await h.async_block_till_done()
+    assert "Keller nicht erreichbar" in st["msg"] and st["szlast"]["back"] and h.states.get("light.wohnen_t").state == "off"
+    assert ("an", {"entity_id": ["light.flur_t"], "brightness_pct": 10}) in r   # kein Weißton, die Lampe kann keinen
+    st = await licht.M.async_call("licht", "act", {"a": "szene_back"}, False)
+    await h.async_block_till_done()
+    assert h.states.get("light.flur_t").state == "off" and h.states.get("light.wohnen_t").attributes["brightness"] == 100 and not st["szlast"]["back"]
+    # Der alte Tag „Gute Nacht“ und der neue mit Auswahl starten dieselbe Szene
+    T = next(x for x in h.data[D].values() if type(x).__name__ == "TagManager")
+    for act in ({"k": "li_night", "arg": None}, {"k": "li_scene", "arg": "night"}):
+        h.states.async_set("light.wohnen_t", "on", dict(h.states.get("light.wohnen_t").attributes))
+        T.async_quick_set([{"act": act}])
+        x = await T.async_quick(0)
+        await h.async_block_till_done()
+        assert x["quick_res"]["ok"] and h.states.get("light.wohnen_t").state == "off", x["quick_res"]
+    assert x["liszenen"] == [{"id": "night", "n": "Nacht", "i": "palette", "room": ""}]
+    T.async_quick_set([{"act": {"k": "li_scene", "arg": "fort"}}])
+    assert not (await T.async_quick(0))["quick_res"]["ok"]

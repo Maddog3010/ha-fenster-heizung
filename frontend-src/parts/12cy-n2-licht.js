@@ -4,6 +4,7 @@
   _n2LiSatz(shown, on, long) {
     const D = this._liD(), RI = D.rinfo || {}, R = (D.rules || []).filter((r) => r.on), n = shown.filter((r) => r.on.length).length, warn = R.filter((r) => (RI[r.id] || {}).warn).length;
     if (this._liTabJetzt() === "auto") return D.rpause ? "Die Automatik ist pausiert." : !R.length ? "Noch keine Regel. Das Licht schaltest du selbst." : `${R.length} ${R.length === 1 ? "Regel passt" : "Regeln passen"} auf${warn ? `, bei ${warn} fehlt noch etwas` : ""}.`;
+    if (this._liTabJetzt() === "szenen") { const Z = this._liSz(), l = Z.filter((z) => this._liSzAn(z)).map((z) => z.n); return l.length ? `Gerade läuft ${l.slice(0, 2).join(" und ")}.` : Z.length ? `${Z.length} ${Z.length === 1 ? "Szene" : "Szenen"}, gerade läuft keine.` : "Licht festhalten und mit einem Tipp wiederholen."; }
     if (!shown.length) return "Noch keine Lampen.";
     const l = long[0];
     return on.length ? `Licht an in ${n === 1 ? `einem Raum: ${shown.find((r) => r.on.length).name}` : `${n} Räumen`}.${l ? ` Vielleicht vergessen: ${l.r.k === "_" ? l.l[0].name : l.r.name}.` : ""}` : "Alles ist aus.";
@@ -21,7 +22,7 @@
     const verb = this._n2Verbunden([["ra", "flat", "ordnet Lampen zu"], ["sf", "shield", "schaltet bei Alarm"], ["mu", "bin", "leuchtet in der Tonnenfarbe"]]);
     this._liBlattNach();
     return `<sw-modulseite class="n2li" breitbild modul="li" symbol="lamp" titel="Licht &amp; Lampen" satz="${esc(this._n2LiSatz(shown, on, long))}" ${this._admin() ? `einstellungen data-n2act="lixopen"` : ""}>
-      <sw-umschalter slot="steuerung" beschriftung="Ansicht" data-n2act="lixtab" wert="${t}" optionen="${J([{ wert: "raeume", text: "Räume" }, { wert: "auto", text: "Automatik" }])}"></sw-umschalter>
+      <sw-umschalter slot="steuerung" beschriftung="Ansicht" data-n2act="lixtab" wert="${t}" optionen="${J([{ wert: "raeume", text: "Räume" }, { wert: "szenen", text: "Szenen" }, { wert: "auto", text: "Automatik" }])}"></sw-umschalter>
       ${t === "raeume" && lamps.length ? `<sw-bilanz slot="bilanz" werte="${J(bil)}"></sw-bilanz>` : ""}
       ${this._liInhalt()}
       ${t === "raeume" && verb.length ? `<sw-verbunden slot="seite" eintraege="${J(verb)}" module="${J(this._mdList().map((m) => m.id))}"></sw-verbunden>` : ""}

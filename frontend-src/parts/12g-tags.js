@@ -56,6 +56,7 @@
     if (a.k === "lf_here") { const [dv, rm] = String(a.arg || "").split("|"); return `${(this._lfDev(dv) || {}).name || "Entfeuchter"} steht in ${this._lfRoomName(rm) || "einem Raum"}`; }
     if (a.k === "lf_off" || a.k === "lf_tank") { const n = (this._lfDev(a.arg) || {}).name || "Entfeuchter"; return a.k === "lf_off" ? `${n} heute aus` : `${n}: Wassertank geleert`; }
     if (a.k.startsWith("ab_")) { const L = (this._tgxD && this._tgxD.ab) || {}, x = [...(L.meters || []), ...(L.cars || []), ...(L.items || [])].find((y) => y.id === a.arg); return a.k === "ab_read" ? `Zählerstand ${x ? x.name : ""}`.trim() : a.k === "ab_fuel" ? `Tankbeleg ${x ? x.name : ""}`.trim() : `${x ? x.name : "Vorrat"}: 1 entnommen`; }
+    if (a.k === "li_scene") return `Licht: ${((D.liszenen || []).find((x) => x.id === a.arg) || {}).n || "Szene"}`;
     if (a.k === "sf_tested") return `${a.arg ? this._tgxName(a.arg) : "Alle Melder"} geprüft`;
     return c.n;
   }
@@ -67,6 +68,7 @@
       if (!this._lfDev(dv)) return "Diesen Entfeuchter gibt es nicht mehr."; if (c.arg === "lfroom" && L.rooms && !L.rooms.some((x) => x.id === rm)) return "Diesen Raum gibt es nicht mehr.";
     }
     if (c.arg === "person" && a.arg && !this._hass.states[a.arg]) return "Diese Person gibt es nicht mehr.";
+    if (c.arg === "liscene" && !(this._tgxD.liszenen || []).some((x) => x.id === a.arg) && !this._tgxNeed(a.k)) return "Diese Lichtszene gibt es nicht mehr.";
     if (c.arg === "det" && a.arg && !this._hass.states[a.arg]) return "Diesen Melder gibt es nicht mehr.";
     return c.g === "lf" ? "" : this._tgxNeed(a.k);
   }
@@ -123,7 +125,7 @@
     else if (a === "tgxzeit") { const an = !!d.from; d.from = an ? "" : "07:00"; d.to = an ? "" : "22:00"; }
     else if (a === "tgxfbt") d.fb[k] = !d.fb[k];
     else if (a === "tgxsave" || a === "tgxwrite" || a === "tgxtest") {
-      const f = !d.act.k ? "Bitte eine Aktion wählen" : d.act.k.startsWith("person_") && !d.act.arg ? "Bitte eine Person wählen" : d.act.k.startsWith("ab_") && !d.act.arg ? "Bitte Zähler, Fahrzeug oder Vorrat wählen"
+      const f = !d.act.k ? "Bitte eine Aktion wählen" : d.act.k.startsWith("person_") && !d.act.arg ? "Bitte eine Person wählen" : d.act.k.startsWith("ab_") && !d.act.arg ? "Bitte Zähler, Fahrzeug oder Vorrat wählen" : d.act.k === "li_scene" && !d.act.arg ? "Bitte eine Szene wählen"
         : d.act.k === "lf_here" && !/^d\w+\|.+/.test(d.act.arg || "") ? "Bitte Entfeuchter und Raum wählen" : (d.act.k === "lf_off" || d.act.k === "lf_tank") && !d.act.arg ? "Bitte einen Entfeuchter wählen" : "";
       if (f) { this._toast(f); return; }
       const { id, isNew, g, ...t } = d; t.name = ((d.name || "").trim() || this._tgxDesc(d.act)).slice(0, 40); if (!(d.from && d.to)) t.from = t.to = "";
@@ -145,7 +147,7 @@
   _tgxAktion(d, k) {
     const D = this._tgxD, c = D.actions.find((x) => x.k === k), L = this._lfDevs(); if (!c) { d.act = { k: "", arg: null }; return; }
     d.g = c.g; if (d.act.k === k) return;
-    d.act = { k, arg: c.arg === "days" ? 7 : c.arg === "bin" ? "rest" : c.arg === "lfdev" ? (L[0] ? L[0].id : "") : c.arg === "lfroom" ? (L[0] ? L[0].id + "|" : "") : ["person", "det"].includes(c.arg) ? "" : ["abmeter", "abcar", "abitem"].includes(c.arg) ? (((D.ab || {})[{ abmeter: "meters", abcar: "cars", abitem: "items" }[c.arg]] || [])[0] || {}).id || "" : null };
+    d.act = { k, arg: c.arg === "days" ? 7 : c.arg === "bin" ? "rest" : c.arg === "liscene" ? ((D.liszenen || [])[0] || {}).id || "" : c.arg === "lfdev" ? (L[0] ? L[0].id : "") : c.arg === "lfroom" ? (L[0] ? L[0].id + "|" : "") : ["person", "det"].includes(c.arg) ? "" : ["abmeter", "abcar", "abitem"].includes(c.arg) ? (((D.ab || {})[{ abmeter: "meters", abcar: "cars", abitem: "items" }[c.arg]] || [])[0] || {}).id || "" : null };
   }
   _tgxChange(t) {
     const f = t.dataset.f, v = t.value || "", m = this._modal;
@@ -195,6 +197,7 @@
       const R = ((this._lf() || {}).rooms || []).map((x) => [x.id, x.name]), LD = this._lfDevs().map((x) => [x.id, x.name]);
       const arg = !cur || !cur.arg ? "" : cur.arg === "days" ? Z("Dauer", "", `<span class="dsst"><button data-act="tgxdays" data-s="-1" aria-label="weniger">${ic("minus", 16)}</button><b>${d.act.arg} ${d.act.arg === 1 ? "Tag" : "Tage"}</b><button data-act="tgxdays" data-s="1" aria-label="mehr">${ic("plus", 16)}</button></span>`)
         : cur.arg === "bin" ? Z("Tonne", "", wahl("arg", d.act.arg, Object.entries(D.bins), "Tonne"))
+        : cur.arg === "liscene" ? Z("Szene", (D.liszenen || []).length ? "Aus Modul 18 Licht" : "Noch keine Szene in Modul 18 Licht", (D.liszenen || []).length ? wahl("arg", d.act.arg, D.liszenen.map((x) => [x.id, x.n + (x.room && this._raName && this._raName(x.room) ? `, ${this._raName(x.room)}` : "")]), "Szene") : "")
         : cur.arg === "person" ? Z("Person", d.act.k === "person_home" ? "Gilt höchstens 12 Stunden als „zu Hause“" : "Sind alle unterwegs, wechseln die Räume auf „Abwesend“", wahl("arg", d.act.arg, leer(persons.map((x) => [x, this._tgxPerson(x)]), "Bitte wählen"), "Person"))
         : cur.arg === "det" ? Z("Melder", "Sticker neben den Melder kleben und nach dem Test scannen", wahl("arg", d.act.arg, leer(this._tgxDets().map((e) => [e, this._tgxName(e)]), "Alle Melder"), "Melder"))
         : cur.arg === "lfdev" || cur.arg === "lfroom" ? (LD.length > 1 || !LD.length ? Z("Entfeuchter", LD.length ? "" : "Noch keiner eingerichtet", LD.length ? wahl("dev", dv, leer(LD, "Bitte wählen"), "Entfeuchter") : "") : "") + (cur.arg === "lfroom" ? Z("Raum", R.length ? "Nur Räume mit Luftfeuchte-Sensor. Der Standort gilt danach für heute als bestätigt" : "Kein Raum mit Luftfeuchte-Sensor gefunden", R.length ? wahl("room", rm, leer(R, "Bitte wählen"), "Raum") : "") : "")
@@ -202,7 +205,7 @@
       const need = d.act.k ? this._tgxNeed(d.act.k) : "", g0 = d.g || (cur && cur.g) || "", vorschlag = d.act.k ? this._tgxDesc(d.act).slice(0, 40) : "Zum Beispiel Nachttisch";
       const aktion = K(kopf("bolt", "#facc15", "Was passiert beim Scannen?") + (kacheln
           ? `<div class="tgk">${V.map((x) => `<button class="${d.act.k === x.k ? "on" : ""}" aria-pressed="${d.act.k === x.k}" data-act="tgxa" data-k="${x.k}">${this._gx(this._tgxBild(x.g), 34)}<b>${esc(x.n)}</b></button>`).join("")}<button data-act="tgxalle">${this._gx("modules", 34)}<b>Alle Aktionen</b></button></div>`
-          : Z("Bereich", "", wahl("g", g0, leer(Object.entries(D.groups).map(([k, t]) => [k, t.replace(/^Modul \d+ · /, "")]), "Bitte wählen"), "Bereich")) + (g0 ? Z("Aktion", "", wahl("a", d.act.k, leer(A.filter((x) => x.g === g0).map((x) => [x.k, x.n]), "Bitte wählen"), "Aktion")) : ""))
+          : Z("Bereich", "", wahl("g", g0, leer(Object.entries(D.groups).map(([k, t]) => [k, t.replace(/^Modul \d+ · /, "")]), "Bitte wählen"), "Bereich")) + (g0 ? Z("Aktion", "", wahl("a", d.act.k, leer(A.filter((x) => x.g === g0 && (!/^li_(night|arrive|cozy)$/.test(x.k) || x.k === d.act.k)).map((x) => [x.k, x.n]), "Bitte wählen"), "Aktion")) : ""))
         + arg + (need ? `<div class="tgwarn">${ic("alert", 18)}<span>${esc(need)} Solange passiert beim Scannen nichts.</span></div>` : "") + (cur && adm ? Z("Ausprobieren", "Führt genau das aus, was hier steht", btn("tgxtest", "Testen")) : ""));
       const name = K(kopf("nfc", "#2dd4bf", neu ? (m.weg === "sticker" ? "Neuer Sticker" : "Neuer Tag") : esc(d.name), d.id ? `Kennung ${esc(d.id.length > 22 ? d.id.slice(0, 20) + "…" : d.id)}${last ? ` · zuletzt ${esc(this._tgxWhen(last.ts))}` : ""}` : "") + Z("Name", "", feld(`<input type="text" data-f="tgxname" value="${esc(d.name)}" maxlength="40" placeholder="${esc(vorschlag)}" aria-label="Name"${dis}>`)));
       const mehr = K(kopf("people", "#34d399", "Wer und wann?") + Z("Nur bestimmte Personen", "Erkannt wird, wer mit der Home-Assistant-App scannt. Ein Leser an der Wand führt den Tag dann nicht aus", sw("tgxwer", "", m.wer, "Nur bestimmte Personen"))

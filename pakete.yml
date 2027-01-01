@@ -3722,3 +3722,19 @@ pakete:
     status: offen
     lounge: ja
     weglassen: "Ohne dieses Paket zeigt Modul 18 die bisherige Seite mit Karten, Liste und drei Reitern."
+  - id: n2-m18-szenen
+    name: "Modul 18, Schritt 3: eigene Szenen mit Vorlagen und Zurück, in Schnellaktionen, Tags und Tablet"
+    art: funktion
+    modul: 18
+    kanal: next2
+    versionen: [2027.1.1n50]
+    commits:
+      next2: []
+    braucht: [n2-m18-seite]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2027-01-01
+    status: offen
+    lounge: ja
+    weglassen: "Ohne dieses Paket startet Modul 18 nur drei verknüpfte Szenen aus Home Assistant."

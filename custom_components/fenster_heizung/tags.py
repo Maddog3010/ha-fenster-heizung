@@ -71,6 +71,7 @@ ACTIONS: dict[str, tuple[str, str, str | None]] = {
     "li_night": ("li", "Szene „Gute Nacht“", None),
     "li_arrive": ("li", "Szene „Ankommen“", None),
     "li_cozy": ("li", "Szene „Gemütlich“", None),
+    "li_scene": ("li", "Lichtszene starten", "liscene"),
     "li_off": ("li", "Alle Lampen aus", None),
     "rb_zu": ("rb", "Alle Rollläden schließen", None),     # kein „alle öffnen“: Karten lassen sich kopieren
     "rb_schatten": ("rb", "Alle Rollläden auf Schatten", None),
@@ -148,6 +149,10 @@ def clean_tag(raw: Any) -> dict[str, Any] | None:
         arg = arg if isinstance(arg, str) and re.match(r"^[a-z0-9]{2,16}$", arg) else ""
         if not arg:
             return None
+    elif need == "liscene":  # eigene Szene aus Modul 18
+        arg = arg if isinstance(arg, str) and re.match(r"^[A-Za-z0-9_-]{1,20}$", arg) else ""
+        if not arg:
+            return None
     elif need == "det":  # ein Melder oder alle (leer)
         arg = arg if isinstance(arg, str) and re.match(r"^binary_sensor\.[a-z0-9_]+$", arg) else ""
     else:
@@ -219,6 +224,8 @@ def describe(act: dict[str, Any], names: dict[str, str] | None = None) -> str:
     if k in ("lf_off", "lf_tank"):
         dn = N.get("lf:" + str(arg), "Entfeuchter")
         return f"{dn} heute aus" if k == "lf_off" else f"{dn}: Wassertank geleert"
+    if k == "li_scene":
+        return f"Licht: {N.get('sz:' + str(arg), 'Szene')}"
     if k == "sf_tested":
         return f"{N.get(arg, 'Melder') if arg else 'Alle Melder'} geprüft"
     return n
@@ -288,6 +295,10 @@ class TagManager:
             b = None
         return b or dict(BIN_NAMES)
 
+    def _liszenen(self) -> list[dict[str, str]]:
+        """Szenen aus Modul 18 für die Auswahl."""
+        return [{"id": x["id"], "n": x["n"], "i": x["i"], "room": x["room"]} for x in getattr(self.hass.data.get(DOMAIN, {}).get("licht"), "szenen", None) or []]
+
     def _names(self) -> dict[str, str]:
         """Anzeigenamen: Personen, Melder, Entfeuchter (lf:<id>) und Räume (room:<id>)."""
         out = {s.entity_id: str(s.attributes.get("friendly_name") or s.entity_id) for s in self.hass.states.async_all("person")}
@@ -302,6 +313,7 @@ class TagManager:
             out["room:" + e.entry_id] = e.title
         for m in (D.get("layout") or {}).get("mess") or []:
             out["room:" + str(m.get("id"))] = str(m.get("name") or "")
+        out.update({"sz:" + x["id"]: x["n"] for x in self._liszenen()})
         for k, n in self._bins().items():
             out["bin:" + k] = n
         return out
@@ -495,13 +507,14 @@ class TagManager:
                 if ids:
                     await self.hass.services.async_call("light", "turn_off", {"entity_id": ids}, blocking=False)
                 return True, ""
-            from .api import _layout
-            ent = (((await _layout(self.hass)).get("li") or {}).get("scenes") or {}).get({"li_night": "night", "li_arrive": "arrive", "li_cozy": "cozy"}[k]) or ""
-            if not ent:
-                return False, "Keine Szene verknüpft (Modul 18, Einstellungen)"
-            dom = ent.split(".")[0]
-            await self.hass.services.async_call(dom, "turn_on", {"entity_id": ent}, blocking=False)
-            return True, ""
+            li = D.get("licht")
+            sid = str(arg or "") if k == "li_scene" else k[3:]   # li_night, li_arrive, li_cozy: die Kennungen sind geblieben
+            if li is None or not any(x["id"] == sid for x in li.szenen):
+                return False, "Diese Szene gibt es nicht mehr (Modul 18, Szenen)" if k == "li_scene" else "Keine Szene verknüpft (Modul 18, Szenen)"
+            try:
+                return True, await li.szene_start(sid)
+            except Exception as err:  # noqa: BLE001
+                return False, str(err)[:160]
         return False, "Unbekannte Aktion"
 
     # ---- Rückmeldung
@@ -593,7 +606,7 @@ class TagManager:
             last[x["id"]] = x
         return {
             "on": self.active(), "cfg": self.cfg, "actions": catalog(), "groups": GROUPS, "bins": self._bins(), "confirm": sorted(QUICK_CONFIRM),
-            "ab": self._ab_lists(),
+            "ab": self._ab_lists(), "liszenen": self._liszenen(),
             "last": last, "log": list(reversed(self.log)),
             "unknown": [{"id": k, **v} for k, v in sorted(self.unknown.items(), key=lambda i: -i[1]["ts"])],
             "learn": {"active": now < self.learn_until, "left": max(0, int(self.learn_until - now)), "found": self.learned},

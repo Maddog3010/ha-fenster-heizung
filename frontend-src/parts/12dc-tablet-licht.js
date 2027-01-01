@@ -20,13 +20,13 @@
     const n = rs.filter((r) => r.on.length).length;
     return on.length ? `${on.length} ${on.length === 1 ? "Lampe" : "Lampen"} an · ${n} ${n === 1 ? "Raum" : "Räume"}` : "Alles aus";
   }
-  /* Szenen: zuerst die drei verknüpften Knöpfe des Moduls, dann alle Szenen aus Home Assistant */
+  /* Szenen: zuerst die des Moduls (Knöpfe vorn), dann alle übrigen Szenen aus Home Assistant */
   _tm2LiScenes() {
-    const L = this._liLay(), st = this._hass.states, out = [], seen = new Set();
-    [["night", "Gute Nacht", "moon"], ["arrive", "Ankommen", "home"], ["cozy", "Gemütlich", "fireplace"]].forEach(([k, n, i]) => { const e = L.scenes[k]; if (e && st[e]) { out.push({ e, n, i }); seen.add(e); } });
-    Object.keys(st).filter((e) => e.startsWith("scene.") && !seen.has(e)).sort((a, b) => this._wzName(a).localeCompare(this._wzName(b), "de")).forEach((e) => out.push({ e, n: this._wzName(e), i: "palette" }));
-    return out;
+    const Z = this._liSz(), st = this._hass.states, seen = new Set(Z.map((z) => z.ha).filter(Boolean));
+    return [...Z.slice().sort((a, b) => b.kn - a.kn).map((z) => ({ e: z.id, eigen: true, n: z.n, g: z.i, an: this._liSzAn(z), t: z.room ? this._liAreaName(z.room === "_" ? "" : z.room) : "Ganzes Haus" })),
+      ...Object.keys(st).filter((e) => e.startsWith("scene.") && !seen.has(e)).sort((a, b) => this._wzName(a).localeCompare(this._wzName(b), "de")).map((e) => ({ e, n: this._wzName(e), g: "palette", t: "Home Assistant" }))];
   }
+  _tm2LiScA(s) { return `data-act="${s.eigen ? "lixscn" : "tm2liscn"}" data-k="${esc(s.e)}"`; }
   _tm2Li() {
     if (!this._tm2LiOn()) return this._tm2None("lamp", this._fmAn("licht") ? "Das Licht-Modul wird geladen …" : "Modul 18 Licht & Lampen ist aus.");
     this._liD();
@@ -38,8 +38,7 @@
   }
   _tm2LiStrip(rs) {
     const on = rs.flatMap((r) => r.lamps).filter((x) => x.on && !x.un), sc = this._tm2LiScenes().slice(0, 3);
-    const lay = this._liLay(), keys = ["night", "arrive", "cozy"].filter((k) => lay.scenes[k] && this._hass.states[lay.scenes[k]]);
-    const btns = sc.map((s, i) => `<button class="btn2 tm2lis${i === 0 && keys[0] === "night" ? " pri" : ""}" data-act="tm2liscn" data-k="${esc(s.e)}">${ic(s.i, 20)}<span>${esc(s.n)}</span></button>`).join("");
+    const btns = sc.map((s) => `<button class="btn2 tm2lis${s.an ? " pri" : ""}" ${this._tm2LiScA(s)}>${this._gx(s.g, 24) || ""}<span>${esc(s.n)}</span></button>`).join("");
     return `<div class="tm2listrip">${btns}<button class="btn2 tm2lis" data-act="lixalloff" ${on.length ? "" : "disabled"}>${ic("lamp", 20)}<span>Alle aus</span></button><span class="tm2lisum">${on.length ? `${on.length} ${on.length === 1 ? "Lampe" : "Lampen"} an` : "Alles aus"}</span></div>`;
   }
   /* Raumbild wie in Modul 1: eigenes Foto, sonst die Zeichnung zum Raumtyp (aus Namen oder Einstellung erkannt) */
@@ -66,9 +65,9 @@
   }
   _tm2LiScn() {
     const S = this._tm2LiScenes(), land = this._tm2Land(), per = land ? 6 : 6, p = this._tm2Page("liscn", S.length, per);
-    if (!S.length) return `<div class="card empty tm2none">${ic("palette", 44)}<div>Noch keine Szenen.</div><small>Szenen legst du in Home Assistant an. Die drei Knöpfe „Gute Nacht“, „Ankommen“ und „Gemütlich“ verknüpfst du im Licht-Modul am Handy oder Rechner.</small></div>`;
+    if (!S.length) return `<div class="card empty tm2none">${ic("palette", 44)}<div>Noch keine Szenen.</div><small>Szenen legst du im Licht-Modul am Handy oder Rechner an.</small></div>`;
     const on = this._tm2LiRooms().flatMap((r) => r.lamps).filter((x) => x.on && !x.un).length;
-    return `<div class="tm2li">${`<div class="tm2listrip"><button class="btn2 tm2lis" data-act="lixalloff" ${on ? "" : "disabled"}>${ic("lamp", 20)}<span>Alle aus</span></button><span class="tm2lisum">${S.length} ${S.length === 1 ? "Szene" : "Szenen"}</span></div>`}<div class="card tm2cc tm2lic" data-sw="liscn"><div class="tm2lisg" style="--c:${land ? 3 : 2};--r:2">${S.slice(p.from, p.to).map((s) => `<button class="tm2lisc" data-act="tm2liscn" data-k="${esc(s.e)}">${ic(s.i, 40)}<b>${esc(s.n)}</b><small>${esc(s.e.startsWith("scene.") ? "Szene" : "Skript")}</small></button>`).join("")}</div>${this._tm2Pager("liscn", p, "Szenen")}</div></div>`;
+    return `<div class="tm2li">${`<div class="tm2listrip"><button class="btn2 tm2lis" data-act="lixalloff" ${on ? "" : "disabled"}>${ic("lamp", 20)}<span>Alle aus</span></button><span class="tm2lisum">${S.length} ${S.length === 1 ? "Szene" : "Szenen"}</span></div>`}<div class="card tm2cc tm2lic" data-sw="liscn"><div class="tm2lisg" style="--c:${land ? 3 : 2};--r:2">${S.slice(p.from, p.to).map((s) => `<button class="tm2lisc${s.an ? " an" : ""}" ${this._tm2LiScA(s)}>${this._gx(s.g, 48) || ""}<b>${esc(s.n)}</b><small>${s.an ? "läuft gerade" : esc(s.t)}</small></button>`).join("")}</div>${this._tm2Pager("liscn", p, "Szenen")}</div></div>`;
   }
   /* Raumfenster: alle Lampen des Raums, jede mit Schalter und Detail */
   _tm2LiRoomModal(m) {

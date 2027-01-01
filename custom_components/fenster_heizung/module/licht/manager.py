@@ -4,6 +4,9 @@ Ab Build 8: Regeln – Bewegung → Licht, Alle weg → Alle aus, Alarm in Modul
 Python-Teil (auch ohne offenes Dashboard), schalten nur Lampen, die sie selbst angemacht haben, wieder aus und schreiben ein kurzes
 Protokoll (letzte 40 Einträge). Pausieren geht für alle Regeln auf einmal.
 
+Ab Build 17: Szenen – im Modul angelegt (Zustand je Lampe) oder mit einer Szene oder einem Skript aus Home Assistant verknüpft. Starten und
+„Zurück“ darf jeder, ändern nur ein Administrator. Die drei Knöpfe von früher werden beim ersten Start übernommen.
+
 Ab Build 15: Von Hand ausgeschaltetes Licht bleibt aus, bis der Raum leer ist. Der Stand der Regeln (was sie angemacht haben, letzte
 Bewegung, Licht vor dem Alarm) übersteht einen Neustart. Nach einem Alarm kommt jede Lampe zurück, wie sie war. „Licht lange an“ wird
 hier geprüft und geht über die Meldestelle aufs Handy. Die Nachtzeit ist einstellbar, ohne Angabe gilt die Ruhezeit.
@@ -17,13 +20,13 @@ Bis Build 1 lief das Modul nur im Dashboard. Ab Build 2 merkt sich der Python-Te
   * die Brennstunden je Lampe und Tag (90 Tage)
   * die Ansicht und den Schalter „Optik wie bisher“
 und schaltet Räume über eine passende Lichtgruppe, damit alle Lampen gleichzeitig reagieren.
-Szenen, ausgeblendete Räume und „Licht lange an“ bleiben in Build 2 im Layout (layout.li), weil Tags und Messwerk
-sie dort lesen. Beim ersten Start legt das Modul eine Kopie davon in seinem Speicher ab (Umzug ab Build 6).
+Ausgeblendete Räume und „Licht lange an“ stehen im Layout (layout.li). Beim ersten Start legt das Modul eine Kopie davon in seinem Speicher ab (Umzug ab Build 6).
 
 Speicher: fenster_heizung_addon_licht, Schema 1. Sensoren: sensor.strom_waerme_licht_* (über licht_ent im Kern).
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 import time
@@ -69,6 +72,8 @@ class Modul(FestesModul):
         self._rs: dict[str, dict[str, Any]] = L.clean_rst(d.get("rst"), [r["id"] for r in self.rules])
         for rs in self._rs.values():   # die Wartezeit beginnt neu: Melder sind nach dem Start oft noch nicht da
             rs["last"] = time.time() if rs["mine"] or rs["hand"] else None
+        self.szenen = L.clean_szenen(d["szenen"]) if isinstance(d.get("szenen"), list) else L.szenen_aus_layout(await self._alte_knoepfe())
+        self.szlast: dict[str, Any] = d["szlast"] if isinstance(d.get("szlast"), dict) else {}   # zuletzt gestartet: {id, t, prev}
         self._eigen: dict[str, tuple[bool, float]] = {}                   # eigene Schaltbefehle: Lampe → (an, bis wann)
         self.lsent: dict[str, float] = {str(k): float(v) for k, v in (d.get("lsent") or {}).items() if isinstance(v, (int, float))} if isinstance(d.get("lsent"), dict) else {}
         self.long: dict[str, float] = {}
@@ -99,7 +104,8 @@ class Modul(FestesModul):
 
     def _daten(self) -> dict[str, Any]:
         return {"burn": self.burn.dump(), "prefs": self.prefs, "lamps": self.lamps, "mode": self.mode, "ignored": self.ignored, "legacy": self.legacy, "started": self.started,
-                "rules": self.rules, "rlog": self.rlog, "rpause": self.rpause, "rsun": self.rsun, "rst": L.dump_rst(self._rs), "lsent": self.lsent}
+                "rules": self.rules, "rlog": self.rlog, "rpause": self.rpause, "rsun": self.rsun, "rst": L.dump_rst(self._rs), "lsent": self.lsent,
+                "szenen": self.szenen, "szlast": self.szlast}
 
     def _rt(self, rid: str) -> dict[str, Any]:
         return self._rs.setdefault(rid, {"mine": set(), "hand": set(), "last": None, "prev": {}})
@@ -231,6 +237,7 @@ class Modul(FestesModul):
                 "week": self.burn.week(t), "groups": self._groups(), "prefs": self.prefs, "lamps": self.lamps, "mode": self.mode, "ignored": self.ignored, "errs": self.errs, "legacy": bool(self.legacy),
                 "areas": raum_liste(self.hass, self.core.areas()), "floors": self._floors(), "since": self.started,
                 "rules": self.rules, "rlog": self.rlog, "rpause": self.rpause if self._paused() else 0, "rinfo": self._rinfo(),
+                "szenen": self.szenen, "szlast": {"id": self.szlast.get("id") or "", "t": self.szlast.get("t") or 0, "back": bool(self.szlast.get("prev"))},
                 "nacht": list(self._nacht()), "ruhe": list(self._ruhe())}
 
     async def _c_get(self, data: dict[str, Any], admin: bool) -> dict[str, Any]:
@@ -251,6 +258,8 @@ class Modul(FestesModul):
             self.mode = data["mode"]
         if "ignored" in data:
             self.ignored = L.clean_ignored(data.get("ignored"))
+        if "szenen" in data:   # ganze Liste
+            self.szenen = L.clean_szenen(data.get("szenen"))
         if "rules" in data:   # Regeln (Build 8): ganze Liste
             self.rules = L.clean_rules(data.get("rules"))
             ids = {r["id"] for r in self.rules}
@@ -270,6 +279,9 @@ class Modul(FestesModul):
                 raise ModulFehler("Lampe nicht gefunden")
             await self._test(e)
             return {"ok": True}
+        if a in ("szene", "szene_back"):
+            msg = await (self.szene_start(str(data.get("id") or "")) if a == "szene" else self._szene_zurueck())
+            return {**self._state(), "msg": msg}
         if a in ("rule_test", "rules_pause"):
             if not admin:
                 raise ModulFehler("Nur Administratoren können das ändern")
@@ -307,7 +319,6 @@ class Modul(FestesModul):
 
     async def _test(self, e: str) -> None:
         """Blinken: mit flash, wenn die Lampe es kann, sonst zweimal kurz umschalten und den alten Zustand wiederherstellen."""
-        import asyncio
         st = self.hass.states.get(e)
         was_on = bool(st and st.state == ON)
         try:
@@ -325,6 +336,80 @@ class Modul(FestesModul):
         except Exception as err:  # noqa: BLE001
             self.errs[e] = {"t": dt_util.now().isoformat(), "msg": str(err)[:160], "svc": "test"}
             raise ModulFehler(f"Integration meldet: {str(err)[:160]}") from err
+
+    # ---- Szenen
+    async def _alte_knoepfe(self) -> dict[str, Any]:
+        try:
+            from custom_components.fenster_heizung.api import _layout
+            sc = ((await _layout(self.hass)).get("li") or {}).get("scenes")
+        except Exception:  # noqa: BLE001
+            sc = None
+        return sc or (self.legacy or {}).get("scenes") or {}
+
+    async def _schalte(self, teile: list[tuple[str, bool, dict[str, Any]]]) -> list[str]:
+        """Viele Lampen auf einmal, jede Gruppe gleicher Ziele in einem Aufruf. Gibt die Lampen zurück, bei denen es nicht ging."""
+        G = self._groups()
+
+        async def eins(an: bool, d: dict[str, Any], ids: list[str]) -> list[str]:
+            async def ruf(ziel: list[str]) -> str:
+                try:
+                    await self.hass.services.async_call("light", "turn_on" if an else "turn_off", {"entity_id": ziel, **d}, blocking=True)
+                    return ""
+                except Exception as err:  # noqa: BLE001
+                    return str(err)[:160] or "keine Antwort"
+            if not await ruf(L.plan_switch(ids, G)):
+                for e in ids:
+                    self.errs.pop(e, None)
+                return []
+            schlecht = []   # einzeln: Eine Lampe, die nicht antwortet, hält die anderen nicht auf
+            for e in ids:
+                if msg := await ruf([e]):
+                    self.errs[e] = {"t": dt_util.now().isoformat(), "msg": msg, "svc": "szene"}
+                    schlecht.append(e)
+            return schlecht
+        return [e for r in await asyncio.gather(*(eins(*x) for x in L.buendeln(teile))) for e in r]
+
+    async def szene_start(self, sid: str) -> str:
+        z = next((x for x in self.szenen if x["id"] == sid), None)
+        if z is None:
+            raise ModulFehler("Diese Szene gibt es nicht mehr")
+        st = self.hass.states
+        if z["ha"]:
+            s = st.get(z["ha"])
+            if s is None:
+                raise ModulFehler(f"„{z['n']}“: {z['ha']} gibt es in Home Assistant nicht mehr")
+            ids = [e for e in L.members(s.attributes) if e.startswith("light.")]   # ein Skript sagt nicht, was es schaltet
+        else:
+            ids = [x["e"] for x in z["s"]]
+        da = [e for e in ids if st.get(e) is not None and not self._weg(e)]
+        prev = {e: L.merken(st.get(e).state, st.get(e).attributes) for e in da}
+        if self.szlast.get("id") == sid and self.szlast.get("prev") and time.time() - float(self.szlast.get("t") or 0) < 60:
+            prev = self.szlast["prev"]   # zweimal getippt: „Zurück“ meint weiter das Licht davor
+        if z["ha"]:
+            try:
+                await self.hass.services.async_call(z["ha"].split(".")[0], "turn_on", {"entity_id": z["ha"]}, blocking=False)
+            except Exception as err:  # noqa: BLE001
+                raise ModulFehler(f"„{z['n']}“ ließ sich nicht starten: {str(err)[:120]}") from err
+            weg: list[str] = []
+        else:
+            if not da:
+                raise ModulFehler(f"„{z['n']}“: Keine Lampe ist erreichbar")
+            weg = [e for e in ids if e not in da]
+            weg += await self._schalte([(x["e"], x["an"], L.szene_daten(x, st.get(x["e"]).attributes, z["fade"])) for x in z["s"] if x["e"] in da])
+            if len(weg) >= len(ids):
+                raise ModulFehler(f"„{z['n']}“: Keine Lampe hat reagiert")
+        self.szlast = {"id": sid, "t": round(time.time()), "prev": prev}
+        self._save(2)
+        return f"{z['n']} läuft" + (f", {self._names(weg)} nicht erreichbar" if weg else "")
+
+    async def _szene_zurueck(self) -> str:
+        prev = self.szlast.get("prev") or {}
+        if not prev:
+            raise ModulFehler("Es gibt nichts zurückzustellen")
+        weg = await self._schalte([(e, bool(p.get("an")), {k: v for k, v in p.items() if k != "an"}) for e, p in prev.items() if self.hass.states.get(e) is not None and not self._weg(e)])
+        self.szlast = {}
+        self._save(2)
+        return "Das Licht ist wie vorher" + (f", {self._names(weg)} nicht erreichbar" if weg else "")
 
     # ---- Regeln (Build 8)
     def _rewatch(self) -> None:

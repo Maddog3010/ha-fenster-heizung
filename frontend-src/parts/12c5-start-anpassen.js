@@ -54,10 +54,12 @@
     const out = [];
     D.actions.forEach((a) => {
       if (this._tgxNeed(a.k)) return;
+      if (/^li_(night|arrive|cozy)$/.test(a.k) && !this._hzQa().some((q) => q.act.k === a.k)) return;   /* stehen als eigene Szenen da */
       if (!a.arg) out.push({ act: { k: a.k, arg: null }, g: a.g, gn: a.gn });
       else if (a.arg === "days") out.push({ act: { k: a.k, arg: 7 }, g: a.g, gn: a.gn });
       else if (a.arg === "det") out.push({ act: { k: a.k, arg: "" }, g: a.g, gn: a.gn });
       else if (a.arg === "bin") Object.keys(D.bins || {}).forEach((b) => out.push({ act: { k: a.k, arg: b }, g: a.g, gn: a.gn }));
+      else if (a.arg === "liscene") (D.liszenen || []).forEach((z) => out.push({ act: { k: a.k, arg: z.id }, g: a.g, gn: a.gn }));
       else if (a.arg === "lfdev") this._lfDevs().forEach((d) => out.push({ act: { k: a.k, arg: d.id }, g: a.g, gn: a.gn }));
     });
     return out;

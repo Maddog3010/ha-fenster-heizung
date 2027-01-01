@@ -254,9 +254,9 @@ class Messwerk:
                 eid = m.get(key)
                 if isinstance(eid, str) and EID.match(eid):
                     add(f"mess.{m.get('id')}.{key}", f"{name} · {m.get('name')}", "klima", unit, eid, [(1, f"Messraum {m.get('name')}")], f"Modul 1 › Messraum {m.get('name')}", f"mess:{m.get('id')}")
-        for k, v in ((layout.get("li") or {}).get("scenes") or {}).items():
-            if isinstance(v, str) and EID.match(v):
-                add(f"li.{k}", f"Szene „{ {'night': 'Gute Nacht', 'arrive': 'Ankommen', 'cozy': 'Gemütlich'}.get(k, k)}“", "alltag", "", v, [(18, "Szenenknopf")], "Modul 18 · Einstellungen", "mod:li")
+        for z in getattr(store.get("licht"), "szenen", None) or []:
+            if z["ha"]:
+                add(f"li.{z['id']}", f"Szene „{z['n']}“", "alltag", "", z["ha"], [(18, "Lichtszene")], "Modul 18 · Szenen", "mod:li")
         # Modul 4 Geräte
         wm = store.get("wasser")
         if wm is not None:

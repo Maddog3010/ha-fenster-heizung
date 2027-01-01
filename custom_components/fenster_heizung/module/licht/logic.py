@@ -455,6 +455,88 @@ def nach_alarm(prev: dict[str, dict[str, Any]], jetzt: dict[str, tuple[str, dict
     return aus, an
 
 
+# ---- Szenen: im Modul angelegt oder mit Home Assistant verknüpft
+SZ_MAX = 60
+SZ_LAMPEN = 80
+SZ_SYM = ("palette", "sun", "fireplace", "tvset", "moon", "house", "people", "star", "music", "lamp")
+SZ_ALT = (("night", "Gute Nacht", "moon"), ("arrive", "Ankommen", "house"), ("cozy", "Gemütlich", "fireplace"))   # die drei Knöpfe bis v0.10, Tags nennen sie weiter so
+FADE = (0, 2, 5, 30, 300)
+_HAS = re.compile(r"^(scene|script)\.[a-z0-9_]{1,100}$")
+
+
+def _szlampe(raw: Any) -> dict[str, Any] | None:
+    """Eine Lampe einer Szene: {"e", "an"} und, wenn an, Helligkeit in Prozent, dazu Weißton oder Farbe."""
+    if not isinstance(raw, dict) or not isinstance(raw.get("e"), str) or not _LENT.match(raw["e"]):
+        return None
+    out: dict[str, Any] = {"e": raw["e"], "an": bool(raw.get("an"))}
+    if not out["an"]:
+        return out
+    if raw.get("br") is not None:
+        out["br"] = _int(raw["br"], 1, 100, 100)
+    c = raw.get("rgb")
+    if isinstance(c, (list, tuple)) and len(c) == 3 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in c):
+        out["rgb"] = [max(0, min(255, int(x))) for x in c]
+    elif raw.get("kel") is not None:
+        out["kel"] = _int(raw["kel"], 1000, 12000, 2700)
+    return out
+
+
+def clean_szenen(raw: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    ids: set[str] = set()
+    for r in raw if isinstance(raw, list) else []:
+        if not isinstance(r, dict) or not isinstance(r.get("id"), str) or not _RID.match(r["id"]) or r["id"] in ids:
+            continue
+        ha = r.get("ha") if isinstance(r.get("ha"), str) and _HAS.match(r["ha"]) else ""
+        lampen = {x["e"]: x for x in map(_szlampe, r.get("s") if isinstance(r.get("s"), list) and not ha else []) if x}
+        if not ha and not lampen:
+            continue
+        ids.add(r["id"])
+        room = r.get("room") if isinstance(r.get("room"), str) and _AREA.match(r["room"]) else ""
+        out.append({"id": r["id"], "n": str(r.get("n") or "").strip()[:40] or "Szene", "i": r.get("i") if r.get("i") in SZ_SYM else "palette", "room": room, "ha": ha,
+                    "s": list(lampen.values())[:SZ_LAMPEN], "fade": r.get("fade") if r.get("fade") in FADE and not isinstance(r.get("fade"), bool) else 0, "kn": bool(r.get("kn", True))})
+        if len(out) >= SZ_MAX:
+            break
+    return out
+
+
+def szenen_aus_layout(scenes: Any) -> list[dict[str, Any]]:
+    """Verknüpfte Knöpfe aus der Zeit vor den eigenen Szenen. Die Kennung bleibt, damit alte Tags dieselbe Szene starten."""
+    sc = scenes if isinstance(scenes, dict) else {}
+    return clean_szenen([{"id": k, "n": n, "i": i, "ha": sc.get(k)} for k, n, i in SZ_ALT if sc.get(k)])
+
+
+def szene_daten(x: dict[str, Any], attrs: dict[str, Any], fade: int = 0) -> dict[str, Any]:
+    """Daten für light.turn_on/turn_off, nur was die Lampe kann. Ein unbekannter Wert ließe sonst die ganze Szene scheitern."""
+    a = attrs or {}
+    modes = set(a.get("supported_color_modes") or [])
+    out: dict[str, Any] = {}
+    if fade and int(a.get("supported_features") or 0) & 32:
+        out["transition"] = fade
+    if not x.get("an"):
+        return out
+    if x.get("br") and modes - {"onoff"}:
+        out["brightness_pct"] = x["br"]
+    if x.get("rgb") and modes & {"hs", "xy", "rgb", "rgbw", "rgbww"}:
+        out["rgb_color"] = list(x["rgb"])
+    elif x.get("kel") and "color_temp" in modes:
+        out["color_temp_kelvin"] = max(int(a.get("min_color_temp_kelvin") or 1000), min(int(a.get("max_color_temp_kelvin") or 12000), x["kel"]))
+    return out
+
+
+def buendeln(teile: Iterable[tuple[str, bool, dict[str, Any]]]) -> list[tuple[bool, dict[str, Any], list[str]]]:
+    """Lampen mit gleichem Ziel gemeinsam schalten: [(an, Daten, Lampen)]."""
+    out: list[tuple[bool, dict[str, Any], list[str]]] = []
+    for e, an, d in teile:
+        for a2, d2, ids in out:
+            if a2 == an and d2 == d:
+                ids.append(e)
+                break
+        else:
+            out.append((an, d, [e]))
+    return out
+
+
 # ---- „Licht lange an“ (vergessenes Licht)
 def lange_an(rooms: dict[str, list[str]], on: dict[str, float], now: float, stunden: int, hidden: Iterable[str], ohne: set[str]) -> dict[str, float]:
     """{Raum: seit} der Räume, in denen eine Lampe länger als erlaubt an ist. ohne = Lampen, die mit Absicht an sind."""

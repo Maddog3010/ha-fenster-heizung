@@ -55,7 +55,7 @@ def test_seite_in_der_schablone(browser):
     ctx, pg, fehler = _seite(browser)
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2li')")
     assert pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-bilanz').getAttribute('werte')).map((x) => x.titel)")[:3] == ["Lampen an", "Licht heute", "Am längsten an"]
-    assert pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-umschalter[data-n2act=lixtab]').getAttribute('optionen')).map((x) => x.text)") == ["Räume", "Automatik"]
+    assert pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-umschalter[data-n2act=lixtab]').getAttribute('optionen')).map((x) => x.text)") == ["Räume", "Szenen", "Automatik"]
     assert not [f for f in fehler if "dwd.de" not in f]
     ctx.close()
 
@@ -161,4 +161,44 @@ def test_abendlicht_und_immer_an_sind_kein_hinweis(browser):
     pg.evaluate("""() => { const alt = Date.now() / 1000 - 5 * 3600, d = el._liX.d; d.on = { 'light.wohnzimmer_decke': alt, 'light.wohnzimmer_steh': alt, 'light.bad': alt };
       d.rules = [{ id: 's', t: 'sun', on: true, lamps: ['light.bad'] }]; d.rinfo = { s: { mine: ['light.bad'] } }; d.lamps = [{ e: 'light.wohnzimmer_steh', alloff: false }]; }""")
     assert pg.evaluate("() => el._liLong().flatMap((x) => x.l.map((y) => y.id))") == ["light.wohnzimmer_decke"]
+    ctx.close()
+
+
+SZENEN = """() => { const d = el._liX.d; window.__api = []; d.szlast = { id: 'cozy', t: Date.now() / 1000, back: true };
+  d.szenen = [{ id: 'night', n: 'Gute Nacht', i: 'moon', room: '', ha: 'scene.nacht', s: [], fade: 0, kn: true },
+    { id: 'cozy', n: 'Gemütlich', i: 'fireplace', room: 'wohnzimmer', ha: '', s: [{ e: 'light.wohnzimmer_decke', an: true, br: 71 }, { e: 'light.wohnzimmer_steh', an: true, br: 35, kel: 2400 }], fade: 2, kn: true }];
+  el._liSaveSz = (z, t) => { window.__api.push(z); d.szenen = z; el._render(); return Promise.resolve(); }; el._liSzStart = (id) => { window.__api.push(id); return Promise.resolve(); }; el._render(); }"""
+
+
+@pytest.mark.parametrize("groesse", ["iphone", "ipad", "imac"])
+def test_szenen_zeigen_starten_anlegen(browser, groesse):
+    ctx, pg, fehler = _seite(browser, groesse)
+    pg.evaluate(RAEUME); pg.evaluate(SZENEN)
+    assert pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.likn button')].map((b) => b.textContent.replace('↩', ''))") == ["Zurück", "Gute Nacht", "Gemütlich", "Alles aus"]
+    assert pg.evaluate("() => el.shadowRoot.querySelector('.ligr.szene b').textContent") == "Gemütlich"   # steht beim Raum als Grund
+    pg.evaluate("() => el._lixAct('lixtab', { dataset: { k: 'szenen' } })"); pg.wait_for_timeout(200)
+    assert pg.evaluate("() => [el.shadowRoot.querySelectorAll('.ligd.sz .lika').length, el.shadowRoot.querySelector('.lisa .n b').textContent, document.documentElement.scrollWidth <= innerWidth + 1]") == [2, "Gemütlich", True]
+    pg.evaluate("() => el.shadowRoot.querySelector('.ligd.sz .libi').click()")
+    assert pg.evaluate("() => window.__api") == ["night"]
+    # So wie jetzt speichern, dann auf einen Raum begrenzen
+    pg.evaluate("() => el._lixAct('lixsneu', { dataset: { k: 'jetzt' } })")
+    assert pg.evaluate("() => el._modal.draft.s.length") == 5
+    pg.evaluate("() => { el._lixChange({ dataset: { f: 'lixszr' }, value: 'wohnzimmer' }); el._lixChange({ dataset: { f: 'lixszn' }, value: 'Filmabend' }); el._lixAct('lixsza', { dataset: { k: 'light.wohnzimmer_decke' } }); }")
+    assert pg.evaluate("() => { const s = el.shadowRoot.querySelector('#modal .sheet'); return [s.scrollWidth - s.clientWidth <= 1, [...s.querySelectorAll('.lisy button')].every((b) => b.querySelector('svg,img'))]; }") == [True, True]
+    pg.evaluate("() => { window.__api = []; el._lixAct('lixszs', { dataset: {} }); }")
+    z = pg.evaluate("() => window.__api[0].at(-1)")
+    assert (z["n"], z["room"], z["fade"]) == ("Filmabend", "wohnzimmer", 2) and z["s"] == [{"e": "light.wohnzimmer_decke", "an": False, "br": 71}, {"e": "light.wohnzimmer_steh", "an": True, "br": 35, "kel": 2400}]
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_vorlagen_passen_zu_den_lampen(browser):
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate(RAEUME); pg.evaluate("() => { window.__states['light.bad'].attributes.supported_color_modes = ['onoff']; }")
+    v = lambda k, r="": pg.evaluate("([k, r]) => el._liVorlage(k, r)", [k, r])  # noqa: E731
+    assert {x["e"]: x for x in v("tv")["s"]}["light.wohnzimmer_steh"] == {"e": "light.wohnzimmer_steh", "an": True, "br": 15, "rgb": [70, 110, 255]}
+    assert {x["e"]: x for x in v("cozy")["s"]}["light.bad"] == {"e": "light.bad", "an": False}   # kann nicht dimmen
+    n = v("night"); assert n["id"] == "night" and not any(x["an"] for x in n["s"])   # alte Tags starten sie
+    pg.evaluate(SZENEN); assert v("night")["id"] != "night" and v("cozy", "kueche")["kn"] is False
+    assert not fehler, fehler
     ctx.close()
