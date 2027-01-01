@@ -3665,7 +3665,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n48]
     commits:
-      next2: []
+      next2: ["c39cc78b"]
     braucht: [n2-m8-schutz]
     ruhend: []
     risiko: mittel
