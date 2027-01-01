@@ -25,6 +25,7 @@ ARTEN: dict[str, tuple[str, str, bool]] = {
     "tarif": ("Strompreise", "price", False),
     "geraet": ("Gerät ist fertig", "washer", False),
     "muell": ("Müllabfuhr", "bin", False),
+    "licht": ("Licht brennt noch", "lamp", False),
     "wartung": ("Wartung, Zähler und Melder prüfen", "wrench", False),
     "tipps": ("Briefing, Wächter und Tipps", "coach", False),
     "monat": ("Monatsbericht", "report", False),

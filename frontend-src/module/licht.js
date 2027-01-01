@@ -1,13 +1,9 @@
 /* Modul 18 Licht & Lampen.
-   v0.2 Build 2 (Technik): Einschaltzeiten und Brennstunden kommen aus dem Python-Teil (api.call("licht", "get")), damit „an seit“
-   einen Neustart von Home Assistant übersteht. Räume schalten über eine passende Lichtgruppe (alle Lampen gleichzeitig),
-   Lichtfarbe wird aus Kelvin, hs, xy und rgb gelesen, die Mischfarbe eines Raums nach Helligkeit gewichtet.
-   next2 N9: Räume kommen aus der gemeinsamen Raumliste (12ci-n2-raeume.js); die Lichtkarte im Grundriss gibt es nicht mehr.
-   v0.8 Build 8: Reiter „Regeln“ – Bewegung → Licht, Alle weg → Alle aus, Alarm (Modul 11) → Licht an, Abends → Licht an.
-   v0.6 Build 6: „Meine Lampen“ – nur hinzugefügte Lampen (auch Gruppen), eigener Name, Raum, Art, Testen (Blinken).
-   v0.3 Build 3 (Neue Optik, Konzept Teil A): Haus-Szene im Banner, Kacheln 2.0, Szenenleiste, Raumkarten 2.0 mit Lichtschein
-   in echter Farbe, Liste kompakt, Lampen-Detail mit Ring, Weißton-Leiste und markierter Farbe. „Optik wie bisher“ zeigt die Seite
-   von Build 1. Der Kern hängt die Methoden der Klasse unten an das Panel. Szenen und Räume stehen weiter im Layout (layout.li). */
+   Zwei Ansichten (Räume, Automatik), ein Blatt je Raum, eines je Lampe und die Einstellungen an einem Ort (_lixSetModal).
+   Einschaltzeiten und Brennstunden kommen aus dem Python-Teil (api.call("licht", "get")), damit „an seit“ einen Neustart übersteht.
+   Räume kommen aus der gemeinsamen Raumliste (12ci-n2-raeume.js) und schalten über eine passende Lichtgruppe (alle Lampen gleichzeitig).
+   Farben werden aus Kelvin, hs, xy und rgb gelesen. Der Kern hängt die Methoden der Klasse unten an das Panel.
+   Verknüpfte Szenen, Stunden und ausgeblendete Räume stehen im Layout (layout.li). */
 export default (api) => {
   const { ic, esc, num } = api;
   const ID = "licht";
@@ -37,72 +33,17 @@ export default (api) => {
   const L_GUESS = (name) => { const n = String(name || "").toLowerCase(); for (const [k, w] of [["streifen", ["streifen", "strip", "leiste", "led-band", "ledbox", "lightstrip"]], ["steh", ["steh", "floor"]], ["spot", ["spot", "strahler", "einbau"]], ["aussen", ["außen", "aussen", "garten", "terrasse", "wand", "outdoor"]], ["tisch", ["tisch", "nacht", "lese", "desk"]]]) if (w.some((x) => n.includes(x))) return k; return "decke"; };
   const near = (a, b) => a && b && Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 40;
   const fmtH = (s) => { const h = s / 3600; return h < 0.1 ? "0" : num(h, h < 10 ? 1 : 0); };
+  /* Raumbild, wenn der Raum nicht in der Raumliste steht: am Namen erkannt, wie kern/raeume_logic.bild_fuer */
+  const BILDER = ["wohnen", "kueche", "bad", "schlafen", "kind", "buero", "flur", "keller", "garage", "aussen", "raum"];
+  const BILD_WORT = [["kind", /kind|spiel/], ["wohnen", /wohn|ess/], ["kueche", /küche|kueche/], ["bad", /bad|wc|dusche|toilette/], ["schlafen", /schlaf|gäste|gast/], ["buero", /büro|buero|arbeit/], ["flur", /flur|diele|eingang|treppe/], ["garage", /garage|carport/], ["keller", /keller|hwr|technik|heizraum/], ["aussen", /außen|aussen|garten|terrasse|balkon|einfahrt|hof/]];
+  const SZ = [["night", "Gute Nacht", "moon", "zum Beispiel deine Szene zum Schlafengehen"], ["arrive", "Ankommen", "house", "zum Beispiel Licht im Flur und Wohnzimmer"], ["cozy", "Gemütlich", "fireplace", "zum Beispiel warmes, gedimmtes Licht"]];
   const CSS = `
-.l3{--lw:#ffb36b}
-.l3hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:18px;margin-bottom:14px;color:#e2e8f0;
-  background:radial-gradient(120% 140% at 90% 0%,color-mix(in srgb,var(--teal,#2dd4bf) 30%,#0b2c43) 0%,transparent 55%),linear-gradient(135deg,#0e3b4d,#0b1a2c 65%)}
-.l3hero.day{background:radial-gradient(120% 140% at 90% 0%,#3b82f680 0%,transparent 55%),linear-gradient(135deg,#1e4a6b,#123049 65%)}
-.l3hero svg.l3house{width:min(42%,230px);flex:none;height:auto;overflow:visible}
-.l3hero .l3ht{flex:1;min-width:0}.l3hero .l3hk{font-size:.68rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#5eead4}
-.l3hero .l3hb{font-size:1.55rem;font-weight:750;color:#fff;line-height:1.15;margin:2px 0}.l3hero .l3hsub{color:#a5b8cc;font-size:.86rem}
-.l3hero .l3hv{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.l3pill{border:1px solid color-mix(in srgb,#fff 18%,transparent);background:color-mix(in srgb,#fff 6%,transparent);color:inherit;border-radius:999px;padding:6px 13px;font:inherit;font-size:.8rem;font-weight:650;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
-.l3pill.sel{background:var(--teal,#2dd4bf);border-color:var(--teal,#2dd4bf);color:var(--on-acc,#042f2e)}
-.l3win{transition:fill-opacity .6s,fill .6s}
-.l3tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-bottom:12px}
-.l3tile{position:relative;overflow:hidden;background:var(--card,#111a2b);border:1px solid color-mix(in srgb,var(--primary-text-color) 10%,transparent);border-radius:14px;padding:11px 13px 11px 16px;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.l3tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--a,var(--teal))}
-.l3tile small{display:block;color:var(--mut);font-size:.74rem}.l3tile b{display:block;font-size:1.35rem;margin:2px 0;color:var(--primary-text-color)}
-.l3tile .spark{display:flex;gap:3px;align-items:flex-end;height:18px;margin-top:4px}.l3tile .spark i{flex:1;background:color-mix(in srgb,var(--a) 70%,transparent);border-radius:2px;min-height:2px}
-.l3scn{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.l3scn .l3pill{border-color:color-mix(in srgb,var(--primary-text-color) 14%,transparent);background:var(--card);color:var(--primary-text-color)}
-.l3scn .l3pill.pri{background:var(--teal);border-color:var(--teal);color:var(--on-acc,#042f2e)}.l3scn .l3pill.un{border-style:dashed;color:var(--mut)}
-.l3scn .l3pill:disabled{opacity:.45;cursor:default}
-.l3grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));align-items:start}
-.l3rc{position:relative;overflow:hidden;background:var(--card,#111a2b);border:1px solid color-mix(in srgb,var(--primary-text-color) 10%,transparent);border-radius:16px;padding:13px 14px 12px}
-.l3rc .glow{position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:var(--g);filter:blur(34px);opacity:calc(.15 + var(--p) * .5);pointer-events:none;transition:opacity .6s,background .6s}
-.l3rc.on{border-color:color-mix(in srgb,var(--g) 40%,transparent)}
-.l3rc>*{position:relative}
-.l3rh{display:flex;align-items:center;gap:10px}.l3rh .t{flex:1;min-width:0}.l3rh b{display:block;font-size:1rem}.l3rh small{display:block;color:var(--mut);font-size:.78rem}
-.l3big{font-size:1.9rem;font-weight:750;margin:8px 0 2px;line-height:1}.l3big.off{color:var(--mut);font-size:1.4rem}
-.l3bar{display:flex;align-items:center;gap:10px}.l3bar input{flex:1;min-width:0;height:26px;accent-color:var(--g)}
-.l3bar.ro{height:6px;border-radius:4px;background:color-mix(in srgb,var(--primary-text-color) 10%,transparent);overflow:hidden;margin:6px 0 2px}.l3bar.ro span{display:block;height:100%;background:var(--g);border-radius:4px}
-.l3chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.l3chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 10px;background:color-mix(in srgb,var(--primary-text-color) 7%,transparent);border:0;color:var(--primary-text-color);font:inherit;font-size:.78rem;cursor:pointer;min-height:30px}
-.l3chip i{width:9px;height:9px;border-radius:50%;background:var(--c,#475569);box-shadow:0 0 6px var(--c,transparent)}.l3chip.off{color:var(--mut)}.l3chip.off i{box-shadow:none;background:#475569}.l3chip.un{opacity:.5;text-decoration:line-through}
-.l3plk{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;border-radius:999px;padding:3px 9px;background:color-mix(in srgb,#f59e0b 18%,transparent);color:#fbbf24;margin-top:8px;border:0;font-family:inherit;cursor:pointer}
-.l3list{display:grid;gap:2px}.l3lh{font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 2px 4px}
-.l3row{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--card)}
-.l3row .dot{width:12px;height:12px;border-radius:50%;background:#475569;flex:none}.l3row.on .dot{background:var(--c);box-shadow:0 0 8px var(--c)}
-.l3row .nm{flex:1;min-width:0;background:none;border:0;color:var(--primary-text-color);font:inherit;text-align:left;padding:8px 0;cursor:pointer}.l3row .nm small{display:block;color:var(--mut);font-size:.74rem}
-.l3row.un{opacity:.5}
+.l3bar{display:flex;align-items:center;gap:10px}.l3bar input{flex:1;min-width:0;height:44px;accent-color:var(--g)}
 .l3det .ring{display:block;margin:4px auto 6px;width:150px;height:150px}
 .l3kel{position:relative;height:30px;margin:4px 0 10px}.l3kel .grad{position:absolute;left:0;right:0;top:9px;height:12px;border-radius:8px;background:linear-gradient(90deg,#ff9f4a,#ffe2bf,#fff6ea,#cfe8ff)}
 .l3kel input{position:absolute;inset:0;width:100%;margin:0;opacity:0;cursor:pointer}.l3kel .mk{position:absolute;top:3px;width:24px;height:24px;margin-left:-12px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px #0008;pointer-events:none}
 .l3det .lixc.on{outline:3px solid #fff;outline-offset:2px}
 .l3kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.l3kv div{border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--primary-text-color) 6%,transparent)}.l3kv small{display:block;color:var(--mut);font-size:.72rem}.l3kv b{font-size:1rem}
-.l3.an-voll .l3rc.on .glow{animation:l3p 4s ease-in-out infinite}
-@keyframes l3p{50%{opacity:calc(.25 + var(--p) * .55);transform:scale(1.06)}}
-.l3.an-aus *,.l3.an-aus .glow{transition:none!important;animation:none!important}
-@media (prefers-reduced-motion:reduce){.l3 *{animation:none!important;transition:none!important}}
-.l3pc h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.l3psum{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.l3psum>*{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:.78rem;background:color-mix(in srgb,var(--primary-text-color) 6%,transparent);color:var(--mut);border:0;font-family:inherit}
-.l3psum b{color:var(--primary-text-color)}.l3psum .w{background:color-mix(in srgb,#f59e0b 18%,transparent);color:#fbbf24}.l3psum .w b{color:#fbbf24}.l3psum .u{cursor:pointer;color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent)}
-.l3fc{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:#f59e0b;color:#1c1003;font-size:.7rem;text-align:center}
-.l3pv{border-radius:14px;overflow:hidden;background:color-mix(in srgb,#020617 55%,var(--card,#111a2b))}.l3pv svg{display:block;width:100%;height:auto;max-height:68vh}
-.l3pv text{font-family:inherit}.l3pn{fill:var(--primary-text-color);font-weight:700}.l3pt{fill:#fff;font-weight:750}.l3pt.off{fill:var(--mut);font-weight:600}.l3pz{fill:var(--mut)}
-.l3pbase{fill:color-mix(in srgb,var(--card,#111a2b) 88%,#000)}.l3pbase.un{fill:color-mix(in srgb,var(--card,#111a2b) 70%,transparent)}.l3pbase.dim{fill:color-mix(in srgb,var(--card,#111a2b) 60%,transparent)}
-.l3pr.ok{cursor:pointer}.l3pr.ok:hover .l3pbase{fill:color-mix(in srgb,var(--card,#111a2b) 75%,#fff)}
-.l3pglow{transition:opacity .6s,fill .6s}.l3pw{stroke:color-mix(in srgb,var(--primary-text-color) 55%,transparent);stroke-width:5;stroke-linecap:round}
-.l3pd rect{fill:color-mix(in srgb,#020617 55%,var(--card,#111a2b))}
-.l3pl{cursor:pointer}.l3pl.un{cursor:default}.l3pl:hover circle:last-child{stroke:#fff}
-.l3poff{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
-.l3plg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.74rem;color:var(--mut)}.l3plg span{display:inline-flex;align-items:center;gap:6px}
-.l3plg i{width:11px;height:11px;border-radius:50%;display:inline-block}.l3plg i.un{border-radius:3px;background:repeating-linear-gradient(45deg,var(--line,#334155) 0 2px,transparent 2px 5px);border:1px dashed var(--line,#334155)}
-.l4pv{border-radius:14px;overflow:hidden}.l4pv svg{display:block;width:100%;height:auto;max-height:70vh}.l4hit{cursor:pointer}.l4hit:hover{fill:#ffffff;fill-opacity:.05}.l4glow{mix-blend-mode:screen;transition:opacity .6s}
-.l3pe{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:26px 18px}.l3pe b{font-size:1rem}.l3pe span{color:var(--mut);max-width:440px}
-.l3.an-voll .l3pr.on .l3pglow{animation:l3g 4s ease-in-out infinite}@keyframes l3g{50%{opacity:.7}}
-.l3tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}.l3tabs button{border:1px solid color-mix(in srgb,var(--primary-text-color) 14%,transparent);background:var(--card);color:var(--primary-text-color);border-radius:999px;padding:8px 16px;font:inherit;font-weight:650;cursor:pointer}.l3tabs button.on{border-color:var(--teal);color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}.l3tabs b{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#f59e0b;color:#1c1003;font-size:.72rem;margin-left:4px}
 .l3lt{background:var(--card);border:1px solid color-mix(in srgb,var(--primary-text-color) 10%,transparent);border-radius:16px;overflow:hidden}
 .l3lth{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}.l3lth .t{flex:1;min-width:200px}.l3lth b{font-size:1rem}.l3lth small{display:block;color:var(--mut)}
 .l3lg{padding:8px 14px 4px;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);border-top:1px solid color-mix(in srgb,var(--primary-text-color) 9%,transparent)}
@@ -119,7 +60,7 @@ export default (api) => {
 .l3pr2 small{display:block;color:var(--mut);font-size:.74rem}.l3pr2.dim{opacity:.5}
 .l3fm label{display:block;color:var(--mut);font-size:.78rem;margin:12px 0 4px}.l3fm input,.l3fm select{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid color-mix(in srgb,var(--primary-text-color) 18%,transparent);background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);color:var(--primary-text-color);font:inherit;padding:9px 11px}
 .l3new .btn2,.l3lth .btn2,.l3um .btn2{flex:0 0 auto;width:auto}.l3lr>.mut{line-height:1.2;align-self:center}
-.l3rl{display:grid}.l3rc{display:flex;align-items:center;gap:10px;padding:4px 14px 4px 0;border-top:1px solid color-mix(in srgb,var(--primary-text-color) 7%,transparent)}.l3rc.off .l3rb{opacity:.55}
+.l3rl{display:grid}.l3rz{display:flex;align-items:center;gap:10px;padding:4px 14px 4px 0;border-top:1px solid color-mix(in srgb,var(--primary-text-color) 7%,transparent)}.l3rz.off .l3rb{opacity:.55}
 .l3rb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 0 10px 14px;border:0;background:none;color:var(--primary-text-color);font:inherit;text-align:left;cursor:pointer}
 .l3rb i,.l3sgc i{width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}.l3rb .tx{flex:1;min-width:0}.l3rb .tx b{display:block}.l3rb .tx small{display:block;color:var(--mut);font-size:.8rem}
 .l3rb .mb{display:none}@media (max-width:640px){.l3rb .dk{display:none}.l3rb .mb{display:block;margin-top:4px}.l3lgr{grid-template-columns:8px 64px minmax(0,1fr)}.l3lth .btn2{padding:8px 12px}}
@@ -128,11 +69,32 @@ export default (api) => {
 .l3lgr{display:grid;grid-template-columns:10px 92px minmax(0,1fr);gap:10px;align-items:center;padding:8px 14px;border-top:1px solid color-mix(in srgb,var(--primary-text-color) 7%,transparent);font-size:.84rem}.l3lgr .d{width:8px;height:8px;border-radius:50%}.l3lgr .tm{color:var(--mut);font-variant-numeric:tabular-nums}
 .l3chs{display:flex;flex-wrap:wrap;gap:6px}.l3ch{border:1px solid color-mix(in srgb,var(--primary-text-color) 16%,transparent);background:none;color:var(--primary-text-color);border-radius:999px;padding:6px 12px;font:inherit;font-size:.84rem;cursor:pointer}.l3ch.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}.l3ch small{color:var(--mut)}
 .l3rsum{display:flex;gap:8px;align-items:flex-start;margin-top:14px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--teal) 9%,transparent);font-size:.86rem}
-.l3mini{border-radius:12px;background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);padding:6px}.l3mini svg{display:block;width:100%;max-height:260px}.l3mini.ed svg{cursor:crosshair}
-.l3minif{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.l3minif>span{flex:1 1 100%!important}.l3minif .btn2{flex:0 0 auto}
 .l3fm .hint{color:var(--mut);font-size:.74rem;margin-top:4px}
 @media (max-width:640px){.l3new>span{flex-basis:100%}.l3lr{grid-template-columns:16px minmax(0,1fr) auto 18px}.l3lr .hm{display:none}}
-@media (max-width:560px){.l3hero{flex-direction:column;align-items:flex-start}.l3hero svg.l3house{width:100%;max-width:260px}}`;
+.li18{display:grid;gap:14px;min-width:0;font:500 14px/1.45 var(--sw-schrift-familie,inherit)}.li18 *{box-sizing:border-box}.sheet.li18{display:flex;gap:0}.sheet.li18:not(.n2blatt){display:block}
+.lika,.lihi,.li18 .l3lt{background:var(--sw-glas-glanz),var(--sw-flaeche1,var(--card));-webkit-backdrop-filter:var(--sw-glas-filter);backdrop-filter:var(--sw-glas-filter);border:1px solid var(--sw-glas-rand,var(--line));box-shadow:0 12px 28px var(--sw-glas-schatten,#0003),inset 0 1.5px 0 var(--sw-glas-kante,transparent);border-radius:20px}
+.ligd{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}.lika{overflow:hidden;min-width:0}
+.libi{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;width:100%;height:150px;overflow:hidden;background:#15121a}.libi i{position:absolute;inset:0;background-size:cover;background-position:center 60%}.libi:focus-visible{outline:3px solid var(--sw-akzent,var(--teal));outline-offset:-3px}
+.libi .a{filter:brightness(.34) saturate(.6)}:host([hell]) .libi .a{filter:brightness(.62) saturate(.7)}.libi .b{transition:opacity .5s}.libi .t{mix-blend-mode:color;opacity:.55}.libi .s{background:linear-gradient(180deg,transparent 40%,rgba(16,12,18,.8))}
+.libi .n{position:absolute;left:14px;right:84px;bottom:10px;color:#fff;text-shadow:0 1px 5px #000a}.libi .n b{display:block;font:700 17px/1.25 var(--sw-schrift-familie,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.libi .n small{font-size:12.5px;color:#f3ece4}.libi .p{position:absolute;right:14px;bottom:10px;font:700 24px/1.2 var(--sw-schrift-familie,inherit);color:#fff;text-shadow:0 1px 6px #000b;white-space:nowrap}
+.lifu{padding:8px 14px 12px;display:grid;gap:4px}.lire{display:flex;align-items:center;gap:14px;min-height:44px}.lire .sw,.lila .sw{flex:none}.lino{flex:1;color:var(--sw-leise,var(--mut));font-size:13px}
+input.lirg{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;--b:color-mix(in srgb,var(--sw-text,#fff) 14%,transparent)}
+input.lirg::-webkit-slider-runnable-track{height:12px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--f) 45%,transparent),var(--f) var(--p),var(--b) var(--p))}input.lirg::-moz-range-track{height:12px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--f) 45%,transparent),var(--f) var(--p),var(--b) var(--p))}
+input.lirg::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-6px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 6px #0009}input.lirg::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 6px #0009}
+input.lirg.aus::-webkit-slider-runnable-track{background:var(--b)}input.lirg.aus::-moz-range-track{background:var(--b)}input.lirg.aus::-webkit-slider-thumb{background:#9b948f}input.lirg.aus::-moz-range-thumb{background:#9b948f}input.lirg:focus-visible{outline:2px solid var(--sw-akzent,var(--teal));outline-offset:-6px;border-radius:12px}
+.ligr{position:relative;padding-left:16px;font-size:13px;color:var(--sw-leise,var(--mut));min-height:20px}.ligr::before{content:"";position:absolute;left:0;top:6px;width:8px;height:8px;border-radius:50%;background:#8d857d}.ligr b{color:var(--sw-text,inherit);font-weight:600}.ligr.auto::before{background:#2dd4bf}.ligr.hand::before{background:#60a5fa}.ligr.warn::before{background:#fb923c}.ligr.warn{color:var(--sw-text,inherit)}
+.liet{display:flex;justify-content:space-between;gap:10px;margin:4px 4px -6px;font:700 10.5px var(--sw-schrift-familie,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--sw-leise,var(--mut))}
+.lihi{display:flex;flex-wrap:wrap;align-items:center;gap:10px 13px;padding:12px 16px;border-color:color-mix(in srgb,#fb923c 45%,transparent)}.lihi svg{flex:none}.lihi>span{flex:1 1 130px;min-width:0}.lihi b{display:block;font-size:15px}.lihi small{color:var(--sw-leise,var(--mut))}.lihi .btn2{flex:none;width:auto;min-height:44px}
+.likn{display:flex;gap:10px;flex-wrap:wrap}.likn button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 15px 0 11px;border-radius:14px;color:var(--sw-text,inherit);font:600 14px var(--sw-schrift-familie,inherit);white-space:nowrap;background:var(--sw-glas-taste,var(--card));border:1px solid var(--sw-glas-rand,var(--line));box-shadow:0 4px 10px var(--sw-glas-schatten,#0002),inset 0 1px 0 var(--sw-glas-taste-kante,transparent)}.likn button:disabled{opacity:.45;cursor:default}.likn button:focus-visible,.lize:focus-visible,.lila .nm:focus-visible{outline:2px solid var(--sw-akzent,var(--teal));outline-offset:2px}.likn .neu{border-style:dashed}
+.li18 h4{display:flex;justify-content:space-between;margin:20px 2px 8px;font:700 10.5px var(--sw-schrift-familie,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--sw-leise,var(--mut))}.li18 h4 span{font-weight:600;letter-spacing:0;text-transform:none;font-size:13px}
+.lili{border-radius:18px;overflow:hidden;border:1px solid var(--sw-glas-rand,var(--line));background:color-mix(in srgb,var(--sw-text,#fff) 5%,transparent);flex:none}.lili>*+*{border-top:1px solid var(--sw-linie,var(--line))!important}
+.lila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;padding:6px 14px}.lila .nm{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;min-width:0}.lila .nm b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lila .nm small{color:var(--sw-leise,var(--mut));font-size:13px;white-space:nowrap}.lila .nm i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c)}.lila .nm i.an{box-shadow:0 0 8px var(--c)}.lila .sw{grid-column:2;grid-row:1}.lila .lirg{grid-column:1/-1;grid-row:2;margin:-8px 0 0}.lila.un{opacity:.55}
+.lize{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:13px;width:100%;min-height:62px;padding:9px 14px;color:var(--sw-text,inherit)}div.lize{cursor:default}.lize svg{flex:none}.lize>span{flex:1;min-width:0}.lize b{display:block;font-size:15px;font-weight:600}.lize small{color:var(--sw-leise,var(--mut));font-size:13px}.lize em{font-style:normal;font-size:20px;color:var(--sw-leise,var(--mut))}
+.ms .lili{background:var(--sw-glas-glanz),var(--sw-flaeche1,var(--card));-webkit-backdrop-filter:var(--sw-glas-filter);backdrop-filter:var(--sw-glas-filter)}
+.libz button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;color:var(--sw-akzent,var(--teal));font-weight:600}
+.sheet.lirb>.sh{padding:0!important;position:relative!important;display:block;border:0;margin-bottom:10px}.sheet.lirb>.sh .libi{height:180px;cursor:default;border-radius:22px 0 0 0}.sheet.lirb>.sh .libi .n b{font-size:23px}.sheet.lirb>.sh .libi .p{font-size:30px}.sheet.lirb>.sh .ibtn{position:absolute;right:12px;top:12px;z-index:2;background:rgba(16,12,18,.62);color:#fff;border-radius:50%}.lirb .lire.gr input{--h:1}
+@media(max-width:640px){.li18 .ligd{gap:12px}.ligd .libi{height:132px}.li18 .likn{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px 6px}.likn button{flex:none}.sheet.lirb>.sh .libi{border-radius:22px 22px 0 0;height:160px}}
+@media(prefers-reduced-motion:reduce){.libi .b{transition:none}}`;
   const Mixin = class {
   /* Modul 18: Licht & Lampen . Schaltet nur auf Fingertipp über Home Assistant (light.*, scene.*, script.*). */
   _liLay() {
@@ -149,10 +111,15 @@ export default (api) => {
         .catch((e) => { S.err = (e && e.message) || "Keine Antwort"; })
         .finally(() => { S.busy = false; S.ts = Date.now(); if (this._mdActive && this._mdActive() === "li") { this._render(); if (this._modal && String(this._modal.type).startsWith("lix")) this._renderModal(); } });
     }
-    return S.d || { on: {}, today: {}, week: [], groups: {}, prefs: { view: "rooms", optik: "neu" }, areas: [], floors: {}, lamps: [], mode: "", ignored: [], errs: {} };
+    return S.d || { on: {}, today: {}, week: [], groups: {}, prefs: {}, areas: [], floors: {}, lamps: [], mode: "", ignored: [], errs: {} };
   }
-  _liPrefs() { return this._liD().prefs || { view: "rooms", optik: "neu" }; }
-  _liNew() { return this._liPrefs().optik !== "alt"; }
+  _liNacht() { const n = this._liD().nacht || ["22:00", "06:00"]; return `${n[0]}–${n[1]}`; }
+  _liPref(patch, msg) {
+    const S = this._liX || {}; if (S.d) S.d.prefs = { ...(S.d.prefs || {}), ...patch };
+    if (this._modal) this._renderModal();
+    return api.call(ID, "set", { prefs: patch }).then((d) => { if (this._liX) { this._liX.d = d; this._liX.ts = Date.now(); } this._render(); if (this._modal) this._renderModal(); if (msg) this._toast(msg); }).catch(() => this._toast("Speichern fehlgeschlagen"));
+  }
+  _liPrefs() { return this._liD().prefs || {}; }
   /* Schlüssel eines Raums: sein Bereich, sonst seine ID (wie kern/raeume.py, schluessel) */
   _liAreaOf(eid) {
     const A = this._raIndex && this._raIndex(eid); if (A) return A;
@@ -193,7 +160,8 @@ export default (api) => {
     return Object.keys(st).some((e) => e.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes((st[e].attributes || {}).device_class) && st[e].state === "on" && this._liAreaOf(e) === area);
   }
   _liDur(ms) { const m = Math.round(ms / 60000); return m < 60 ? `${m} Min.` : `${num(Math.floor(m / 60), 0)} Std.${m % 60 >= 10 ? " " + (m % 60) + " Min." : ""}`; }
-  _liLong() { const lim = this._liLay().hours * 36e5; return this._liRooms().filter((r) => !r.hid).map((r) => ({ r, l: r.on.filter((x) => x.since >= lim) })).filter((x) => x.l.length && !this._liBusy(x.r.k === "_" ? "" : x.r.k)).map((x) => ({ r: x.r, ms: Math.max(...x.l.map((y) => y.since)), l: x.l })).sort((a, b) => b.ms - a.ms); }
+  _liLong() { const lim = this._liLay().hours * 36e5, D = this._liD(), RI = D.rinfo || {}, ohne = new Set([...(D.lamps || []).filter((x) => x.alloff === false).map((x) => x.e), ...(D.rules || []).filter((x) => x.on && x.t === "sun").flatMap((x) => (RI[x.id] || {}).mine || [])]);   /* wie _lang im Python-Teil: Abendlicht und „immer an“ zählen nicht */
+    return this._liRooms().filter((r) => !r.hid).map((r) => ({ r, l: r.on.filter((x) => x.since >= lim && !ohne.has(x.id)) })).filter((x) => x.l.length && !this._liBusy(x.r.k === "_" ? "" : x.r.k)).map((x) => ({ r: x.r, ms: Math.max(...x.l.map((y) => y.since)), l: x.l })).sort((a, b) => b.ms - a.ms); }
   /* Schalten über call_service per WebSocket: Home Assistant zeigt dann keine eigene Fehlermeldung, wir zeigen eine verständliche mit dem Lampennamen */
   _liCall(dom, svc, data) {
     return this._hass.callWS({ type: "call_service", domain: dom, service: svc, service_data: data }).catch((e) => {
@@ -218,111 +186,134 @@ export default (api) => {
     if (x.col) [[[167, 139, 250], "Violett"], [[244, 114, 182], "Rosa"], [[96, 165, 250], "Blau"], [[52, 211, 153], "Grün"], [[251, 191, 36], "Gelb"], [[248, 113, 113], "Rot"]].forEach(([c, t]) => out.push({ t, bg: `rgb(${c.join(",")})`, d: `data-rgb="${c.join(",")}"`, on: x.on && x.mode !== "color_temp" && near(x.rgb, c) }));
     return out;
   }
-  _liSceneBtn(k, label, ico, pri) {
-    const L = this._liLay(), e = L.scenes[k], ok = e && this._hass.states[e];
-    if (!ok) return `<button class="btn2 lixun" data-act="lixscn" data-k="${k}" title="Noch nicht verknüpft">${ic("link", 15)} ${label}<small>verknüpfen</small></button>`;
-    return `<button class="btn2 ${pri ? "pri" : ""}" data-act="lixscn" data-k="${k}" title="${esc(this._wzName(e))}">${ic(ico, 15)} ${label}</button>`;
-  }
-  /* ================= Neue Optik (Build 3) ================= */
-  _liAnim() { try { return this._rkCfg().anim; } catch (_) { return "dezent"; } }
   _liNight() { const s = this._hass.states["sun.sun"]; if (s) return s.state === "below_horizon"; const h = new Date().getHours(); return h < 7 || h >= 18; }
-  /* Haus im Schnitt: eine Reihe je Etage (Etagen aus Home Assistant, oben die höchste), Fenster je Raum in seiner Lichtfarbe */
-  _liHouse(rooms) {
-    const D = this._liD(), FL = D.floors || {}, areas = D.areas || [], lvl = {};
-    Object.keys(FL).forEach((f, i) => { lvl[f] = i; });
-    const rs = rooms.filter((r) => r.k !== "_" && !r.hid);
-    let rows = {};
-    rs.forEach((r) => { const f = r.floor && FL[r.floor] ? r.floor : "_"; (rows[f] = rows[f] || []).push(r); });
-    let keys = Object.keys(rows).sort((a, b) => (lvl[b] ?? -1) - (lvl[a] ?? -1));
-    if (keys.length > 3) { const keep = keys.slice(0, 2), rest = keys.slice(2).flatMap((k) => rows[k]); rows = { ...Object.fromEntries(keep.map((k) => [k, rows[k]])), _r: rest }; keys = [...keep, "_r"]; }
-    if (!keys.length) keys = ["_"], rows = { _: [] };
-    void areas;
-    const W = 200, X0 = 24, H0 = 46, rowH = Math.max(22, Math.min(34, 90 / keys.length)), H = keys.length * rowH, night = this._liNight();
-    let svg = `<svg class="l3house" viewBox="0 0 248 ${H0 + H + 14}" aria-hidden="true">`;
-    svg += night ? `<circle cx="226" cy="16" r="9" fill="#e2e8f0" opacity=".85"/><circle cx="230" cy="13" r="8" fill="#0d2a3d"/>` : `<circle cx="226" cy="16" r="9" fill="#fde68a"/>`;
-    svg += `<polygon points="${X0 - 8},${H0} ${X0 + W / 2},${H0 - 34} ${X0 + W + 8},${H0}" fill="#13233a" stroke="var(--teal,#2dd4bf)" stroke-width="2" stroke-linejoin="round"/>`;
-    svg += `<rect x="${X0}" y="${H0}" width="${W}" height="${H}" fill="#0f1b2d" stroke="var(--teal,#2dd4bf)" stroke-width="2"/>`;
-    keys.forEach((k, i) => {
-      const y = H0 + i * rowH, cells = rows[k].slice(0, 6), n = Math.max(1, cells.length), cw = W / n;
-      if (i) svg += `<line x1="${X0}" y1="${y}" x2="${X0 + W}" y2="${y}" stroke="#1e3350" stroke-width="2"/>`;
-      cells.forEach((r, j) => {
-        const x = X0 + j * cw, on = r.on.length > 0, op = on ? (0.35 + 0.6 * r.pct / 100).toFixed(2) : 0;
-        if (j) svg += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + rowH}" stroke="#1e3350" stroke-width="2"/>`;
-        svg += `<rect class="l3win" x="${x + 3}" y="${y + 3}" width="${cw - 6}" height="${rowH - 6}" rx="3" fill="${on ? r.col : "#0b1626"}" fill-opacity="${on ? op : 1}" stroke="${on ? "none" : "#24344d"}"><title>${esc(r.name)}: ${on ? r.on.length + " an · " + r.pct + " %" : "aus"}</title></rect>`;
-        if (on) svg += `<circle cx="${x + cw / 2}" cy="${y + 7}" r="2.4" fill="#fff" opacity=".9"/>`;
-      });
-      if (keys.length > 1) svg += `<text x="${X0 - 4}" y="${y + rowH / 2 + 3}" text-anchor="end" font-size="8" fill="#7f95ad" font-family="inherit">${esc(k === "_" || k === "_r" ? "·" : (FL[k] || k).slice(0, 4))}</text>`;
-    });
-    svg += `<rect x="0" y="${H0 + H}" width="248" height="14" fill="#06101a" opacity=".55"/></svg>`;
-    return svg;
+  /* ================= Seite (Schritt 2): Räume mit 3D-Raumbild und Automatik =================
+     Jede Raumkarte zeigt das Bild aus der Raumliste (Modul 0). Das helle Bild liegt über dem dunklen und wird mit der Helligkeit sichtbar.
+     Das Bild öffnet das Raum-Blatt, Regler und Schalter wirken direkt. Einstellungen: _lixSetModal, der eine Ort dafür. */
+  _liTabJetzt() { return this._liTab === "auto" ? "auto" : "raeume"; }
+  _liBild(r) {
+    const R = this._raZu && this._raZu(r.k), ph = ((this._cfg && this._cfg.layout) || {}).photos || {}, foto = (R && R.heizung && ph[R.heizung]) || ph[r.k];
+    if (foto) return { foto };
+    const n = r.name.toLowerCase(), b = (R && BILDER.includes(R.bild) && R.bild) || (BILD_WORT.find(([, w]) => w.test(n)) || ["raum"])[0];
+    return { aus: `/fenster_heizung_static/img/raum/${b}.webp?v=1`, an: `/fenster_heizung_static/img/raum/${b}-an.webp?v=1` };
   }
-  _liHero() {
-    if (!this._liNew()) return null;
-    const rooms = this._liRooms(), shown = rooms.filter((r) => !r.hid), lamps = shown.flatMap((r) => r.lamps).filter((x) => !x.un), on = lamps.filter((x) => x.on), D = this._liD(), P = this._liPrefs();
-    const roomsOn = shown.filter((r) => r.on.length).length, todayS = Object.values(D.today || {}).reduce((a, v) => a + v, 0), long = this._liLong();
-    const s = this._hass.states["sun.sun"], sun = s && s.attributes && (this._liNight() ? s.attributes.next_rising : s.attributes.next_setting);
-    const sunTxt = sun ? `${this._liNight() ? "Sonnenaufgang" : "Sonnenuntergang"} ${new Date(sun).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}` : "";
-    const big = !lamps.length ? "Keine Lampen" : on.length ? `${on.length} ${on.length === 1 ? "Lampe" : "Lampen"} an · ${roomsOn} ${roomsOn === 1 ? "Raum" : "Räume"}` : "Alles aus";
-    const sub = [lamps.length ? `heute ${fmtH(todayS)} Std. Licht` : "", sunTxt, long.length ? `${long.length} ${long.length === 1 ? "Hinweis" : "Hinweise"}` : ""].filter(Boolean).join(" · ");
-    const v = (k, t, i) => `<button class="l3pill ${P.view === k ? "sel" : ""}" data-act="lixview" data-k="${k}" aria-pressed="${P.view === k}">${ic(i, 14)}${t}</button>`;
-    if (this._s2On && this._s2On() && this._s2Modkopf) {   /* Next: neuer Stil */
-      const kz = lamps.length ? [this._s2Kz("Lampen an", String(on.length), `von ${lamps.length}`, "jetzt", null, ""), this._s2Kz("Räume", String(roomsOn), `von ${shown.length}`, "mit Licht", null, ""), this._s2Kz("Heute", fmtH(todayS), "Std.", "Licht gelaufen", null, "")] : [];
-      const vb = (k, t, i) => `<button class="l3pill ${P.view === k ? "sel" : ""}" data-act="lixview" data-k="${k}" aria-pressed="${P.view === k}">${ic(i, 14)}${t}</button>`;
-      return `<style>${CSS}</style>` + this._s2Modkopf("Licht & Lampen", [sunTxt, long.length ? `${long.length} ${long.length === 1 ? "Hinweis" : "Hinweise"}` : ""].filter(Boolean).join(" · "), this._s2Chip(!lamps.length ? "Keine Lampen" : on.length ? `${on.length} an` : "Alles aus", on.length ? "ok" : "mut"), kz, `<div class="s2acts l3hv">${vb("rooms", "Räume", "grid")}${vb("list", "Liste", "list")}</div>`, `<div class="s2big sm"><b>${esc(big)}</b></div>`, "li");
+  _liFarbig(r) { return r.on.some((x) => ["hs", "xy", "rgb", "rgbw", "rgbww"].includes(x.mode)); }
+  _liPic(r) {
+    const B = this._liBild(r), an = r.on.length > 0, u = (x) => `background-image:url('${esc(x)}')`, h = an ? (B.foto ? 0.25 : 0.4) + r.pct * (B.foto ? 0.0075 : 0.006) : 0;
+    return `<i class="a" style="${u(B.foto || B.aus)}"></i><i class="b" style="${u(B.foto || B.an)};opacity:${h.toFixed(2)}"></i>${an && this._liFarbig(r) ? `<i class="t" style="background:${r.col}"></i>` : ""}<i class="s"></i>`;
+  }
+  /* Uhrzeit, seit wann etwas so ist; älter als heute mit Tag */
+  _liSeit(ms) {
+    const d = new Date(ms), h = new Date(), t = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); if (isNaN(d)) return "";
+    if (d.toDateString() === h.toDateString()) return t; h.setDate(h.getDate() - 1);
+    return d.toDateString() === h.toDateString() ? `gestern ${t}` : d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+  }
+  /* Eine Zeile je Raum: warum das Licht so ist. art = warn | auto | hand | aus */
+  _liGrund(r, lang) {
+    const D = this._liD(), RI = D.rinfo || {}, ids = new Set(r.lamps.map((x) => x.id)), an = new Set(r.on.map((x) => x.id)), K = { motion: "Bewegung", sun: "Abends", alarm: "Alarm", away: "Alle weg" };
+    if (r.lamps.every((x) => x.un)) return ["warn", "nicht erreichbar"];
+    if (lang) return ["warn", `brennt seit ${this._liDur(lang)}`];
+    const R = (D.rules || []).filter((x) => x.on);
+    if (r.on.length) {
+      const g = R.find((x) => ((RI[x.id] || {}).mine || []).some((e) => an.has(e))), s = this._liSeit(Date.now() - Math.max(...r.on.map((x) => x.since)));
+      return g ? ["auto", `<b>${esc(g.n || K[g.t])}</b> · seit ${s}`] : ["hand", `an seit ${s}`];
     }
-    return `<style>${CSS}</style><div class="l3hero ${this._liNight() ? "" : "day"}">${this._liHouse(rooms)}<div class="l3ht"><div class="l3hk">Modul 18 · Licht &amp; Lampen</div><div class="l3hb">${esc(big)}</div><div class="l3hsub">${esc(sub)}</div><div class="l3hv">${v("rooms", "Räume", "grid")}${v("list", "Liste", "list")}</div></div></div>`;
+    if (R.some((x) => ((RI[x.id] || {}).hand || []).some((e) => ids.has(e)))) return ["hand", "von Hand aus, bis der Raum leer ist"];
+    const z = r.lamps.filter((x) => !x.un).map((x) => new Date((this._hass.states[x.id] || {}).last_changed).getTime()).filter(isFinite);
+    return ["aus", z.length ? `aus seit ${this._liSeit(Math.max(...z))}` : "aus"];
   }
-  _liTiles(shown, lamps, on, long) {
-    const D = this._liD(), td = Object.values(D.today || {}).reduce((a, v) => a + v, 0), wk = (D.week || []).map((x) => x.h), mx = Math.max(0.1, ...wk);
-    const mxOn = on.length ? Math.max(...on.map((x) => x.since)) : 0, longest = on.find((x) => x.since === mxOn);
-    const t = (a, k, v, s, extra = "", act = "") => `<button class="l3tile" style="--a:${a}" ${act}><small>${k}</small><b>${v}</b><small>${s}</small>${extra}</button>`;
-    return `<div class="l3tiles">
-      ${t("#f59e0b", "Lampen an", `${on.length} / ${lamps.length}`, `in ${shown.filter((r) => r.on.length).length} von ${shown.length} ${shown.length === 1 ? "Raum" : "Räumen"}`, "", `data-act="lixview" data-k="list"`)}
-      ${t("#60a5fa", "Licht heute", `${fmtH(td)} Std.`, "Summe aller Lampen", wk.length ? `<div class="spark" title="Letzte 7 Tage">${wk.map((h) => `<i style="height:${Math.round(4 + 14 * h / mx)}px"></i>`).join("")}</div>` : "")}
-      ${t("#a78bfa", "Längste an", on.length ? this._liDur(mxOn) : "–", on.length && longest ? esc(longest.name) : "Nichts an", "", longest ? `data-act="lixdet" data-k="${esc(longest.id)}"` : "")}
-      ${long.length ? t("#f87171", "Licht lange an", String(long.length), esc(long[0].r.name === "Ohne Raum" ? "Licht ohne Raum" : long[0].r.name) + " · " + this._liDur(long[0].ms)) : t("#34d399", "Hinweise", "Alles gut", `kein Licht länger als ${this._liLay().hours} Std.`)}
-    </div>`;
+  _liUnter(r) {
+    const n = r.on.length, ct = r.on.filter((x) => x.mode === "color_temp" && x.kel);
+    return !n ? "alles aus" : `${n} von ${r.lamps.length} an${this._liFarbig(r) ? " · Farbe" : ct.length === n ? ` · ${num(Math.round(ct.reduce((a, x) => a + x.kel, 0) / n / 100) * 100, 0)} K` : ""}`;
   }
-  _liScenes(on) {
-    const L = this._liLay(), b = (k, label, i, pri) => { const e = L.scenes[k], ok = e && this._hass.states[e]; return ok ? `<button class="l3pill ${pri ? "pri" : ""}" data-act="lixscn" data-k="${k}" title="${esc(this._wzName(e))}">${ic(i, 15)}${label}</button>` : `<button class="l3pill un" data-act="lixscn" data-k="${k}" title="Noch nicht verknüpft">${ic("link", 14)}${label}</button>`; };
-    return `<div class="l3scn">${b("night", "Gute Nacht", "moon", true)}<button class="l3pill" data-act="lixalloff" ${on.length ? "" : "disabled"}>${ic("lamp", 15)}Alle aus</button>${b("arrive", "Ankommen", "home")}${b("cozy", "Gemütlich", "fireplace")}</div>`;
+  _liRegler(f, k, v, an, name, col) { return `<input type="range" class="lirg${an ? "" : " aus"}" min="1" max="100" value="${an ? v : 1}" style="--p:${an ? v : 0}%;--f:${col || "#ffc37d"}" data-f="${f}" data-k="${esc(k)}" aria-label="Helligkeit ${esc(name)}">`; }
+  _liRaumRegler(r) {
+    const bp = r.dim.filter((x) => x.on), v = bp.length ? Math.round(bp.reduce((a, x) => a + x.br, 0) / bp.length) : 0;
+    return r.dim.length ? this._liRegler("lixbr", r.k, v, bp.length > 0, r.name, r.on.length ? r.col : "") : `<span class="lino">nur an und aus</span>`;
   }
-  _liRoomCard(r, longK) {
-    const n = r.on.length, p = n ? r.pct / 100 : 0, bp = r.dim.filter((x) => x.on), lk = longK[r.k];
-    const kTxt = n ? (() => { const ct = r.on.filter((x) => x.mode === "color_temp" && x.kel); return ct.length === n ? `${Math.round(ct.reduce((a, x) => a + x.kel, 0) / n / 100) * 100} K` : r.on.some((x) => x.mode && x.mode !== "color_temp" && x.mode !== "brightness" && x.mode !== "onoff") ? "Farbe" : ""; })() : "";
-    const lastOff = !n ? r.lamps.filter((x) => !x.un).map((x) => new Date((this._hass.states[x.id] || {}).last_changed).getTime()).filter(isFinite).sort((a, b) => b - a)[0] : 0;
-    const sub = n ? `${n} von ${r.lamps.length} an${kTxt ? " · " + kTxt : ""}` : `aus${lastOff ? " · seit " + new Date(lastOff).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : ""}`;
-    return `<div class="l3rc ${n ? "on" : ""}" style="--g:${n ? r.col : "transparent"};--p:${p.toFixed(2)}">${n ? `<div class="glow"></div>` : ""}
-      <div class="l3rh"><div class="t"><b>${esc(r.name)}</b><small>${sub}</small></div><button class="sw ${n ? "on" : ""}" data-act="lixroom" data-k="${esc(r.k)}" aria-pressed="${!!n}" aria-label="${esc(r.name)}: ${n ? "alle ausschalten" : "alle einschalten"}"></button></div>
-      <div class="l3big ${n ? "" : "off"}">${n ? r.pct + " %" : "aus"}</div>
-      ${bp.length ? `<div class="l3bar"><input type="range" min="1" max="100" value="${Math.round(bp.reduce((a, x) => a + x.br, 0) / bp.length)}" data-f="lixbr" data-k="${esc(r.k)}" aria-label="Helligkeit ${esc(r.name)}"></div>` : `<div class="l3bar ro"><span style="width:${n ? r.pct : 0}%"></span></div>`}
-      ${lk ? `<button class="l3plk" data-act="lixroomoff" data-k="${esc(r.k)}" title="Ausschalten">● brennt seit ${this._liDur(lk)} · aus</button>` : ""}
-      <div class="l3chips">${r.lamps.map((x) => `<button class="l3chip ${x.on ? "" : "off"} ${x.un ? "un" : ""}" style="--c:${hex(x.rgb)}" data-act="lixdet" data-k="${esc(x.id)}" ${x.un ? "disabled" : ""} aria-label="${esc(x.name)}: Details"><i></i>${esc(x.name)}${x.on && x.dim ? ` · ${x.br} %` : ""}</button>`).join("")}</div></div>`;
+  _liSw(a, k, an, name, zu) { return `<button class="sw ${an ? "on" : ""}" data-act="${a}" data-k="${esc(k)}" role="switch" aria-checked="${an}" aria-label="${esc(name)}" ${zu ? "disabled" : ""}></button>`; }
+  _liKarte(r, langK) {
+    const n = r.on.length, [art, txt] = this._liGrund(r, langK[r.k]), tot = r.lamps.every((x) => x.un);
+    return `<div class="lika ${n ? "an" : ""}"><button class="libi" data-act="lixraum" data-k="${esc(r.k)}" aria-label="${esc(r.name)} öffnen: ${esc(this._liUnter(r))}">${this._liPic(r)}<span class="n"><b>${esc(r.name)}</b><small>${this._liUnter(r)}</small></span>${n ? `<span class="p">${r.pct} %</span>` : ""}</button>
+      <div class="lifu"><div class="lire">${this._liRaumRegler(r)}${this._liSw("lixroom", r.k, n > 0, `${r.name}: Licht`, tot)}</div><div class="ligr ${art}">${txt}</div></div></div>`;
   }
-  _liList(shown) {
-    return `<div class="l3list">${shown.map((r) => `<div class="l3lh">${esc(r.name)} · ${r.on.length ? `${r.on.length} an` : "aus"}</div>${r.lamps.map((x) => `<div class="l3row ${x.on ? "on" : ""} ${x.un ? "un" : ""}" style="--c:${hex(x.rgb)}"><span class="dot"></span><button class="nm" data-act="lixdet" data-k="${esc(x.id)}" ${x.un ? "disabled" : ""}>${esc(x.name)}<small>${x.un ? "nicht erreichbar" : x.on ? `${x.dim ? x.br + " % · " : ""}an seit ${this._liDur(x.since)}` : x.today ? `heute ${fmtH(x.today)} Std. an` : "aus"}</small></button><button class="sw ${x.on ? "on" : ""}" data-act="lixsw" data-k="${esc(x.id)}" aria-pressed="${x.on}" aria-label="${esc(x.name)} ${x.on ? "ausschalten" : "einschalten"}" ${x.un ? "disabled" : ""}></button></div>`).join("")}`).join("")}</div>`;
+  /* Räume nach Etagen aus der gemeinsamen Raumliste; eine einzige Etage braucht keine Überschrift */
+  _liEtagen(shown) {
+    const D = this._raStand && this._raStand(), E = (D && D.etagen) || [], F = this._liD().floors || {}, by = new Map();
+    shown.forEach((r) => { const k = r.floor || ""; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+    const o = (k) => { const i = E.findIndex((x) => x.id === k); return k === "" ? 999 : i < 0 ? 500 : i; };
+    return [...by].sort((a, b) => o(a[0]) - o(b[0])).map(([k, L]) => ({ t: (this._raEtage && this._raEtage(k)) || F[k] || "Weitere Räume", L }));
   }
+  _liHinweise(long) {
+    const adm = this._admin(), nw = adm ? this._liNewLamps() : [], z = (sym, b, s, k) => `<div class="lihi">${this._gx(sym, 32) || ""}<span><b>${b}</b><small>${s}</small></span>${k}</div>`;
+    return long.slice(0, 2).map((x) => z("lamp", x.r.k === "_" ? "Licht ohne Raum brennt noch" : `${esc(x.r.name)}: Licht brennt noch`, `Seit ${this._liDur(x.ms)} an: ${esc(x.l.map((y) => y.name).join(", "))}`, `<button class="btn2 pri" data-act="lixroomoff" data-k="${esc(x.r.k)}">Ausschalten</button>`)).join("")
+      + (nw.length ? z("lamp", nw.length === 1 ? "Neue Lampe gefunden" : `${nw.length} neue Lampen gefunden`, esc(nw.slice(0, 3).map((e) => this._wzName(e)).join(", ")) + (nw.length > 3 ? " …" : ""), `<button class="btn2" data-act="lixign">Nein danke</button><button class="btn2 pri" data-act="lixadd" data-k="new">Aufnehmen</button>`) : "");
+  }
+  _liKnoepfe(on) {
+    const L = this._liLay(), da = SZ.filter(([k]) => L.scenes[k] && this._hass.states[L.scenes[k]]);
+    return `<div class="likn">${da.map(([k, t, s]) => `<button data-act="lixscn" data-k="${k}">${this._gx(s, 26) || ""}<span>${t}</span></button>`).join("")}<button data-act="lixalloff" ${on.length ? "" : "disabled"}>${this._gx("lamp", 26) || ""}<span>Alles aus</span></button>${!da.length && this._admin() ? `<button class="neu" data-act="lixsets" data-k="knoepfe">${ic("plus", 18)}<span>Szenen verknüpfen</span></button>` : ""}</div>`;
+  }
+  _liInhalt() {
+    const rooms = this._liRooms(), shown = rooms.filter((r) => !r.hid), on = rooms.flatMap((r) => r.on), adm = this._admin(), head = `<style>${CSS}</style>`, leer = (t, s, k = "") => `${head}<div class="card empty">${ic("lamp", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">${t}</div>${s}${k ? `<div style="margin-top:12px">${k}</div>` : ""}</div>`;
+    if (this._liTabJetzt() === "auto") return `${head}<div class="li18">${this._liRulesTab()}</div>`;
+    if (!rooms.length && this._liMine()) return leer("Noch keine Lampen hinzugefügt", "Nimm die Lampen auf, die Modul 18 kennen soll.", adm ? `<button class="btn2 pri" data-act="lixadd">${ic("plus", 16)} Lampe hinzufügen</button>` : "");
+    if (!rooms.length) return leer("Keine Lampen gefunden", "Lampen richtest du in Home Assistant unter Geräte und Dienste ein. Danach erscheinen sie hier.");
+    const long = this._liLong(), langK = Object.fromEntries(long.map((x) => [x.r.k, x.ms])), E = this._liEtagen(shown);
+    return `${head}<div class="li18">${this._liHinweise(long)}${this._liKnoepfe(on)}${E.map((e) => `${E.length > 1 ? `<div class="liet"><span>${esc(e.t)}</span><span>${e.L.filter((r) => r.on.length).length} von ${e.L.length} ${e.L.length === 1 ? "Raum" : "Räumen"} an</span></div>` : ""}<div class="ligd">${e.L.map((r) => this._liKarte(r, langK)).join("")}</div>`).join("") || `<div class="card empty">Alle Räume sind ausgeblendet. Einblenden kannst du sie in den Einstellungen unter „Räume“.</div>`}</div>`;
+  }
+  /* Ohne Schablone (Tablet-Ersatzansicht, Bearbeiten) steht der Umschalter über dem Inhalt */
   _liPage() {
-    if (!this._liNew()) return this._liPageOld();
-    const rooms = this._liRooms(), shown = rooms.filter((r) => !r.hid), lamps = shown.flatMap((r) => r.lamps).filter((x) => !x.un), adm = this._admin();
-    const head = `<style>${CSS}</style>`;
-    if (!rooms.length && this._liMine()) return `${head}<div class="l3">${this._liTabs()}<div class="card empty">${ic("lamp", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Noch keine Lampen hinzugefügt</div>Im Reiter „Lampen“ fügst du die Lampen hinzu, die Modul 18 kennen soll.<div style="margin-top:12px">${adm ? `<button class="btn2 pri" data-act="lixadd">${ic("plus", 16)} Lampe hinzufügen</button>` : ""}</div></div></div>`;
-    if (!rooms.length) return `${head}<div class="card empty">${ic("lamp", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Keine Lampen gefunden</div>Es gibt in Home Assistant keine Entität light.*. Lampen richtest du in Home Assistant unter Geräte und Dienste ein.</div>`;
-    const on = lamps.filter((x) => x.on), long = this._liLong(), longK = Object.fromEntries(long.map((x) => [x.r.k, x.ms])), L = this._liLay();
-    const mu = this._muOn && this._muOn() ? this._mu() : null, mul = mu && mu.cfg && mu.cfg.light && mu.cfg.light.on && mu.cfg.light.ent ? mu.cfg.light.ent : "";
-    const unlinked = ["night", "arrive", "cozy"].filter((k) => !(L.scenes[k] && this._hass.states[L.scenes[k]])).length;
-    const note = [mul ? `${ic("trash", 14)} Müll-Licht (Modul 17): ${esc(this._wzName(mul))} · ${this._hass.states[mul] && this._hass.states[mul].state === "on" ? "an" : "aus"}` : "", unlinked && adm ? `${ic("link", 14)} ${unlinked} Szenenknopf${unlinked === 1 ? "" : "e"} noch nicht verknüpft – Antippen öffnet die Einstellungen` : ""].filter(Boolean);
-    if (this._liTab === "lampen") return `${head}<div class="l3 an-${this._liAnim()}">${this._liTabs()}${this._liLampTab()}</div>`;
-    if (this._liTab === "regeln") return `${head}<div class="l3 an-${this._liAnim()}">${this._liTabs()}${this._liRulesTab()}</div>`;
-    const vw = this._liPrefs().view, body = vw === "list" ? this._liList(shown) : `<div class="l3grid">${shown.map((r) => this._liRoomCard(r, longK)).join("") || `<div class="card empty">Alle Räume sind ausgeblendet. Einblenden kannst du sie in den Einstellungen.</div>`}</div>`;
-    return `${head}<div class="l3 an-${this._liAnim()}">${this._liTabs()}${this._liUmstieg(true)}${this._liTiles(shown, lamps, on, long)}${this._liScenes(on)}${note.length ? `<div class="mut sm" style="margin:-6px 0 12px;display:flex;flex-direction:column;gap:4px">${note.map((t) => `<span style="display:inline-flex;gap:6px;align-items:center">${t}</span>`).join("")}</div>` : ""}${body}</div>`;
+    const t = this._liTabJetzt();
+    return `<div class="seg" style="margin-bottom:12px">${[["raeume", "Räume"], ["auto", "Automatik"]].map(([k, l]) => `<button class="${t === k ? "sel" : ""}" data-act="lixtab" data-k="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>${this._liInhalt()}`;
   }
-  /* ================= Reiter „Lampen“ (Build 6) ================= */
-  _liTabs() {
-    const D = this._liD(), n = this._liMine() ? (D.lamps || []).length : 0, nw = this._liNewLamps().length, err = Object.keys(D.errs || {}).length, t = ["lampen", "regeln"].includes(this._liTab) ? this._liTab : "ov";
-    const b = (k, l) => `<button class="${t === k ? "on" : ""}" data-act="lixtab" data-k="${k}" aria-pressed="${t === k}">${l}</button>`;
-    const rs = D.rules || [], ra = rs.filter((r) => r.on).length, rw = rs.filter((r) => r.on && ((D.rinfo || {})[r.id] || {}).warn).length;
-    return `<div class="l3tabs">${b("ov", "Übersicht")}${b("lampen", `Lampen${n ? ` (${n})` : ""}${nw + err ? `<b>${nw + err}</b>` : ""}`)}${b("regeln", `Regeln${rs.length ? ` (${ra})` : ""}${D.rpause ? ` <b style="background:#94a3b8">Pause</b>` : rw ? `<b>${rw}</b>` : ""}`)}</div>`;
+  /* Ein offenes Raum- oder Lampen-Blatt zieht nach, wenn sich das Licht ändert, aber nicht unter dem Finger */
+  _liBlattNach() {
+    const m = this._modal; if (!m || !["lixraum", "lixdet"].includes(m.type)) { this._liBlSig = ""; return; }
+    const r = m.type === "lixraum" ? this._liRooms().find((x) => x.k === m.k) : null, L = r ? r.lamps : this._liLamps().filter((x) => x.id === m.id), sig = `${m.type}|${L.map((x) => [x.id, x.on, x.un, x.br, x.kel, x.rgb].join()).join(";")}`;
+    if (this._liBlSig && this._liBlSig !== sig) setTimeout(() => { if (this._modal !== m) return; if (this._n2Hand && this._n2Hand()) { this._liBlSig = "x"; setTimeout(() => this._liBlattNach(), 900); return; } this._renderModal(); }, 0);
+    this._liBlSig = sig;
+  }
+
+  /* ================= Raum-Blatt ================= */
+  _lixRaumModal(m) {
+    const r = this._liRooms().find((x) => x.k === m.k), adm = this._admin(); if (!r) return `<div class="ov" data-act="close"></div><div class="sheet"><div class="sh"><div><b>Raum nicht gefunden</b></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div></div>`;
+    const lang = this._liLong().find((x) => x.r.k === r.k), [art, txt] = this._liGrund(r, lang && lang.ms), n = r.on.length, da = r.lamps.filter((x) => !x.un), D = this._liD();
+    const ct = da.filter((x) => x.ct), col = da.filter((x) => x.col), ctA = ct.filter((x) => x.on && x.mode === "color_temp" && x.kel), kmin = Math.min(...ct.map((x) => x.kmin)), kmax = Math.max(...ct.map((x) => x.kmax)), kel = ctA.length ? Math.round(ctA.reduce((a, x) => a + x.kel, 0) / ctA.length) : 0;
+    const sw = col.length ? this._liSwatches({ ct: false, col: true, on: n > 0, mode: this._liFarbig(r) ? "rgb" : "", rgb: r.mix, kmin, kmax }) : [];
+    const ids = new Set(r.lamps.map((x) => x.id)), RL = (D.rules || []).filter((x) => x.t !== "away" && this._liRLamps(x).some((y) => ids.has(y.id))), T = this._liRT(), R = this._raZu && this._raZu(r.k);
+    const melder = r.k !== "_" && !RL.some((x) => x.t === "motion") ? this._liMotionSensors().filter((e) => this._liAreaOf(e) === r.k) : [];
+    return `<style>${CSS}</style><div class="ov" data-act="close"></div><div class="sheet lirb li18" role="dialog" aria-modal="true" aria-label="Licht in ${esc(r.name)}"><div class="sh"><div class="libi">${this._liPic(r)}<span class="n"><b>${esc(r.name)}</b><small>${this._liUnter(r)}</small></span>${n ? `<span class="p">${r.pct} %</span>` : ""}</div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      <div class="lire gr">${this._liRaumRegler(r)}${this._liSw("lixroom", r.k, n > 0, `${r.name}: Licht`, !da.length)}</div>
+      <div class="ligr ${art}">${txt}</div>
+      ${ct.length ? `<h4>Weißton<span>${kel ? `${num(kel, 0)} K` : "warm bis kalt"}</span></h4><div class="l3kel"><div class="grad"></div>${kel ? `<span class="mk" style="left:clamp(12px,${((kel - kmin) / Math.max(1, kmax - kmin) * 100).toFixed(1)}%,calc(100% - 12px));background:${hex(kel ? lampRgb({ color_mode: "color_temp", color_temp_kelvin: kel }) : null)}"></span>` : ""}<input type="range" min="${kmin}" max="${kmax}" step="100" value="${kel || Math.round((kmin + kmax) / 2)}" data-f="lixrkel" data-k="${esc(r.k)}" aria-label="Weißton ${esc(r.name)}"></div>` : ""}
+      ${sw.length ? `<h4>Farbe</h4><div class="lixsw">${sw.map((s) => `<button class="lixc ${s.on ? "on" : ""}" style="background:${s.bg}" data-act="lixcol" ${s.d} aria-label="${esc(s.t)}" aria-pressed="${!!s.on}" title="${esc(s.t)}"></button>`).join("")}</div>` : ""}
+      <h4>Lampen</h4><div class="lili">${r.lamps.map((x) => `<div class="lila ${x.un ? "un" : ""}"><button class="nm" data-act="lixdet" data-k="${esc(x.id)}" ${x.un ? "disabled" : ""}><i style="--c:${x.on ? hex(x.rgb) : "var(--sw-linie2)"}" class="${x.on ? "an" : ""}"></i><b>${esc(x.name)}</b><small>${x.un ? "nicht erreichbar" : x.on ? (x.dim ? `${x.br} %` : "an") : "aus"}</small></button>${x.dim && !x.un ? this._liRegler("lixlbr", x.id, x.br, x.on, x.name, x.on ? hex(x.rgb) : "") : ""}${this._liSw("lixsw", x.id, x.on, x.name, x.un)}</div>`).join("")}</div>
+      ${RL.length || (adm && melder.length) ? `<h4>Automatik hier</h4><div class="lili">${RL.map((x) => `<${adm ? `button data-act="lixredit" data-k="${esc(x.id)}"` : "div"} class="lize">${ic(T[x.t].i, 22)}<span><b>${esc(x.n || T[x.t].n)}</b><small>${esc(this._liRText(x))}${x.on ? "" : " · ausgeschaltet"}</small></span>${adm ? "<em>›</em>" : ""}</${adm ? "button" : "div"}>`).join("")}${adm && melder.length ? `<button class="lize" data-act="lixrneu" data-k="${esc(r.k)}">${ic("plus", 22)}<span><b>Licht bei Bewegung</b><small>${esc(this._wzName(melder[0]))} ist in diesem Raum</small></span><em>›</em></button>` : ""}</div>` : ""}
+      <div class="foot2" style="margin-top:16px">${R && this._raGo ? `<button class="btn2" data-act="lixgo" data-k="${esc(R.id)}">Raum öffnen</button>` : ""}<button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
+  }
+
+  /* ================= Einstellungen: der eine Ort, eine Liste, jede Zeile nennt den Stand ================= */
+  _lixSetModal(m) {
+    const D = this._liD(), L = this._liLay(), P = this._liPrefs(), adm = this._admin(), dis = adm ? "" : "disabled", st = this._hass.states, S = m.seite || "", nz = P.nacht || {}, rooms = this._liRooms(), nw = this._liNewLamps().length;
+    const svc = [...new Set([...Object.keys((this._hass.services || {}).notify || {}).filter((n) => n.startsWith("mobile_app_")).sort().map((n) => "notify." + n), ...(P.an || [])])], handy = (n) => esc(this._wtHandy ? this._wtHandy(n) : n);
+    const seg = (cur, act, O) => `<div class="seg" style="flex:none;white-space:nowrap">${O.map(([k, l]) => `<button class="${cur === k ? "sel" : ""}" data-act="${act}" data-k="${k}" ${dis}>${l}</button>`).join("")}</div>`;
+    const TI = { lampen: "Lampen", raeume: "Räume", knoepfe: "Knöpfe auf der Seite", nacht: "Nachtzeit", lang: "Vergessenes Licht" };
+    const F = {
+      lampen: () => `<section>${this._liLampTab()}</section><div class="lsec">Auswahl</div><div class="vrow"><span>Welche Lampen?<small class="mut" style="display:block">Nur deine Auswahl oder alle aus Home Assistant</small></span>${seg(this._liMine() ? "mine" : "auto", "lixmode", [["mine", "Meine Lampen"], ["auto", "Automatisch"]])}</div>`,
+      raeume: () => `<div class="lsec">Auf der Seite zeigen</div><div class="gschips">${rooms.map((r) => `<button class="gsch ${r.hid ? "" : "sel"}" data-act="lixhide" data-k="${esc(r.k)}" aria-pressed="${!r.hid}" ${dis}>${esc(r.name)} (${r.lamps.length})</button>`).join("")}</div>
+        <div class="mut sm" style="margin:10px 0 0">„Alles aus“ schaltet auch Lampen in ausgeblendeten Räumen aus. Name, Etage und Bild eines Raums änderst du in der Raumliste.</div>${this._raGo ? `<button class="btn2" style="margin-top:12px" data-act="lixgo" data-k="">Raumliste öffnen</button>` : ""}`,
+      knoepfe: () => `<div class="lsec">Szene oder Skript je Knopf</div>${SZ.map(([k, t, , h]) => `<div class="mut sm" style="margin:10px 0 4px">${t} (${h})</div>${this._wzSel(Object.keys(st).filter((e) => e.startsWith("scene.") || e.startsWith("script.")), L.scenes[k], "lixsel", `data-k="${k}"`, "nicht verknüpft", /schlaf|nacht|aus|bed|night|ankomm|heim|home|arriv|gem(ü|u)t|cozy|relax|abend/i)}`).join("")}<div class="mut sm" style="margin-top:10px">Nicht verknüpfte Knöpfe erscheinen nicht. „Alles aus“ ist immer da.</div>`,
+      nacht: () => `<div class="lsec">Nachts gilt</div><div class="vrow"><span>${esc(this._liNacht())} Uhr<small class="mut" style="display:block">In dieser Zeit nehmen Regeln die Helligkeit für nachts</small></span>${seg(nz.von ? "eigen" : "ruhe", "lixnacht", [["ruhe", "Wie Ruhezeit"], ["eigen", "Eigene"]])}</div>
+        ${nz.von ? `<div class="vrow"><span>Von / bis</span><span style="display:flex;gap:10px;align-items:center"><span class="tin">${this._tIn(nz.von, !adm, "Von")}<input type="hidden" data-f="lixnz" data-k="von" value="${esc(nz.von)}"></span>–<span class="tin">${this._tIn(nz.bis, !adm, "Bis")}<input type="hidden" data-f="lixnz" data-k="bis" value="${esc(nz.bis)}"></span></span></div>` : ""}`,
+      lang: () => `<div class="lsec">Hinweis</div><div class="vrow"><span>Wenn Licht brennt seit<small class="mut" style="display:block">Ist jemand im Raum, kommt kein Hinweis</small></span><div class="seg" style="flex:none;white-space:nowrap">${[1, 2, 4].map((h) => `<button class="${L.hours === h ? "sel" : ""}" data-act="lixhrs" data-k="${h}" ${dis}>${h} Std.</button>`).join("")}</div></div>
+        <div class="lsec" style="margin-top:14px">Aufs Handy</div><div class="gschips">${svc.map((n) => `<button class="gsch ${(P.an || []).includes(n) ? "sel" : ""}" data-act="lixan" data-k="${esc(n)}" aria-pressed="${(P.an || []).includes(n)}" ${dis}>${handy(n)}</button>`).join("") || `<span class="mut sm">Noch kein Handy mit der App von Home Assistant verbunden.</span>`}</div><div class="mut sm" style="margin-top:10px">Mit Knopf „Ausschalten“. In der Ruhezeit wartet die Meldung.</div>`,
+    };
+    const z = (k, s, b, t, a = "lixsets") => `<button class="lize" data-act="${a}" data-k="${k}">${this._gx(s, 30) || ""}<span><b>${b}</b><small>${t}</small></span><em>›</em></button>`, nL = this._liLamps().length, vis = rooms.filter((r) => !r.hid).length, kn = SZ.filter(([k]) => L.scenes[k] && st[L.scenes[k]]).map((x) => x[1]), an = (P.an || []).length;
+    const liste = () => `<section class="lili">${z("lampen", "lamp", TI.lampen, `${nL} ${nL === 1 ? "Lampe" : "Lampen"}${this._liMine() ? "" : ", automatisch aus Home Assistant"}${nw ? ` · ${nw} neue gefunden` : ""}`)}${z("raeume", "flat", TI.raeume, vis === rooms.length ? `Alle ${vis} sichtbar` : `${vis} von ${rooms.length} sichtbar`)}${z("knoepfe", "palette", TI.knoepfe, [...kn, "Alles aus"].join(", "))}${z("nacht", "moon", TI.nacht, `${esc(this._liNacht())} Uhr${nz.von ? "" : ", wie die Ruhezeit"}`)}${z("lang", "bell", TI.lang, `Hinweis nach ${L.hours} Std.${an ? `, auch auf ${an} ${an === 1 ? "Handy" : "Handys"}` : ", nur in der App"}`)}${adm ? z("", "schedule", "Automatik pausieren", D.rpause ? `Pausiert bis ${new Date(D.rpause * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" })} Uhr` : ((n) => (n === 1 ? "1 Regel läuft" : `${n || "Keine"} Regeln laufen`))((D.rules || []).filter((x) => x.on).length), "lixrpausem") : ""}</section>
+      <section class="mut sm" style="margin:12px 4px 0">Werte für Dashboards: <code>sensor.strom_waerme_licht_lampen_an</code>, <code>…_licht_heute</code>, <code>…_laengste_an</code></section>`;
+    return `<style>${CSS}</style><div class="ov" data-act="close"></div><div class="sheet wide li18" role="dialog" aria-modal="true"><div class="sh"><div><b>${F[S] ? TI[S] : "Licht einstellen"}</b><span>${adm ? "Gilt für alle im Haus" : "Ändern kann das nur ein Administrator"}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
+      ${F[S] ? `<section class="libz"><button data-act="lixsets" data-k="">‹ Alle Einstellungen</button></section>${F[S]()}` : liste()}
+      <div class="foot2" style="margin-top:14px"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
   }
   _liAllLights() { const st = this._hass.states; return Object.keys(st).filter((e) => e.startsWith("light.")).sort((a, b) => this._wzName(a).localeCompare(this._wzName(b), "de")); }
   /* Neue Lampen in Home Assistant, die weder hinzugefügt noch ausgeblendet sind (nur mit „Meine Lampen“) */
@@ -331,17 +322,16 @@ export default (api) => {
     const D = this._liD(), have = new Set((D.lamps || []).map((x) => x.e)), ign = new Set(D.ignored || []), st = this._hass.states;
     return this._liAllLights().filter((e) => !have.has(e) && !ign.has(e) && !Array.isArray((st[e].attributes || {}).entity_id));
   }
-  _liUmstieg(small) {
+  _liUmstieg() {
     if (!this._admin() || this._liD().mode || !this._liX || !this._liX.d) return "";
     const n = this._liAllLights().filter((e) => !Array.isArray((this._hass.states[e].attributes || {}).entity_id)).length;
-    if (small) return `<div class="l3new">${ic("lamp", 16)}<span style="flex:1">Neu: Lampen selbst verwalten – eigene Namen, Räume und nur die Lampen, die du willst.</span><button class="btn2 pri" data-act="lixtab" data-k="lampen">Ansehen</button></div>`;
     return `<div class="l3um"><b>Lampen selbst verwalten?</b><span class="mut sm">Bisher zeigt Modul 18 automatisch alle ${n} Lampen aus Home Assistant. Mit „Meine Lampen“ bestimmst du selbst, welche Lampen das Modul kennt, wie sie heißen und in welchem Raum sie stehen. Neue Lampen erscheinen dann nur als Hinweis.</span>
       <div class="gbtns"><button class="btn2 pri" data-act="lixmig" data-k="all">Alle ${n} übernehmen</button><button class="btn2" data-act="lixmig" data-k="pick">Selbst auswählen</button><button class="btn2" data-act="lixmig" data-k="later">Später</button></div>
       <div class="mut sm" style="margin-top:8px">„Alle übernehmen“ nimmt Namen und Bereiche aus Home Assistant. Danach änderst du alles je Lampe.</div></div>`;
   }
   _liLampTab() {
     const D = this._liD(), adm = this._admin(), mine = this._liMine(), st = this._hass.states;
-    const um = this._liUmstieg(false);
+    const um = this._liUmstieg();
     if (!mine && um) return um;
     if (!mine) return `<div class="card empty">${ic("lamp", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Lampen werden automatisch gezeigt</div>Modul 18 zeigt gerade alle Lampen aus Home Assistant.${adm ? ` Mit „Meine Lampen“ verwaltest du sie selbst.<div style="margin-top:12px"><button class="btn2 pri" data-act="lixmig" data-k="pick">${ic("plus", 16)} Meine Lampen einrichten</button></div>` : ""}</div>`;
     const lamps = this._liLamps(), byR = {};
@@ -361,7 +351,7 @@ export default (api) => {
       <div class="l3lt"><div class="l3lth"><div class="t"><b>Meine Lampen</b><small>${lamps.length} ${lamps.length === 1 ? "Lampe" : "Lampen"} in ${rooms} ${rooms === 1 ? "Raum" : "Räumen"}${nErr ? ` · ${nErr} mit Fehler` : ""}</small></div>
       ${adm ? `<button class="btn2 pri" data-act="lixadd">${ic("plus", 15)} Lampe hinzufügen</button>` : ""}</div>
       ${groups || `<div class="mut sm" style="padding:14px">Noch keine Lampen. „Lampe hinzufügen“ zeigt alle Lampen aus Home Assistant.</div>`}</div>
-      <div class="mut sm" style="margin-top:8px">Nur diese Lampen erscheinen in Übersicht, Haus-Szene, Lichtkarte, Kacheln, Sensoren und „Alle aus“. Antippen öffnet die Einstellungen der Lampe.</div>`;
+      <div class="mut sm" style="margin-top:8px">Nur diese Lampen kennt Modul 18: auf der Seite, in Regeln und bei „Alles aus“. Antippen ändert Name, Raum und Art.</div>`;
   }
   /* Räume zur Auswahl: aus der gemeinsamen Raumliste, dann übrige Bereiche aus Home Assistant */
   _liRoomOpts() {
@@ -387,7 +377,7 @@ export default (api) => {
       <div class="vrow" style="margin-top:12px"><span>Bei „Alle aus“ mitschalten<small class="mut" style="display:block">Aus z. B. für Aquarium oder Außenlicht mit eigenem Zeitplan</small></span><button class="sw ${c.alloff !== false ? "on" : ""}" data-act="lixeao" aria-pressed="${c.alloff !== false}"></button></div>
       <div class="foot2" style="margin-top:14px">${isNew ? `<button class="btn2" data-act="close">Abbrechen</button>` : `<button class="btn2" data-act="lixedel" data-k="${esc(e)}">Entfernen</button>`}<button class="btn2" data-act="lixtest" data-k="${esc(e)}">${ic("lamp", 15)} Testen</button><button class="btn2 pri" data-act="lixesave">${isNew ? "Hinzufügen" : "Speichern"}</button></div></div>`;
   }
-  /* ================= Reiter „Regeln“ (Build 8) ================= */
+  /* ================= Ansicht „Automatik“ ================= */
   _liRT() { return { motion: { i: "eye", c: "#2dd4bf", n: "Bewegung → Licht", d: "Ein Bewegungsmelder schaltet das Licht im Raum an – und nach einer Weile ohne Bewegung wieder aus." },
     away: { i: "home", c: "#a78bfa", n: "Alle weg → Alle aus", d: "Wenn niemand mehr zu Hause ist, gehen alle Lampen aus (außer denen ohne „Bei Alle aus mitschalten“)." },
     alarm: { i: "shield", c: "#f87171", n: "Alarm → Licht an", d: "Löst ein Melder aus Modul 11 aus, gehen die Lampen auf volle Helligkeit – damit der Weg nach draußen hell ist." },
@@ -406,7 +396,7 @@ export default (api) => {
     const n = this._liRLamps(r).length, lp = `${n} Lampe${n === 1 ? "" : "n"}`, rn = r.room ? this._liAreaName(r.room) : "";
     if (r.t === "motion") return `Bewegung${rn ? " · " + rn : ""} → ${lp} an${r.cond === "dark" ? ", wenn dunkel" : ""}${r.off_min ? `, aus nach ${r.off_min} Min. ohne Bewegung` : ""}`;
     if (r.t === "away") return `Alle weg${r.delay_min ? ` seit ${r.delay_min} Min.` : ""} → Alle aus`;
-    if (r.t === "alarm") return `Alarm in Modul 11 → ${(r.lamps || []).length ? lp : "alle Lampen"} auf 100 %${r.off_end ? ", danach wieder aus" : ""}`;
+    if (r.t === "alarm") return `Alarm in Modul 11 → ${(r.lamps || []).length ? lp : "alle Lampen"} auf 100 %${r.off_end ? ", danach wie vorher" : ""}`;
     const o = r.offset || 0;
     return `Sonnenuntergang${o ? ` ${o > 0 ? "+" : "−"}${Math.abs(o)} Min.` : ""} → ${lp} an${r.off === "sunrise" ? ", aus bei Sonnenaufgang" : r.off ? `, aus um ${r.off} Uhr` : ""}`;
   }
@@ -434,9 +424,9 @@ export default (api) => {
     const D = this._liD(), rs = D.rules || [], RI = D.rinfo || {}, T = this._liRT(), adm = this._admin(), log = D.rlog || [];
     const ago = (t) => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" }); };
     const card = (r) => {
-      const ri = RI[r.id] || {}, tt = T[r.t] || {}, mine = (ri.mine || []).length;
-      const st = !r.on ? `<span class="l3tag">aus</span>` : ri.warn ? `<span class="l3tag w">${esc(ri.warn)}</span>` : mine ? `<span class="l3tag ok">hat ${mine} Lampe${mine === 1 ? "" : "n"} an</span>` : `<span class="l3tag ok">aktiv</span>`;
-      return `<div class="l3rc${r.on ? "" : " off"}"><button class="l3rb" ${adm ? `data-act="lixredit" data-k="${esc(r.id)}"` : ""}><i style="background:${tt.c}22;color:${tt.c}">${ic(tt.i, 20)}</i><span class="tx"><b>${esc(this._liRName(r))}</b><small>${esc(this._liRText(r))}</small><span class="mb">${st}</span></span><span class="dk">${st}</span></button>${adm ? `<button class="sw ${r.on ? "on" : ""}" data-act="lixrton" data-k="${esc(r.id)}" aria-pressed="${r.on}" aria-label="Regel an/aus"></button>` : ""}</div>`;
+      const ri = RI[r.id] || {}, tt = T[r.t] || {}, mine = (ri.mine || []).length, hand = (ri.hand || []).length;
+      const st = !r.on ? `<span class="l3tag">aus</span>` : ri.warn ? `<span class="l3tag w">${esc(ri.warn)}</span>` : hand && !mine ? `<span class="l3tag">von Hand aus, bis der Raum leer ist</span>` : mine ? `<span class="l3tag ok">hat ${mine} Lampe${mine === 1 ? "" : "n"} an</span>` : `<span class="l3tag ok">aktiv</span>`;
+      return `<div class="l3rz${r.on ? "" : " off"}"><button class="l3rb" ${adm ? `data-act="lixredit" data-k="${esc(r.id)}"` : ""}><i style="background:${tt.c}22;color:${tt.c}">${ic(tt.i, 20)}</i><span class="tx"><b>${esc(this._liRName(r))}</b><small>${esc(this._liRText(r))}</small><span class="mb">${st}</span></span><span class="dk">${st}</span></button>${adm ? `<button class="sw ${r.on ? "on" : ""}" data-act="lixrton" data-k="${esc(r.id)}" aria-pressed="${r.on}" aria-label="Regel an/aus"></button>` : ""}</div>`;
     };
     const sugg = adm ? this._liRSugg() : [];
     const pz = D.rpause ? `<div class="l3new" style="background:color-mix(in srgb,#94a3b8 16%,transparent)">${ic("pause", 16)}<span style="flex:1"><b>Alle Regeln pausiert</b> bis ${esc(new Date(D.rpause * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" }))} Uhr</span>${adm ? `<button class="btn2 pri" data-act="lixrpause" data-k="0">Fortsetzen</button>` : ""}</div>` : "";
@@ -469,20 +459,20 @@ export default (api) => {
         <label>Wann</label>${seg("lixrcond", r.cond, [["dark", "Nur wenn dunkel"], ["always", "Immer"]])}
         <div class="hint">„Dunkel“ = Sonne unter dem Horizont.</div>
         <label>Helligkeit</label>${seg("lixrbri", r.bri, [[0, "Wie zuletzt"], [30, "30 %"], [60, "60 %"], [100, "100 %"]])}
-        <label>Nachts (22–6 Uhr)</label>${seg("lixrnb", r.night_bri, [[0, "Wie tagsüber"], [10, "10 %"], [20, "20 %"], [40, "40 %"]])}
+        <label>Nachts (${esc(this._liNacht())} Uhr)</label>${seg("lixrnb", r.night_bri, [[0, "Wie tagsüber"], [10, "10 %"], [20, "20 %"], [40, "40 %"]])}
         <label>Wieder aus nach … ohne Bewegung</label>${seg("lixroff", r.off_min, [[1, "1 Min."], [2, "2"], [5, "5"], [10, "10"], [15, "15"], [30, "30"], [0, "Nie"]])}
-        <div class="hint">Ausgeschaltet werden nur Lampen, die die Regel selbst angemacht hat. Von Hand eingeschaltete bleiben an.</div>`;
+        <div class="hint">Ausgeschaltet werden nur Lampen, die die Regel selbst angemacht hat. Von Hand eingeschaltete bleiben an. Schaltest du von Hand aus, bleibt es aus, bis der Raum leer ist${r.off_min ? "" : " (5 Min. ohne Bewegung)"}.</div>`;
     } else if (r.t === "away") {
       const pp = Object.keys(st).filter((e) => e.startsWith("person."));
       const keep = this._liLamps().filter((x) => x.cfg && x.cfg.alloff === false);
       body = `<label>Personen</label>${pp.length ? `<div class="l3chs">${pp.map((e) => `<span class="l3ch ${st[e].state === "home" ? "on" : ""}">${esc(this._wzName(e))}<small> · ${st[e].state === "home" ? "zu Hause" : "weg"}</small></span>`).join("")}</div>` : `<div class="hint">Keine Personen in Home Assistant – die Regel kann erst laufen, wenn es welche gibt.</div>`}
         <label>Warten, bis alle weg sind seit</label>${seg("lixrdel", r.delay_min, [[0, "Sofort"], [5, "5 Min."], [10, "10 Min."], [30, "30 Min."], [60, "1 Std."]])}
-        <div class="hint">${keep.length ? `Bleiben an (ohne „Bei Alle aus mitschalten“): ${esc(keep.map((x) => x.name).join(", "))}.` : "Alle Lampen gehen aus. Einzelne nimmst du im Reiter „Lampen“ mit „Bei Alle aus mitschalten“ heraus."}</div>`;
+        <div class="hint">${keep.length ? `Bleiben an (ohne „Bei Alle aus mitschalten“): ${esc(keep.map((x) => x.name).join(", "))}.` : "Alle Lampen gehen aus. Einzelne nimmst du in den Einstellungen unter „Lampen“ mit „Bei Alle aus mitschalten“ heraus."}</div>`;
     } else if (r.t === "alarm") {
       const sf = this._mdList && this._mdList().some((x) => x.id === "sf");
       body = `${sf ? "" : `<div class="l3new" style="background:color-mix(in srgb,#f59e0b 14%,transparent)">${ic("alert", 16)}<span>Modul 11 ist aus – die Regel wartet, bis es an ist.</span></div>`}
         ${lampPick(`Alle Lampen (${this._liLamps().length})`)}
-        <div class="vrow" style="margin-top:12px"><span>Nach dem Alarm wieder aus<small class="mut" style="display:block">Nur die Lampen, die vorher aus waren</small></span><button class="sw ${r.off_end ? "on" : ""}" data-act="lixroffend" aria-pressed="${r.off_end}"></button></div>`;
+        <div class="vrow" style="margin-top:12px"><span>Danach wieder wie vorher<small class="mut" style="display:block">Lampen, die aus waren, gehen aus. Die anderen bekommen Helligkeit und Farbe zurück</small></span><button class="sw ${r.off_end ? "on" : ""}" data-act="lixroffend" aria-pressed="${r.off_end}"></button></div>`;
     } else {
       body = `${lampPick(r.room ? `Alle im Raum (${roomLamps.length})` : "Alle im Raum")}${!(r.lamps || []).length && !m.pick ? `<label>Raum</label>${rsel}` : ""}
         <label>An zum Sonnenuntergang</label>${seg("lixroffs", r.offset, [[-30, "30 Min. vorher"], [-15, "15 vorher"], [0, "pünktlich"], [15, "15 danach"], [30, "30 danach"]])}
@@ -563,30 +553,13 @@ export default (api) => {
     ["pointerup", "pointercancel", "pointerleave"].forEach((t) => sr.addEventListener(t, end, true));
     sr.addEventListener("contextmenu", (e) => { const g = e.target.closest && e.target.closest("[data-lhold]"); if (!g) return; e.preventDefault(); end(); this._liHeld = Date.now(); this._modal = { type: "lixdet", id: g.dataset.lhold }; this._renderModal(); }, true);
   }
-  /* ================= Seite wie bisher (Build 1), für „Optik wie bisher“ ================= */
-  _liPageOld() {
-    const adm = this._admin(), rooms = this._liRooms(), shown = rooms.filter((r) => !r.hid), lamps = shown.flatMap((r) => r.lamps).filter((x) => !x.un);
-    const banner = "";
-    if (!rooms.length) return `${banner}<div class="card empty">${ic("lamp", 36)}<div style="margin:10px 0 4px;font-weight:700;color:var(--primary-text-color)">Keine Lampen gefunden</div>Es gibt in Home Assistant keine Entität light.*. Lampen richtest du in Home Assistant unter Geräte und Dienste ein.</div>`;
-    const on = lamps.filter((x) => x.on), L = this._liLay(), long = this._liLong();
-    const top = shown.slice().sort((a, b) => b.on.length - a.on.length)[0], mx = on.length ? Math.max(...on.map((x) => x.since)) : 0, longest = on.find((x) => x.since === mx);
-    const mu = this._muOn() ? this._mu() : null, mul = mu && mu.cfg && mu.cfg.light && mu.cfg.light.on && mu.cfg.light.ent ? mu.cfg.light.ent : "";
-    const tiles = `<div class="lugrid lixtiles">${this._labTile("Lampen an", String(on.length), `von ${lamps.length} in ${shown.length} ${shown.length === 1 ? "Raum" : "Räumen"}`, on.length ? "amber" : "")}${this._labTile("Meiste Lampen an", top && top.on.length ? esc(top.name) : "–", top && top.on.length ? `${top.on.length} von ${top.lamps.length} an` : "Alles aus")}${this._labTile("Längste an", on.length ? this._liDur(mx) : "–", on.length && longest ? esc(longest.name) : "Nichts an")}${mul ? this._labTile("Müll-Licht", this._hass.states[mul] && this._hass.states[mul].state === "on" ? "An" : "Aus", esc(this._wzName(mul)) + " (Modul 17)") : ""}</div>`;
-    const scn = `<div class="gbtns lixscn">${this._liSceneBtn("night", "Gute Nacht", "moon", true)}<button class="btn2" data-act="lixalloff" ${on.length ? "" : "disabled"}>${ic("lamp", 15)} Alle aus</button>${this._liSceneBtn("arrive", "Ankommen", "home")}${this._liSceneBtn("cozy", "Gemütlich", "fireplace")}</div>`;
-    const names = ["night", "arrive", "cozy"].filter((k) => L.scenes[k] && this._hass.states[L.scenes[k]]).map((k) => `${{ night: "Gute Nacht", arrive: "Ankommen", cozy: "Gemütlich" }[k]}: ${esc(this._wzName(L.scenes[k]))}`);
-    const now = `<div class="card"><h2>${ic("lamp", 18)}Jetzt</h2>${tiles}<div style="margin-top:12px">${scn}</div>${names.length ? `<div class="mut sm" style="margin-top:8px">${names.join(" · ")}</div>` : adm ? `<div class="mut sm" style="margin-top:8px">Die drei Knöpfe verknüpfst du in den Einstellungen mit deinen Szenen oder Skripten.</div>` : ""}</div>`;
-    const hint = long.slice(0, 3).map((x) => `<div class="gst on lixhint">${ic("bell", 15)}<span><b>${esc(x.r.name === "Ohne Raum" ? "Licht ohne Raum" : "Im Raum „" + x.r.name + "“")} brennt seit ${this._liDur(x.ms)}</b> · ${x.l.map((y) => esc(y.name)).join(", ")}</span><button class="lnk" data-act="lixroomoff" data-k="${esc(x.r.k)}">Ausschalten</button></div>`).join("");
-    const room = (r) => {
-      const n = r.on.length, bp = r.dim.filter((x) => x.on), avg = bp.length ? Math.round(bp.reduce((a, x) => a + x.br, 0) / bp.length) : 0;
-      return `<div class="card lixroom ${n ? "on" : ""}"><div class="lixhd"><span class="lixico">${ic("lamp", 20)}</span><div class="lixt"><b>${esc(r.name)}</b><small>${n ? `${n} von ${r.lamps.length} an` : "aus"}</small></div><button class="sw ${n ? "on" : ""}" data-act="lixroom" data-k="${esc(r.k)}" aria-pressed="${!!n}" aria-label="${esc(r.name)}: ${n ? "alle ausschalten" : "alle einschalten"}"></button></div>
-        ${bp.length ? `<div class="lixrng"><span>${ic("sun", 14)}</span><input type="range" min="1" max="100" value="${avg}" data-f="lixbr" data-k="${esc(r.k)}" aria-label="Helligkeit ${esc(r.name)}"><b>${avg} %</b></div>` : ""}
-        <div class="lixl">${r.lamps.map((x) => `<div class="lixlamp ${x.on ? "on" : ""} ${x.un ? "un" : ""}"><button class="lixnm" data-act="lixdet" data-k="${esc(x.id)}" ${x.un ? "disabled" : ""} aria-label="${esc(x.name)}: Details">${ic("lamp", 16)}<span>${esc(x.name)}${x.un ? `<small>nicht erreichbar</small>` : x.on && x.dim ? `<small>${x.br} %</small>` : ""}</span></button><button class="sw ${x.on ? "on" : ""}" data-act="lixsw" data-k="${esc(x.id)}" aria-pressed="${x.on}" aria-label="${esc(x.name)} ${x.on ? "ausschalten" : "einschalten"}" ${x.un ? "disabled" : ""}></button></div>`).join("")}</div></div>`;
-    };
-    return `${banner}${now}${hint}<div class="lixgrid">${shown.map(room).join("") || `<div class="card empty">Alle Räume sind ausgeblendet. Einblenden kannst du sie in den Einstellungen.</div>`}</div>`;
-  }
   _lixAct(a, b) {
     const k = b.dataset.k, rooms = this._liRooms();
     if (a === "lixopen") { this._modal = { type: "lixset" }; this._renderModal(); return; }
+    if (a === "lixsets") { if (this._modal && this._modal.type === "lixset") this._modal.seite = k; else this._modal = { type: "lixset", seite: k }; this._renderModal(); return; }
+    if (a === "lixraum") { this._modal = { type: "lixraum", k }; this._renderModal(); return; }
+    if (a === "lixgo") { this._modal = null; this._renderModal(); this._raGo(k); return; }
+    if (a === "lixrneu") { if (!this._admin()) return; this._modal = { type: "lixredit", draft: this._liRNew("motion", { room: k, sensors: this._liMotionSensors().filter((e) => this._liAreaOf(e) === k).slice(0, 6) }) }; this._renderModal(); return; }
     if (a === "lixdet") { this._modal = { type: "lixdet", id: k }; this._renderModal(); return; }
     if (a === "lixalloff") { this._modal = { type: "lixoff" }; this._renderModal(); return; }
     if (a === "lixalloffgo") { const ids = this._liLamps().filter((x) => x.on && !(x.cfg && x.cfg.alloff === false)).map((x) => x.id); this._modal = null; this._renderModal(); if (ids.length) this._liSwitch(ids, false); this._toast("Alle Lampen werden ausgeschaltet"); return; }
@@ -595,23 +568,27 @@ export default (api) => {
     if (a === "lixroomoff") { const r = rooms.find((y) => y.k === k); if (r && r.on.length) this._liSwitch(r.on.map((x) => x.id), false); return; }
     if (a === "lixscn") {
       const e = this._liLay().scenes[k];
-      if (!e || !this._hass.states[e]) { if (this._admin()) { this._modal = { type: "lixset" }; this._renderModal(); } else this._toast("Dieser Knopf ist noch nicht mit einer Szene verknüpft"); return; }
+      if (!e || !this._hass.states[e]) { if (this._admin()) { this._modal = { type: "lixset", seite: "knoepfe" }; this._renderModal(); } else this._toast("Dieser Knopf ist noch nicht mit einer Szene verknüpft"); return; }
       this._liCall(e.split(".")[0], "turn_on", { entity_id: e }); this._toast(`${this._wzName(e)} wird ausgeführt`); return;
     }
-    if (a === "lixcol") { const m = this._modal; if (!m || m.type !== "lixdet") return; const d = { entity_id: m.id }; if (b.dataset.kel) d.color_temp_kelvin = +b.dataset.kel; else if (b.dataset.rgb) d.rgb_color = b.dataset.rgb.split(",").map(Number); this._liCall("light", "turn_on", d); return; }
+    if (a === "lixcol") {
+      const m = this._modal, r = m && m.type === "lixraum" && rooms.find((y) => y.k === m.k); if (!m || (m.type !== "lixdet" && !r)) return;
+      const C = r ? r.lamps.filter((x) => x.col && !x.un) : [], d = { entity_id: r ? (C.some((x) => x.on) ? C.filter((x) => x.on) : C).map((x) => x.id) : m.id }; if (b.dataset.kel) d.color_temp_kelvin = +b.dataset.kel; else if (b.dataset.rgb) d.rgb_color = b.dataset.rgb.split(",").map(Number); this._liCall("light", "turn_on", d); return; }
     if (a === "lixhrs") { this._liSave({ hours: +k }); return; }
+    if (a === "lixnacht") { if (!this._admin()) return; const q = this._liD().ruhe || ["22:00", "06:30"]; this._liPref({ nacht: k === "eigen" ? { von: q[0], bis: q[1] } : { von: "", bis: "" } }); return; }
+    if (a === "lixan") { if (!this._admin()) return; const cur = this._liPrefs().an || []; this._liPref({ an: cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k] }); return; }
     if (a === "lixhide") { const h = this._liLay().hidden; this._liSave({ hidden: h.includes(k) ? h.filter((x) => x !== k) : [...h, k] }); return; }
     if (a === "lixunlink") { const l = this._liLay(); this._liSave({ scenes: { ...l.scenes, [k]: "" } }); return; }
     if ((a === "lixsw" || a === "lixroom") && this._liHeld && Date.now() - this._liHeld < 700) return;   /* nach langem Drücken nicht zusätzlich schalten */
-    if (a === "lixtab") { this._liTab = ["lampen", "regeln"].includes(k) ? k : "ov"; this._render(); return; }
+    if (a === "lixtab") { if (k === "lampen") { this._modal = { type: "lixset", seite: "lampen" }; this._renderModal(); return; } this._liTab = k === "auto" ? "auto" : "raeume"; this._render(); return; }
     if (a.startsWith("lixr") && this._lixRAct(a, b, k)) return;
     if (a === "lixmig") {   /* Umstieg auf „Meine Lampen“ */
       if (!this._admin()) return;
-      if (k === "later") { this._liSaveLamps(this._liD().lamps || [], { mode: "auto" }, "Alles bleibt wie bisher – umstellen kannst du jederzeit im Reiter „Lampen“"); return; }
-      if (k === "pick") { this._liTab = "lampen"; this._liSaveLamps(this._liD().lamps || [], { mode: "mine" }); this._modal = { type: "lixadd", f: "neu", sel: [] }; this._renderModal(); return; }
+      if (k === "later") { this._liSaveLamps(this._liD().lamps || [], { mode: "auto" }, "Alles bleibt wie bisher – umstellen kannst du jederzeit in den Einstellungen unter „Lampen“"); return; }
+      if (k === "pick") { this._liSaveLamps(this._liD().lamps || [], { mode: "mine" }); this._modal = { type: "lixadd", f: "neu", sel: [] }; this._renderModal(); return; }
       const st = this._hass.states;
       const lamps = this._liAllLights().filter((e) => !Array.isArray((st[e].attributes || {}).entity_id)).map((e) => { return this._liNewCfg(e); });
-      this._liTab = "lampen"; this._liSaveLamps(lamps, { mode: "mine" }, `${lamps.length} Lampen übernommen`); return;
+      this._liSaveLamps(lamps, { mode: "mine" }, `${lamps.length} Lampen übernommen`); return;
     }
     if (a === "lixadd") { if (this._admin()) { this._modal = { type: "lixadd", f: "neu", sel: k === "new" ? this._liNewLamps() : [] }; this._renderModal(); } return; }
     if (a === "lixaf") { const m = this._modal; if (m && m.type === "lixadd") { m.f = k; this._renderModal(); } return; }
@@ -631,13 +608,6 @@ export default (api) => {
     if (a === "lixedel") { const D = this._liD(); this._modal = null; this._renderModal(); this._liSaveLamps((D.lamps || []).filter((x) => x.e !== k), { ignored: [...(D.ignored || []), k] }, `${this._wzName(k)} entfernt`); return; }
     if (a === "lixtest") { api.call(ID, "act", { a: "test", e: k }).then(() => this._toast(`${this._wzName(k)} blinkt`)).catch((err) => { this._toast(`${this._wzName(k)}: Testen hat nicht geklappt – ${String((err && err.message) || "").slice(0, 120)}`); this._liRefresh(); }); return; }
     if (a === "lixmode") { if (!this._admin()) return; if (k === "mine" && !(this._liD().lamps || []).length) { this._modal = null; this._renderModal(); this._act("lixmig", { dataset: { k: "pick" } }); return; } this._liSaveLamps(this._liD().lamps || [], { mode: k === "mine" ? "mine" : "auto" }); return; }
-    if (a === "lixview" || a === "lixoptik") {
-      const S = this._liX || {}, patch = a === "lixview" ? { view: k } : { optik: k };
-      if (S.d) S.d.prefs = { ...(S.d.prefs || {}), ...patch };  // sofort zeigen
-      this._render(); if (this._modal) this._renderModal();
-      if (this._admin()) api.call(ID, "set", { prefs: patch }).then((d) => { if (this._liX) { this._liX.d = d; this._liX.ts = Date.now(); } }).catch(() => this._toast("Speichern fehlgeschlagen"));
-      return;
-    }
   }
   _lixChange(t) {
     const f = t.dataset.f, k = t.dataset.k, v = t.value || "";
@@ -647,7 +617,10 @@ export default (api) => {
     if (f === "lixer") { const m = this._modal; if (m && m.draft) m.draft.room = v; return true; }
     if (f === "lixaq") { const m = this._modal; if (m && m.type === "lixadd") { m.q = v; this._renderModal(); } return true; }
     if (f === "lixsel") { if (["night", "arrive", "cozy"].includes(k) && (v === "" || /^(scene|script)\.[a-z0-9_]+$/.test(v))) { const l = this._liLay(); this._liSave({ scenes: { ...l.scenes, [k]: v } }); } return true; }
-    if (f === "lixbr") { const r = this._liRooms().find((y) => y.k === k), p = Math.max(1, Math.min(100, Math.round(Number(v)))); if (r && r.dim.some((x) => x.on)) this._liSwitch(r.dim.filter((x) => x.on).map((x) => x.id), true, { brightness_pct: p }); return true; }
+    if (f === "lixnz") { const n = { ...(this._liPrefs().nacht || {}), [k]: v }; if (/^\d\d:\d\d$/.test(v) && n.von !== n.bis) this._liPref({ nacht: n }); else { this._toast("Bitte zwei verschiedene Uhrzeiten angeben"); this._renderModal(); } return true; }
+    if (f === "lixbr") { const r = this._liRooms().find((y) => y.k === k), p = Math.max(1, Math.min(100, Math.round(Number(v)))); if (r && r.dim.length) { const an = r.dim.filter((x) => x.on); this._liSwitch((an.length ? an : r.dim).map((x) => x.id), true, { brightness_pct: p }); } return true; }   /* alles aus: der Regler schaltet ein */
+    if (f === "lixlbr") { this._liSwitch([k], true, { brightness_pct: Math.max(1, Math.min(100, Math.round(Number(v)))) }); return true; }
+    if (f === "lixrkel") { const r = this._liRooms().find((y) => y.k === k), C = r ? r.lamps.filter((x) => x.ct && !x.un) : [], an = C.filter((x) => x.on); if (C.length) this._liCall("light", "turn_on", { entity_id: (an.length ? an : C).map((x) => x.id), color_temp_kelvin: Math.round(Number(v)) }); return true; }
     if (f === "lixdbr") { const m = this._modal; if (m && m.type === "lixdet") this._liCall("light", "turn_on", { entity_id: m.id, brightness_pct: Math.max(1, Math.min(100, Math.round(Number(v)))) }); return true; }
     if (f === "lixkel") { const m = this._modal; if (m && m.type === "lixdet") this._liCall("light", "turn_on", { entity_id: m.id, color_temp_kelvin: Math.round(Number(v)) }); return true; }
     return false;
@@ -671,6 +644,7 @@ export default (api) => {
     if (m.type === "lixredit") return this._lixREditModal(m);
     if (m.type === "lixrpause") return this._lixRPauseModal();
     if (m.type === "lixadd") return this._lixAddModal(m);
+    if (m.type === "lixraum") return this._lixRaumModal(m);
     if (m.type === "lixoff") {
       const n = this._liLamps().filter((x) => x.on).length;
       return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>Alle Lampen ausschalten?</b><span>Modul 18 · Licht & Lampen</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
@@ -679,45 +653,20 @@ export default (api) => {
     }
     if (m.type === "lixdet") {
       const x = this._liLamps().find((y) => y.id === m.id); if (!x) return `<div class="ov" data-act="close"></div><div class="sheet"><div class="sh"><div><b>Lampe nicht gefunden</b></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div></div>`;
-      if (this._liNew()) return this._lixDetNew(x);
-      const sw = this._liSwatches(x);
-      return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><div><b>${esc(x.name)}</b><span>${esc(this._liAreaName(x.area))} · ${x.un ? "nicht erreichbar" : x.on ? "an" : "aus"}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-        <div class="vrow"><span>Lampe</span><button class="sw ${x.on ? "on" : ""}" data-act="lixsw" data-k="${esc(x.id)}" aria-pressed="${x.on}" aria-label="${esc(x.name)} ${x.on ? "ausschalten" : "einschalten"}"></button></div>
-        ${x.dim ? `<div class="vrow"><span>Helligkeit</span><span class="lixrng" style="flex:1;max-width:60%"><input type="range" min="1" max="100" value="${x.on ? x.br : 50}" data-f="lixdbr" aria-label="Helligkeit"><b>${x.on ? x.br + " %" : "aus"}</b></span></div>` : `<div class="mut sm" style="margin:8px 0">Diese Lampe kann nur ein- und ausgeschaltet werden.</div>`}
-        ${x.ct ? `<div class="vrow"><span>Weißton<small class="mut" style="display:block">${x.kel ? x.kel + " Kelvin" : "warm bis kalt"}</small></span><span class="lixrng" style="flex:1;max-width:60%"><input type="range" min="${x.kmin}" max="${x.kmax}" step="100" value="${x.kel || Math.round((x.kmin + x.kmax) / 2)}" data-f="lixkel" aria-label="Weißton"></span></div>` : ""}
-        ${sw.length ? `<div class="lsec">${ic("palette", 15)}Lichtfarbe</div><div class="lixsw">${sw.map((s) => `<button class="lixc ${s.on ? "on" : ""}" style="background:${s.bg}" data-act="lixcol" ${s.d} aria-label="${esc(s.t)}" title="${esc(s.t)}"></button>`).join("")}</div>` : ""}
-        <div class="foot2" style="margin-top:12px"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
+      return this._lixDetNew(x);
     }
-    const L = this._liLay(), H = this._hass, st = H.states, sc = Object.keys(st).filter((e) => e.startsWith("scene.") || e.startsWith("script.")), rooms = this._liRooms(), P = this._liPrefs();
-    const slot = (k, t, h) => `<div class="mut sm" style="margin:8px 0 4px">${t} (${h})</div>${this._wzSel(sc, L.scenes[k], "lixsel", `data-k="${k}"`, "– nicht verknüpft –", /schlaf|nacht|aus|bed|night|ankomm|heim|home|arriv|gem(ü|u)t|cozy|relax|abend/i)}`;
-    const seg = (cur, act, opts) => `<div class="seg">${opts.map(([k, l]) => `<button class="${cur === k ? "sel" : ""}" data-act="${act}" data-k="${k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</div>`;
-    return `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true"><div class="sh"><div><b>Licht & Lampen</b><span>Modul 18 · gilt für alle Nutzer</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-      <div class="lsec">${ic("lamp", 15)}Lampen</div>
-      <div class="vrow"><span>Welche Lampen?<small class="mut" style="display:block">Nur deine Auswahl oder alle aus Home Assistant</small></span>${seg(this._liMine() ? "mine" : "auto", "lixmode", [["mine", "Meine Lampen"], ["auto", "Automatisch"]])}</div>
-      <div class="lsec" style="margin-top:14px">${ic("palette", 15)}Darstellung</div>
-      <div class="vrow"><span>Optik<small class="mut" style="display:block">„Wie bisher“ zeigt die Seite ohne Haus-Szene und Lichtschein</small></span>${seg(P.optik, "lixoptik", [["neu", "Neu"], ["alt", "Wie bisher"]])}</div>
-      <div class="vrow"><span>Ansicht<small class="mut" style="display:block">Räume als Karten oder alle Lampen als Liste</small></span>${seg(P.view, "lixview", [["rooms", "Räume"], ["list", "Liste"]])}</div>
-      <div class="lsec" style="margin-top:14px">${ic("lamp", 15)}Szenenknöpfe</div>
-      <div class="mut sm" style="margin:0 0 4px">Jeder Knopf startet eine Szene oder ein Skript. „Alle aus“ ist eingebaut.</div>
-      ${slot("night", "Gute Nacht", "Zum Beispiel deine Szene zum Schlafengehen")}${slot("arrive", "Ankommen", "Zum Beispiel Licht im Flur und Wohnzimmer")}${slot("cozy", "Gemütlich", "Zum Beispiel warmes, gedimmtes Licht")}
-      <div class="lsec" style="margin-top:14px">${ic("bell", 15)}Hinweis „Licht lange an“</div>
-      <div class="vrow"><span>Hinweis ab<small class="mut" style="display:block">So lange darf eine Lampe an sein. Ist jemand im Raum, kommt kein Hinweis.</small></span><div class="seg">${[1, 2, 4].map((h) => `<button class="${L.hours === h ? "sel" : ""}" data-act="lixhrs" data-k="${h}" ${adm ? "" : "disabled"}>${h} Std.</button>`).join("")}</div></div>
-      <div class="lsec" style="margin-top:14px">${ic("door", 15)}Räume</div>
-      <div class="mut sm" style="margin:0 0 6px">Ausgeblendete Räume (zum Beispiel Garten oder Keller) fehlen auf der Seite und in der Haus-Szene. „Alle aus“ schaltet trotzdem jede Lampe.</div>
-      <div class="gschips">${rooms.map((r) => `<button class="gsch ${r.hid ? "" : "sel"}" data-act="lixhide" data-k="${esc(r.k)}" aria-pressed="${!r.hid}" ${adm ? "" : "disabled"}>${esc(r.name)} (${r.lamps.length})</button>`).join("")}</div>
-      <div class="lsec" style="margin-top:14px">${ic("info", 15)}Technik</div>
-      <div class="mut sm">Sensoren: <code>sensor.strom_waerme_licht_lampen_an</code>, <code>…_licht_heute</code>, <code>…_laengste_an</code>. Räume schalten über eine passende Lichtgruppe, wenn es eine gibt (${Object.keys(this._liD().groups || {}).length} gefunden).</div>
-      <div class="foot2" style="margin-top:12px"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
+    return this._lixSetModal(m);
   }
   };
   return {
-    id: "licht", mixin: Mixin, settings: true, settingsTxt: "Darstellung, Szenen, ausgeblendete Räume, Hinweis bei langem Licht",
-    page: (p) => (p._n2LiAn && p._n2LiAn() && p._n2LiPage ? p._n2LiPage() : (p._liHero() || p._modHeroFor("li")) + p._liPage()),   /* next2: Hülle der Schablone */
+    id: "licht", mixin: Mixin, settings: true, settingsTxt: "Lampen, Räume, Knöpfe, Nachtzeit, Hinweis bei vergessenem Licht",
+    page: (p) => (p._n2LiAn && p._n2LiAn() && p._n2LiPage ? p._n2LiPage() : p._modHeroFor("li") + p._liPage()),   /* next2: Hülle der Schablone */
     act: (p, a, el) => { if (a === "settings") p._act("lixopen", el); },
     search: [
       { id: "scenes", t: "Licht: Szenen", k: "licht lampe szene gute nacht ankommen gemütlich", h: "Szenenknöpfe wie „Gute Nacht“ und „Ankommen“." },
-      { id: "long", t: "Licht: Hinweis bei langem Licht", k: "licht lange an hinweis leer raum vergessen", h: "Hinweis, wenn Licht lange brennt." },
-      { id: "look", t: "Licht: Optik und Ansicht", k: "licht optik wie bisher liste räume ansicht", h: "Neue Optik oder wie bisher, Räume oder Liste." },
+      { id: "long", t: "Licht: Hinweis bei langem Licht", k: "licht lange an hinweis leer raum vergessen handy meldung", h: "Hinweis, wenn Licht lange brennt, auch aufs Handy." },
+      { id: "nacht", t: "Licht: Nachtzeit", k: "licht nacht nachts gedimmt uhrzeit ruhezeit", h: "Ab wann Regeln die Helligkeit für nachts nehmen." },
+      { id: "lampen", t: "Licht: Lampen", k: "licht lampe hinzufügen name raum entfernen", h: "Welche Lampen Modul 18 kennt, mit Name und Raum." },
     ],
   };
 };

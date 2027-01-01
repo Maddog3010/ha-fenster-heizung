@@ -146,6 +146,7 @@ class MeldestelleDienst:
             "tarif": lambda: aus("tarif", lambda m: m._targets()),  # noqa: SLF001
             "geraet": lambda: aus("geraete", lambda m: m._cfg().get("notify")),  # noqa: SLF001
             "muell": lambda: aus("muell", lambda m: m.cfg["push"]["to"]),
+            "licht": lambda: aus("licht", lambda m: m.prefs["an"]),
             "wartung": lambda: aus("wartung", lambda m: [m.gar["notify"], *(m.mel["to"] if m.mel["an"] else [])]) + aus("sicherheit", lambda m: m.cfg["notify"]["to"]) + aus("abrechnung", lambda m: m.data["opts"]["notify"]),
             "tipps": lambda: aus("briefing", lambda m: m.cfg["notify"]) + aus("waechter", lambda m: m.cfg["notify"]),
         }

@@ -138,9 +138,9 @@ def test_meine_lampen_pruefen():
 
 
 def test_einstellungen_und_layout_kopie():
-    assert L.clean_prefs(None) == {"view": "rooms", "optik": "neu"}
-    assert L.clean_prefs({"view": "list", "optik": "alt"}) == {"view": "list", "optik": "alt"}
-    assert L.clean_prefs({"view": "karte", "optik": 1}) == {"view": "rooms", "optik": "neu"}
+    assert L.clean_prefs(None) == {"nacht": {"von": "", "bis": ""}, "an": []}
+    assert L.clean_prefs({"view": "list", "optik": "alt"}) == {"nacht": {"von": "", "bis": ""}, "an": []}
+    assert L.clean_prefs({"view": "karte", "optik": 1}) == {"nacht": {"von": "", "bis": ""}, "an": []}
     assert L.clean_legacy("x") is None
     leg = L.clean_legacy({"scenes": {"night": "scene.nacht", "evil": "x"}, "hours": 3, "hidden": ["garten", 5]})
     assert leg == {"scenes": {"night": "scene.nacht", "arrive": "", "cozy": ""}, "hours": 2, "hidden": ["garten"]}
@@ -213,6 +213,10 @@ class _StoreX:
         d = _StoreX.DATA.get(self.key)
         return json.loads(json.dumps(d)) if d is not None else None
 
+    async def async_save(self, d):
+        import json
+        _StoreX.DATA[self.key] = json.loads(json.dumps(d))
+
     def async_delay_save(self, fn, delay=0):
         _StoreX.DATA[self.key] = fn()
 
@@ -247,7 +251,7 @@ def _manager():
     """manager.py mit Ersatzmodulen laden (eigene Module, keine fremden Testdateien überschreiben)."""
     saved = {k: sys.modules.get(k) for k in ("homeassistant", "homeassistant.core", "homeassistant.util", "homeassistant.util.dt",
                                                "custom_components", "custom_components.fenster_heizung", "custom_components.fenster_heizung.modul_basis",
-                                               "custom_components.fenster_heizung.const", "custom_components.fenster_heizung.kern", "custom_components.fenster_heizung.kern.raeume", "licht_pkg", "licht_pkg.logic")}
+                                               "custom_components.fenster_heizung.const", "custom_components.fenster_heizung.melden", "custom_components.fenster_heizung.kern", "custom_components.fenster_heizung.kern.raeume", "licht_pkg", "licht_pkg.logic")}
 
     def stub(name, **a):
         m = types.ModuleType(name)
@@ -267,7 +271,12 @@ def _manager():
          utc_from_timestamp=lambda t: datetime.fromtimestamp(t, ZoneInfo("UTC")))
     stub("custom_components"); stub("custom_components.fenster_heizung")
     stub("custom_components.fenster_heizung.modul_basis", ModulFehler=ModulFehler, FestesModul=FestesModul)
-    stub("custom_components.fenster_heizung.const", DOMAIN="fenster_heizung")
+    stub("custom_components.fenster_heizung.const", DOMAIN="fenster_heizung", PANEL_URL="fenster-heizung")
+
+    async def senden(hass, svc, data, art, **k):
+        await hass.services.async_call(*svc.split(".", 1), data)
+        return True
+    stub("custom_components.fenster_heizung.melden", senden=senden, empfaenger=lambda hass, art, ziele: list(ziele))
     stub("custom_components.fenster_heizung.kern"); stub("custom_components.fenster_heizung.kern.raeume", raeume=lambda hass: None, raum_liste=lambda hass, b: b)
     pkg = stub("licht_pkg"); pkg.__path__ = [str(ROOT)]
     _load("licht_pkg.logic", ROOT / "logic.py", "licht_pkg")
@@ -312,10 +321,10 @@ def test_python_teil_sensoren_schalten_neustart():
         assert "Integration meldet" in str(e) and "No such command" in str(e)
     H.states.d.pop("light.kaputt")
     try:
-        asyncio.run(A.core.cmds["set"]({"prefs": {"view": "list"}}, False)); assert False
+        asyncio.run(A.core.cmds["set"]({"prefs": {"an": ["notify.mobile_app_x"]}}, False)); assert False
     except ModulFehler:
         pass
-    assert asyncio.run(A.core.cmds["set"]({"prefs": {"view": "list"}}, True))["prefs"]["view"] == "list"
+    assert asyncio.run(A.core.cmds["set"]({"prefs": {"an": ["notify.mobile_app_x"]}}, True))["prefs"]["an"] == ["notify.mobile_app_x"]
     # Ereignis: Decke geht aus
     NOW[0] = ts(2026, 11, 22, 19, 30)
     old, H.states.d["light.decke"] = H.states.d["light.decke"], _State("light.decke", "off")
@@ -325,7 +334,7 @@ def test_python_teil_sensoren_schalten_neustart():
     asyncio.run(A.async_unload())
     NOW[0] = ts(2026, 11, 22, 19, 35)
     A2 = M.Modul(_Core(H)); asyncio.run(A2.async_setup())
-    assert A2.burn.on["light.steh"] == ts(2026, 11, 22, 18, 30) and A2.prefs["view"] == "list" and A2.legacy["hours"] == 4
+    assert A2.burn.on["light.steh"] == ts(2026, 11, 22, 18, 30) and A2.prefs["an"] == ["notify.mobile_app_x"] and A2.legacy["hours"] == 4
     # Build 6: Meine Lampen
     st = asyncio.run(A2.core.cmds["set"]({"mode": "mine", "lamps": [{"e": "light.steh", "n": "Leselicht"}, {"e": "light.wohnen"}], "ignored": ["light.bad"]}, True))
     assert st["mode"] == "mine" and [x["e"] for x in st["lamps"]] == ["light.steh", "light.wohnen"] and st["ignored"] == ["light.bad"]
@@ -457,6 +466,153 @@ def test_python_teil_regeln():
     asyncio.run(A.async_unload())
     A2 = M.Modul(_Core(H)); asyncio.run(A2.async_setup())
     assert [r["id"] for r in A2.rules] == ["m1", "a1", "x1"] and len(A2.rlog) >= 4   # Regeln und Protokoll überstehen den Neustart
+
+
+# ------------------------------------------------------------------ Build 15: Hand, Neustart, Alarm, Nachtzeit, langes Licht
+def _regelhaus(rules, **st):
+    M, _ = _manager()
+    _StoreX.DATA.clear()
+    NOW[0] = ts(2026, 11, 22, 19, 0)
+    H = _Hass(); S = H.states.d
+    S["light.flur"] = _State("light.flur", "off", {"friendly_name": "Flur"})
+    S["binary_sensor.flur"] = _State("binary_sensor.flur", "off", {"device_class": "motion"})
+    S["sun.sun"] = _State("sun.sun", "below_horizon")
+    for e, x in st.items():
+        S[e.replace("__", ".")] = _State(e.replace("__", "."), *x)
+    A = M.Modul(_Core(H)); asyncio.run(A.async_setup()); H.run()
+    asyncio.run(A.core.cmds["set"]({"rules": rules}, True))
+    return M, H, A
+
+
+def _setze(H, e, zustand, attrs=None):
+    """Zustand ändern und das Ereignis auslösen, so wie Home Assistant es täte."""
+    S = H.states.d
+    old = S.get(e)
+    S[e] = _State(e, zustand, attrs if attrs is not None else dict(old.attributes) if old else {}, NOW[0])
+    H.bus.cb(types.SimpleNamespace(data={"entity_id": e, "old_state": old, "new_state": S[e]})); H.run()
+
+
+FLUR = {"id": "m1", "t": "motion", "sensors": ["binary_sensor.flur"], "lamps": ["light.flur"], "off_min": 5}
+
+
+def _takt(A, s=20):
+    NOW[0] += s
+    asyncio.run(A._rules_eval(None))
+
+
+def test_von_hand_aus_bleibt_aus_bis_der_raum_leer_ist():
+    _, H, A = _regelhaus([FLUR])
+    _setze(H, "binary_sensor.flur", "on")
+    assert H.services.calls[-1][1] == "turn_on"
+    _setze(H, "light.flur", "on")
+    NOW[0] += 60; _setze(H, "light.flur", "off")                       # jemand drückt den Schalter, Bewegung läuft weiter
+    n = len(H.services.calls)
+    for _ in range(30):
+        _takt(A)
+    assert len(H.services.calls) == n and A._rs["m1"]["hand"] == {"light.flur"} and "Von Hand aus" in A.rlog[0]["txt"]
+    assert asyncio.run(A.core.cmds["get"]({}, True))["rinfo"]["m1"]["hand"] == ["light.flur"]
+    _setze(H, "binary_sensor.flur", "off")
+    NOW[0] += 100; _setze(H, "binary_sensor.flur", "on")               # nach 2 Min. zurück: gilt noch
+    assert len(H.services.calls) == n
+    _setze(H, "binary_sensor.flur", "off"); _takt(A, 301)              # 5 Min. leer
+    _setze(H, "binary_sensor.flur", "on")
+    assert len(H.services.calls) == n + 1 and H.services.calls[-1][1] == "turn_on"
+
+
+def test_eigenes_ausschalten_und_nicht_erreichbar_sind_keine_hand():
+    _, H, A = _regelhaus([FLUR])
+    _setze(H, "binary_sensor.flur", "on"); _setze(H, "light.flur", "on"); _setze(H, "binary_sensor.flur", "off")
+    _setze(H, "light.flur", "unavailable"); _setze(H, "light.flur", "on")
+    assert A._rs["m1"]["mine"] == {"light.flur"} and not A._rs["m1"]["hand"]
+    _takt(A, 300)
+    assert H.services.calls[-1][1] == "turn_off"
+    _setze(H, "light.flur", "off")                                      # Rückmeldung auf den eigenen Befehl
+    assert not A._rs["m1"]["hand"]
+    _setze(H, "binary_sensor.flur", "on")
+    assert H.services.calls[-1][1] == "turn_on"
+    _setze(H, "light.flur", "on"); _setze(H, "light.flur", "off"); assert A._rs["m1"]["hand"]
+    _setze(H, "light.flur", "on"); assert not A._rs["m1"]["hand"]      # von Hand wieder an
+
+
+def test_neustart_vergisst_nicht():
+    M, H, A = _regelhaus([FLUR])
+    _setze(H, "binary_sensor.flur", "on"); _setze(H, "light.flur", "on"); _setze(H, "binary_sensor.flur", "off")
+    asyncio.run(A.async_unload())
+    NOW[0] += 60
+    lampe = H.states.d.pop("light.flur"); melder = H.states.d.pop("binary_sensor.flur")   # beim Start noch nicht da
+    B = M.Modul(_Core(H)); asyncio.run(B.async_setup())
+    n = len(H.services.calls)
+    for _ in range(20):
+        _takt(B)
+    assert B._rs["m1"]["mine"] == {"light.flur"} and len(H.services.calls) == n
+    H.states.d["light.flur"], H.states.d["binary_sensor.flur"] = lampe, melder
+    _takt(B)
+    assert len(H.services.calls) == n + 1 and H.services.calls[-1][1] == "turn_off"
+    # Lampe war beim Start da: Die Wartezeit beginnt neu, statt sofort auszuschalten
+    M, H, A = _regelhaus([FLUR])
+    _setze(H, "binary_sensor.flur", "on"); _setze(H, "light.flur", "on"); _setze(H, "binary_sensor.flur", "off")
+    asyncio.run(A.async_unload()); NOW[0] += 3600
+    B = M.Modul(_Core(H)); asyncio.run(B.async_setup()); n = len(H.services.calls)
+    _takt(B); assert len(H.services.calls) == n
+    _takt(B, 300); assert H.services.calls[-1][1] == "turn_off"
+
+
+def test_alarm_stellt_licht_wieder_her():
+    W = {"friendly_name": "Wohnen", "brightness": 102, "color_mode": "color_temp", "color_temp_kelvin": 2400}
+    B = {"friendly_name": "Büro", "brightness": 50, "color_mode": "hs", "rgb_color": (139, 92, 246)}
+    M, H, A = _regelhaus([{"id": "x", "t": "alarm"}], light__wohnen=("on", W), light__buero=("on", B), light__kind=("on", {"brightness": 80}))
+    sf = lambda **d: (H.bus.cbs["fenster_heizung_sicherheit"](types.SimpleNamespace(data=d)), H.run())  # noqa: E731
+    sf(art="alarm", name="Küche")
+    assert H.services.calls[-1][2]["brightness_pct"] == 100 and len(H.services.calls[-1][2]["entity_id"]) == 4
+    for e in ("light.wohnen", "light.buero", "light.kind", "light.flur"):
+        _setze(H, e, "on", {**H.states.d[e].attributes, "brightness": 255})
+    sf(art="alarm", name="Flur")                                        # zweiter Melder überschreibt das Gemerkte nicht
+    asyncio.run(A.async_unload()); A = M.Modul(_Core(H)); asyncio.run(A.async_setup())   # Neustart während des Alarms
+    _setze(H, "light.kind", "off")                                      # hat jemand inzwischen ausgemacht
+    asyncio.run(A.core.cmds["act"]({"a": "rules_pause", "min": 60}, True))
+    n = len(H.services.calls); sf(art="ende")
+    key = lambda c: str(c[2]["entity_id"])  # noqa: E731
+    assert sorted(H.services.calls[n:], key=key) == sorted([("light", "turn_off", {"entity_id": ["light.flur"]}),
+                                    ("light", "turn_on", {"entity_id": "light.wohnen", "brightness": 102, "color_temp_kelvin": 2400}),
+                                    ("light", "turn_on", {"entity_id": "light.buero", "brightness": 50, "rgb_color": [139, 92, 246]})], key=key)
+    assert "wie vorher" in A.rlog[0]["txt"] and not A._rs["x"]["prev"]
+    n = len(H.services.calls); sf(art="ende"); assert len(H.services.calls) == n
+
+
+def test_nachtzeit():
+    d = lambda h, m=0: datetime(2026, 11, 22, h, m, tzinfo=TZ)  # noqa: E731
+    assert L.is_night(d(22)) and L.is_night(d(5, 59)) and not L.is_night(d(6))
+    assert L.is_night(d(6, 15), "22:00", "06:30") and not L.is_night(d(13), "22:00", "06:30") and L.is_night(d(1), "00:30", "05:00") and not L.is_night(d(23), "00:30", "05:00")
+    P = L.clean_prefs({"nacht": {"von": "23:00", "bis": "05:30"}, "an": ["notify.mobile_app_a", "light.x", 3]})
+    assert P["nacht"] == {"von": "23:00", "bis": "05:30"} and P["an"] == ["notify.mobile_app_a"]
+    assert L.clean_prefs({"nacht": {"von": "25:00", "bis": "05:30"}})["nacht"] == {"von": "", "bis": ""} == L.clean_prefs({"nacht": {"von": "05:00", "bis": "05:00"}})["nacht"]
+    _, H, A = _regelhaus([{**FLUR, "bri": 80, "night_bri": 10}])
+    asyncio.run(A.core.cmds["set"]({"prefs": {"nacht": {"von": "18:30", "bis": "06:00"}}}, True))
+    _setze(H, "binary_sensor.flur", "on")
+    assert H.services.calls[-1][2]["brightness_pct"] == 10
+    H.data["fenster_heizung"]["kern"] = types.SimpleNamespace(meldungen=types.SimpleNamespace(cfg={"ruhe": {"an": False, "von": "21:00", "bis": "07:00"}}))
+    st = asyncio.run(A.core.cmds["set"]({"prefs": {"nacht": {"von": "", "bis": ""}}}, True))
+    assert st["nacht"] == ["21:00", "07:00"]
+
+
+def test_licht_lange_an_wird_einmal_gemeldet():
+    _, H, A = _regelhaus([{"id": "s", "t": "sun", "lamps": ["light.terrasse"]}], light__terrasse=("off", {"friendly_name": "Terrasse"}))
+    H.data["fenster_heizung"]["kern"] = types.SimpleNamespace(meldungen=types.SimpleNamespace(cfg={"ruhe": {"an": False, "von": "22:00", "bis": "06:30"}}))
+    A._area = lambda e: {"light.flur": "wohnen", "binary_sensor.flur": "wohnen", "light.terrasse": "garten"}.get(e, "")
+    asyncio.run(A.core.cmds["set"]({"prefs": {"an": ["notify.mobile_app_a"]}}, True))
+    meld = lambda: [c for c in H.services.calls if c[0] == "notify"]  # noqa: E731
+    _setze(H, "light.flur", "on"); _setze(H, "light.terrasse", "on"); A._rt("s")["mine"].add("light.terrasse")
+    NOW[0] += 7000; A._lang_tick(); H.run(); assert not meld()
+    _setze(H, "binary_sensor.flur", "on"); NOW[0] += 600; A._lang_tick(); H.run(); assert not meld()   # jemand ist da
+    _setze(H, "binary_sensor.flur", "off"); A._lang_tick(); H.run()
+    assert len(meld()) == 1 and "Wohnzimmer" in meld()[0][2]["title"] and "2 Std." in meld()[0][2]["message"]   # Abendlicht (Terrasse) zählt nicht
+    assert A.summary()["hints"][0]["t"].startswith("Wohnzimmer")
+    for _ in range(5):
+        NOW[0] += 600; A._lang_tick(); H.run()
+    assert len(meld()) == 1
+    H.bus.cbs["mobile_app_notification_action"](types.SimpleNamespace(data={"action": meld()[0][2]["data"]["actions"][0]["action"]})); H.run()
+    assert H.services.calls[-1] == ("light", "turn_off", {"entity_id": ["light.flur"]})
+    _setze(H, "light.flur", "off"); assert not A.long and not A.lsent and not A.summary()["hints"]
 
 
 if __name__ == "__main__":

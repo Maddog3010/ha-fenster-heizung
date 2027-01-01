@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n48   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n50   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3690,3 +3690,35 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket fehlen die neue Seite und die Auswertung von Modul 8. Planung und Statistik bleiben eigene Register."
+  - id: n2-m18-fehler
+    name: "Modul 18: Licht bleibt nach dem Schalter aus, Regeln überstehen den Neustart, nach Alarm wie vorher, Meldung bei vergessenem Licht, Nachtzeit"
+    art: fehler
+    modul: 18
+    kanal: next2
+    versionen: [2027.1.1n50]
+    commits:
+      next2: []
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2027-01-01
+    status: offen
+    lounge: ja
+    weglassen: "Ohne dieses Paket geht Licht nach dem Ausschalten von Hand sofort wieder an, solange der Melder Bewegung sieht, und bleibt nach einem Neustart an."
+  - id: n2-m18-seite
+    name: "Modul 18, Schritt 2: Räume als 3D-Bild nach Helligkeit, Raum-Blatt, Einstellungen an einem Ort, alte Seite entfernt"
+    art: funktion
+    modul: 18
+    kanal: next2
+    versionen: [2027.1.1n50]
+    commits:
+      next2: []
+    braucht: [n2-m18-fehler]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2027-01-01
+    status: offen
+    lounge: ja
+    weglassen: "Ohne dieses Paket zeigt Modul 18 die bisherige Seite mit Karten, Liste und drei Reitern."

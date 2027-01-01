@@ -118,7 +118,7 @@ def test_weitere_koepfe_im_neuen_stil():
 
 
 def test_koepfe_der_festen_module_im_neuen_stil():
-    for add, kennung in [("abrechnung", '"ab")'), ("licht", '"li")'), ("saugroboter", '"sr")')]:
+    for add, kennung in [("abrechnung", '"ab")'), ("saugroboter", '"sr")')]:
         t = (ROOT / "frontend-src/module" / f"{add}.js").read_text(encoding="utf-8")
         assert "_s2Modkopf" in t and kennung in t, add
     css = (PARTS / "03n-stile-start-neu.js").read_text(encoding="utf-8")

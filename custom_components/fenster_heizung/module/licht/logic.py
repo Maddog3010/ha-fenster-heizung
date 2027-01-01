@@ -230,16 +230,16 @@ class Burn:
 
 
 # ---------------------------------------------------------------- Einstellungen des Moduls
-VIEWS = ("rooms", "list")
-OPTIK = ("neu", "alt")
-
-
 def clean_prefs(raw: Any) -> dict[str, Any]:
     r = raw if isinstance(raw, dict) else {}
-    return {"view": r.get("view") if r.get("view") in VIEWS else "rooms", "optik": r.get("optik") if r.get("optik") in OPTIK else "neu"}
+    n = r.get("nacht") if isinstance(r.get("nacht"), dict) else {}
+    von, bis = (n.get(k) if parse_hm(n.get(k)) is not None else "" for k in ("von", "bis"))
+    return {"nacht": {"von": von, "bis": bis} if von and bis and von != bis else {"von": "", "bis": ""},   # leer = wie die Ruhezeit
+            "an": list(dict.fromkeys(x for x in r.get("an") or [] if isinstance(x, str) and _SVC.match(x)))[:12] if isinstance(r.get("an"), list) else []}
 
 
 _ID = re.compile(r"^[A-Za-z0-9_.:-]{1,32}$")
+_SVC = re.compile(r"^notify\.[a-z0-9_]{1,100}$")
 
 
 # ---------------------------------------------------------------- Meine Lampen (Build 6)
@@ -357,12 +357,14 @@ def parse_hm(s: str) -> int | None:
     return int(s[:2]) * 60 + int(s[3:]) if isinstance(s, str) and _HM.match(s) else None
 
 
-NIGHT = (22 * 60, 6 * 60)   # nachts gedimmt: 22–6 Uhr
+NIGHT = ("22:00", "06:00")   # Nachtzeit, wenn weder eine eigene noch die Ruhezeit bekannt ist
 
 
-def is_night(dt: datetime) -> bool:
-    m = hm(dt)
-    return m >= NIGHT[0] or m < NIGHT[1]
+def is_night(dt: datetime, von: str = NIGHT[0], bis: str = NIGHT[1]) -> bool:
+    m, a, b = hm(dt), parse_hm(von), parse_hm(bis)
+    if a is None or b is None:
+        a, b = parse_hm(NIGHT[0]), parse_hm(NIGHT[1])
+    return a <= m < b if a < b else m >= a or m < b
 
 
 def is_dark(sun_state: str | None, lux: float | None, lux_max: int) -> bool:
@@ -373,23 +375,101 @@ def is_dark(sun_state: str | None, lux: float | None, lux_max: int) -> bool:
 
 
 def motion_step(rule: dict[str, Any], now: float, now_dt: datetime, motion: bool, last_motion: float | None, dark: bool,
-                lamps_on: dict[str, bool], mine: set[str]) -> tuple[str, list[str], int | None] | None:
+                lamps_on: dict[str, bool], mine: set[str], hand: set[str] | None = None, nacht: tuple[str, str] = NIGHT) -> tuple[str, list[str], int | None] | None:
     """Ein Schritt für „Bewegung → Licht“. Schaltet nur Lampen an, die aus sind, und schaltet später nur die wieder aus, die die
-    Regel selbst angemacht hat (von Hand eingeschaltete bleiben an). Ergebnis: ("on"|"off", Lampen, Helligkeit) oder None."""
+    Regel selbst angemacht hat (von Hand eingeschaltete bleiben an). hand: von Hand ausgeschaltet, bleibt aus, bis der Raum leer ist. Ergebnis: ("on"|"off", Lampen, Helligkeit) oder None."""
     lamps = [e for e in rule.get("lamps") or [] if e in lamps_on]
     if motion:
         if rule.get("cond") == "dark" and not dark:
             return None
-        ids = [e for e in lamps if not lamps_on[e]]
+        ids = [e for e in lamps if not lamps_on[e] and e not in (hand or ())]
         if not ids:
             return None
-        bri = rule.get("night_bri") if rule.get("night_bri") and is_night(now_dt) else rule.get("bri")
+        bri = rule.get("night_bri") if rule.get("night_bri") and is_night(now_dt, *nacht) else rule.get("bri")
         return ("on", ids, bri or None)
     off = rule.get("off_min") or 0
     if off and mine and last_motion is not None and now - last_motion >= off * 60:
         ids = [e for e in lamps if e in mine and lamps_on.get(e)]
         return ("off", ids, None) if ids else ("forget", [], None)
     return None
+
+
+HAND_MIN = 5   # Regel ohne „wieder aus“: so lange ohne Bewegung gilt der Raum als leer
+
+
+def raum_leer(rule: dict[str, Any], now: float, motion: bool, last: float | None) -> bool:
+    """Ist der Raum leer? Dann darf die Regel Lampen, die jemand von Hand ausgeschaltet hat, wieder anmachen."""
+    return not motion and (last is None or now - last >= (rule.get("off_min") or HAND_MIN) * 60)
+
+
+# ---- Stand der Regeln über einen Neustart (Build 15)
+def clean_rst(raw: Any, ids: Iterable[str]) -> dict[str, dict[str, Any]]:
+    """{Regel: {"mine": Lampen, "hand": Lampen, "last": Zeit, "prev": {Lampe: Zustand vor dem Alarm}}} aus dem Speicher prüfen."""
+    ok, out = set(ids), {}
+    for k, v in (raw if isinstance(raw, dict) else {}).items():
+        if k not in ok or not isinstance(v, dict):
+            continue
+        p = v.get("prev") if isinstance(v.get("prev"), dict) else {}
+        out[k] = {"mine": set(_ents(v.get("mine"), _LENT, LAMPS_MAX)), "hand": set(_ents(v.get("hand"), _LENT, LAMPS_MAX)),
+                  "last": float(v["last"]) if isinstance(v.get("last"), (int, float)) and not isinstance(v.get("last"), bool) else None,
+                  "prev": {e: x for e, x in p.items() if isinstance(e, str) and _LENT.match(e) and isinstance(x, dict)}, "fired": bool(v.get("fired"))}
+    return out
+
+
+def dump_rst(rs: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    out = {}
+    for k, v in rs.items():
+        x = {"mine": sorted(v["mine"]), "hand": sorted(v["hand"]), "last": v["last"], "prev": v["prev"], "fired": bool(v.get("fired"))}
+        if x["mine"] or x["hand"] or x["prev"] or x["fired"]:
+            out[k] = x
+    return out
+
+
+# ---- Alarm: Licht vorher merken und danach genau so wiederherstellen
+def merken(state: str, attrs: dict[str, Any]) -> dict[str, Any]:
+    """Zustand einer Lampe als Daten für light.turn_on; {} = war aus."""
+    if state != "on":
+        return {}
+    a, out = attrs or {}, {"an": True}
+    if isinstance(a.get("brightness"), (int, float)):
+        out["brightness"] = max(1, min(255, int(a["brightness"])))
+    if a.get("color_mode") == "color_temp" and a.get("color_temp_kelvin"):
+        out["color_temp_kelvin"] = int(a["color_temp_kelvin"])
+    elif a.get("color_mode") in ("hs", "rgb", "xy", "rgbw", "rgbww") and isinstance(a.get("rgb_color"), (list, tuple)) and len(a["rgb_color"]) >= 3:
+        out["rgb_color"] = [int(x) for x in a["rgb_color"][:3]]
+    return out
+
+
+def nach_alarm(prev: dict[str, dict[str, Any]], jetzt: dict[str, tuple[str, dict[str, Any]]]) -> tuple[list[str], list[tuple[str, dict[str, Any]]]]:
+    """(wieder ausschalten, [(Lampe, Daten für turn_on)]). Was seit dem Alarm jemand ausgeschaltet oder gedimmt hat, bleibt so."""
+    aus, an = [], []
+    for e, p in prev.items():
+        st, a = jetzt.get(e) or ("", {})
+        br = (a or {}).get("brightness")
+        if st != "on" or (isinstance(br, (int, float)) and br < 245):
+            continue
+        if not p.get("an"):
+            aus.append(e)
+        elif d := {k: v for k, v in p.items() if k != "an"}:
+            an.append((e, d))
+    return aus, an
+
+
+# ---- „Licht lange an“ (vergessenes Licht)
+def lange_an(rooms: dict[str, list[str]], on: dict[str, float], now: float, stunden: int, hidden: Iterable[str], ohne: set[str]) -> dict[str, float]:
+    """{Raum: seit} der Räume, in denen eine Lampe länger als erlaubt an ist. ohne = Lampen, die mit Absicht an sind."""
+    out: dict[str, float] = {}
+    weg = set(hidden)
+    for k, lamps in rooms.items():
+        t = [on[e] for e in lamps if e in on and e not in ohne and now - on[e] >= stunden * 3600]
+        if t and k not in weg:
+            out[k] = min(t)
+    return out
+
+
+def dauer(s: float) -> str:
+    m = int(s // 60)
+    return f"{m} Min." if m < 60 else f"{m // 60} Std." + (f" {m % 60} Min." if m % 60 >= 10 else "")
 
 
 def away_step(rule: dict[str, Any], home: int, persons: int, away_since: float | None, now: float, fired: bool) -> bool:
@@ -431,7 +511,7 @@ def rule_text(r: dict[str, Any], n_lamps: int, room_name: str) -> str:
     if r["t"] == "away":
         return f"Alle weg{' seit ' + str(r['delay_min']) + ' Min.' if r.get('delay_min') else ''} → Alle aus"
     if r["t"] == "alarm":
-        return f"Alarm in Modul 11 → {lp} an, volle Helligkeit{', danach wieder aus' if r.get('off_end') else ''}"
+        return f"Alarm in Modul 11 → {lp} an, volle Helligkeit{', danach wie vorher' if r.get('off_end') else ''}"
     off = r.get("off") or ""
     o = r.get("offset") or 0
     return f"Sonnenuntergang{(' ' + ('+' if o > 0 else '−') + str(abs(o)) + ' Min.') if o else ''} → {lp} an" + (

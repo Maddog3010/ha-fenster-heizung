@@ -25,7 +25,7 @@ MOCK = """async (src) => {
   const def = mod.default(el._fmApi());
   if (typeof def.mixin === 'function') { const P = Object.getPrototypeOf(el); Object.getOwnPropertyNames(def.mixin.prototype).filter((n) => n !== 'constructor').forEach((n) => { P[n] = def.mixin.prototype[n]; }); }
   el._fmDefs = { licht: def };
-  el._liX = { d: { on: {}, today: { 'light.wohnzimmer_decke': 7200, 'light.bad': 1800 }, week: [], groups: {}, prefs: { view: 'rooms', optik: 'neu' }, areas: [], floors: {}, lamps: [], mode: '', ignored: [], errs: {} }, ts: Date.now() + 1e10, busy: false, err: '' };
+  el._liX = { d: { on: {}, today: { 'light.wohnzimmer_decke': 7200, 'light.bad': 1800 }, week: [], groups: {}, prefs: {}, areas: [], floors: {}, lamps: [], mode: '', ignored: [], errs: {} }, ts: Date.now() + 1e10, busy: false, err: '' };
   try { el._mdState().on.licht = true; el._mdState().on.li = true; } catch (_) {}
 }"""
 
@@ -54,19 +54,111 @@ def _seite(browser, groesse="imac"):
 def test_seite_in_der_schablone(browser):
     ctx, pg, fehler = _seite(browser)
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2li')")
-    assert pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-bilanz').getAttribute('werte')).map((x) => x.titel)") == ["Lampen an", "Räume", "Heute", "Hinweise"]
-    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.n2lis .l3pill').length") == 2
+    assert pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-bilanz').getAttribute('werte')).map((x) => x.titel)")[:3] == ["Lampen an", "Licht heute", "Am längsten an"]
+    assert pg.evaluate("() => JSON.parse(el.shadowRoot.querySelector('sw-umschalter[data-n2act=lixtab]').getAttribute('optionen')).map((x) => x.text)") == ["Räume", "Automatik"]
     assert not [f for f in fehler if "dwd.de" not in f]
     ctx.close()
 
 
 def test_ansicht_umschalten_bleibt_in_der_huelle(browser):
-    ctx, pg, _ = _seite(browser)
-    assert pg.evaluate("() => el.shadowRoot.querySelector('.n2lis .l3pill.sel').dataset.k") == "rooms"
+    ctx, pg, fehler = _seite(browser)
+    pg.evaluate("() => el._lixAct('lixtab', { dataset: { k: 'auto' } })"); pg.wait_for_timeout(200)
+    assert pg.evaluate("() => [!!el.shadowRoot.querySelector('sw-modulseite.n2li .l3lt'), el.shadowRoot.querySelectorAll('.lika').length]") == [True, 0]
+    assert not fehler, fehler
+    ctx.close()
+
+
+# Räume ordnen und jeden Dienstaufruf mitschreiben
+RAEUME = """() => { const S = window.__states, E = {}; for (const e in S) if (e.startsWith('light.')) E[e] = { entity_id: e, area_id: e.split('.')[1].split('_')[0] };
+  S['light.wohnzimmer_steh'].attributes = { ...S['light.wohnzimmer_steh'].attributes, supported_color_modes: ['color_temp', 'rgb'], color_mode: 'color_temp', color_temp_kelvin: 2400, min_color_temp_kelvin: 2200, max_color_temp_kelvin: 6500 };
+  const h = window.__mkHass(S); h.entities = E; h.areas = Object.fromEntries([['wohnzimmer', 'Wohnzimmer'], ['kueche', 'Küche'], ['bad', 'Bad'], ['flur', 'Flur']].map(([k, n]) => [k, { area_id: k, name: n }])); el.hass = h;
+  window.__licht = []; el._liSwitch = (ids, on, x) => { window.__licht.push([ids, on, x || null]); return Promise.resolve(); }; el._liCall = (d, s, x) => { window.__licht.push([s, x]); return Promise.resolve(); }; el._render(); }"""
+
+
+@pytest.mark.parametrize("groesse", ["iphone", "ipad", "imac"])
+def test_raeume_mit_bild_regler_und_blatt(browser, groesse):
+    ctx, pg, fehler = _seite(browser, groesse)
+    pg.evaluate(RAEUME); pg.wait_for_timeout(300)
+    b = pg.evaluate("() => Object.fromEntries([...el.shadowRoot.querySelectorAll('.lika')].map((x) => [x.querySelector('.n b').textContent, [x.querySelector('.libi .a').style.backgroundImage, Number(x.querySelector('.libi .b').style.opacity)]]))")
+    assert set(b) == {"Bad", "Flur", "Küche", "Wohnzimmer"} and "raum/kueche.webp" in b["Küche"][0]
+    assert b["Küche"][1] == 0 < b["Wohnzimmer"][1] < b["Bad"][1] <= 1   # Bild so hell wie das Licht
+    assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1")
+    # Regler bei ausgeschaltetem Licht schaltet ein, sonst nur die Lampen, die an sind
+    pg.evaluate("() => { el._lixChange({ dataset: { f: 'lixbr', k: 'kueche' }, value: '40' }); el.shadowRoot.querySelector('.libi[data-k=wohnzimmer]').click(); }"); pg.wait_for_timeout(300)
+    assert pg.evaluate("() => window.__licht") == [[["light.kueche"], True, {"brightness_pct": 40}]]
+    assert pg.evaluate("() => { const s = el.shadowRoot.querySelector('#modal .sheet.lirb'); return [s.querySelectorAll('.lila').length, s.scrollWidth - s.clientWidth <= 1, !!s.querySelector('[data-f=lixrkel]')]; }") == [2, True, True]
+    pg.evaluate("() => { window.__licht = []; el._lixChange({ dataset: { f: 'lixrkel', k: 'wohnzimmer' }, value: '3000' }); el._lixChange({ dataset: { f: 'lixlbr', k: 'light.wohnzimmer_steh' }, value: '70' }); el.shadowRoot.querySelector('#modal .lixc[title=Blau]').click(); }")
+    assert pg.evaluate("() => window.__licht") == [["turn_on", {"entity_id": ["light.wohnzimmer_steh"], "color_temp_kelvin": 3000}], [["light.wohnzimmer_steh"], True, {"brightness_pct": 70}],
+                                                   ["turn_on", {"entity_id": ["light.wohnzimmer_steh"], "rgb_color": [96, 165, 250]}]]   # nur Lampen, die es können
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_einstellungen_an_einem_ort(browser):
+    ctx, pg, fehler = _seite(browser, "iphone")
+    pg.evaluate("() => el._lixAct('lixopen', { dataset: {} })")
+    assert pg.evaluate("() => [...el.shadowRoot.querySelectorAll('#modal .lize')].map((x) => x.querySelector('b').textContent)") == ["Lampen", "Räume", "Knöpfe auf der Seite", "Nachtzeit", "Vergessenes Licht", "Automatik pausieren"]
+    assert pg.evaluate("() => [...el.shadowRoot.querySelectorAll('#modal .lize em')].every((x) => x.getBoundingClientRect().right <= x.closest('.lili').getBoundingClientRect().right)")
+    for k in ("lampen", "raeume", "knoepfe", "nacht", "lang"):
+        pg.evaluate("(k) => el._lixAct('lixsets', { dataset: { k } })", k); pg.wait_for_timeout(80)
+        assert pg.evaluate("() => { const s = el.shadowRoot.querySelector('#modal .sheet'); return !!s.querySelector('.libz button') && s.scrollWidth - s.clientWidth <= 1; }"), k
+    assert "wie bisher" not in pg.evaluate("() => el.shadowRoot.querySelector('#modal').textContent").lower()
+    assert not fehler, fehler
     ctx.close()
 
 
 def test_handy_ohne_ueberlauf(browser):
     ctx, pg, _ = _seite(browser, "iphone")
     assert pg.evaluate("() => !!el.shadowRoot.querySelector('sw-modulseite.n2li') && document.documentElement.scrollWidth <= window.innerWidth + 1")
+    ctx.close()
+
+
+REGELN = """() => { const d = el._liX.d; d.nacht = ['22:00', '06:30']; d.ruhe = ['22:00', '06:30']; d.prefs = { ...d.prefs, nacht: { von: '', bis: '' }, an: [] };
+  d.rules = [{ id: 'a', t: 'motion', on: true, n: '', room: 'flur', lamps: ['light.flur'], sensors: ['binary_sensor.flur'], cond: 'dark', lux: '', lux_max: 30, off_min: 5, bri: 0, night_bri: 10 }];
+  d.rinfo = { a: { lamps: ['light.flur'], mine: [], hand: ['light.flur'], warn: '' } }; d.rlog = [];
+  el._hass.services = { ...(el._hass.services || {}), notify: { mobile_app_iphone_test: {}, persistent_notification: {} } }; el._render(); }"""
+
+
+@pytest.mark.parametrize("groesse", ["iphone", "imac"])
+def test_raumkarten_nicht_zerdrueckt(browser, groesse):
+    """Raumkarte und Regelzeile hatten denselben Stilnamen, die Karten wurden zur schmalen Zeile."""
+    ctx, pg, fehler = _seite(browser, groesse)
+    k = pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.lika')].map((x) => { const r = x.getBoundingClientRect(); return [getComputedStyle(x).display, x.getBoundingClientRect().height, Math.max(...[...x.children].filter((c) => !c.classList.contains('glow')).map((c) => c.getBoundingClientRect().right - r.right)), r.width]; })")   # der Lichtschein ragt mit Absicht hinaus
+    assert k and all(d == "block" and p > 180 and u <= 1 and b > 200 for d, p, u, b in k), k
+    pg.evaluate(REGELN); pg.evaluate("() => { el._liTab = 'auto'; el._render(); }"); pg.wait_for_timeout(300)
+    z = pg.evaluate("() => { const x = el.shadowRoot.querySelector('.l3rz'); return [getComputedStyle(x).display, x.textContent]; }")
+    assert z[0] == "flex" and "von Hand aus, bis der Raum leer ist" in z[1]
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_nachtzeit_und_handy_einstellen(browser):
+    ctx, pg, fehler = _seite(browser, "iphone")
+    pg.evaluate(REGELN)
+    pg.evaluate("() => { window.__rufe = []; el._modal = { type: 'lixredit', draft: JSON.parse(JSON.stringify(el._liX.d.rules[0])) }; el._renderModal(); }")
+    assert "Nachts (22:00–06:30 Uhr)" in pg.evaluate("() => el.shadowRoot.querySelector('.sheet').textContent")
+    pg.evaluate("() => { el._modal = { type: 'lixset', seite: 'nacht' }; el._renderModal(); }")
+    t = lambda: pg.evaluate("() => el.shadowRoot.querySelector('.sheet').textContent")  # noqa: E731
+    assert "22:00–06:30 Uhr" in t() and "Wie Ruhezeit" in t()
+    klick = lambda a, k: pg.evaluate("([a, k]) => { const b = [...el.shadowRoot.querySelectorAll(`[data-act='${a}']`)].find((x) => x.dataset.k === k || x.dataset.k.includes(k)); b.click(); }", [a, k])  # noqa: E731
+    pg.evaluate("() => el._lixAct('lixsets', { dataset: { k: 'lang' } })"); assert "persistent" not in t()
+    klick("lixan", "iphone"); pg.wait_for_timeout(150)
+    assert pg.evaluate("() => el._liPrefs().an") == ["notify.mobile_app_iphone_test"]
+    assert pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.sheet .seg')].every((x) => x.scrollWidth - x.clientWidth <= 1)")   # „4 Std.“ war abgeschnitten
+    pg.evaluate("() => el._lixAct('lixsets', { dataset: { k: 'nacht' } })")
+    klick("lixnacht", "eigen"); pg.wait_for_timeout(150)
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('.sheet .tin').length") == 2
+    pg.evaluate("() => el._lixChange({ dataset: { f: 'lixnz', k: 'von' }, value: '23:15' })")
+    assert pg.evaluate("() => el._liPrefs().nacht") == {"von": "23:15", "bis": "06:30"}
+    assert pg.evaluate("() => { const s = el.shadowRoot.querySelector('.sheet'); return s.scrollWidth - s.clientWidth; }") <= 1
+    assert pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.sheet .seg')].every((x) => x.scrollWidth - x.clientWidth <= 1)")   # „4 Std.“ war abgeschnitten
+    assert not fehler, fehler
+    ctx.close()
+
+
+def test_abendlicht_und_immer_an_sind_kein_hinweis(browser):
+    ctx, pg, _ = _seite(browser)
+    pg.evaluate("""() => { const alt = Date.now() / 1000 - 5 * 3600, d = el._liX.d; d.on = { 'light.wohnzimmer_decke': alt, 'light.wohnzimmer_steh': alt, 'light.bad': alt };
+      d.rules = [{ id: 's', t: 'sun', on: true, lamps: ['light.bad'] }]; d.rinfo = { s: { mine: ['light.bad'] } }; d.lamps = [{ e: 'light.wohnzimmer_steh', alloff: false }]; }""")
+    assert pg.evaluate("() => el._liLong().flatMap((x) => x.l.map((y) => y.id))") == ["light.wohnzimmer_decke"]
     ctx.close()
