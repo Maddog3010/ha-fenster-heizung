@@ -114,6 +114,9 @@ class _Bus:
     def async_fire(self, ev, data):
         self.fired.append((ev, data))
 
+    def async_listen(self, ev, fn):
+        return lambda: None
+
 
 class _Hass:
     def __init__(self):

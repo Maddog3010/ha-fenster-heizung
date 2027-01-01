@@ -17,6 +17,7 @@ this._tm2AbExit(); }
   _tm2EvLine(d, N) {
     if (!N.wbOn) return d.charging ? `Lädt${d.power != null ? ` mit ${num(d.power / 1000, 1)} kW` : ""}` : d.plugged ? "Angesteckt" : d.range != null ? `Reichweite ${num(d.range, 0)} km` : "Nicht angesteckt";
     if (!N.sn.ok) return this._wbD ? "Wallbox nicht erreichbar" : "Wird geladen";
+    if (N.w.state === "rauch") return "Gestoppt: Rauchalarm";
     if (d.charging) return `Lädt${N.sun != null ? (N.sun >= 50 ? " mit Sonne" : " mit Netzstrom") : ""}${d.power != null ? ` · ${num(d.power / 1000, 1)} kW` : ""}${N.doneT ? ` · fertig ca. ${N.doneT}` : ""}`;
     if (d.plugged) return N.soc != null && N.soc >= N.goal ? "Angesteckt · Ziel erreicht" : `Angesteckt · ${!N.c.enabled ? "Regelung aus" : N.w.state === "wartet" ? "wartet auf Sonne" : N.w.state === "plan_wartet" ? "wartet auf das Ladefenster" : "lädt gerade nicht"}`;
     const away = this._evAway(d.veh);

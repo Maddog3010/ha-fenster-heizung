@@ -140,3 +140,19 @@ def test_hausanschluss_je_phase_waehlen_und_ohne_messwert(browser):
     assert pg.evaluate("() => { const s = el.shadowRoot.querySelector('#modal .sheet'); return s.scrollWidth - s.clientWidth; }") <= 1
     assert not fehler, fehler
     ctx.close()
+
+
+def test_rauchalarm_steht_oben_mit_entwarnung(browser):
+    for g in ("imac", "iphone"):
+        ctx, pg, fehler = _seite(browser, g)
+        pg.evaluate("""() => { const s = el._wbD.snap; s.cfg.alarm = { t: new Date().toISOString(), name: 'Rauchmelder Garage', n: true }; s.info.car = 3; s.info.power = 0; s.want = { frc: 1, state: 'rauch', reason: 'Rauchalarm' };
+          window.__q = []; const o = el._hass.callWS; el._hass.callWS = async (m) => { if (m.type.endsWith('wb_quick')) { window.__q.push(m.kind); return { ...s, cfg: { ...s.cfg, alarm: null } }; } return o(m); }; el._render(); }""")
+        pg.wait_for_timeout(400)
+        assert pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2ev').getAttribute('satz')") == "Laden gestoppt: Ein Rauchmelder hat ausgelöst."
+        t = pg.evaluate("() => el.shadowRoot.querySelector('sw-modulseite.n2ev [role=alert]').textContent")
+        assert "Rauchmelder Garage hat ausgelöst" in t and "112" in t
+        pg.evaluate("() => el.shadowRoot.querySelector('[data-act=wbxq][data-k=clear]').click()")
+        pg.wait_for_timeout(400)
+        assert pg.evaluate("() => window.__q") == ["clear"] and not pg.evaluate("() => !!el.shadowRoot.querySelector('[data-k=clear]')")
+        assert not fehler, fehler
+        ctx.close()

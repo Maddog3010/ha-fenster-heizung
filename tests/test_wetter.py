@@ -538,6 +538,9 @@ def test_vorsorge_plan():
     assert L[1]["btn"] == "Jetzt laden"
     assert ids(W.plan_vorsorge(c, _vx(sev=3, soc=97, car_soc=80))) == []  # Akku voll, Auto genug
     assert W.plan_vorsorge(c, _vx(sev=3, car_plugged=False))[1]["btn"] == ""
+    z = W.plan_vorsorge(W.clean_cfg({"vor": {"car_auto": True}}), _vx(sev=3, car_no="Modul 8 ist ausgeschaltet."))
+    z = next(y for y in z if y["id"] == "car")
+    assert z["btn"] == "" and not z["auto"] and z["text"].endswith("Modul 8 ist ausgeschaltet.")
     c["vor"]["heat_covers"] = ["cover.sued"]
     assert W.plan_vorsorge(c, _vx(heat_soon=True))[0]["btn"] == "Rollläden schließen"
     assert ids(W.plan_vorsorge(c, _vx(heat_today=True, day=False, evening=True, out_t=22))) == ["heat_air"]

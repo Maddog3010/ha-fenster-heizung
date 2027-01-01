@@ -8,6 +8,8 @@ Achtundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 s
 
 ### Neu
 - **Modul 8 · Hausanschluss je Phase:** Liefert dein Zähler den Strom oder die Leistung für L1, L2 und L3, wählst du die drei Sensoren unter „Hausanschluss-Schutz“. Dann zählt die am stärksten belastete Phase
+- **Modul 8 und 11 · Ladestopp bei Rauchalarm:** Löst ein Rauch-, Hitze- oder Gasmelder aus, stoppt das Laden sofort. Weiter geht es erst, wenn du in Modul 8 „Entwarnung“ tippst oder den Alarm in Modul 11 als Fehlalarm bestätigst. Abschaltbar in den Einstellungen von Modul 8
+- **Briefing · Ladeplan:** Nennt neben dem Ladestand auch, bis wann das Auto auf wie viel Prozent lädt und was es etwa kostet
 
 ### Geändert
 - **Modul 8 · Hausanschluss-Schutz ohne Messwert:** Meldet der Zähler nichts mehr, lädt die Wallbox nach einer Minute nur noch mit dem Mindeststrom. Nach fünf Minuten kommt eine Meldung aufs Handy. Bisher fiel der Schutz ohne Hinweis aus
@@ -17,10 +19,13 @@ Achtundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 s
 - **Modul 8 · Schutz nach Umstellen von Hand:** Ladelimit, § 14a und Hausanschluss-Schutz ruhten danach 30 Minuten. Jetzt gelten sie weiter, sonst bleibt deine Einstellung unverändert
 - **Modul 8 · Ladestatistik nach Stromausfall:** Im laufenden Betrieb wurde kaum gespeichert, nach einem Stromausfall konnten Ladungen fehlen. Jetzt wird beim Laden spätestens nach einer Minute gespeichert und direkt nach jeder Ladung
 - **Modul 8 · Kosten bei festem Strompreis:** Ladungen kosteten 0,00 €. Jetzt zählt der Preis aus Vertrag oder Haus-Werten
+- **Modul 9 · Unwetter-Vorsorge:** Meldete „Auto lädt bis zum Ziel“, auch wenn Modul 8 ausgeschaltet war. Jetzt steht dort, warum nicht geladen wird
+- **Modul 8 · Stand für andere Module:** Gemeldet wurden der allgemeine Modus und die Standard-Abfahrt statt der Werte deines Autos
 
 ### Hinweise
 - **Hausanschluss-Schutz ohne Netz-Sensor:** Ist der Schutz an, aber kein Sensor gewählt, lädt die Wallbox nur noch mit dem Mindeststrom. Wähle den Sensor in den Haus-Werten oder schalte den Schutz aus
 - **Frühere Ladungen mit 0,00 €:** Bleiben unverändert. Du kannst die Kosten beim Bearbeiten einer Ladung eintragen
+- **Melder testen:** Auch ein Test löst den Ladestopp aus. Tippe danach in Modul 8 auf „Entwarnung“
 
 ## [2027.1.1n46] - 2026-12-31
 

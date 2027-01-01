@@ -12,7 +12,7 @@
     const chips = (key, opts, cur) => `<div class="gschips" style="margin:6px 0">${opts.map(([k, l]) => `<button class="gsch ${cur === k ? "sel" : ""}" data-act="wbset" data-key="${key}" data-k="${k}" aria-pressed="${cur === k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</div>`;
     const hhmm = (iso) => { const t = iso ? new Date(iso) : null; return t && isFinite(t) ? t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : ""; };
     const pw = i.power != null ? wfmt(i.power) : "–", pl = s.plan || {};
-    const status = !s.ok ? ["Nicht erreichbar", s.error || "keine Antwort"] : c.enabled ? [i.car_text || "–", (w.state === "pausiert" ? "Regelung pausiert" : w.state === "pv" ? "Lädt mit PV-Überschuss" : w.state === "voll" ? "Lädt mit voller Leistung" : w.state === "minpv" ? "Mindeststrom plus PV" : w.state === "wartet" ? "Wartet auf Überschuss" : w.state === "plan_wartet" ? "Wartet auf das Ladefenster" : w.state === "gesperrt" ? "Wartet auf eine Karte" : w.state === "limit" ? "Ladelimit erreicht" : w.state === "fertig" ? "Fertig geladen" : "Wallbox ist aus")] : [i.car_text || "–", "Regelung ist aus"];
+    const status = !s.ok ? ["Nicht erreichbar", s.error || "keine Antwort"] : c.enabled ? [i.car_text || "–", (w.state === "pausiert" ? "Regelung pausiert" : w.state === "pv" ? "Lädt mit PV-Überschuss" : w.state === "voll" ? "Lädt mit voller Leistung" : w.state === "minpv" ? "Mindeststrom plus PV" : w.state === "wartet" ? "Wartet auf Überschuss" : w.state === "plan_wartet" ? "Wartet auf das Ladefenster" : w.state === "gesperrt" ? "Wartet auf eine Karte" : w.state === "rauch" ? "Gestoppt: Rauchalarm" : w.state === "limit" ? "Ladelimit erreicht" : w.state === "fertig" ? "Fertig geladen" : "Wallbox ist aus")] : [i.car_text || "–", "Regelung ist aus"];
     const ha = this._wbHa(c), kb = this._wbKeba(c), sec = (k, ico, t, sm, b, wn) => this._wbSec(k, ico, t, sm, b, wn), X = this._wbxParts(), nv = c.vehicles.length, nc = ((i && i.cards) || []).length, nt = Object.values(c.notify || {}).filter((v) => v === true).length;
     const mainCard = `<div class="card ocard"><h2>${ic("energy", 18)}Wallbox · ${esc(this._wbName())}</h2>
         ${s.ok && i.ctrl === false ? `<div class="gst on" style="margin:0 0 8px">${ic("info", 15)}<span>Für diese Wallbox ist keine Schalter-Entität gewählt. Strom &amp; Wärme zeigt nur an und regelt nicht. <button class="lnk" data-act="igwbha">Entitäten wählen</button></span></div>` : ""}
@@ -58,6 +58,7 @@
       ${sec("bat", "home", "Hausbatterie und Strompreis", `${c.batProtect !== false ? "Akku geschützt" : "Akku nicht geschützt"}${c.carFirst ? " · Auto zuerst" : ""} · Batterie ${c.batOn ? "zuerst bis " + c.batSoc + " %" : "egal"} · Preisgrenze ${c.priceOn ? c.priceMax + " ct" : "aus"} · Sperre ${c.priceLock ? "über " + c.priceLockMax + " ct" : "aus"}`, batBody)}
       ${sec("dim", "bolt", "§ 14a – Dimmen durch den Netzbetreiber", c.dim && c.dim.on ? `An · ${num(c.dim.kw, 1)} kW${s.dimmed ? " · dimmt gerade" : ""}` : "Aus", this._wbDimBody(c, s))}
       ${sec("grd", "shield", "Hausanschluss-Schutz", c.guard.on ? `An · höchstens ${c.guard.maxA} A pro Phase` : "Aus", X.guard)}
+      ${sec("rau", "alert", "Rauchalarm", c.smoke === false ? "Aus" : this._stIsOn(MODS.find((x) => x.id === "sf")) ? "An · stoppt das Laden" : "Wirkt, sobald Modul 11 eingeschaltet ist", sw("Bei Rauchalarm nicht laden", "smoke", c.smoke !== false, "Löst in Modul 11 ein Rauch-, Hitze- oder Gasmelder aus, stoppt das Laden sofort. Weiter geht es erst nach „Entwarnung“ in Modul 8 oder wenn du den Alarm in Modul 11 als Fehlalarm bestätigst."))}
       ${sec("ntf", "bell", "Benachrichtigungen", nt ? `${nt} von 5 Meldungen · ${c.notify.to.length ? c.notify.to.map((x) => esc(x.replace("notify.", ""))).join(", ") : "kein Empfänger"}` : "Aus", X.notify)}
       `;
     return `${mainCard}
@@ -67,6 +68,8 @@
   /* Preissperre: Zustand, Warnung zum Ladeziel und „Trotzdem laden“ */
   _wbLockBox() {
     const s = this._wbSnap(), c = s.cfg, L = (s.want || {}).lock;
+    if (c.alarm) { const t = new Date(c.alarm.t), h = isFinite(t) ? t.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " Uhr" : "";
+      return `<div class="card" role="alert" style="display:block;border:1px solid #ef4444;margin:8px 0"><b>Rauchalarm: Das Laden ist gestoppt</b><div class="mut sm" style="margin-top:3px">${esc(c.alarm.name || "Ein Melder")} hat ausgelöst${h ? ` (${h})` : ""}. Prüfe zuerst Auto, Wallbox und Umgebung. Bei Feuer sofort 112 anrufen.</div>${this._admin() ? `<button class="btn2" data-act="wbxq" data-k="clear" style="margin-top:8px;min-height:44px">Entwarnung, wieder laden</button>` : ""}</div>`; }
     if (!c.enabled || !c.priceLock || !L) return "";
     const box = (col, t, sub, btn) => `<div class="card" style="display:block;border:1px solid ${col};margin:8px 0"><b>${t}</b><div class="mut sm" style="margin-top:3px">${sub}</div>${btn || ""}</div>`;
     const b = (k, l) => this._admin() ? `<button class="btn2" data-act="wbxq" data-k="${k}" style="margin-top:8px">${l}</button>` : "";
@@ -103,6 +106,7 @@
     else if (a === "wbsw" && k === "batProtect") this._wbSave({ batProtect: c.batProtect === false });
     else if (a === "wbdimsw") this._wbSave({ dim: { ...(c.dim || { kw: 4.2, ent: "" }), on: !(c.dim && c.dim.on) } });
     else if (a === "wbdimkw") { const d = c.dim || { on: false, ent: "", kw: 4.2 }; this._wbSave({ dim: { ...d, kw: Math.round(Math.max(1.4, Math.min(22, d.kw + Number(b.dataset.s))) * 10) / 10 } }); }
+    else if (a === "wbsw" && k === "smoke") this._wbSave({ smoke: c.smoke === false });
     else if (a === "wbsw") this._wbSave({ [k]: !c[k] });
     else if (a === "wbstep") { const r = R[k], v = Math.round(Math.max(r[0], Math.min(r[1], c[k] + Number(b.dataset.s))) * 10) / 10, p = { [k]: v }; if (k === "minA" && c.maxA < v) p.maxA = v; if (k === "maxA" && c.minA > v) p.minA = v; this._wbSave(p); }
     else if (a === "wbyes") { this._wbSave({ enabled: true }, true); this._modal = null; this._renderModal(); this._toast("Laderegelung ist an"); }

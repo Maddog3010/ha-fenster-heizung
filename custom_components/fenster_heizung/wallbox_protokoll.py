@@ -85,6 +85,8 @@ def _stopp(mgr: WallboxManager, w: dict[str, Any], cfg: dict[str, Any], name: st
                   gruende=[grund("Ladestand", f"Ladelimit {cfg['limit']} %", f"{round(soc)} %")] if soc is not None else [], **k)
     elif st == "aus":
         protokoll(mgr.hass, "ev", "aus", "Laden beendet", "Modus „Aus“", **k)
+    elif st == "rauch":
+        protokoll(mgr.hass, "ev", "schutz", "Laden gestoppt", "Rauchalarm", **k)
     elif st in ("gedrosselt", "gedimmt"):
         protokoll(mgr.hass, "ev", "schutz", "Laden pausiert", "Hausanschluss-Schutz" if st == "gedrosselt" else "§ 14a: Netzbetreiber dimmt", **k)
     else:

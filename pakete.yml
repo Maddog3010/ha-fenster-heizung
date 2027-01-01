@@ -3643,7 +3643,7 @@ pakete:
     lounge: ja
     weglassen: "Ohne dieses Paket rechnet Modul 20 am Stichtag nur mit den eigenen Ablesungen, und beim Speichern der Einstellungen wird aus 3.500 kWh Jahresverbrauch 3,5 kWh."
   - id: n2-m8-schutz
-    name: "Modul 8, Schritt 1: Schutz gilt auch nach Umstellen von Hand, Hausanschluss je Phase, Statistik wird laufend gespeichert, Kosten bei Festpreis"
+    name: "Modul 8, Schritt 1: Schutz gilt auch nach Umstellen von Hand, Hausanschluss je Phase, Statistik wird laufend gespeichert, Kosten bei Festpreis, Ladestopp bei Rauchalarm, richtiger Stand für andere Module"
     art: fehler
     modul: 8
     kanal: next2

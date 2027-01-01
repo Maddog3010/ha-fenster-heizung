@@ -34,6 +34,7 @@ DEFAULT: dict[str, Any] = {
     "guard": {"on": False, "maxA": 35, "ph": ["", "", ""]}, "notify": {"start": True, "goal": True, "plan": True, "off": True, "long": False, "cmd": True, "to": []},
     "planOn": False, "planStrat": "mix", "planSrc": "auto", "pvSrc": "auto", "baseW": 400,
     "vs": 2, "defVeh": "", "look": "new", "batProtect": True, "carFirst": False, "dim": {"on": False, "ent": "", "kw": 4.2}, "pdf": {"ct": 30.0, "name": "", "art": "cost"}, "wbx": {"kind": "goe", "plat": "", "name": "", "ent": {}, "ph": 3},
+    "smoke": True, "alarm": None,
 }
 MAX_VEHICLES = 6
 MAX_CARDS = 10
@@ -118,6 +119,9 @@ def clean_wb(raw: Any) -> dict[str, Any]:
     gd = raw.get("guard") if isinstance(raw.get("guard"), dict) else {}
     gp = (list(gd.get("ph")) if isinstance(gd.get("ph"), (list, tuple)) else []) + ["", "", ""]
     out["guard"] = {"on": bool(gd.get("on", False)), "maxA": _int(gd.get("maxA"), 10, 63, 35), "ph": [_eid(x) for x in gp[:3]]}  # ph: Sensoren für L1, L2, L3 (W oder A)
+    out["smoke"] = bool(raw.get("smoke", True))  # Rauchalarm aus Modul 11 stoppt das Laden
+    al = raw.get("alarm") if isinstance(raw.get("alarm"), dict) else None  # gestoppt bis „Entwarnung“, übersteht einen Neustart
+    out["alarm"] = {"t": str(al.get("t") or "")[:32], "name": re.sub(r"[<>\"'&]", "", str(al.get("name") or "Melder"))[:60], "n": bool(al.get("n"))} if al else None
     nt = raw.get("notify") if isinstance(raw.get("notify"), dict) else {}
     out["notify"] = {k: bool(nt.get(k, d["notify"][k])) for k in ("start", "goal", "plan", "off", "long", "cmd")}
     out["notify"]["to"] = [x for x in dict.fromkeys(nt.get("to") if isinstance(nt.get("to"), list) else []) if isinstance(x, str) and re.fullmatch(r"notify\.[a-z0-9_]{1,60}", x)][:6]

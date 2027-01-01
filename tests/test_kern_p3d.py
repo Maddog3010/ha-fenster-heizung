@@ -136,11 +136,14 @@ def test_kern_bietet_autostatus():
     m._cap = lambda: 60.0
     m._soc = lambda: 42.0
     m.cur_vehicle = lambda: {"id": "id3"}
+    m.who, m._eff_cfg, m.ev_values = {"id": "id3"}, lambda who: {"mode": "pv", "plan": True, "planTime": "13:00"}, lambda: {"goal": 80, "done": None}
+    B.deadline = lambda now, t: NOW.replace(hour=13)
     B.plan_due = lambda cfg, soc, now: (True, 12.34, NOW)
     m._kern_anmelden()
     assert reg.anbieter("auto.status") == ["wallbox"]
     s = reg.frage("auto.status").wert
     assert s == {"ok": True, "fahrzeug": "id3", "ladestand": 42.0, "ladung_faellig": True, "bedarf_kwh": 12.3, "start": "2026-12-08T12:00+00:00", "nur_anzeige": True,
-                 "an": True, "steckt": True, "modus": "minpv", "schnellstart": False}
+                 "an": True, "steckt": True, "modus": "pv", "schnellstart": False,
+                 "ziel": 80, "abfahrt": "2026-12-08T13:00+00:00", "fertig_um": None, "kosten": None}, "es gilt der Modus des Fahrzeugs, nicht der allgemeine"
     m.configured = lambda: False
     assert not reg.frage("auto.status").ok

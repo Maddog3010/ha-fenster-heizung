@@ -235,6 +235,19 @@ def test_briefing_auto_und_warnung_ueber_kern_wie_vorher():
     assert _run(neu._warn(D_neu)) == "⚠️ Heizer brauchte mehr (+1 weitere)" == _run(alt._warn(alt.hass.data["fenster_heizung"]))
 
 
+def test_briefing_nennt_den_ladeplan():
+    reg = _register()
+    k = {"ladestand": 62.0, "abfahrt": "2026-12-08T07:00:00+00:00", "bedarf_kwh": 16.4, "ziel": 100, "kosten": 2.99}
+    reg.anbieten("auto.status", "wallbox", lambda: k)
+    B, m = _briefing({"kern": types.SimpleNamespace(register=reg)})
+    from datetime import datetime as _dt
+    B.dt_util = types.SimpleNamespace(parse_datetime=_dt.fromisoformat, as_local=lambda t: t)
+    t = _run(m._car(m.hass.data["fenster_heizung"]))
+    assert t == "🚗 Auto 62 %, lädt bis 07:00 Uhr auf 100 % für etwa 2,99 €"
+    k["bedarf_kwh"] = 0.0
+    assert _run(m._car(m.hass.data["fenster_heizung"])) == "🚗 Auto 62 %"
+
+
 def test_briefing_faellt_ohne_antwort_auf_den_alten_weg_zurueck():
     reg = _register()  # kein Anbieter
     wb = types.SimpleNamespace(_soc=lambda: 80.0)

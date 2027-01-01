@@ -44,6 +44,7 @@ _LOGGER = logging.getLogger(__name__)
 
 TICK_SECONDS = 10
 SAVE_DELAY_S, SAVE_LOAD_S, SAVE_IDLE_S = 25, 55, 900  # Ladestatistik: beim Laden spätestens nach einer Minute auf der Platte, sonst viertelstündlich
+ALARM_ARTEN = ("smoke", "heat", "gas")  # Melder aus Modul 11, die das Laden stoppen
 BLIND_GRACE_S, BLIND_NOTE_S = 60, 300  # Hausanschluss-Schutz ohne Messwert: so lange gilt der letzte Wert, danach Mindeststrom, dann Meldung
 LOG_MAX = 200  # Build 10: so viele Entscheidungen werden gespeichert
 TIMEOUT_S = 5
@@ -208,6 +209,7 @@ class WallboxManager:
         self._guard_last: tuple[float, dict[str, Any]] | None = None
         self._blind_ts: float | None = None
         self._blind_said = False
+        self._unsub_sf: CALLBACK_TYPE | None = None
 
     async def async_start(self) -> None:
         self.cfg = clean_wb(await self._store.async_load())
@@ -225,12 +227,16 @@ class WallboxManager:
             _LOGGER.exception("Ladestatistik-Abgleich fehlgeschlagen")
             self.check = {"t": dt_util.now().isoformat(timespec="minutes"), "fixed": 0, "ok": False}
         self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
+        self._unsub_sf = self.hass.bus.async_listen(f"{DOMAIN}_sicherheit", self._on_sicherheit)
         self._kern_anmelden()
 
     def async_stop(self) -> None:
         if self._unsub:
             self._unsub()
             self._unsub = None
+        if self._unsub_sf:
+            self._unsub_sf()
+            self._unsub_sf = None
         kern = self.hass.data.get(DOMAIN, {}).get("kern")
         if kern is not None:
             try:
@@ -246,6 +252,7 @@ class WallboxManager:
         old = self.cfg
         self.cfg = clean_wb({**self.cfg, **raw} if isinstance(raw, dict) else raw)  # fehlende Felder (alter Browser) behalten ihren Stand
         self.cfg["vs"] = max(old.get("vs", 1), self.cfg["vs"])  # die Übernahme läuft nur einmal
+        self.cfg["alarm"] = old.get("alarm") if self.cfg["smoke"] else None  # nur „Entwarnung“ oder der Schalter heben den Stopp auf
         if (old.get("wbx") or {}).get("kind") != self.cfg["wbx"]["kind"] or old.get("ip") != self.cfg["ip"]:
             self._last_set, self._hold_until = {}, 0.0
         if not self.cfg["enabled"]:
@@ -263,6 +270,67 @@ class WallboxManager:
         self._fc = None
         await self._tick(None)
         return self.snapshot()
+
+    # ---- Rauchalarm aus Modul 11
+    async def _on_sicherheit(self, event: Any) -> None:
+        """Ein Rauch-, Hitze- oder Gasmelder löst aus: Laden sofort stoppen. Weiter erst nach „Entwarnung“ oder einem bestätigten Fehlalarm."""
+        d = getattr(event, "data", None) or {}
+        if d.get("art") == "alarm" and d.get("art_melder") in ALARM_ARTEN and self.cfg["smoke"] and self.regelt():
+            if not self.cfg["alarm"]:
+                self.cfg["alarm"] = {"t": dt_util.now().isoformat(timespec="minutes"), "name": str(d.get("name") or "Melder")[:60], "n": False}
+                self._quick = None
+                self._add(f"Rauchalarm ({self.cfg['alarm']['name']}): Das Laden ist gestoppt, bis du „Entwarnung“ tippst.", "err")
+                await self._store.async_save(self.cfg)
+            await self._tick(None)
+        elif d.get("art") == "verstanden" and d.get("fehlalarm") and self.cfg["alarm"] and not self._melder_aktiv(d.get("melder")):
+            await self._entwarnung("Fehlalarm bestätigt")
+
+    def _melder_aktiv(self, ausser: Any = None) -> bool:
+        """Löst in Modul 11 noch ein Rauch-, Hitze- oder Gasmelder aus (bestätigte Fehlalarme zählen nicht)?"""
+        sf = self.hass.data.get(DOMAIN, {}).get("sicherheit")
+        try:
+            return sf is not None and sf.active() and any(v.get("a") and not v.get("why") and k != ausser and sf._kind(k) in ALARM_ARTEN for k, v in sf.st.items())
+        except Exception:  # noqa: BLE001 - im Zweifel lässt sich der Stopp aufheben
+            return False
+
+    async def _entwarnung(self, wie: str) -> None:
+        self.cfg["alarm"] = None
+        self._add(f"Entwarnung ({wie}): Die Wallbox regelt wieder.")
+        await self._store.async_save(self.cfg)
+        await self._tick(None)
+
+    async def _rauch_stopp(self, cl: Any, cur: dict[str, Any], now_ts: float) -> None:
+        al, car = self.cfg["alarm"], self.info.get("car")
+        self._pend_check(cur, cl.kind, now_ts)
+        self._hold_until, self._hand = 0.0, None
+        self._mem.update(above_since=None, below_since=None, frc_prev=1)
+        self.who = self._who_override(self.cfg) or resolve_who(self.cfg, self._card)
+        why = f"Rauchalarm ({al['name']}): Das Laden ist gestoppt, bis du „Entwarnung“ tippst."
+        self.want = {"frc": 1, "amp": self.cfg["minA"], "psm": 2, "state": "rauch", "reason": why, "surplus_w": self.surplus(self.info.get("power") or 0.0)}
+        if self.who is not None:
+            self.want["who"] = self.who
+        if cur.get("frc") != 1:
+            await self._apply(cl, {"frc": 1}, why)
+        if not al["n"] and car not in (None, CAR_IDLE):  # erst melden, wenn ein Auto davon betroffen ist
+            al["n"] = True
+            await self._store.async_save(self.cfg)
+            await self._notify("off", "Laden gestoppt: Rauchalarm", f"{al['name']} hat ausgelöst. Das Auto lädt erst weiter, wenn du in Modul 8 „Entwarnung“ tippst.", sofort=True)
+
+    def warum_nicht(self) -> str:
+        """Warum sich gerade keine Ladung starten lässt, als kurzer Satz. Leer = es geht."""
+        if not self.configured():
+            return "Es ist keine Wallbox verbunden."
+        if not self.cfg["enabled"]:
+            return "Die Laderegelung ist aus."
+        if not self.regelt():
+            return "Modul 8 ist ausgeschaltet."
+        if self.cfg["alarm"]:
+            return "Nach einem Rauchalarm ist das Laden gestoppt."
+        if not self.ok:
+            return "Die Wallbox ist nicht erreichbar."
+        if not self.info.get("ctrl", True):
+            return "Diese Wallbox lässt sich nicht steuern."
+        return ""
 
     def configured(self) -> bool:
         return wbx_ready(self.cfg)
@@ -1003,6 +1071,9 @@ class WallboxManager:
             return
         now_ts = time.time()
         cur = dict(rd["cur"])
+        if self.cfg["alarm"]:  # geht allem anderen vor, auch Einstellungen von Hand und „Voll“
+            await self._rauch_stopp(cl, cur, now_ts)
+            return
         # Fahrzeug an der Karte erkennen (trx = Kartennummer, 0 = ohne Karte, leer = keine Ladung)
         trx, car = self.info.get("trx"), self.info["car"]
         if trx is not None and trx >= 1:
@@ -1422,7 +1493,7 @@ class WallboxManager:
             return {"steckt": False}
         cfg, v, q, soc = self._eff_cfg(self.who), self.cur_vehicle(), self._quick, self._soc()
         out: dict[str, Any] = {"steckt": True, "laedt": car == CAR_CHARGING, "name": v["name"] if v else "Auto", "art": "off", "fenster": [], "abfahrt": None, "ziel": None, "geschaetzt": False}
-        if (self.want or {}).get("state") in ("limit", "fertig", "gesperrt"):
+        if (self.want or {}).get("state") in ("limit", "fertig", "gesperrt", "rauch"):
             return {**out, "art": "fertig"}
         await self.forecast()
         if not self._slots:
@@ -1632,7 +1703,11 @@ class WallboxManager:
             self._hold_until = 0.0
             await self._tick(None)
             return self.snapshot()
-        if kind in ("h1", "goal", "sun") and self.regelt():
+        if kind == "clear":
+            if self.cfg["alarm"] and not self._melder_aktiv():
+                await self._entwarnung("von Hand")
+            return self.snapshot()
+        if kind in ("h1", "goal", "sun") and self.regelt() and not self.cfg["alarm"]:
             now = dt_util.now()
             self._prot("beenden")
             until = time.time() + 3600 if kind == "h1" else (now.replace(hour=23, minute=59, second=59, microsecond=0).timestamp() if kind == "sun" else None)
@@ -1674,7 +1749,7 @@ class WallboxManager:
         await self._tick(None)
         return self.snapshot()
 
-    async def _notify(self, kind: str, title: str, msg: str) -> None:
+    async def _notify(self, kind: str, title: str, msg: str, sofort: bool = False) -> None:
         n = self.cfg["notify"]
         if not n.get(kind):
             return
@@ -1683,7 +1758,7 @@ class WallboxManager:
             if not self.hass.services.has_service("notify", name):
                 continue
             try:
-                await senden(self.hass, svc, {"title": title, "message": msg}, "auto", sofort=kind == "plan")   # Abfahrt in Gefahr: nicht bis morgens warten
+                await senden(self.hass, svc, {"title": title, "message": msg}, "auto", sofort=sofort or kind == "plan")   # Abfahrt in Gefahr: nicht bis morgens warten
             except Exception as err:  # Dienst fehlerhaft: nie die Regelung stören
                 _LOGGER.debug("Benachrichtigung %s: %s", svc, err)
 
@@ -1870,7 +1945,7 @@ class WallboxManager:
 
     def kern_plan(self) -> dict[str, Any] | None:
         """next2 N3.1: Ladeplan mit Zeiten: {"veh", "soc", "target", "deadline", "fenster": [{"s", "e", "kwh", "share", "cost"}], "once"}; None ohne Wallbox, ohne Plan oder ohne aktive Abfahrt."""
-        if not self.configured() or not self.regelt():
+        if not self.configured() or not self.regelt() or self.cfg.get("alarm"):
             return None
         cfg = self._eff_cfg(self.who if self.who is not None else resolve_who(self.cfg, self._card))
         if not (cfg.get("planOn") or cfg.get("plan")):
@@ -1897,17 +1972,36 @@ class WallboxManager:
         return out or None
 
     def kern_status(self) -> dict[str, Any] | None:
-        """Stand von Wallbox und Fahrzeug: {"ok", "fahrzeug", "ladestand", "ladung_faellig", "bedarf_kwh", "start", "nur_anzeige", "an", "steckt", "modus", "schnellstart"}; None, wenn Modul 8 nicht eingerichtet ist."""
+        """Stand von Wallbox und Fahrzeug: {"ok", "fahrzeug", "ladestand", "ladung_faellig", "bedarf_kwh", "start", "nur_anzeige", "an", "steckt", "modus", "schnellstart", "ziel", "abfahrt", "fertig_um", "kosten"}; None, wenn Modul 8 nicht eingerichtet ist.
+        Es gilt, was für das erkannte Fahrzeug wirklich gerade gilt (eigener Modus, eigene Abfahrt, Kalender, Haus-Profil)."""
         if not self.configured():
             return None
-        due = plan_due({**self.cfg, "cap": self._cap()}, self._soc(), dt_util.now())
-        return {"ok": bool(self.ok), "fahrzeug": (self.cur_vehicle() or {}).get("id") or "", "ladestand": self._soc(),
-                "ladung_faellig": bool(due[0]), "bedarf_kwh": round(due[1], 1), "start": due[2].isoformat(timespec="minutes") if due[2] else None,
+        now, soc = dt_util.now(), self._soc()
+        cfg = self._eff_cfg(self.who if self.who is not None else resolve_who(self.cfg, self._card))
+        q, rauch = getattr(self, "_quick", None), bool(cfg.get("alarm"))
+        due, ab, kosten = plan_due({**cfg, "cap": self._cap()}, soc, now), None, None
+        if cfg.get("planOn"):  # der Ladeplan ersetzt die einfache Abfahrt
+            due = (False, 0.0, None)
+            try:
+                pv = self.plan_view() if self._slots else {}
+            except Exception:  # noqa: BLE001 - dann ohne Plan
+                pv = {}
+            if pv.get("ok") and pv.get("day_ok"):
+                starts = [self._slots[w["s"]]["t"] for w in pv["wins"] if w["s"] < len(self._slots)]
+                due = (pv["now"]["mode"] == "now", pv["need"], max(starts[0], now) if starts else None)
+                ab, kosten = pv["deadline"], round(pv["plan"].get("cost") or 0.0, 2)
+        elif due[2] is not None:
+            ab = cfg.get("planAt") or deadline(now, cfg["planTime"]).isoformat(timespec="minutes")
+        ev = self.ev_values() if self.info else {}
+        fertig = ev.get("done")
+        return {"ok": bool(self.ok), "fahrzeug": (self.cur_vehicle() or {}).get("id") or "", "ladestand": soc,
+                "ladung_faellig": bool(due[0]) and not rauch, "bedarf_kwh": round(due[1], 1), "start": due[2].isoformat(timespec="minutes") if due[2] else None,
                 "nur_anzeige": self.want.get("state") == "anzeige",
-                "an": self.regelt(), "steckt": (self.info or {}).get("car") not in (None, 1), "modus": self.cfg.get("mode"), "schnellstart": bool(getattr(self, "_quick", None))}
+                "an": self.regelt(), "steckt": (self.info or {}).get("car") not in (None, 1), "modus": "off" if rauch else {"sun": "pv", "h1": "now", "goal": "now"}.get((q or {}).get("k"), cfg.get("mode")), "schnellstart": bool(q),
+                "ziel": ev.get("goal"), "abfahrt": ab, "fertig_um": fertig.isoformat(timespec="minutes") if fertig else None, "kosten": kosten}
 
     def snapshot(self) -> dict[str, Any]:
-        due = plan_due({**self.cfg, "cap": self._cap()}, self._soc(), dt_util.now())
+        due = plan_due({**self._eff_cfg(self.who if self.who is not None else resolve_who(self.cfg, self._card)), "cap": self._cap()}, self._soc(), dt_util.now())
         return {
             "cfg": self.cfg, "ok": self.ok, "error": self.err, "info": self.info, "want": self.want, "log": list(self.log)[:50], "known": known_names(),
             "who": self.who, "soc": self._soc(), "plan": {"due": due[0], "need_kwh": round(due[1], 1), "start": due[2].isoformat(timespec="minutes") if due[2] else None},

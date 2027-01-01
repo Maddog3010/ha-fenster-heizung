@@ -85,7 +85,7 @@
   }
   _wbxAct(a, b) {
     const c = this._wb(), k = b.dataset.k;
-    if (a === "wbxq") { this._hass.callWS({ type: "fenster_heizung/wb_quick", kind: k || "" }).then((r) => { this._wbD = { snap: this._wbSaveT ? { ...r, cfg: this._wbSnap().cfg } : r, ts: Date.now() }; this._render(); }).catch(() => this._toast("Schnellstart konnte nicht gestartet werden")); return; }
+    if (a === "wbxq") { this._hass.callWS({ type: "fenster_heizung/wb_quick", kind: k || "" }).then((r) => { this._wbD = { snap: this._wbSaveT ? { ...r, cfg: this._wbSnap().cfg } : r, ts: Date.now() }; this._render(); if (k === "clear") this._toast(r.cfg && r.cfg.alarm ? "Ein Melder löst noch aus. Entwarnung geht erst danach." : "Die Wallbox regelt wieder"); }).catch(() => this._toast(k === "clear" ? "Entwarnung kam nicht an" : "Schnellstart konnte nicht gestartet werden")); return; }
     if (a === "wbxsw") { if (k === "guard") this._wbSave({ guard: { ...c.guard, on: !c.guard.on } }, true); else this._wbSave({ notify: { ...c.notify, [k]: !c.notify[k] } }, true); }
     else if (a === "wbxsa") { this._wbSave({ socAge: Math.max(0, Math.min(240, (c.socAge == null ? 45 : c.socAge) + Number(b.dataset.s))) }); if (this._modal) this._renderModal(); }
     else if (a === "wbxg") this._wbSave({ guard: { ...c.guard, maxA: Math.max(10, Math.min(63, c.guard.maxA + Number(b.dataset.s))) } });

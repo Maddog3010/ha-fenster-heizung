@@ -241,7 +241,11 @@ class BriefingManager:
             soc = wb._soc()  # noqa: SLF001
         if soc is None:
             return None
-        return f"🚗 Auto {round(soc)} %"
+        txt = f"🚗 Auto {round(soc)} %"
+        ab = (ks or {}).get("abfahrt")
+        if ab and (ks.get("bedarf_kwh") or 0) >= 0.3 and ks.get("ziel") and (t := dt_util.parse_datetime(str(ab))) is not None:
+            txt += f", lädt bis {dt_util.as_local(t):%H:%M} Uhr auf {round(ks['ziel'])} %" + (f" für etwa {ks['kosten']:.2f} €".replace(".", ",") if ks.get("kosten") else "")
+        return txt
 
     async def _heat(self, D: dict) -> str | None:
         rooms = opened = 0

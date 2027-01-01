@@ -536,9 +536,9 @@ def plan_vorsorge(cfg: dict[str, Any], x: dict[str, Any]) -> list[dict[str, Any]
     if v["car"] and sev >= 3 and x.get("wallbox"):
         cs = x.get("car_soc")
         if cs is not None and cs < v["car_min"]:
-            plug = x.get("car_plugged")
-            out.append({"id": "car", "icon": "car", "title": f"Auto auf {v['car_min']} % laden", "text": f"Unwetter {when(x.get('sev_at'))}. Das Auto hat {cs:.0f} %." + ("" if plug else " Zum Laden bitte anstecken."),
-                        "btn": "Jetzt laden" if plug else "", "auto": v["car_auto"] and bool(plug)})
+            plug, no = x.get("car_plugged"), x.get("car_no") or ""
+            out.append({"id": "car", "icon": "car", "title": f"Auto auf {v['car_min']} % laden", "text": f"Unwetter {when(x.get('sev_at'))}. Das Auto hat {cs:.0f} %." + (f" {no}" if no else "" if plug else " Zum Laden bitte anstecken."),
+                        "btn": "Jetzt laden" if plug and not no else "", "auto": v["car_auto"] and bool(plug) and not no})
     if x.get("hail"):
         out.append({"id": "garage", "icon": "car", "title": "Auto unterstellen", "text": f"Hagel {when(x.get('hail_at'))}. Auto in die Garage oder unter den Carport, Gartenmöbel und Kissen rein.", "btn": "", "auto": False})
     if v["heat"] and (x.get("heat_now") or x.get("heat_soon")) and x.get("day") and not (x.get("rb") and not v["heat_covers"]):   # fährt Modul 6, braucht es den Vorschlag nicht
@@ -1405,18 +1405,19 @@ class WetterManager:
 
         soc = soc_jetzt(hd.get("energy"), hd.get("soc") or "", num)
         wb = self.hass.data.get(DOMAIN, {}).get("wallbox")
-        car_soc, plugged = None, False
+        car_soc, plugged, car_no = None, False, ""
         if wb is not None:
             try:
                 car_soc = wb._soc()
                 plugged = (getattr(wb, "info", {}) or {}).get("car") in (2, 3, 4)
+                car_no = wb.warum_nicht()
             except Exception:  # noqa: BLE001
                 car_soc = None
         day = self._day()
         return {"sev": sev, "sev_at": sev_at, "hail": hail, "hail_at": hail_at, "heat_now": heat_now, "heat_soon": heat_soon, "heat_today": heat_today,
                 "frost_soon": frost_soon, "frost_at": frost_at, "day": day, "evening": not day and dt_util.now().hour >= 17, "out_t": (self._now or {}).get("temp"),
                 "soc": soc, "car_soc": car_soc, "car_plugged": plugged, "rb": bool((b := self.hass.data.get(DOMAIN, {}).get("beschattung")) is not None and b.aktiv() and b.cfg["hitze"]["stufe"] == "steuern"),
-                "wallbox": wb is not None and bool(getattr(wb, "cfg", {}).get("enabled", True))}
+                "wallbox": wb is not None and wb.configured(), "car_no": car_no}
 
     async def _vorsorge(self) -> None:
         try:
@@ -1444,8 +1445,14 @@ class WetterManager:
             wb = self.hass.data.get(DOMAIN, {}).get("wallbox")
             if wb is not None:
                 try:
-                    await wb.async_quick("goal")
-                    ok, txt = True, "Auto lädt bis zum Ziel (Schnellstart)"
+                    no = wb.warum_nicht() or ("" if (wb.info or {}).get("car") in (2, 3, 4) else "Das Auto ist nicht angesteckt.")
+                    if not no:
+                        await wb.async_quick("goal")
+                        no = wb.warum_nicht() or ("" if (wb.want or {}).get("frc") != 1 else str((wb.want or {}).get("reason") or "Die Wallbox lädt nicht."))
+                    if no:
+                        self._add(f"Vorsorge: Das Auto lädt nicht. {no}", "act")
+                    else:
+                        ok, txt = True, "Auto lädt bis zum Ziel (Schnellstart)"
                 except Exception as err:  # noqa: BLE001
                     _LOGGER.debug("Vorsorge Auto: %s", err)
         elif vid in ("heat_close", "heat_air") and v["heat_covers"]:

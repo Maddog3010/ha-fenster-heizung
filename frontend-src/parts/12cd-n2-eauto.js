@@ -9,6 +9,7 @@
     if (!N.wbOn) return "Keine Wallbox verbunden – verbinde sie im Store.";
     if (!N.sn.ok) return "Wallbox nicht erreichbar – prüfe Strom und WLAN der Wallbox.";
     if (!N.c.enabled) return "Regelung aus – die Wallbox lädt nach ihren eigenen Einstellungen.";
+    if (N.c.alarm) return "Laden gestoppt: Ein Rauchmelder hat ausgelöst.";
     if (d.charging) return `${nm} lädt ${N.sun != null && N.sun >= 50 ? "mit Sonne" : "mit Netzstrom"}${N.soc != null ? `, ${num(N.soc, 0)} % → Ziel ${N.goal} %` : ""}${N.done ? `, fertig ca. ${hm(N.done)} Uhr` : ""}.`;
     if (d.plugged) return N.soc != null && N.soc >= N.goal ? `${nm} ist angesteckt, Ziel ${N.goal} % erreicht.` : `${nm} ist angesteckt – ${String(N.w.reason || "wartet auf den nächsten Ladeplan").replace(/[.]$/, "")}.`;
     const aw = this._evAway(d.veh);
