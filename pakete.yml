@@ -3697,7 +3697,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n50]
     commits:
-      next2: []
+      next2: ["971fc62c"]
     braucht: []
     ruhend: []
     risiko: mittel
@@ -3713,7 +3713,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n50]
     commits:
-      next2: []
+      next2: ["971fc62c"]
     braucht: [n2-m18-fehler]
     ruhend: []
     risiko: mittel
