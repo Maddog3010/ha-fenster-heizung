@@ -4,11 +4,16 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n50] - 2027-01-01
 
-Fünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 18 zeigt deine Räume als Bilder, die mit dem Licht heller werden. Das Licht hört auf den Schalter, und die Regeln vergessen nach einem Neustart nichts mehr. Eigene Szenen legst du jetzt direkt hier an. Das sind die Schritte 1 bis 3 der Fertigstellung von Modul 18. Die Nummern n47 und n49 wurden nicht veröffentlicht.
+Fünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 18 zeigt deine Räume als Bilder, die mit dem Licht heller werden. Das Licht hört auf den Schalter, und die Regeln vergessen nach einem Neustart nichts mehr. Eigene Szenen legst du jetzt direkt hier an. Regeln stehen als Sätze da. Das sind die Schritte 1 bis 4 der Fertigstellung von Modul 18. Die Nummern n47 und n49 wurden nicht veröffentlicht.
 
 ### Neu
 - **Modul 18 · Räume als Bild:** Jeder Raum zeigt sein Bild aus der Raumliste, so hell wie das Licht gerade ist, geordnet nach Etagen. Regler und Schalter sitzen direkt darunter. Darunter steht, warum das Licht so ist, zum Beispiel „Bewegung, seit 19:40“
 - **Modul 18 · Eigene Szenen:** Licht einstellen, „So wie jetzt speichern“ antippen, Namen vergeben. Für einen Raum oder das ganze Haus, mit weichem Übergang. Vorlagen: Hell, Gemütlich, Fernsehen und Gute Nacht
+- **Modul 18 · Regeln als Sätze:** Jede Regel liest sich wie gesprochen. Antippen ändert genau das Feld. Dazu steht, wie die Regel gestern gelaufen wäre
+- **Modul 18 · Tür auf:** Licht an, solange eine Tür offen ist, zum Beispiel im Keller oder Abstellraum
+- **Modul 18 · Weißton nach Tageszeit:** Tagsüber neutral, abends warm, nachts noch wärmer. Farbiges Licht und Szenen mit fester Farbe bleiben, wie sie sind
+- **Modul 18 · „Warum?“:** Zeigt, was die Regeln geschaltet haben, mit „Aus lassen“. „Alle weg“, „Abends“ und vergessenes Licht stehen auch auf „Heute“ und lassen sich dort zurücknehmen
+- **Modul 18 · Vergessenes Licht:** Kann je Raum von selbst ausgehen, statt nur gemeldet zu werden
 - **Modul 18 · „Zurück“:** Stellt das Licht von vor der Szene wieder her
 - **Modul 18 · Szenen überall:** Auch als Schnellaktion auf „Heute“, auf NFC-Tags und im Tablet-Modus. Starten kann sie jeder im Haus, ändern nur ein Administrator
 - **Modul 18 · Raum-Blatt:** Antippen öffnet Helligkeit, Weißton und Farbe für den ganzen Raum, darunter jede Lampe und die Regeln, die hier gelten
@@ -16,7 +21,9 @@ Fünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 18 zeigt 
 - **Modul 18 · Nachtzeit:** Ab wann Regeln die Helligkeit für nachts nehmen, ist jetzt einstellbar
 
 ### Geändert
-- **Modul 18 · Drei Ansichten:** „Räume“, „Szenen“ und „Automatik“. Die Regeln selbst bleiben, wie sie sind
+- **Modul 18 · Drei Ansichten:** „Räume“, „Szenen“ und „Automatik“
+- **Modul 18 · Feste Reihenfolge:** Alarm schlägt alles, auch eine Pause. Dann gelten Hand und Szene, bis der Raum leer ist, ohne Melder bis zum nächsten Morgen. Danach kommen Bewegung und Tür, zuletzt „Abends“
+- **Modul 18 · Abends:** Schaltet zur eingestellten Uhrzeit nur noch Lampen aus, die die Regel selbst angemacht hat. Auf Wunsch gilt sie nur in der Weihnachtszeit
 - **Modul 18 · Einstellungen an einem Ort:** Eine Liste, jede Zeile nennt den Stand. Der Reiter „Lampen“ ist dorthin umgezogen
 - **Modul 18 · Regler bei ausgeschaltetem Licht:** Schaltet die dimmbaren Lampen im Raum mit dieser Helligkeit ein
 - **Modul 18 · Szenenknöpfe:** Deine verknüpften Knöpfe werden zu Szenen in der neuen Liste. Vorhandene NFC-Tags und Schnellaktionen starten weiter dieselbe Szene
@@ -33,7 +40,7 @@ Fünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 18 zeigt 
 
 ### Hinweise
 - **Raum leer:** Heißt so lange ohne Bewegung, wie in der Regel unter „Wieder aus“ steht. Bei „Nie“ sind es fünf Minuten
-- **Regeln:** Bleiben unverändert erhalten
+- **Regeln:** Deine Regeln werden übernommen
 
 ## [2027.1.1n48] - 2027-01-01
 

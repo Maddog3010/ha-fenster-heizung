@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 import re
-from datetime import datetime, timedelta, tzinfo
+from datetime import date, datetime, timedelta, tzinfo
 from typing import Any, Callable, Iterable
 
 DAYS_KEEP = 90          # Brennstunden-Verlauf in Tagen
@@ -235,6 +235,7 @@ def clean_prefs(raw: Any) -> dict[str, Any]:
     n = r.get("nacht") if isinstance(r.get("nacht"), dict) else {}
     von, bis = (n.get(k) if parse_hm(n.get(k)) is not None else "" for k in ("von", "bis"))
     return {"nacht": {"von": von, "bis": bis} if von and bis and von != bis else {"von": "", "bis": ""},   # leer = wie die Ruhezeit
+            "aus": _ents(r.get("aus"), _AREA, 60),   # Räume, in denen vergessenes Licht von selbst ausgeht
             "an": list(dict.fromkeys(x for x in r.get("an") or [] if isinstance(x, str) and _SVC.match(x)))[:12] if isinstance(r.get("an"), list) else []}
 
 
@@ -294,7 +295,7 @@ def clean_legacy(raw: Any) -> dict[str, Any] | None:
 
 
 # ---- Regeln (Build 8): Bewegung → Licht, Alle weg → Alle aus, Alarm → Licht an, Abends → Licht an
-RULE_T = ("motion", "away", "alarm", "sun")
+RULE_T = ("motion", "door", "away", "alarm", "sun", "tone")
 RULES_MAX = 40
 LOG_MAX = 40
 _BENT = re.compile(r"^binary_sensor\.[a-z0-9_]{1,80}$")
@@ -338,13 +339,18 @@ def clean_rules(raw: Any) -> list[dict[str, Any]]:
                      lux=x.get("lux") if isinstance(x.get("lux"), str) and _SENT.match(x.get("lux") or "") else "",
                      lux_max=_int(x.get("lux_max"), 0, 2000, 30), off_min=_int(x.get("off_min"), 0, 120, 5),
                      bri=_int(x.get("bri"), 0, 100, 0), night_bri=_int(x.get("night_bri"), 0, 100, 0))
+        elif t == "door":
+            r.update(sensors=_ents(x.get("sensors"), _BENT, 6), cond=x.get("cond") if x.get("cond") in ("dark", "always") else "always", off_min=_int(x.get("off_min"), 0, 60, 0),
+                     bri=_int(x.get("bri"), 0, 100, 0), night_bri=_int(x.get("night_bri"), 0, 100, 0), lux="", lux_max=30)
+        elif t == "tone":
+            r.update(tag=_int(x.get("tag"), 2700, 6500, 4000), abend=_int(x.get("abend"), 1800, 4000, 2700))
         elif t == "away":
             r.update(delay_min=_int(x.get("delay_min"), 0, 120, 10))
         elif t == "alarm":
             r.update(off_end=x.get("off_end") is not False)
         elif t == "sun":
             off = x.get("off") if isinstance(x.get("off"), str) and (x.get("off") in ("", "sunrise") or _HM.match(x.get("off"))) else "23:00"
-            r.update(offset=_int(x.get("offset"), -120, 120, 0), off=off)
+            r.update(offset=_int(x.get("offset"), -120, 120, 0), off=off, zeit=x.get("zeit") if x.get("zeit") == "weihnachten" else "")
         out.append(r)
     return out
 
@@ -394,12 +400,89 @@ def motion_step(rule: dict[str, Any], now: float, now_dt: datetime, motion: bool
     return None
 
 
+def tuer_step(rule: dict[str, Any], now: float, offen: bool, zu_seit: float | None, dark: bool, lamps_on: dict[str, bool], mine: set[str],
+              sperre: set[str], nacht: bool) -> tuple[str, list[str], int | None] | None:
+    """„Tür auf → Licht“: an, solange eine Tür offen ist, danach aus (sofort oder nach off_min). Auch hier nur, was die Regel selbst angemacht hat."""
+    lamps = [e for e in rule.get("lamps") or [] if e in lamps_on]
+    if offen:
+        ids = [e for e in lamps if not lamps_on[e] and e not in sperre]
+        if not ids or (rule.get("cond") == "dark" and not dark):
+            return None
+        return ("on", ids, (rule.get("night_bri") if nacht else 0) or rule.get("bri") or None)
+    if mine and zu_seit is not None and now - zu_seit >= (rule.get("off_min") or 0) * 60:
+        ids = [e for e in lamps if e in mine and lamps_on.get(e)]
+        return ("off", ids, None) if ids else ("forget", [], None)
+    return None
+
+
+# ---- Wer hat das letzte Wort? Alarm, dann Hand und Szene, dann Bewegung und Tür, dann Abends
+def halt_frei(h: dict[str, Any], now: float, aktiv: bool | None, letzte: float | None, warte: float, morgen: float) -> bool:
+    """Gilt Hand oder Szene nicht mehr? aktiv = None: kein Melder im Raum, dann bis zum nächsten Morgen. Sonst, sobald der Raum leer ist."""
+    if aktiv is None:
+        return now >= morgen
+    return not aktiv and now - (letzte if letzte is not None else h["t"]) >= warte
+
+
+def naechster_morgen(t: datetime, bis: str) -> datetime:
+    """Ende der Nacht nach t: So lange gilt „von Hand“ in Räumen ohne Melder."""
+    m = parse_hm(bis)
+    m = parse_hm(NIGHT[1]) if m is None else m
+    x = t.replace(hour=m // 60, minute=m % 60, second=0, microsecond=0)
+    return x if x > t else x + timedelta(days=1)
+
+
+def clean_halt(raw: Any) -> dict[str, dict[str, Any]]:
+    """{Lampe: {"w": "hand"|"ha"|"szene", "an": bool, "t": Zeit, "n": Szene, "fest": Farbe steht fest}} aus dem Speicher prüfen."""
+    out = {}
+    for e, h in (raw if isinstance(raw, dict) else {}).items():
+        if isinstance(e, str) and _LENT.match(e) and isinstance(h, dict) and h.get("w") in ("hand", "ha", "szene") and isinstance(h.get("t"), (int, float)):
+            out[e] = {"w": h["w"], "an": bool(h.get("an")), "t": float(h["t"]), "n": str(h.get("n") or "")[:40], "fest": bool(h.get("fest"))}
+    return out
+
+
+# ---- Weißton nach Tageszeit
+def weisston(now: datetime, auf: datetime | None, unter: datetime | None, nacht: tuple[str, str], tag: int, abend: int) -> int:
+    """Kelvin für jetzt: vormittags in zwei Stunden auf den Tageswert, rund um den Sonnenuntergang auf den Abendwert, nachts noch wärmer (höchstens 2200)."""
+    nachts = min(abend, 2200)
+    if is_night(now, *nacht):
+        return nachts
+    auf = auf or now.replace(hour=7, minute=0, second=0, microsecond=0)
+    unter = unter or now.replace(hour=19, minute=0, second=0, microsecond=0)
+    def rampe(ab: datetime, dauer_s: float, a: int, b: int) -> int:
+        x = max(0.0, min(1.0, (now - ab).total_seconds() / dauer_s))
+        return round((a + (b - a) * x) / 50) * 50
+    if now >= unter - timedelta(hours=1):
+        return rampe(unter - timedelta(hours=1), 7200, tag, abend)
+    return rampe(auf, 7200, abend, tag)
+
+
+def weihnachtszeit(d: date) -> bool:
+    """Vom ersten Advent bis Heilige Drei Könige."""
+    if d.month == 1:
+        return d.day <= 6
+    w = date(d.year, 12, 25)
+    return d >= w - timedelta(days=w.isoweekday() + 21)
+
+
+# ---- „So wäre gestern gelaufen“
+def probe(bewegung: list[tuple[float, float]], off_min: int, dunkel: list[tuple[float, float]] | None, ende: float) -> tuple[int, float]:
+    """(wie oft an, Sekunden) aus den Zeiten mit Bewegung oder offener Tür. dunkel = None: gilt immer. Angegangen wird nur im Dunkeln, ausgehen darf es später."""
+    n, summe, bis = 0, 0.0, None
+    for a, b in sorted(bewegung):
+        if bis is not None and a <= bis:   # Licht ist noch an
+            neu = min(ende, b + off_min * 60)
+            summe += max(0.0, neu - bis)
+            bis = max(bis, neu)
+            continue
+        ab = a if dunkel is None else next((max(a, x) for x, y in sorted(dunkel) if x < b and y > a), None)
+        if ab is None:
+            continue
+        bis = min(ende, b + off_min * 60)
+        n, summe = n + 1, summe + max(0.0, bis - ab)
+    return n, summe
+
+
 HAND_MIN = 5   # Regel ohne „wieder aus“: so lange ohne Bewegung gilt der Raum als leer
-
-
-def raum_leer(rule: dict[str, Any], now: float, motion: bool, last: float | None) -> bool:
-    """Ist der Raum leer? Dann darf die Regel Lampen, die jemand von Hand ausgeschaltet hat, wieder anmachen."""
-    return not motion and (last is None or now - last >= (rule.get("off_min") or HAND_MIN) * 60)
 
 
 # ---- Stand der Regeln über einen Neustart (Build 15)

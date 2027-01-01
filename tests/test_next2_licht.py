@@ -63,7 +63,7 @@ def test_seite_in_der_schablone(browser):
 def test_ansicht_umschalten_bleibt_in_der_huelle(browser):
     ctx, pg, fehler = _seite(browser)
     pg.evaluate("() => el._lixAct('lixtab', { dataset: { k: 'auto' } })"); pg.wait_for_timeout(200)
-    assert pg.evaluate("() => [!!el.shadowRoot.querySelector('sw-modulseite.n2li .l3lt'), el.shadowRoot.querySelectorAll('.lika').length]") == [True, 0]
+    assert pg.evaluate("() => [!!el.shadowRoot.querySelector('sw-modulseite.n2li .li18'), el.shadowRoot.querySelectorAll('.lika').length]") == [True, 0]
     assert not fehler, fehler
     ctx.close()
 
@@ -126,8 +126,8 @@ def test_raumkarten_nicht_zerdrueckt(browser, groesse):
     k = pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.lika')].map((x) => { const r = x.getBoundingClientRect(); return [getComputedStyle(x).display, x.getBoundingClientRect().height, Math.max(...[...x.children].filter((c) => !c.classList.contains('glow')).map((c) => c.getBoundingClientRect().right - r.right)), r.width]; })")   # der Lichtschein ragt mit Absicht hinaus
     assert k and all(d == "block" and p > 180 and u <= 1 and b > 200 for d, p, u, b in k), k
     pg.evaluate(REGELN); pg.evaluate("() => { el._liTab = 'auto'; el._render(); }"); pg.wait_for_timeout(300)
-    z = pg.evaluate("() => { const x = el.shadowRoot.querySelector('.l3rz'); return [getComputedStyle(x).display, x.textContent]; }")
-    assert z[0] == "flex" and "von Hand aus, bis der Raum leer ist" in z[1]
+    z = pg.evaluate("() => { const x = el.shadowRoot.querySelector('.lirz'); return [getComputedStyle(x).display, x.textContent]; }")
+    assert z[0] == "flex" and "Von Hand oder per Szene aus, bis der Raum leer ist" in z[1]
     assert not fehler, fehler
     ctx.close()
 
@@ -135,8 +135,8 @@ def test_raumkarten_nicht_zerdrueckt(browser, groesse):
 def test_nachtzeit_und_handy_einstellen(browser):
     ctx, pg, fehler = _seite(browser, "iphone")
     pg.evaluate(REGELN)
-    pg.evaluate("() => { window.__rufe = []; el._modal = { type: 'lixredit', draft: JSON.parse(JSON.stringify(el._liX.d.rules[0])) }; el._renderModal(); }")
-    assert "Nachts (22:00–06:30 Uhr)" in pg.evaluate("() => el.shadowRoot.querySelector('.sheet').textContent")
+    pg.evaluate("() => { window.__rufe = []; el._modal = { type: 'lixredit', feld: 'night_bri', draft: JSON.parse(JSON.stringify(el._liX.d.rules[0])) }; el._renderModal(); }")
+    assert "Nachts, 22:00–06:30 Uhr" in pg.evaluate("() => el.shadowRoot.querySelector('.sheet').textContent")
     pg.evaluate("() => { el._modal = { type: 'lixset', seite: 'nacht' }; el._renderModal(); }")
     t = lambda: pg.evaluate("() => el.shadowRoot.querySelector('.sheet').textContent")  # noqa: E731
     assert "22:00–06:30 Uhr" in t() and "Wie Ruhezeit" in t()
@@ -200,5 +200,35 @@ def test_vorlagen_passen_zu_den_lampen(browser):
     assert {x["e"]: x for x in v("cozy")["s"]}["light.bad"] == {"e": "light.bad", "an": False}   # kann nicht dimmen
     n = v("night"); assert n["id"] == "night" and not any(x["an"] for x in n["s"])   # alte Tags starten sie
     pg.evaluate(SZENEN); assert v("night")["id"] != "night" and v("cozy", "kueche")["kn"] is False
+    assert not fehler, fehler
+    ctx.close()
+
+
+@pytest.mark.parametrize("groesse", ["iphone", "ipad", "imac"])
+def test_regel_als_satz_bearbeiten(browser, groesse):
+    ctx, pg, fehler = _seite(browser, groesse)
+    pg.evaluate(RAEUME); pg.evaluate(REGELN)
+    pg.evaluate("""() => { const d = el._liX.d; d.rinfo.a = { lamps: ['light.flur'], mine: ['light.flur'], hand: [], warn: '' };
+      d.rules.push({ id: 's', t: 'sun', on: true, n: '', room: 'kueche', lamps: [], offset: -30, off: 'sunrise', zeit: 'weihnachten' }, { id: 'w', t: 'tone', on: true, n: '', room: '', lamps: [], tag: 4000, abend: 2700 });
+      d.rlog = [{ t: new Date().toISOString(), id: 'a', rt: 'motion', n: '', txt: 'Bewegung → an: Flur' }, { t: new Date().toISOString(), id: 'a', rt: 'motion', n: '', txt: 'älter' }];
+      window.__states['binary_sensor.keller'] = { entity_id: 'binary_sensor.keller', state: 'off', attributes: { device_class: 'door', friendly_name: 'Kellertür' } };
+      el._liSaveRules = (x) => { window.__regeln = x; }; el._lixAct('lixtab', { dataset: { k: 'auto' } }); }"""); pg.wait_for_timeout(200)
+    S = pg.evaluate("() => [...el.shadowRoot.querySelectorAll('.lirz p')].map((x) => x.textContent.replace(/\\u00a0/g, ' '))")
+    assert S[1] == "30 Min. vor Sonnenuntergang geht Licht an: Küche, 1 Lampe. Aus geht es bei Sonnenaufgang. Das gilt in der Weihnachtszeit."
+    assert S[2] == "Der Weißton folgt der Tageszeit: alle Lampen. Tagsüber 4.000 K, abends 2.700 K, nachts noch wärmer." and "nur im Dunkeln" in S[0]
+    assert pg.evaluate("() => el.shadowRoot.querySelectorAll('[data-act=lixraus]').length") == 1   # nur an der jüngsten Zeile
+    assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1")
+    # Neue Regel „Tür auf“: erst fehlt etwas, dann Schritt für Schritt
+    kl = lambda q: (pg.evaluate("(q) => el.shadowRoot.querySelector('#modal ' + q).click()", q), pg.wait_for_timeout(60))  # noqa: E731
+    pg.evaluate("() => el._lixAct('lixrnew', { dataset: {} })"); kl("[data-act=lixrtype][data-k=door]")
+    assert pg.evaluate("() => el.shadowRoot.querySelector('#modal .n2sau.auf').dataset.k") == "sensors"
+    kl("[data-act=lixrsave]"); assert pg.evaluate("() => !window.__regeln")
+    kl("[data-act=lixrsens]"); pg.evaluate("() => el._lixChange({ dataset: { f: 'lixrroom' }, value: 'kueche' })")
+    for f, i in (("cond", 0), ("off_min", 1), ("night_bri", 3)):
+        kl(f".n2sau[data-k={f}]"); pg.evaluate("(i) => el.shadowRoot.querySelectorAll('#modal [data-act=lixrset]')[i].click()", i); pg.wait_for_timeout(60)
+        assert pg.evaluate("() => { const s = el.shadowRoot.querySelector('#modal .sheet'); return s.scrollWidth - s.clientWidth <= 1; }")
+    kl("[data-act=lixrsave]")
+    x = pg.evaluate("() => window.__regeln.at(-1)")
+    assert (x["t"], x["sensors"], x["room"], x["cond"], x["off_min"], x["night_bri"]) == ("door", ["binary_sensor.keller"], "kueche", "dark", 1, 10)
     assert not fehler, fehler
     ctx.close()

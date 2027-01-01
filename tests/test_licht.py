@@ -138,9 +138,9 @@ def test_meine_lampen_pruefen():
 
 
 def test_einstellungen_und_layout_kopie():
-    assert L.clean_prefs(None) == {"nacht": {"von": "", "bis": ""}, "an": []}
-    assert L.clean_prefs({"view": "list", "optik": "alt"}) == {"nacht": {"von": "", "bis": ""}, "an": []}
-    assert L.clean_prefs({"view": "karte", "optik": 1}) == {"nacht": {"von": "", "bis": ""}, "an": []}
+    assert L.clean_prefs(None) == {"nacht": {"von": "", "bis": ""}, "aus": [], "an": []}
+    assert L.clean_prefs({"view": "list", "optik": "alt"}) == {"nacht": {"von": "", "bis": ""}, "aus": [], "an": []}
+    assert L.clean_prefs({"view": "karte", "optik": 1}) == {"nacht": {"von": "", "bis": ""}, "aus": [], "an": []}
     assert L.clean_legacy("x") is None
     leg = L.clean_legacy({"scenes": {"night": "scene.nacht", "evil": "x"}, "hours": 3, "hidden": ["garten", 5]})
     assert leg == {"scenes": {"night": "scene.nacht", "arrive": "", "cozy": ""}, "hours": 2, "hidden": ["garten"]}
@@ -509,7 +509,7 @@ def test_von_hand_aus_bleibt_aus_bis_der_raum_leer_ist():
     n = len(H.services.calls)
     for _ in range(30):
         _takt(A)
-    assert len(H.services.calls) == n and A._rs["m1"]["hand"] == {"light.flur"} and "Von Hand aus" in A.rlog[0]["txt"]
+    assert len(H.services.calls) == n and set(A.halt) == {"light.flur"} and "Von Hand aus" in A.rlog[0]["txt"]
     assert asyncio.run(A.core.cmds["get"]({}, True))["rinfo"]["m1"]["hand"] == ["light.flur"]
     _setze(H, "binary_sensor.flur", "off")
     NOW[0] += 100; _setze(H, "binary_sensor.flur", "on")               # nach 2 Min. zurück: gilt noch
@@ -523,15 +523,15 @@ def test_eigenes_ausschalten_und_nicht_erreichbar_sind_keine_hand():
     _, H, A = _regelhaus([FLUR])
     _setze(H, "binary_sensor.flur", "on"); _setze(H, "light.flur", "on"); _setze(H, "binary_sensor.flur", "off")
     _setze(H, "light.flur", "unavailable"); _setze(H, "light.flur", "on")
-    assert A._rs["m1"]["mine"] == {"light.flur"} and not A._rs["m1"]["hand"]
+    assert A._rs["m1"]["mine"] == {"light.flur"} and not A._sperre()
     _takt(A, 300)
     assert H.services.calls[-1][1] == "turn_off"
     _setze(H, "light.flur", "off")                                      # Rückmeldung auf den eigenen Befehl
-    assert not A._rs["m1"]["hand"]
+    assert not A._sperre()
     _setze(H, "binary_sensor.flur", "on")
     assert H.services.calls[-1][1] == "turn_on"
-    _setze(H, "light.flur", "on"); _setze(H, "light.flur", "off"); assert A._rs["m1"]["hand"]
-    _setze(H, "light.flur", "on"); assert not A._rs["m1"]["hand"]      # von Hand wieder an
+    _setze(H, "light.flur", "on"); _setze(H, "light.flur", "off"); assert A._sperre()
+    _setze(H, "light.flur", "on"); assert not A._sperre()      # von Hand wieder an
 
 
 def test_neustart_vergisst_nicht():
@@ -638,3 +638,103 @@ def test_szene_schickt_nur_was_die_lampe_kann():
     assert L.szene_daten(x, {"supported_color_modes": ["color_temp"], "min_color_temp_kelvin": 2200, "supported_features": 32}, 5) == {"transition": 5, "brightness_pct": 40, "color_temp_kelvin": 2200}
     assert L.szene_daten({**x, "rgb": [1, 2, 3]}, {"supported_color_modes": ["brightness"]}) == {"brightness_pct": 40}
     assert L.buendeln([("light.a", True, {"b": 1}), ("light.b", False, {}), ("light.c", True, {"b": 1})]) == [(True, {"b": 1}, ["light.a", "light.c"]), (False, {}, ["light.b"])]
+
+
+# ------------------------------------------------------------------ Build 18: Reihenfolge, Tür, Weißton, Vergessen
+def _an(H, *e):
+    """Die Lampen folgen dem letzten Befehl."""
+    for x in e:
+        _setze(H, x, "on")
+
+
+def test_bewegung_gibt_an_das_abendlicht_ab_und_umgekehrt():
+    sonne = {"id": "s", "t": "sun", "lamps": ["light.flur"], "off": "23:00"}
+    _, H, A = _regelhaus([FLUR, sonne])
+    A._sun_events = lambda d: (d.replace(hour=20, minute=0), None)
+    A.core.hass = H
+    _setze(H, "binary_sensor.flur", "on"); _an(H, "light.flur")
+    NOW[0] = ts(2026, 11, 22, 20, 1); _takt(A, 0)                       # Sonnenuntergang, Licht brennt schon durch Bewegung
+    _setze(H, "binary_sensor.flur", "off"); n = len(H.services.calls)
+    _takt(A, 301)
+    assert len(H.services.calls) == n and A._rs["s"]["mine"] == {"light.flur"} and not A._rs["m1"]["mine"]   # übergeben statt aus
+    NOW[0] = ts(2026, 11, 22, 22, 59); _setze(H, "binary_sensor.flur", "on"); NOW[0] += 120; _takt(A, 0)
+    assert len(H.services.calls) == n and A._rs["m1"]["mine"] == {"light.flur"}                              # 23 Uhr, aber es ist jemand da
+    _setze(H, "binary_sensor.flur", "off"); _takt(A, 301)
+    assert H.services.calls[-1][1] == "turn_off"
+
+
+def test_hand_gewinnt_gegen_abends_und_gilt_ohne_melder_bis_morgen():
+    _, H, A = _regelhaus([{"id": "s", "t": "sun", "lamps": ["light.garten"], "off": "23:00"}], light__garten=("off", {}))
+    A._sun_events = lambda d: (d.replace(hour=19, minute=30), None)
+    _an(H, "light.garten"); _setze(H, "light.garten", "off")             # 19:00 von Hand aus, kein Melder im Garten
+    n = len(H.services.calls); NOW[0] = ts(2026, 11, 22, 19, 31); _takt(A, 0)
+    assert len(H.services.calls) == n and A.halt["light.garten"]["w"] == "hand"
+    NOW[0] = ts(2026, 11, 23, 5, 0); _takt(A, 0); assert A.halt
+    NOW[0] = ts(2026, 11, 23, 6, 1); _takt(A, 0); assert not A.halt
+    NOW[0] = ts(2026, 11, 23, 19, 31); _takt(A, 0); assert H.services.calls[-1][:2] == ("light", "turn_on")
+    # Was vorher von Hand an war, geht um 23 Uhr nicht aus
+    _, H, A = _regelhaus([{"id": "s", "t": "sun", "lamps": ["light.garten"], "off": "23:00"}], light__garten=("on", {}))
+    A._sun_events = lambda d: (d.replace(hour=19, minute=30), None)
+    NOW[0] = ts(2026, 11, 22, 19, 31); _takt(A, 0); NOW[0] = ts(2026, 11, 22, 23, 1); _takt(A, 0)
+    assert not H.services.calls
+
+
+def test_szene_sperrt_bewegung_bis_der_raum_leer_ist():
+    _, H, A = _regelhaus([FLUR], light__steh=("off", {}))
+    asyncio.run(A.core.cmds["set"]({"szenen": [{"id": "k", "n": "Kino", "s": [{"e": "light.flur", "an": False}, {"e": "light.steh", "an": True}]}]}, True))
+    _setze(H, "binary_sensor.flur", "on"); _an(H, "light.flur")
+    asyncio.run(A.core.cmds["act"]({"a": "szene", "id": "k"}, False))
+    _setze(H, "light.flur", "off"); _an(H, "light.steh")                  # Rückmeldung der Lampen ist keine Hand
+    assert A.halt["light.flur"]["w"] == "szene" and A.halt["light.steh"]["n"] == "Kino" and not A._rs["m1"]["mine"]
+    n = len(H.services.calls); _takt(A); _takt(A); assert len(H.services.calls) == n
+    _setze(H, "binary_sensor.flur", "off"); _takt(A, 301); _setze(H, "binary_sensor.flur", "on")
+    assert len(H.services.calls) == n + 1 and H.services.calls[-1][1] == "turn_on"
+
+
+def test_tuer_auf_licht_an():
+    R = {"id": "t", "t": "door", "sensors": ["binary_sensor.keller"], "lamps": ["light.keller"], "off_min": 1}
+    _, H, A = _regelhaus([R], light__keller=("off", {"friendly_name": "Keller"}), binary_sensor__keller=("off", {"device_class": "door"}))
+    _setze(H, "binary_sensor.keller", "on"); assert H.services.calls[-1][1] == "turn_on" and "Tür auf" in A.rlog[0]["txt"]
+    _an(H, "light.keller"); _takt(A, 3600); assert H.services.calls[-1][1] == "turn_on"   # solange offen
+    _setze(H, "binary_sensor.keller", "off"); n = len(H.services.calls); _takt(A, 30); assert len(H.services.calls) == n
+    _takt(A, 31); assert H.services.calls[-1][1] == "turn_off"
+
+
+def test_alarm_schlaegt_die_pause():
+    _, H, A = _regelhaus([{"id": "x", "t": "alarm"}])
+    asyncio.run(A.core.cmds["act"]({"a": "rules_pause", "min": 60}, True))
+    H.bus.cbs["fenster_heizung_sicherheit"](types.SimpleNamespace(data={"art": "alarm", "name": "Küche"})); H.run()
+    assert H.services.calls[-1][2]["brightness_pct"] == 100
+
+
+def test_weisston_verlauf_und_hand():
+    d = lambda h, m=0: datetime(2026, 11, 22, h, m, tzinfo=TZ)  # noqa: E731
+    w = lambda t: L.weisston(t, d(8), d(16), ("22:00", "06:30"), 4000, 2700)  # noqa: E731
+    assert [w(d(7)), w(d(9)), w(d(12)), w(d(16)), w(d(18)), w(d(23))] == [2700, 3350, 4000, 3350, 2700, 2200]
+    ct = {"supported_color_modes": ["color_temp"], "color_mode": "color_temp", "color_temp_kelvin": 4000, "min_color_temp_kelvin": 2000, "max_color_temp_kelvin": 6500}
+    _, H, A = _regelhaus([{"id": "w", "t": "tone"}], light__buero=("on", ct), light__bunt=("on", {**ct, "color_mode": "hs"}), light__zu=("off", ct))
+    A._sonne = lambda tag: (None, None)
+    _takt(A)
+    assert H.services.calls == [("light", "turn_on", {"entity_id": ["light.buero"], "color_temp_kelvin": 3350})]      # Farbe und ausgeschaltete Lampen bleiben
+    _setze(H, "light.buero", "on", {**ct, "color_temp_kelvin": 3344}); _takt(A, 100); assert len(H.services.calls) == 1
+    _setze(H, "light.buero", "on", {**ct, "color_temp_kelvin": 6000}); NOW[0] += 3600; _takt(A); assert len(H.services.calls) == 1   # selbst verstellt
+    _setze(H, "light.buero", "off"); _setze(H, "light.buero", "on", {**ct, "color_temp_kelvin": 6000}); assert len(H.services.calls) == 2
+
+
+def test_probe_und_weihnachtszeit():
+    assert L.probe([(0, 60), (100, 160), (1000, 1010)], 1, None, 86400) == (2, 220 + 70)
+    assert L.probe([(0, 60), (1000, 1100)], 1, [(1050, 5000)], 86400) == (1, 110)
+    assert L.probe([(86000, 86400)], 5, None, 86400) == (1, 400)
+    from datetime import date
+    assert [L.weihnachtszeit(date(*x)) for x in ((2026, 11, 28), (2026, 11, 29), (2026, 12, 31), (2027, 1, 6), (2027, 1, 7), (2022, 11, 27), (2022, 11, 26))] == [False, True, True, True, False, True, False]
+
+
+def test_vergessenes_licht_geht_von_selbst_aus_und_aus_lassen():
+    _, H, A = _regelhaus([FLUR], light__bad=("on", {"friendly_name": "Bad"}))
+    asyncio.run(A.core.cmds["set"]({"prefs": {"aus": ["_"]}}, True)); A.burn.on["light.bad"] = NOW[0] - 3 * 3600
+    asyncio.run(A._lang_pruefen())
+    assert H.services.calls[-1] == ("light", "turn_off", {"entity_id": ["light.bad"]}) and "niemand da" in A.rlog[0]["txt"] and not A.long
+    _setze(H, "binary_sensor.flur", "on"); _an(H, "light.flur")
+    asyncio.run(A.core.cmds["act"]({"a": "aus_lassen", "id": "m1"}, False)); _setze(H, "light.flur", "off")
+    n = len(H.services.calls); _takt(A); assert len(H.services.calls) == n and A.halt["light.flur"]["w"] == "hand"
+

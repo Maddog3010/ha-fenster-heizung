@@ -115,3 +115,21 @@ async def test_szenen_starten_zurueck_und_tags(licht):
     assert x["liszenen"] == [{"id": "night", "n": "Nacht", "i": "palette", "room": ""}]
     T.async_quick_set([{"act": {"k": "li_scene", "arg": "fort"}}])
     assert not (await T.async_quick(0))["quick_res"]["ok"]
+
+
+async def test_alle_weg_steht_im_protokoll_und_laesst_sich_zuruecknehmen(licht):
+    h, K = licht.h, licht.h.data[D]["kern"].protokoll
+    for p in h.states.async_all("person"):
+        h.states.async_set(p.entity_id, "not_home")
+    h.states.async_set("person.anna", "home")
+    await licht.M.async_call("licht", "set", {"rules": [{"id": "w", "t": "away", "delay_min": 0}]}, True)
+    h.states.async_set("person.anna", "not_home")
+    await h.async_block_till_done()
+    assert h.states.get("light.wohnen_t").state == "off"
+    e = next(x for x in reversed(K.p.liste) if x["m"] == "li")
+    assert e["titel"] == "Licht ausgeschaltet" and "Wohnen" in e["satz"]
+    await K.zurueck(e["id"], "Anna")
+    await h.async_block_till_done()
+    assert h.states.get("light.wohnen_t").attributes["brightness"] == 100 and h.states.get("light.wohnen_t").state == "on"
+    p = await licht.M.async_call("licht", "act", {"a": "probe", "rule": {"id": "x", "t": "motion", "sensors": ["binary_sensor.flur_bewegung"]}}, True)
+    assert p == {"probe": None}   # ohne Verlauf keine Vorschau, aber auch kein Fehler

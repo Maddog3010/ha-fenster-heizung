@@ -4,6 +4,9 @@ Ab Build 8: Regeln – Bewegung → Licht, Alle weg → Alle aus, Alarm in Modul
 Python-Teil (auch ohne offenes Dashboard), schalten nur Lampen, die sie selbst angemacht haben, wieder aus und schreiben ein kurzes
 Protokoll (letzte 40 Einträge). Pausieren geht für alle Regeln auf einmal.
 
+Ab Build 18: Eine feste Reihenfolge je Lampe. Alarm schlägt alles, dann Hand und Szene (self.halt, bis der Raum leer ist, ohne Melder bis
+zum nächsten Morgen), dann Bewegung und Tür, zuletzt „Abends“. Geht eine Regel aus, übernimmt die nächste, die das Licht noch will (_erbe).
+
 Ab Build 17: Szenen – im Modul angelegt (Zustand je Lampe) oder mit einer Szene oder einem Skript aus Home Assistant verknüpft. Starten und
 „Zurück“ darf jeder, ändern nur ein Administrator. Die drei Knöpfe von früher werden beim ersten Start übernommen.
 
@@ -30,6 +33,7 @@ import asyncio
 import logging
 import re
 import time
+from datetime import datetime
 from typing import Any
 
 from homeassistant.core import Event, callback
@@ -72,6 +76,8 @@ class Modul(FestesModul):
         self._rs: dict[str, dict[str, Any]] = L.clean_rst(d.get("rst"), [r["id"] for r in self.rules])
         for rs in self._rs.values():   # die Wartezeit beginnt neu: Melder sind nach dem Start oft noch nicht da
             rs["last"] = time.time() if rs["mine"] or rs["hand"] else None
+        # Hand und Szene je Lampe; bis v0.10 stand „von Hand aus“ bei der Regel
+        self.halt: dict[str, dict[str, Any]] = {e: {"w": "hand", "an": False, "t": time.time(), "n": "", "fest": False} for rs in self._rs.values() for e in rs["hand"]} | L.clean_halt(d.get("halt"))
         self.szenen = L.clean_szenen(d["szenen"]) if isinstance(d.get("szenen"), list) else L.szenen_aus_layout(await self._alte_knoepfe())
         self.szlast: dict[str, Any] = d["szlast"] if isinstance(d.get("szlast"), dict) else {}   # zuletzt gestartet: {id, t, prev}
         self._eigen: dict[str, tuple[bool, float]] = {}                   # eigene Schaltbefehle: Lampe → (an, bis wann)
@@ -105,7 +111,7 @@ class Modul(FestesModul):
     def _daten(self) -> dict[str, Any]:
         return {"burn": self.burn.dump(), "prefs": self.prefs, "lamps": self.lamps, "mode": self.mode, "ignored": self.ignored, "legacy": self.legacy, "started": self.started,
                 "rules": self.rules, "rlog": self.rlog, "rpause": self.rpause, "rsun": self.rsun, "rst": L.dump_rst(self._rs), "lsent": self.lsent,
-                "szenen": self.szenen, "szlast": self.szlast}
+                "szenen": self.szenen, "szlast": self.szlast, "halt": self.halt}
 
     def _rt(self, rid: str) -> dict[str, Any]:
         return self._rs.setdefault(rid, {"mine": set(), "hand": set(), "last": None, "prev": {}})
@@ -147,7 +153,8 @@ class Modul(FestesModul):
         if not eid.startswith("light."):
             return
         new, old = ev.data.get("new_state"), ev.data.get("old_state")
-        self._geschaltet(eid, old.state if old else "", new.state if new else "")
+        self._geschaltet(eid, old.state if old else "", new.state if new else "",
+                         bool(new and getattr(getattr(new, "context", None), "parent_id", None)))
         if new is not None and L.members(new.attributes):
             return  # Gruppen zählen nicht doppelt
         was, now_on = bool(old and old.state == ON), bool(new and new.state == ON)
@@ -164,26 +171,54 @@ class Modul(FestesModul):
         self._push()
 
     @callback
-    def _geschaltet(self, eid: str, alt: str, neu: str) -> None:
-        """Wer hat geschaltet? Hat es nicht die Regel getan, war es eine Hand, ein Schalter, eine Szene oder eine andere Automation:
-        Ausgeschaltetes Licht bleibt dann aus, bis der Raum leer ist. „Nicht erreichbar“ ist kein Ausschalten."""
+    def _geschaltet(self, eid: str, alt: str, neu: str, auto: bool = False) -> None:
+        """Wer hat geschaltet? Hat es nicht das Modul getan, war es eine Hand, ein Wandschalter oder eine fremde Automation (auto):
+        Das gilt dann, bis der Raum leer ist. „Nicht erreichbar“ ist kein Ausschalten."""
         if neu not in (ON, "off") or neu == alt:
             return
         t = time.time()
-        soll, bis = self._eigen.get(eid, (None, 0.0))
+        soll, bis = self._eigen.pop(eid, (None, 0.0))   # gilt für genau eine Änderung
         eigen = soll is (neu == ON) and t <= bis
-        for r in self.rules:
-            rs = self._rs.get(r["id"])
-            if rs is None or (neu == ON and not rs["hand"]):
-                continue
-            if neu == ON:
-                rs["hand"].discard(eid)
-                continue
-            rs["mine"].discard(eid)
-            if r["t"] == "motion" and alt == ON and not eigen and eid not in rs["hand"] and eid in self._rule_lamps(r):
-                if not L.raum_leer(r, t, any(self._sensor_on(e) for e in r.get("sensors") or []), rs["last"]):
-                    rs["hand"].add(eid)
-                    self._log(r, f"Von Hand aus: {self._names([eid])} bleibt aus, bis der Raum leer ist")
+        for rs in self._rs.values():
+            if neu != ON:
+                rs["mine"].discard(eid)
+                rs.get("ton", {}).pop(eid, None)
+        if neu == ON and any(r["on"] and r["t"] == "tone" for r in self.rules):
+            self.hass.async_create_task(self._ton(eid))
+        if alt not in (ON, "off") or eigen:
+            return
+        vorher = self.halt.get(eid)
+        self.halt[eid] = {"w": "ha" if auto else "hand", "an": neu == ON, "t": t, "n": "", "fest": False}
+        if self._frei(eid):   # niemand da: gleich wieder der Automatik überlassen
+            del self.halt[eid]
+            return
+        r = next((r for r in self.rules if r["on"] and r["t"] in ("motion", "door") and eid in self._rule_lamps(r)), None)
+        if neu != ON and r and not (vorher and not vorher["an"]):
+            self._log(r, f"{'Von einer Automation' if auto else 'Von Hand'} aus: {self._names([eid])} bleibt aus, bis {'die Tür zu ist' if r['t'] == 'door' else 'der Raum leer ist'}")
+
+    def _melder(self, eid: str) -> tuple[bool | None, float | None, float]:
+        """Ist beim Licht gerade jemand? (aktiv oder None ohne Melder, zuletzt, Wartezeit) aus den Regeln der Lampe, sonst aus den Meldern im Raum."""
+        W = [(e, (r.get("off_min") or (0 if r["t"] == "door" else L.HAND_MIN)) * 60) for r in self.rules if r["on"] and r["t"] in ("motion", "door") and eid in self._rule_lamps(r) for e in r.get("sensors") or []]
+        if not W and (raum := self._area(eid)):
+            W = [(x.entity_id, L.HAND_MIN * 60) for x in self.hass.states.async_all("binary_sensor") if x.attributes.get("device_class") in ("motion", "occupancy", "presence") and self._area(x.entity_id) == raum]
+        W = [(e, w) for e, w in W if not self._weg(e)]
+        if not W:
+            return None, None, 0
+        zuletzt = [x for e, _ in W if (x := self._lc(e)) is not None]
+        return any(self._sensor_on(e) for e, _ in W), max(zuletzt) if zuletzt else None, max(w for _, w in W)
+
+    def _frei(self, eid: str) -> bool:
+        h = self.halt[eid]
+        aktiv, letzte, warte = self._melder(eid)
+        return L.halt_frei(h, time.time(), aktiv, letzte, warte, L.naechster_morgen(datetime.fromtimestamp(h["t"], dt_util.DEFAULT_TIME_ZONE), self._nacht()[1]).timestamp())
+
+    def _halt_pruefen(self) -> None:
+        for e in [e for e in self.halt if self.hass.states.get(e) is not None and self._frei(e)]:
+            del self.halt[e]
+            self._save(5)
+
+    def _sperre(self) -> set[str]:
+        return {e for e, h in self.halt.items() if not h["an"]}
 
     @callback
     def _tick(self, _now: Any = None) -> None:
@@ -238,7 +273,7 @@ class Modul(FestesModul):
                 "areas": raum_liste(self.hass, self.core.areas()), "floors": self._floors(), "since": self.started,
                 "rules": self.rules, "rlog": self.rlog, "rpause": self.rpause if self._paused() else 0, "rinfo": self._rinfo(),
                 "szenen": self.szenen, "szlast": {"id": self.szlast.get("id") or "", "t": self.szlast.get("t") or 0, "back": bool(self.szlast.get("prev"))},
-                "nacht": list(self._nacht()), "ruhe": list(self._ruhe())}
+                "halt": self.halt, "nacht": list(self._nacht()), "ruhe": list(self._ruhe())}
 
     async def _c_get(self, data: dict[str, Any], admin: bool) -> dict[str, Any]:
         if self.legacy is None and admin:  # Kopie der bisherigen Einstellungen, einmal
@@ -282,6 +317,22 @@ class Modul(FestesModul):
         if a in ("szene", "szene_back"):
             msg = await (self.szene_start(str(data.get("id") or "")) if a == "szene" else self._szene_zurueck())
             return {**self._state(), "msg": msg}
+        if a == "aus_lassen":   # „Aus lassen“ bei einer Regel: wie von Hand ausgeschaltet
+            rs = self._rs.get(str(data.get("id") or "")) or {}
+            ids = [e for e in rs.get("mine") or () if self._is_on(e)]
+            if not ids:
+                raise ModulFehler("Hier ist nichts mehr an")
+            if weg := await self._schalte([(e, False, {}) for e in ids]):
+                raise ModulFehler(f"{self._names(weg)} hat nicht reagiert")
+            for e in ids:
+                self.halt[e] = {"w": "hand", "an": False, "t": time.time(), "n": "", "fest": False}
+            rs["mine"].clear()
+            self._save(2)
+            return self._state()
+        if a == "probe":
+            if not admin:
+                raise ModulFehler("Nur Administratoren können das")
+            return await self._probe(data.get("rule"))
         if a in ("rule_test", "rules_pause"):
             if not admin:
                 raise ModulFehler("Nur Administratoren können das ändern")
@@ -349,6 +400,8 @@ class Modul(FestesModul):
     async def _schalte(self, teile: list[tuple[str, bool, dict[str, Any]]]) -> list[str]:
         """Viele Lampen auf einmal, jede Gruppe gleicher Ziele in einem Aufruf. Gibt die Lampen zurück, bei denen es nicht ging."""
         G = self._groups()
+        for e, an, d in teile:
+            self._eigen[e] = (an, time.time() + EIGEN_S + (d.get("transition") or 0))
 
         async def eins(an: bool, d: dict[str, Any], ids: list[str]) -> list[str]:
             async def ruf(ziel: list[str]) -> str:
@@ -398,6 +451,11 @@ class Modul(FestesModul):
             weg += await self._schalte([(x["e"], x["an"], L.szene_daten(x, st.get(x["e"]).attributes, z["fade"])) for x in z["s"] if x["e"] in da])
             if len(weg) >= len(ids):
                 raise ModulFehler(f"„{z['n']}“: Keine Lampe hat reagiert")
+        for x in z["s"]:   # die Szene gilt jetzt: Regeln schalten hier nichts um, bis der Raum leer ist
+            if x["e"] in da and x["e"] not in weg:
+                self.halt[x["e"]] = {"w": "szene", "an": x["an"], "t": time.time(), "n": z["n"], "fest": bool(x.get("kel") or x.get("rgb"))}
+                for rs in self._rs.values():
+                    rs["mine"].discard(x["e"])
         self.szlast = {"id": sid, "t": round(time.time()), "prev": prev}
         self._save(2)
         return f"{z['n']} läuft" + (f", {self._names(weg)} nicht erreichbar" if weg else "")
@@ -407,6 +465,8 @@ class Modul(FestesModul):
         if not prev:
             raise ModulFehler("Es gibt nichts zurückzustellen")
         weg = await self._schalte([(e, bool(p.get("an")), {k: v for k, v in p.items() if k != "an"}) for e, p in prev.items() if self.hass.states.get(e) is not None and not self._weg(e)])
+        for e, p in prev.items():
+            self.halt[e] = {"w": "hand", "an": bool(p.get("an")), "t": time.time(), "n": "", "fest": False}
         self.szlast = {}
         self._save(2)
         return "Das Licht ist wie vorher" + (f", {self._names(weg)} nicht erreichbar" if weg else "")
@@ -426,7 +486,7 @@ class Modul(FestesModul):
             return [e for e in r["lamps"] if self.hass.states.get(e) is not None]
         if r.get("room"):
             return [e for e in lamps if self._area(e) == r["room"]]
-        return lamps if r["t"] in ("alarm", "away") else []
+        return lamps if r["t"] in ("alarm", "away", "tone") else []
 
     def _area(self, e: str) -> str:
         c = next((x for x in self.lamps if x["e"] == e), None) if self.mode == "mine" else None
@@ -502,6 +562,13 @@ class Modul(FestesModul):
 
     async def _lang_pruefen(self) -> None:
         self.long = await self._lang()
+        for k in [k for k in self.long if k in self.prefs["aus"]]:
+            seit, ids, vor = self.long.pop(k), [e for e in self._lamps() if (self._area(e) or "_") == k and self._is_on(e)], {}
+            vor = {e: L.merken(ON, self.hass.states.get(e).attributes) for e in ids}
+            if await self._raum_aus(k, True):
+                raum = self._rname(k) or "Lampe ohne Raum"
+                self._log({"id": "", "n": "Vergessenes Licht", "t": "lang"}, f"{raum}: seit {L.dauer(time.time() - seit)} an, niemand da → aus")
+                self._proto(f"lang:{k}", f"{raum}: Licht ausgeschaltet", "Vergessen", "Warum ging das Licht aus?", f"Es brannte seit {L.dauer(time.time() - seit)}, und niemand war im Raum.", "Schaltet das Licht wieder an.", vor)
         if self._ruhig():
             return
         for k, seit in self.long.items():
@@ -527,14 +594,20 @@ class Modul(FestesModul):
         if a.startswith(ACT_AUS):
             self.hass.async_create_task(self._raum_aus(a[len(ACT_AUS):]))
 
-    async def _raum_aus(self, k: str) -> None:
+    async def _raum_aus(self, k: str, eigen: bool = False) -> bool:
+        """Alle Lampen eines Raums aus. eigen = das Modul entscheidet, sonst hat jemand in der Meldung getippt."""
         halten = {x["e"] for x in self.lamps if not x["alloff"]}
+        if eigen:   # Abendlicht brennt mit Absicht
+            halten |= {e for r in self.rules if r["on"] and r["t"] == "sun" for e in (self._rs.get(r["id"]) or {}).get("mine") or ()}
         ids = [e for e in self._lamps() if (self._area(e) or "_") == k and self._is_on(e) and e not in halten]
-        if ids:
-            try:
-                await self.hass.services.async_call("light", "turn_off", {"entity_id": L.plan_switch(ids, self._groups())}, blocking=True)
-            except Exception as err:  # noqa: BLE001
-                _LOGGER.warning("Modul 18: Ausschalten aus der Meldung hat nicht geklappt: %s", err)
+        if not ids:
+            return False
+        weg = await self._schalte([(e, False, {}) for e in ids])
+        for e in ids:
+            self.halt.pop(e, None)
+            if not eigen and e not in weg:
+                self.halt[e] = {"w": "hand", "an": False, "t": time.time(), "n": "", "fest": False}
+        return len(weg) < len(ids)
 
     def _paused(self) -> bool:
         return self.rpause > time.time()
@@ -582,34 +655,67 @@ class Modul(FestesModul):
         except (TypeError, ValueError):
             return None
 
+    def _dunkel(self, r: dict[str, Any]) -> bool:
+        sun = self.hass.states.get("sun.sun")
+        return L.is_dark(sun.state if sun else None, self._lux(r.get("lux") or ""), r.get("lux_max", 30))
+
+    def _erbe(self, e: str, ohne: str) -> str:
+        """Welche andere Regel will diese Lampe gerade anhaben? Erst Bewegung und Tür, dann „Abends“. So geht das Licht nicht aus und gleich wieder an."""
+        if e in self._sperre():
+            return ""
+        for r in self.rules:
+            if r["on"] and r["id"] != ohne and r["t"] in ("motion", "door") and e in self._rule_lamps(r) and (r.get("cond") != "dark" or self._dunkel(r)) and any(self._sensor_on(x) for x in r.get("sensors") or []):
+                return r["id"]
+        for r in self.rules:
+            d = self.rsun.get(r["id"]) or {}
+            if r["on"] and r["id"] != ohne and r["t"] == "sun" and d.get("on") and d.get("off") != d["on"] and e in self._rule_lamps(r):
+                return r["id"]
+        return ""
+
+    async def _aus(self, r: dict[str, Any], ids: list[str], txt: str) -> None:
+        """Eine Regel ist fertig: Was eine andere noch braucht, geht an sie über, der Rest geht aus."""
+        rs, rest = self._rt(r["id"]), []
+        for e in ids:
+            if k := self._erbe(e, r["id"]):
+                self._rt(k)["mine"].add(e)
+                self._rt(k)["last"] = self._rt(k)["last"] or time.time()
+                rs["mine"].discard(e)
+            else:
+                rest.append(e)
+        if not rest or await self._rule_switch(r, rest, False):
+            rs["mine"].difference_update(ids)
+            if rest:
+                self._log(r, f"{txt} → aus: {self._names(rest)}")
+
     async def _rules_eval(self, eid: str | None = None) -> None:
+        self._halt_pruefen()
         if self._paused():
             return
         now, now_dt = time.time(), dt_util.now()
-        sun = self.hass.states.get("sun.sun")
+        if eid is None:
+            await self._ton()
         for r in self.rules:
             if not r["on"]:
                 continue
             rs = self._rt(r["id"])
-            if r["t"] == "motion" and (eid is None or eid in (r.get("sensors") or []) or eid == r.get("lux")):
+            if r["t"] in ("motion", "door") and (eid is None or eid in (r.get("sensors") or []) or eid == r.get("lux")):
+                tuer = r["t"] == "door"
                 motion = any(self._sensor_on(e) for e in r.get("sensors") or [])
                 if motion:
                     rs["last"] = now
                 lamps = self._rule_lamps(r)
                 st = {e: self._is_on(e) for e in lamps if not self._weg(e)}   # was nicht erreichbar ist, wird nicht dauernd neu geschaltet
-                dark = L.is_dark(sun.state if sun else None, self._lux(r.get("lux") or ""), r.get("lux_max", 30))
-                if rs["hand"] and L.raum_leer(r, now, motion, rs["last"]):
-                    rs["hand"].clear()
-                    self._save(5)
-                step = L.motion_step({**r, "lamps": lamps}, now, now_dt, motion, rs["last"], dark, st, rs["mine"], rs["hand"], self._nacht())
+                if tuer:
+                    step = L.tuer_step({**r, "lamps": lamps}, now, motion, rs["last"], self._dunkel(r), st, rs["mine"], self._sperre(), L.is_night(now_dt, *self._nacht()))
+                else:
+                    step = L.motion_step({**r, "lamps": lamps}, now, now_dt, motion, rs["last"], self._dunkel(r), st, rs["mine"], self._sperre(), self._nacht())
                 if step and step[0] == "forget" and any(self._weg(e) for e in rs["mine"]):
                     step = None   # Lampe gerade nicht erreichbar (zum Beispiel kurz nach dem Start): später noch einmal
                 if step and step[0] == "on" and await self._rule_switch(r, step[1], True, step[2]):
                     rs["mine"].update(step[1])
-                    self._log(r, f"Bewegung → an: {self._names(step[1])}" + (f" ({step[2]} %)" if step[2] else ""))
-                elif step and step[0] == "off" and await self._rule_switch(r, step[1], False):
-                    rs["mine"].clear()
-                    self._log(r, f"Keine Bewegung seit {r['off_min']} Min. → aus: {self._names(step[1])}")
+                    self._log(r, f"{'Tür auf' if tuer else 'Bewegung'} → an: {self._names(step[1])}" + (f" ({step[2]} %)" if step[2] else ""))
+                elif step and step[0] == "off":
+                    await self._aus(r, step[1], "Tür zu" if tuer else f"Keine Bewegung seit {r['off_min']} Min.")
                 elif step and step[0] == "forget":
                     rs["mine"].clear()
             elif r["t"] == "away" and (eid is None or eid.startswith("person.")):
@@ -623,8 +729,12 @@ class Modul(FestesModul):
                     rs["fired"] = True
                     alloff = {x["e"]: x["alloff"] for x in self.lamps}
                     ids = [e for e in self._rule_lamps(r) if self._is_on(e) and alloff.get(e, True)]
+                    prev = {e: L.merken(ON, self.hass.states.get(e).attributes) for e in ids}
                     if ids and await self._rule_switch(r, ids, False):
+                        for e in ids:
+                            self.halt.pop(e, None)
                         self._log(r, f"Alle weg → aus: {self._names(ids)}")
+                        self._proto("weg", "Licht ausgeschaltet", "Alle weg", "Warum ging das Licht aus?", f"Seit {r.get('delay_min') or 0} Min. ist niemand zu Hause. Aus gingen {self._names(ids)}.", "Schaltet diese Lampen wieder an.", prev)
                     elif not ids:
                         self._log(r, "Alle weg – es war schon alles aus")
             elif r["t"] == "sun" and eid is None:
@@ -632,20 +742,111 @@ class Modul(FestesModul):
                 ss, sr = self._sun_events(now_dt)
                 act = L.sun_step(r, now_dt, ss, sr, done)
                 lamps = self._rule_lamps(r)
+                if act == "on" and r.get("zeit") == "weihnachten" and not L.weihnachtszeit(now_dt.date()):
+                    act = None
                 if act == "on":
                     done["on"] = now_dt.date().isoformat()
-                    ids = [e for e in lamps if not self._is_on(e)]
+                    sperre = self._sperre()
+                    ids = [e for e in lamps if not self._is_on(e) and not self._weg(e) and e not in sperre]
                     if ids and await self._rule_switch(r, ids, True):
                         rs["mine"].update(ids)
                         self._log(r, f"Sonnenuntergang → an: {self._names(ids)}")
+                        self._proto(f"abend:{r['id']}", "Abendlicht an", self._names(ids), "Warum ist das Licht an?", f"Zum Sonnenuntergang gehen an: {self._names(ids)}." + (f" Aus geht es um {r['off']} Uhr." if ":" in (r.get("off") or "") else ""), "Schaltet diese Lampen aus.", {e: {} for e in ids})
                     self._save(2)
                 elif act == "off":
                     done["off"] = done.get("on", "")
-                    ids = [e for e in lamps if self._is_on(e) and (e in rs["mine"] or not rs["mine"])]
-                    if ids and await self._rule_switch(r, ids, False):
-                        self._log(r, f"Feierabend fürs Licht → aus: {self._names(ids)}")
+                    ids = [e for e in lamps if self._is_on(e) and e in rs["mine"]]   # von Hand oder per Szene Angemachtes bleibt an
+                    await self._aus(r, ids, "Feierabend fürs Licht")
                     rs["mine"].clear()
                     self._save(2)
+
+    async def _ton(self, nur: str | None = None) -> None:
+        """Weißton nach Tageszeit: nur Lampen, die an sind und weiß leuchten. Wer den Ton selbst verstellt, behält ihn, bis die Lampe aus war."""
+        R = [r for r in self.rules if r["on"] and r["t"] == "tone"]
+        if not R or self._paused():
+            return
+        now, jetzt = time.time(), dt_util.now()
+        auf, unter = self._sonne(jetzt.date())
+        teile = []
+        for r in R:
+            ton = self._rt(r["id"]).setdefault("ton", {})
+            soll0 = L.weisston(jetzt, auf, unter, self._nacht(), r["tag"], r["abend"])
+            for e in self._rule_lamps(r):
+                s = self.hass.states.get(e)
+                a = s.attributes if s else {}
+                if (nur and e != nur) or not s or s.state != ON or "color_temp" not in (a.get("supported_color_modes") or []) or a.get("color_mode") in ("hs", "xy", "rgb", "rgbw", "rgbww") or (self.halt.get(e) or {}).get("fest"):
+                    continue
+                ist, soll = a.get("color_temp_kelvin"), max(int(a.get("min_color_temp_kelvin") or 1000), min(int(a.get("max_color_temp_kelvin") or 12000), soll0))
+                k, t = ton.get(e, (0, 0.0))
+                if k < 0 or (k and ist and abs(ist - k) > 150 and now - t > 90):
+                    ton[e] = (-1, now)   # von Hand verstellt
+                    continue
+                if abs(soll - (k or ist or 0)) < 75:
+                    continue
+                ton[e] = (soll, now)
+                teile.append((e, True, {"color_temp_kelvin": soll, **({"transition": 2 if nur else 15} if int(a.get("supported_features") or 0) & 32 else {})}))
+        if teile:
+            await self._schalte(teile)
+
+    def _sonne(self, tag: Any) -> tuple[Any, Any]:
+        try:
+            from homeassistant.helpers.sun import get_astral_event_date
+            a, u = (get_astral_event_date(self.hass, x, tag) for x in ("sunrise", "sunset"))
+            return (dt_util.as_local(a) if a else None, dt_util.as_local(u) if u else None)
+        except Exception:  # noqa: BLE001
+            return (None, None)
+
+    async def _probe(self, raw: Any) -> dict[str, Any]:
+        """„So wäre gestern gelaufen“: die Regel gegen den echten Verlauf ihrer Melder gerechnet."""
+        r = next(iter(L.clean_rules([raw])), None)
+        if r is None or r["t"] not in ("motion", "door") or not r.get("sensors"):
+            return {"probe": None}
+        from datetime import timedelta
+        ende = dt_util.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        ab = ende - timedelta(days=1)
+        Z: list[tuple[float, float]] = []
+        da = False
+        try:
+            from homeassistant.components.recorder import get_instance, history
+            for e in r["sensors"]:
+                H = await get_instance(self.hass).async_add_executor_job(lambda e=e: history.state_changes_during_period(self.hass, ab, ende, e, no_attributes=True, include_start_time_state=True))
+                S = list((H or {}).get(e) or [])
+                da = da or bool(S)
+                for i, x in enumerate(S):
+                    if x.state == ON:
+                        Z.append((max(ab.timestamp(), x.last_changed.timestamp()), S[i + 1].last_changed.timestamp() if i + 1 < len(S) else ende.timestamp()))
+        except Exception:  # noqa: BLE001 - ohne Verlauf gibt es einfach keine Vorschau
+            _LOGGER.debug("Modul 18: Verlauf nicht lesbar", exc_info=True)
+        if not da:
+            return {"probe": None}
+        auf, unter = self._sonne(ab.date())
+        dunkel = [(ab.timestamp(), auf.timestamp()), (unter.timestamp(), ende.timestamp())] if r["cond"] == "dark" and auf and unter else None
+        n, sek = L.probe(Z, r["off_min"], dunkel, ende.timestamp())
+        return {"probe": {"n": n, "s": round(sek), "melder": len(Z), "nie": r["t"] == "motion" and not r["off_min"], "lux": bool(r.get("lux"))}}
+
+    # ---- Protokoll des Hauses: nur, was selten ist und überrascht. Bewegung und Tür stehen in der Ansicht „Automatik“.
+    def _proto(self, g: str, titel: str, unter: str, frage: str, satz: str, rueck: str, vor: dict[str, dict[str, Any]]) -> None:
+        try:
+            from custom_components.fenster_heizung.kern.protokoll import protokoll, rueckweg
+            rueckweg(self.hass, "li", self._proto_zurueck, self._proto_auto)
+            protokoll(self.hass, "li", g.split(":")[0], titel, unter, g=g, frage=frage, satz=satz, rueck=rueck, bis=time.time() + 6 * 3600, daten={"vor": vor})
+        except Exception:  # noqa: BLE001
+            _LOGGER.debug("Modul 18: Protokoll nicht geschrieben", exc_info=True)
+
+    async def _proto_zurueck(self, e: dict[str, Any]) -> tuple[str, float | None]:
+        vor = {x: p for x, p in ((e.get("daten") or {}).get("vor") or {}).items() if not self._weg(x)}
+        weg = await self._schalte([(x, bool(p.get("an")), {k: v for k, v in p.items() if k != "an"}) for x, p in vor.items()])
+        for x, p in vor.items():
+            self.halt[x] = {"w": "hand", "an": bool(p.get("an")), "t": time.time(), "n": "", "fest": False}
+            for rs in self._rs.values():
+                rs["mine"].discard(x)
+        self._save(2)
+        return ("Licht ist wieder wie vorher" + (f", {self._names(weg)} hat nicht reagiert" if weg else ""), None)
+
+    async def _proto_auto(self, e: dict[str, Any]) -> str:
+        for x in (e.get("daten") or {}).get("vor") or {}:
+            self.halt.pop(x, None)
+        return "Die Automatik gilt wieder"
 
     def _sun_events(self, now_dt: Any) -> tuple[Any, Any]:
         try:
@@ -665,7 +866,7 @@ class Modul(FestesModul):
     @callback
     def _on_sf(self, ev: Event) -> None:
         art = ev.data.get("art")
-        if art == "ende" or (art == "alarm" and not self._paused()):   # zurückgestellt wird auch in einer Pause
+        if art in ("alarm", "ende"):   # schlägt alles, auch eine Pause der Automatik
             self.hass.async_create_task(self._rules_alarm(art, ev.data))
 
     async def _rules_alarm(self, art: str, data: dict[str, Any]) -> None:
@@ -703,8 +904,10 @@ class Modul(FestesModul):
         for r in self.rules:
             rs = self._rs.get(r["id"]) or {}
             lamps = self._rule_lamps(r)
-            out[r["id"]] = {"lamps": lamps, "mine": sorted(rs.get("mine") or []), "hand": sorted(rs.get("hand") or []), "last": rs.get("last"),
+            out[r["id"]] = {"lamps": lamps, "mine": sorted(rs.get("mine") or []), "hand": sorted(e for e in lamps if e in self._sperre()) if r["t"] in ("motion", "door") else [], "last": rs.get("last"),
                             "warn": ("Keine Bewegungsmelder gewählt" if r["t"] == "motion" and not r.get("sensors") else
+                                     "Keine Tür gewählt" if r["t"] == "door" and not r.get("sensors") else
+                                     "Keine Lampe kann den Weißton ändern" if r["t"] == "tone" and lamps and not any("color_temp" in (self.hass.states.get(e).attributes.get("supported_color_modes") or []) for e in lamps if self.hass.states.get(e)) else
                                      "Keine Lampen" if not lamps else
                                      "Keine Personen in Home Assistant" if r["t"] == "away" and not persons else
                                      "Modul 11 ist aus" if r["t"] == "alarm" and self.hass.data.get(DOMAIN, {}).get("sicherheit") is None else "")}
@@ -717,6 +920,11 @@ class Modul(FestesModul):
         lamps = self._rule_lamps(r)
         if not lamps:
             raise ModulFehler("Die Regel hat keine Lampen")
+        if r["t"] == "tone":
+            self._rt(rid)["ton"] = {}
+            await self._ton()
+            self._log(r, "Test → Weißton gesetzt")
+            return
         on = r["t"] != "away"
         ids = [e for e in lamps if self._is_on(e) != on]
         if ids and await self._rule_switch(r, ids, on, 100 if r["t"] == "alarm" else (r.get("bri") or None)):
