@@ -69,7 +69,7 @@
   _wbLockBox() {
     const s = this._wbSnap(), c = s.cfg, L = (s.want || {}).lock;
     if (c.alarm) { const t = new Date(c.alarm.t), h = isFinite(t) ? t.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " Uhr" : "";
-      return `<div class="card" role="alert" style="display:block;border:1px solid #ef4444;margin:8px 0"><b>Rauchalarm: Das Laden ist gestoppt</b><div class="mut sm" style="margin-top:3px">${esc(c.alarm.name || "Ein Melder")} hat ausgelöst${h ? ` (${h})` : ""}. Prüfe zuerst Auto, Wallbox und Umgebung. Bei Feuer sofort 112 anrufen.</div>${this._admin() ? `<button class="btn2" data-act="wbxq" data-k="clear" style="margin-top:8px;min-height:44px">Entwarnung, wieder laden</button>` : ""}</div>`; }
+      return `<div class="card" role="alert" style="display:block;border:2px solid #ef4444 !important;background:color-mix(in srgb,#ef4444 20%,transparent) !important;margin:0 0 14px"><b>Rauchalarm: Das Laden ist gestoppt</b><div class="mut sm" style="margin-top:3px">${esc(c.alarm.name || "Ein Melder")} hat ausgelöst${h ? ` (${h})` : ""}. Prüfe zuerst Auto, Wallbox und Umgebung. Bei Feuer sofort 112 anrufen.</div>${this._admin() ? `<button class="btn2" data-act="wbxq" data-k="clear" style="margin-top:8px;min-height:44px">Entwarnung, wieder laden</button>` : ""}</div>`; }
     if (!c.enabled || !c.priceLock || !L) return "";
     const box = (col, t, sub, btn) => `<div class="card" style="display:block;border:1px solid ${col};margin:8px 0"><b>${t}</b><div class="mut sm" style="margin-top:3px">${sub}</div>${btn || ""}</div>`;
     const b = (k, l) => this._admin() ? `<button class="btn2" data-act="wbxq" data-k="${k}" style="margin-top:8px">${l}</button>` : "";
