@@ -3681,7 +3681,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n48]
     commits:
-      next2: []
+      next2: ["a9f72e41"]
     braucht: [n2-m8-einstellungen]
     ruhend: []
     risiko: mittel
