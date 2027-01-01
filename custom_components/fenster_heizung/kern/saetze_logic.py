@@ -194,101 +194,6 @@ def ww_vorlagen(c: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
-# --------------------------------------------------------------------------- Modul 8 E-Auto
-LADEN = [["pv", "nur mit Sonne"], ["minpv", "mit mindestens 6 A, mit Sonne mehr"], ["now", "sofort und voll"], ["off", "gar nicht"]]
-
-
-def ev_pfade(c: dict[str, Any]) -> dict[str, str]:
-    """Modus, Limit und Abfahrt gehören zum Fahrzeug; ohne Fahrzeug gelten die Werte der Wallbox."""
-    V = c.get("vehicles") or []
-    i = next((n for n, v in enumerate(V) if v["id"] == (c.get("fzg") or c.get("defVeh"))), 0 if V else -1)
-    if i < 0:
-        return {"name": "Das Auto", "mode": "mode", "limit": "limit", "soc": "planSoc", "time": "planTime", "days": "planDays"}
-    b = f"vehicles.{i}."
-    dep = V[i]["dep"]["on"]
-    return {"name": V[i]["name"], "mode": b + "mode", "limit": b + "limit", **({"soc": b + "dep.soc", "time": b + "dep.time", "days": b + "dep.days"} if dep
-                                                                             else {"soc": "planSoc", "time": "planTime", "days": "planDays"})}
-
-
-def ev(c: dict[str, Any]) -> list[dict[str, Any]]:
-    p = ev_pfade(c)
-    laden = [[k, t.replace("6 A", f"{c['minA']} A")] for k, t in LADEN]
-    s = [f"{p['name']} lädt ", f(p["mode"], "wahl", opt=laden)]
-    if hole(c, p["mode"]) in ("pv", "minpv"):
-        s += [", ab ", f("startW", "zahl", einheit="W", min=500, max=8000, step=100), " Überschuss"]
-    V = c.get("vehicles") or []
-    out = [satz("Diese Sätze gelten für ", f("fzg", "wahl", opt=[[v["id"], v["name"]] for v in V]), ".")] if len(V) > 1 else []
-    out += [satz(*s, "."), satz("Bei ", f(p["limit"], "zahl", einheit="%", min=50, max=100, step=5), " ist Schluss.")]
-    opt = [["", "ohne feste Abfahrt"], ["netz", "bis zur Abfahrt, notfalls mit Netzstrom"], ["plan", "bis zur Abfahrt, zu den günstigsten Zeiten"]]
-    s = ["Geladen wird ", f("abfahrt", "wahl", opt=opt)]
-    if c["abfahrt"]:
-        s += [": ", f(p["soc"], "zahl", einheit="%", min=20, max=100, step=5), " um ", f(p["time"], "zeit"), " Uhr, ",
-              f(p["days"], "wahl", opt=[["all", "jeden Tag"], ["wk", "Montag bis Freitag"], ["we", "am Wochenende"]])]
-    out.append(satz(*s, "."))
-    s = ["Der Hausakku kommt zuerst dran: ", f("batOn", "wahl", opt=[[True, "ja"], [False, "nein"]])]
-    if c["batOn"]:
-        s += [", bis er ", f("batSoc", "zahl", einheit="%", min=0, max=100, step=5), " hat"]
-    out.append(satz(*s, "."))
-    s = ["Bei billigem Strom lädt es auch aus dem Netz: ", f("priceOn", "wahl", opt=[[True, "ja"], [False, "nein"]])]
-    if c["priceOn"]:
-        s += [", bis ", f("priceMax", "zahl", einheit="ct", min=1, max=80, step=1)]
-    out.append(satz(*s, "."))
-    s = ["Bei teurem Strom ist das Netz gesperrt: ", f("priceLock", "wahl", opt=[[True, "ja"], [False, "nein"]])]
-    if c["priceLock"]:
-        s += [", über ", f("priceLockMax", "zahl", einheit="ct", min=1, max=200, step=1)]
-    out.append(satz(*s, "."))
-    return out
-
-
-def ev_hinweise(c: dict[str, Any]) -> list[dict[str, Any]]:
-    """„Billig bis“ über der Preissperre: Die Sperre gewinnt. Sie ist eine Schutzgrenze, deshalb hebt sie nur ein Tipp an."""
-    if not (c["priceOn"] and c["priceLock"] and c["priceMax"] > c["priceLockMax"]) or hole(c, ev_pfade(c)["mode"]) not in ("pv", "minpv"):
-        return []
-    return [{"text": f"Über {c['priceLockMax']} ct ist das Netz gesperrt. Zwischen {c['priceLockMax']} und {c['priceMax']} ct lädt es deshalb nur mit Sonne.",
-             "tat": f"Sperre auf {c['priceMax']} ct anheben", "werte": {"priceLockMax": c["priceMax"]}}]
-
-
-def ev_folge(c: dict[str, Any]) -> str:
-    """Was die Einstellung bedeutet; die Preissperre begrenzt den Netzstrom, „sofort und voll“ sperrt sie nie."""
-    m, a = hole(c, ev_pfade(c)["mode"]), c["abfahrt"]
-    ct = c["priceLockMax"] if c["priceLock"] else None
-    if m == "off":
-        return "Es wird nicht geladen."
-    if m == "now":
-        return "Ein Teil des Stroms kommt immer aus dem Netz." if ct is None else "Ein Teil des Stroms kommt immer aus dem Netz. Die Sperre bei teurem Strom gilt hier nicht."
-    if m == "minpv":
-        return "Ein Teil des Stroms kommt immer aus dem Netz." if ct is None else f"Ein Teil des Stroms kommt aus dem Netz, aber nur bis {ct} ct. Darüber lädt nur die Sonne."
-    if a:
-        t = "Reicht die Sonne nicht, kommt der Rest bis zur Abfahrt aus dem Netz." if a == "netz" else "Reicht die Sonne nicht, lädt es zu den günstigsten Stunden bis zur Abfahrt."
-        return t if ct is None or c["priceLockPlan"] else f"{t} Über {ct} ct bleibt das Netz gesperrt, dann kann das Auto zur Abfahrt leerer sein."
-    return "" if c["priceOn"] else "Geladen wird nur mit Sonne. An trüben Tagen bleibt das Auto leerer."
-
-
-def ev_lesen(c: dict[str, Any]) -> dict[str, Any]:
-    """Zwei Schalter der Wallbox (Abfahrt, Planung nach Preis) werden im Satz eine Wahl."""
-    V = c.get("vehicles") or []
-    return {**c, "fzg": c.get("defVeh") or (V[0]["id"] if V else ""), "abfahrt": "plan" if c["planOn"] else "netz" if c["plan"] else ""}
-
-
-def ev_schreiben(c: dict[str, Any], alt: dict[str, Any]) -> dict[str, Any]:
-    c = dict(c)
-    a = c.pop("abfahrt", "")
-    c.pop("fzg", None)   # nur die Auswahl im Blatt, keine Einstellung
-    if a != ev_lesen(alt)["abfahrt"]:
-        c["plan"], c["planOn"] = a == "netz", a == "plan"
-    return c
-
-
-def ev_vorlagen(c: dict[str, Any]) -> list[dict[str, Any]]:
-    p = ev_pfade(c)
-    ab = {p["soc"]: 80, p["time"]: "07:00", p["days"]: "all"}
-    return [
-        {"k": "komfort", "name": "Komfort", "unter": "immer bereit", "symbol": "car", "werte": {p["mode"]: "minpv", "abfahrt": "netz", **ab, "batOn": False}},
-        {"k": "ausgewogen", "name": "Ausgewogen", "unter": "Sonne, zur Abfahrt voll", "symbol": "house", "werte": {p["mode"]: "pv", "abfahrt": "netz", **ab, "batOn": True, "batSoc": 30}},
-        {"k": "sparen", "name": "Sparen", "unter": "nur mit Sonne", "symbol": "sun", "werte": {p["mode"]: "pv", "abfahrt": "", "batOn": True, "batSoc": 60, "priceOn": False}},
-    ]
-
-
 # --------------------------------------------------------------------------- Modul 9 Wetter
 def wx(c: dict[str, Any]) -> list[dict[str, Any]]:
     w, jn = c["warn"], [[True, "ja"], [False, "nein"]]
@@ -640,15 +545,13 @@ def folgen(modul: str, alt: dict[str, Any], neu: dict[str, Any]) -> dict[str, An
             if abs(d) >= 0.1:
                 t = f"Im Schnitt {text(round(abs(d), 1), {'art': 'zahl'})} °C {'wärmer' if d > 0 else 'kühler'}, das sind grob {max(1, round(abs(d) * 6))} % {'mehr' if d > 0 else 'weniger'} Heizenergie."
         return {"alt": A, "neu": B, "text": t, "einheit": "°C"}
-    if modul == "ev":
-        return {"text": ev_folge(neu)}
     return {}
 
 
-SAETZE = {"fh": fh, "ww": ww, "ev": ev, "wx": wx, "en": en, "gs": gs, "sf": sf, "dt": dt, "sp": sp, "mu": mu, "ef": ef, "abrechnung": ab, "rb": rb, "rbh": rbh}
-HINWEISE = {"ev": ev_hinweise}
-VORLAGEN = {"fh": fh_vorlagen, "ww": ww_vorlagen, "ev": ev_vorlagen, "wx": wx_vorlagen, "rbh": rbh_vorlagen}
-TITEL = {"fh": "Heizung", "ww": "Warmwasser", "ev": "E-Auto", "wx": "Wetter-Warnungen", "en": "Energie", "gs": "Gerätestrom", "sf": "Sicherheit", "dt": "Stromtarif", "sp": "Solar-Prognose",
+SAETZE = {"fh": fh, "ww": ww, "wx": wx, "en": en, "gs": gs, "sf": sf, "dt": dt, "sp": sp, "mu": mu, "ef": ef, "abrechnung": ab, "rb": rb, "rbh": rbh}
+HINWEISE: dict[str, Any] = {}
+VORLAGEN = {"fh": fh_vorlagen, "ww": ww_vorlagen, "wx": wx_vorlagen, "rbh": rbh_vorlagen}
+TITEL = {"fh": "Heizung", "ww": "Warmwasser", "wx": "Wetter-Warnungen", "en": "Energie", "gs": "Gerätestrom", "sf": "Sicherheit", "dt": "Stromtarif", "sp": "Solar-Prognose",
          "mu": "Müllabfuhr", "ef": "Hausfluss", "abrechnung": "Abrechnungen", "rb": "Morgens und abends", "rbh": "Hitze und Sonne"}
 
 

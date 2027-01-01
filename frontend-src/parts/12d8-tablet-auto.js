@@ -73,16 +73,15 @@ this._tm2AbExit(); }
     const N = this._evNow(d), c = N.c, sn = N.sn, adm = this._admin(), q = sn.quick && sn.quick.k;
     const M = [["off", "Aus", "off", "lädt nicht", "#94a3b8"], ["pv", "Sonne", "sun", "nur Überschuss", "#fbbf24"], ["minpv", "Sonne + Netz", "mix", "Rest aus dem Netz", "#2dd4bf"], ["now", "Voll", "full", "so schnell es geht", "#f97316"]];
     const Q = [["h1", "1 Stunde voll", "h1"], ["goal", "Bis zum Ziel", "goal"], ["sun", "Heute nur Sonne", "sonly"]];
-    const can = adm && c.enabled && !c.planOn, vs = c.vehicles || [], warn = this._tm2EvWarn(d, N), price = this._evPriceChip();
+    const can = adm && c.enabled, vs = c.vehicles || [], warn = this._tm2EvWarn(d, N), price = this._evPriceChip();
     const who = vs.length > 1 || sn.who_set ? `<button class="tm2mini" data-act="tm2x" data-k="ev" data-id="who">${ic("car", 16)}${esc(sn.who_set === "guest" ? "Gastfahrzeug" : sn.who && sn.who.kind === "guest" ? "Gast lädt" : d.veh ? d.veh.name : "Wer lädt?")}</button>` : "";
     const over = `${warn ? `<div class="tm2evw">${ic("alert", 18)}<span>${esc(warn)}</span></div>` : ""}<div class="tm2evtr">${price}${who}${adm ? `<button class="tm2mini" data-act="tm2g" data-g="tm2evfull" data-k="set" aria-label="Fahrzeuge und Wallbox">${ic("lock", 16)}Fahrzeuge &amp; Wallbox</button>` : ""}</div>`;
     const modes = `<div class="tm2evm">${M.map(([k, t, g, sub, kc]) => `<button class="${N.mode === k ? "sel" : ""}" style="--k:${kc}" data-act="wbmode" data-k="${k}" aria-pressed="${N.mode === k}" ${can ? "" : "disabled"}>${this._tm2EvScn(g)}<b>${t}</b><small>${sub}</small>${this._tm2EvDisc(g, 52)}</button>`).join("")}</div>`;
     const min = sn.quick && sn.quick.until ? Math.max(1, Math.ceil((sn.quick.until * 1000 - Date.now()) / 6e4)) : 0;
     const quick = q ? `<div class="tm2evq on">${this._tm2EvDisc(q === "h1" ? "h1" : q === "goal" ? "goal" : "sonly", 40)}<span><b>Schnellstart läuft: ${esc((Q.find((x) => x[0] === q) || ["", ""])[1])}</b><small>${q === "h1" ? `noch ${min} Minuten` : q === "goal" ? "bis zum Ladelimit oder zum Abstecken" : "bis Mitternacht, nur mit Überschuss"}</small></span><button class="stop" data-act="wbxq" data-k="" ${adm ? "" : "disabled"}>Stopp</button></div>`
       : `<div class="tm2evq">${Q.map(([k, t, g]) => `<button style="--k:${TM2EV.col[g]}" data-act="wbxq" data-k="${k}" ${adm && c.enabled ? "" : "disabled"}>${this._tm2EvDisc(g, 36)}<b>${t}</b></button>`).join("")}</div>`;
-    const why = c.planOn ? "Die Planung steuert gerade die Wallbox" : "";
     return `${this._tm2EvScene(d, N, over)}${this._tm2EvSur(d, N)}
-      <div class="tm2lbl">Wie soll geladen werden?${why ? `<em>${why}</em>` : ""}</div>${modes}
+      <div class="tm2lbl">Wie soll geladen werden?</div>${modes}
       <div class="tm2lbl">Schnellstart</div>${quick}`;
   }
   /* Ohne Wallbox: Carport und vier Werte des Fahrzeugs */
@@ -160,11 +159,11 @@ this._tm2AbExit(); }
     if (!F) return this._tm2None("clock", "Vorhersage wird geladen …");
     const PL = F.plan || { ok: false }, H = F.hours || [];
     if (F.error || !H.length) return this._tm2None("sun", "Keine Vorhersage verfügbar.", "Für den Plan braucht es Stundenpreise und eine PV-Prognose.");
-    const edit = adm ? `<button class="tm2mini" data-act="tm2g" data-g="tm2evfull" data-k="plan">${ic("lock", 16)}Planung ändern</button>` : "";
-    const strat = { mix: "Sonne zuerst, dann günstig", sun: "nur Sonne", price: "günstigste Stunden" }[PL.strat || c.planStrat || "mix"] || "";
+    const edit = adm ? `<button class="tm2mini" data-act="tm2g" data-g="tm2evfull" data-k="plan">${ic("lock", 16)}Abfahrt ändern</button>` : "";
+    const strat = "Sonne zuerst, dann günstig";
     if (!PL.ok) return `<div class="card tm2cc tm2evpl"><div class="tm2sh"><span>${ic("plan", 18)}Ladeplan</span>${edit}</div><div class="tm2none">${ic("car", 40)}<div>${PL.why === "soc" ? `Für einen Plan fehlt der Ladestand${PL.veh ? ` von ${esc(PL.veh)}` : ""}.` : "Der Plan wird berechnet …"}</div></div></div>`;
     const sh = PL.plan.kwh > 0 ? PL.plan.pv / PL.plan.kwh * 100 : 0, none = PL.need <= 0.05;
-    const note = PL.day_ok === false ? "An diesem Tag gilt keine Abfahrt" : c.planOn ? "Planung steuert die Wallbox" : PL.cal ? "Planung steuert für den Termin" : "Plan wird nur angezeigt";
+    const note = PL.day_ok === false ? "An diesem Tag gilt keine Abfahrt" : this._wbSnap().planAn ? (PL.cal ? "Fertig zum Termin" : "Rechtzeitig fertig ist an") : "Plan wird nur angezeigt";
     const tiles = [
       this._tm2Tile4("Bis zum Ziel", num(PL.plan.kwh, 1), "kWh", none ? "Ziel schon erreicht" : PL.left > 0.05 ? `${num(PL.left, 1)} kWh fehlen im Plan` : `von ${num(PL.soc, 0)} auf ${PL.target} %`, "#34d399", this._tm2EvDisc("goal", 58)),
       this._tm2Tile4("Abfahrt", esc(PL.until || c.planTime || "–"), "", PL.cal ? "aus dem Kalender" : PL.own ? `${esc(PL.veh)}` : "eingestellt", "#60a5fa", this._tm2EvDisc("car", 58)),

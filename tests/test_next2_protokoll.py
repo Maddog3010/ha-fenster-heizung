@@ -344,7 +344,7 @@ def test_eauto_reiter_am_handy(seite):
     r = pg.evaluate("""() => { const q = el.shadowRoot.querySelector('sw-modulseite'), B = [...el.shadowRoot.querySelectorAll('.evtabs button')].map((x) => x.getBoundingClientRect()),
       ek = q.shadowRoot.querySelector('.ek').getBoundingClientRect(), t = q.shadowRoot.querySelector('h1').getBoundingClientRect(), x = el.shadowRoot.querySelector('.evtabs');
       return { rechts: Math.max(...B.map((b) => b.right)), breit: B.map((b) => Math.round(b.width)), y: new Set(B.map((b) => b.top)).size, hoch: B[0].height, ek: [ek.top, ek.right], titel: [t.top, t.right], sw: x.scrollWidth - x.clientWidth, n: B.length }; }""")
-    assert r["n"] == 4 and r["y"] == 1 and len(set(r["breit"])) == 1 and 370 <= r["rechts"] <= 390 and r["sw"] <= 0 and r["hoch"] >= 44, r
+    assert r["n"] == 3 and r["y"] == 1 and len(set(r["breit"])) == 1 and 370 <= r["rechts"] <= 390 and r["sw"] <= 0 and r["hoch"] >= 44, r
     assert r["ek"][0] <= r["titel"][0] + 10 and r["ek"][1] <= 390, r
 
 

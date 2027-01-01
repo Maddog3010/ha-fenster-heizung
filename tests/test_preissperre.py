@@ -81,7 +81,9 @@ def test_controller_end_to_end():
 def test_controller_planning():
     import test_wallbox_sim as S
     for brk, frc in ((False, 1), (True, 2)):
-        m, box, hass = S.make(priceLock=True, priceLockMax=50, priceLockPlan=brk, planOn=True, planStrat="price", planSoc=90, planTime="21:00")
+        m, box, hass = S.make(priceLock=True, priceLockMax=50, priceLockPlan=brk)
+        m.cfg["vehicles"][0]["limit"] = 90
+        m.cfg["vehicles"][0]["dep"].update(on=True, soc=90, time="21:00")
         m._price_now = lambda now: 92.0
         now = S.CLOCK[0]
         slots = [{"t": now.replace(minute=0, second=0) + S.timedelta(hours=i), "h": 1.0, "pv": 0.0, "price": 92.0, "level": None, "est": False} for i in range(12)]

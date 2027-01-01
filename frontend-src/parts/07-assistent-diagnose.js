@@ -384,7 +384,7 @@
     if (this.constructor.ST_DR[this._modal.type] === "md") this._stMdStart();
     if (this.constructor.ST_DR && this.constructor.ST_DR[this._modal.type]) pg.insertAdjacentHTML("beforeend", this._stBarHtml());
     this._dkApply(pg);
-    if (this._modal.type === "rbset") this._rbNeu(); else if (this._modal.type === "btset") this._btNeu();
+    if (this._modal.type === "rbset") this._rbNeu(); else if (this._modal.type === "btset") this._btNeu(); else if (this._modal.type === "evset") { if (this._eaB) this._eaNeu(); else this._eaAuf(); }
   }
   _renderModal0() {
     const box = this.shadowRoot.getElementById("modal"), m = this._modal;
@@ -420,7 +420,7 @@
     if (m.type === "n2mw") { box.innerHTML = this._n2MwModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "n2mehr") { box.innerHTML = this._n2MehrModal(); return; }
     if (m.type === "tm2wdh") { box.innerHTML = this._tm2WdAlle(); return; }   /* N13b: Tablet-Wand */
-    if (m.type === "rbset" || m.type === "btset") { box.innerHTML = `<div class="sheet dsp"><div class="msort"></div></div>`; return; }
+    if (m.type === "rbset" || m.type === "btset" || m.type === "evset") { box.innerHTML = `<div class="sheet dsp"><div class="msort"></div></div>`; return; }
     if (m.type === "evaus") { box.innerHTML = this._msEvFrage(); return; }
     if (m.type === "msver") { box.innerHTML = this._msVer(); return; }
     if (m.type === "wted") { box.innerHTML = this._wtBlatt(); return; }
@@ -468,15 +468,11 @@
     if (m.type === "wtpdf") { box.innerHTML = this._wtPdfModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }   /* Modul 15: Heft als PDF */
     if (m.type === "ebpdf") { box.innerHTML = this._ebPdfModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }   /* E2: Energiebuch als PDF */
     if (m.type === "wbpdf") { box.innerHTML = this._wbPdfModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
-    if (m.type === "wbveh") { box.innerHTML = this._wbVehModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "igwbinfo") { box.innerHTML = this._igWbInfoModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "igkeba") { box.innerHTML = this._igKebaModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "iggoe") { box.innerHTML = this._igGoeModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "ortper" || m.type === "ortzone") { box.innerHTML = m.type === "ortper" ? this._ortPerModal() : this._ortZoneModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; this._ortBind(); return; }
-    if (m.type === "wbset") { const d = this._evData(); box.innerHTML = `<div class="ov" data-act="close"></div><div class="sheet wide" role="dialog" aria-modal="true">
-      <div class="sh"><div><b>Elektroauto &amp; Wallbox</b><span>Einstellungen</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-      ${this._wbCard(d, "set")}<div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`; const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }   /* next2 N4.5b */
-    if (m.type === "wwset" || m.type === "wwsch" || m.type === "enset" || m.type === "gsset" || m.type === "evset") { box.innerHTML = this._mdModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
+    if (m.type === "wwset" || m.type === "wwsch" || m.type === "enset" || m.type === "gsset") { box.innerHTML = this._mdModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "wiz") { box.innerHTML = this._wzModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = m.keepTop ? top : 0; m.keepTop = true; return; }
     if (m.type === "ehlist") { box.innerHTML = this._ehListModal(); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top; return; }
     if (m.type === "ehdel") { box.innerHTML = this._ehDelModal(); if (!box.innerHTML) this._modal = null; return; }

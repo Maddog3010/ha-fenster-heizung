@@ -9,7 +9,7 @@ from typing import Any
 
 VOLT = 230.0
 MODES = ("off", "pv", "minpv", "now")
-PLUG_MODES = ("last", "pv", "minpv", "now")  # Build 10: Modus beim Anstecken („last“ = wie zuletzt)
+PLUG_MODES = ("last", "off", "pv", "minpv", "now")  # „Startet mit“: gilt bei jedem Anstecken („last“ = wie zuletzt, nur noch in alten Ständen)
 MODE_NAMES = {"off": "Aus", "pv": "Sonne", "minpv": "Sonne + Netz", "now": "Voll"}
 CMD_RETRIES = 3  # Build 10: so oft wird ein Befehl gesendet, bevor eine Meldung kommt
 CMD_WAIT_S = 8  # go-e: so lange darf es dauern, bis ein Befehl im Status steht
@@ -39,7 +39,7 @@ DEFAULT: dict[str, Any] = {
 MAX_VEHICLES = 6
 MAX_CARDS = 10
 MAX_A = 32  # 22-kW-Wallboxen laden mit bis zu 32 A
-SCHEMA = 3  # 2: Sensoren und Aussehen je Fahrzeug, Wallbox-Adapter · 3: Abfahrt aus dem Kalender je Fahrzeug (Lab „Ladeziel nach Kalender“ übernommen)
+SCHEMA = 4  # 2: Sensoren und Aussehen je Fahrzeug, Wallbox-Adapter · 3: Abfahrt aus dem Kalender je Fahrzeug (Lab „Ladeziel nach Kalender“ übernommen) · 4: „Startet mit“ und „Rechtzeitig fertig“ nur noch am Fahrzeug
 EV_BODIES = ("limousine", "suv", "kombi", "kompakt")
 EV_COLORS = ("blue", "red", "white", "black", "silver", "green")
 VEH_ENT = ("soc", "odo", "range")
@@ -211,6 +211,36 @@ def migrate_v2(cfg: dict[str, Any], legacy: dict[str, Any] | None) -> tuple[dict
     vs.append({"id": "v1", "name": name, "ids": [], "mode": out.get("mode") or "pv", "limit": out.get("limit") or 80, **look, "ent": ents})
     out["defVeh"] = "v1"
     return clean_wb(out), f"Fahrzeug „{name}“ aus den bisherigen Einstellungen angelegt"
+
+
+def migrate_v4(cfg: dict[str, Any]) -> tuple[dict[str, Any], str]:
+    """Einmalig: Standard-Abfahrt, allgemeines Limit, Akkugröße und die Planung ziehen ans Fahrzeug. Rückgabe: (cfg, Text fürs Protokoll).
+
+    Eine Abfahrt bleibt nur an, wenn sie bisher auch wirkte (Planung oder „Spätestens mit Netzstrom“ an). Sonst lüde das Auto plötzlich nachts aus dem Netz.
+    """
+    plan, netz = bool(cfg.get("planOn")), bool(cfg.get("plan"))
+    sonne = plan and cfg.get("planStrat") == "sun"   # „nur Sonne“ gibt es nicht mehr: dann ohne Abfahrt
+    an, std = (plan or netz) and not sonne, {"soc": cfg["planSoc"], "time": cfg["planTime"], "days": cfg["planDays"]}
+    vs, neu, dv = [], "", cfg.get("defVeh") or ""
+    alt = cfg.get("vehicles") or []
+    if not alt and wbx_ready(cfg):   # bisher nur die Werte der Wallbox
+        alt, neu, dv = [{"id": "v1", "name": "Mein Auto", "ids": [], "mode": cfg["mode"], "limit": cfg["limit"]}], "Mein Auto", "v1"
+    elif len(alt) == 1 and not dv and not alt[0].get("ids") and not cfg.get("lock"):   # ein Auto, keine Karte: Es war immer gemeint
+        alt, dv = [{**alt[0], "mode": cfg["mode"], "limit": cfg["limit"], "plug": "last"}], alt[0]["id"]
+    for v in alt:
+        m, dep = v["mode"], dict(v.get("dep") or {})
+        s = v.get("plug") if v.get("plug") in MODES else m
+        if plan:   # die Planung hat den gewählten Modus bisher ersetzt, „Aus“ blieb aus
+            m, s = (x if x == "off" else "pv" for x in (m, s))
+        if not dep.get("on"):
+            dep.update(std)
+        vs.append({**v, "mode": m, "plug": s, "cap": v.get("cap") or cfg["cap"], "dep": {**dep, "on": an}})
+    g = cfg["guest"]
+    out = clean_wb({**cfg, "vehicles": vs, "defVeh": dv, "guest": {**g, "plug": g["plug"] if g.get("plug") in MODES else g["mode"]},
+                    "plan": False, "planOn": False, "planStrat": "mix", "planSrc": "auto", "pvSrc": "sensor" if cfg.get("pvSrc") == "sensor" else "auto", "reset": True, "vs": 4})
+    if not vs:
+        return out, ""
+    return out, (f"Fahrzeug „{neu}“ angelegt. " if neu else "") + "Einstellungen neu geordnet: Startmodus, Ladelimit und Abfahrt stehen jetzt am Fahrzeug" + (", „Rechtzeitig fertig“ ist an" if an else "")
 
 
 def clean_vehicles(raw: Any) -> list[dict[str, Any]]:

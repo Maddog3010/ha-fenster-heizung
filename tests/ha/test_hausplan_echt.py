@@ -188,7 +188,7 @@ async def test_vorheizen_hebt_um_ein_grad_und_fenster_geht_vor(P):
 async def test_auto_nach_plan_und_ziel_zur_abfahrt(P):
     wb = await _auto(P.haus, "500")
     P.haus.h.states.async_set("sensor.soc", "60", {"unit_of_measurement": "%"})
-    await wb.async_set({"vehicles": [{"id": "id4", "name": "ID.4", "ids": [], "mode": "pv", "limit": 80, "cap": 50, "ent": {"soc": "sensor.soc"}}], "defVeh": "id4", "planOn": True, "planSoc": 80, "planTime": "07:00", "planStrat": "price", "cap": 50})
+    await wb.async_set({"vehicles": [{"id": "id4", "name": "ID.4", "ids": [], "mode": "pv", "limit": 80, "cap": 50, "ent": {"soc": "sensor.soc"}, "dep": {"on": True, "soc": 80, "time": "07:00"}}], "defVeh": "id4", "cap": 50})
     wb._price_list = _liste
     await P.haus.vor(minutes=3)
     await wb.forecast(force=True)
@@ -209,7 +209,7 @@ async def test_auto_nach_plan_und_ziel_zur_abfahrt(P):
     await P.not_aus("Alex")
     assert P.auto() is None                                        # danach gilt wieder der Ladeplan von Modul 8
     await P.haus.vor(minutes=2)
-    assert wb.cfg["planOn"] and wb.cfg["planSoc"] == 80            # am Modul wurde nichts verstellt
+    assert wb.cfg["vehicles"][0]["dep"]["on"] and wb.cfg["vehicles"][0]["dep"]["soc"] == 80            # am Modul wurde nichts verstellt
 
 
 async def _liste(now):

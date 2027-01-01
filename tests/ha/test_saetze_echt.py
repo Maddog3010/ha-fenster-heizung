@@ -33,7 +33,7 @@ async def alles(haus):  # noqa: F811
         yield haus
 
 
-ALLE = ["fh", "ww", "ev", "wx", "en", "gs", "sf", "dt", "sp", "mu", "ef", "abrechnung"]
+ALLE = ["fh", "ww", "wx", "en", "gs", "sf", "dt", "sp", "mu", "ef", "abrechnung"]
 
 
 def _drin(alt, neu, pfad=""):
@@ -88,7 +88,7 @@ async def test_jedes_feld_speichert_und_laesst_sich_zuruecknehmen(alles, modul):
         assert not _drin(vorher, await S.stand(modul)), fd["p"]
 
 
-@pytest.mark.parametrize("modul,k", [(m, k) for m in ("fh", "ww", "ev") for k in ("komfort", "ausgewogen", "sparen")] + [("wx", k) for k in ("frueh", "ausgewogen", "ernst")])
+@pytest.mark.parametrize("modul,k", [(m, k) for m in ("fh", "ww") for k in ("komfort", "ausgewogen", "sparen")] + [("wx", k) for k in ("frueh", "ausgewogen", "ernst")])
 async def test_jede_vorlage(alles, modul, k):
     S = alles.h.data[D]["kern"].saetze
     vorher = await S.stand(modul)
@@ -118,10 +118,6 @@ async def test_vorlagenwerte_wie_vereinbart(alles):
     v = {x["k"]: x["werte"] for x in (await S.blatt("fh"))["vorlagen"]}
     await S.setzen("fh", v["sparen"], {}, "A")
     assert [(e["time"], e["temp"]) for e in alles.raum["bad"].plan_dict()["entries"]] == [("06:00", 20), ("08:00", 17), ("16:00", 20), ("22:00", 17)] and h["presence"].data["temp"] == 15
-    v = {x["k"]: x["werte"] for x in (await S.blatt("ev"))["vorlagen"]}
-    await S.setzen("ev", v["komfort"], {}, "A")
-    c = h["wallbox"].cfg
-    assert (c["vehicles"][0]["mode"], c["plan"], c["planOn"], c["planTime"], c["planSoc"], c["batOn"]) == ("minpv", True, False, "07:00", 80, False)
 
 
 async def test_raum_mit_abstand_und_raum_ohne_haekchen(alles):
@@ -223,13 +219,14 @@ async def test_immer_so_warmwasser_und_heizstab(haus):  # noqa: F811
 # ---------------------------------------------------------------- Haus-Profile
 async def test_profil_sparen_ueberdeckt_und_hinterlaesst_nichts(alles):
     K, h = alles.h.data[D]["kern"], alles.h.data[D]
-    cfg = {m: await K.saetze.stand(m) for m in ("fh", "ww", "ev", "sf")}
+    cfg = {m: await K.saetze.stand(m) for m in ("fh", "ww", "sf")}
+    auto = copy.deepcopy(h["wallbox"].cfg)
     assert alles.soll() == 21
     s = await K.profil.async_set({"profil": "sparen", "tage": 3}, "Alex")
     await alles.vor(minutes=1)
     assert s["aktiv"] == "sparen" and alles.soll() == 20 and alles.soll("climate.flur") == 20
     assert h["wasser"].gilt()["heat"]["wd"][0]["temp"] == 50 and h["wallbox"]._eff_cfg(h["wallbox"].who)["mode"] == "pv"
-    assert {m: await K.saetze.stand(m) for m in cfg} == cfg                    # gespeichert bleibt alles
+    assert {m: await K.saetze.stand(m) for m in cfg} == cfg and h["wallbox"].cfg == auto   # gespeichert bleibt alles
     e = alles.e("an")
     assert e["titel"] == "Profil „Sparen“ eingeschaltet" and e["geht"]
     assert not [x for x in alles.liste("fh") if x["a"] in ("plan", "wetter")]   # kein zweiter Grund für dieselbe Sache

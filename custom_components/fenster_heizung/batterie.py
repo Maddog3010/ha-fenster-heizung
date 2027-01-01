@@ -944,8 +944,12 @@ class BatterieManager:
                 self.ki.geliefert = 0.0
             self.ki.fehler = ""
             self.ki.neu("" if neu["ki"]["an"] == "aus" else "geänderte Einstellungen")
+        sperre = neu["auto_sperre"] if neu["auto_sperre"] != self.cfg["auto_sperre"] else None
         self.cfg, self._plan_ts, self._haelt_bis = neu, 0.0, 0.0
         self.ki.werkzeug()
+        w = self._mgr("wallbox")
+        if sperre is not None and w is not None and hasattr(w, "sperre_von_speicher"):   # derselbe Schalter wie in Modul 8
+            await w.sperre_von_speicher(sperre)
 
     async def tun(self, act: str, d: dict[str, Any]) -> None:
         alt = copy.deepcopy(self.cfg)

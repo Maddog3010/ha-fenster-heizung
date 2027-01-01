@@ -27,7 +27,7 @@ from .geraete_calc import grid_import_w, rate_eur, watts
 from . import keba
 from .wallbox_adapter import DIRECT, KNOWN, WALLBOXISH, known_names, GoeAdapter, HaAdapter, KebaAdapter, WallboxError, guess_roles, manual_change
 from .wallbox_calc import (
-    CAR_CHARGING, CAR_DONE, CAR_IDLE, CAR_WAIT, EXTERN_HOLD_S, SCHEMA, VOLT, cal_pick, clean_wb, clean_wbx, commands, decide, guard_limit, guard_phases, migrate_v2, parse_nrg,
+    CAR_CHARGING, CAR_DONE, CAR_IDLE, CAR_WAIT, EXTERN_HOLD_S, SCHEMA, VOLT, cal_pick, clean_wb, clean_wbx, commands, decide, guard_limit, guard_phases, migrate_v2, migrate_v4, parse_nrg,
     plan_due, price_lock, resolve_who, valid_host, wbx_ready, dim_amp, surplus_adj,
     CMD_RETRIES, CMD_WAIT_S, MODE_NAMES, cmd_match, plug_target, soc_guess,
 )
@@ -251,6 +251,7 @@ class WallboxManager:
     async def async_set(self, raw: Any) -> dict[str, Any]:
         old = self.cfg
         self.cfg = clean_wb({**self.cfg, **raw} if isinstance(raw, dict) else raw)  # fehlende Felder (alter Browser) behalten ihren Stand
+        self._start_neu(old)
         self.cfg["vs"] = max(old.get("vs", 1), self.cfg["vs"])  # die Übernahme läuft nur einmal
         self.cfg["alarm"] = old.get("alarm") if self.cfg["smoke"] else None  # nur „Entwarnung“ oder der Schalter heben den Stopp auf
         if (old.get("wbx") or {}).get("kind") != self.cfg["wbx"]["kind"] or old.get("ip") != self.cfg["ip"]:
@@ -267,9 +268,48 @@ class WallboxManager:
             self._add(f"Regelung {'ein' if self.cfg['enabled'] else 'aus'}. Modus „{mn}“.")
         merke(self.hass, "wallbox", old, self.cfg)
         await self._store.async_save(self.cfg)
+        if old["batProtect"] != self.cfg["batProtect"] or (isinstance(raw, dict) and raw.get("sperre13")):   # sperre13: im Blatt angetippt
+            await self._speicher_sperre(self.cfg["batProtect"])
         self._fc = None
         await self._tick(None)
         return self.snapshot()
+
+    def _start_neu(self, old: dict[str, Any]) -> None:
+        """Ein neues „Startet mit“ gilt sofort, außer das Auto hängt gerade an der Wallbox. Dann gilt es ab dem nächsten Anstecken."""
+        steckt = (self.info or {}).get("car") not in (None, CAR_IDLE)
+        da = (self.who or {}).get("id") if steckt else None
+        alt = {v["id"]: v["plug"] for v in old["vehicles"]}
+        for v in self.cfg["vehicles"]:
+            if v["id"] in alt and v["plug"] != alt[v["id"]] and v["plug"] != "last" and v["id"] != da:
+                v["mode"] = v["plug"]
+        g = self.cfg["guest"]
+        if g["plug"] != old["guest"]["plug"] and g["plug"] != "last" and not (steckt and (self.who or {}).get("kind") == "guest"):
+            g["mode"] = g["plug"]
+
+    def _speicher(self) -> Any:
+        """Modul 13, wenn es den Akku wirklich steuert."""
+        b = self.hass.data.get(DOMAIN, {}).get("batterie")
+        try:
+            return b if b is not None and b.cfg["steuern"] and b._modul_an() else None  # noqa: SLF001
+        except Exception:  # noqa: BLE001 - ohne Modul 13 gilt nur die eigene Einstellung
+            return None
+
+    async def _speicher_sperre(self, an: bool) -> None:
+        """„Akku nicht ins Auto entladen“ ist ein Schalter für Modul 8 und Modul 13."""
+        b = self._speicher()
+        if b is None or b.cfg.get("auto_sperre") == an:
+            return
+        try:
+            await b.tun("einstellen", {"auto_sperre": an})
+        except Exception:  # noqa: BLE001 - die Wallbox speichert trotzdem
+            _LOGGER.warning("Wallbox: „Akku nicht ins Auto entladen“ konnte in Modul 13 nicht gesetzt werden", exc_info=True)
+
+    async def sperre_von_speicher(self, an: bool) -> None:
+        """Modul 13 hat denselben Schalter geändert."""
+        if self.cfg["batProtect"] != an:
+            old, self.cfg = self.cfg, {**self.cfg, "batProtect": an}
+            merke(self.hass, "wallbox", old, self.cfg)
+            await self._store.async_save(self.cfg)
 
     # ---- Rauchalarm aus Modul 11
     async def _on_sicherheit(self, event: Any) -> None:
@@ -920,6 +960,9 @@ class WallboxManager:
     def _eff_cfg(self, who: dict[str, Any] | None) -> dict[str, Any]:
         """Einstellungen, die gerade gelten: Modus/Limit/Abfahrt des Fahrzeugs, Lab „Ladeziel nach Kalender“, feste Phasen."""
         cfg = {**self.cfg, "cap": self._cap()}
+        if cfg["vs"] >= 4:   # „Rechtzeitig fertig“ steht am Fahrzeug. „Sonne + Netz“ und „Voll“ laden ohnehin weiter, dort zählt nur der späteste Start
+            an = who is not None and who["kind"] == "vehicle" and bool((who.get("dep") or {}).get("on"))
+            cfg.update(plan=an, planOn=an and who["mode"] == "pv", planStrat="mix")
         if who is not None:
             cfg = {**cfg, "mode": who["mode"], "limit": who["limit"]}
             dp = who.get("dep") or {}
@@ -983,6 +1026,14 @@ class WallboxManager:
             await self._store.async_save(self.cfg)
             if moved:
                 self._add("Lab „Ladeziel nach Kalender“ übernommen: Abfahrt aus dem Kalender an den Fahrzeugen.")
+        if self.cfg.get("vs", 1) == 3:
+            alt = self.cfg
+            self.cfg, txt = migrate_v4(alt)
+            self.cfg["alarm"] = alt.get("alarm")
+            merke(self.hass, "wallbox", alt, self.cfg)
+            await self._store.async_save(self.cfg)
+            if txt:
+                self._add(txt + ".")
 
     async def _tick(self, _now: Any) -> None:
         if self._busy:
@@ -1289,12 +1340,12 @@ class WallboxManager:
         i, w = self.info or {}, self.want or {}
         pw = (i.get("power") or 0.0) if i.get("car") == CAR_CHARGING else 0.0
         cfg = self._eff_cfg(self.who)
-        goal = cfg["planSoc"] if (self.who or {}).get("dep", {}) and (self.who.get("dep") or {}).get("on") else cfg["limit"]
+        goal = cfg["planSoc"] if cfg["planOn"] or cfg["plan"] else cfg["limit"]
         goal = min(goal, cfg["limit"])
         need = max(0.0, (goal - soc) / 100 * self._cap()) if soc is not None else None
         done = dt_util.now() + timedelta(hours=need / (pw / 1000)) if need and pw > 500 else None
         nxt = None
-        if self.cfg["planOn"] and self._slots:
+        if cfg["planOn"] and self._slots:
             pv = self.plan_view()
             st = [self._slots[x["s"]]["t"] for x in pv.get("wins") or [] if x["s"] < len(self._slots)]
             nxt = next((t for t in st if t > dt_util.now()), None)
@@ -1980,17 +2031,19 @@ class WallboxManager:
         cfg = self._eff_cfg(self.who if self.who is not None else resolve_who(self.cfg, self._card))
         q, rauch = getattr(self, "_quick", None), bool(cfg.get("alarm"))
         due, ab, kosten = plan_due({**cfg, "cap": self._cap()}, soc, now), None, None
-        if cfg.get("planOn"):  # der Ladeplan ersetzt die einfache Abfahrt
-            due = (False, 0.0, None)
+        pv: dict[str, Any] = {}
+        if cfg.get("planOn"):  # der Ladeplan ersetzt die einfache Abfahrt; ohne Vorhersage gilt sie weiter
             try:
                 pv = self.plan_view() if self._slots else {}
             except Exception:  # noqa: BLE001 - dann ohne Plan
                 pv = {}
+            if pv.get("ok"):
+                due = (False, 0.0, None)
             if pv.get("ok") and pv.get("day_ok"):
                 starts = [self._slots[w["s"]]["t"] for w in pv["wins"] if w["s"] < len(self._slots)]
                 due = (pv["now"]["mode"] == "now", pv["need"], max(starts[0], now) if starts else None)
                 ab, kosten = pv["deadline"], round(pv["plan"].get("cost") or 0.0, 2)
-        elif due[2] is not None:
+        if ab is None and due[2] is not None:
             ab = cfg.get("planAt") or deadline(now, cfg["planTime"]).isoformat(timespec="minutes")
         ev = self.ev_values() if self.info else {}
         fertig = ev.get("done")
@@ -2016,4 +2069,6 @@ class WallboxManager:
             "plugInfo": self.plug_info if self.info.get("car") not in (None, CAR_IDLE) else None,
             "cmd": {**{k: self._cmd[k] for k in ("ok", "fail", "last")}, "pend": bool(self._pend and self._pend["warned"])},
             "socEst": self.soc_est, "check": self.check,
+            "planAn": bool(self._eff_cfg(self.who if self.who is not None else resolve_who(self.cfg, self._card))["planOn"]),
+            "sperre13": b.cfg.get("auto_sperre") if (b := self._speicher()) is not None else None,
         }

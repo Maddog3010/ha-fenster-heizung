@@ -76,7 +76,7 @@ class SatzDienst:
             if x is None:
                 raise fehlt()
             return _kopie(x[1].data["opts"])
-        m = self._mgr({"ww": "wasser", "en": "haus", "gs": "wasser", "ev": "wallbox", "wx": "wetter", "sf": "sicherheit", "dt": "tarif", "sp": "solar", "mu": "muell", "ef": "fluss", "rb": "beschattung", "rbh": "beschattung"}[modul])
+        m = self._mgr({"ww": "wasser", "en": "haus", "gs": "wasser", "wx": "wetter", "sf": "sicherheit", "dt": "tarif", "sp": "solar", "mu": "muell", "ef": "fluss", "rb": "beschattung", "rbh": "beschattung"}[modul])
         if m is None or (modul == "ef" and not m.sponsor()):
             raise fehlt()
         if modul == "en":
@@ -91,7 +91,7 @@ class SatzDienst:
 
     @staticmethod
     def _lesen(modul: str, stand: dict[str, Any]) -> dict[str, Any]:
-        return L.fh_lesen(stand) if modul == "fh" else L.ev_lesen(stand) if modul == "ev" else stand
+        return L.fh_lesen(stand) if modul == "fh" else stand
 
     async def _schreiben(self, modul: str, stand: dict[str, Any], neu: dict[str, Any]) -> None:
         """Nur die Bereiche schreiben, die anders sind."""
@@ -162,7 +162,7 @@ class SatzDienst:
             raise SatzFehler("Diese Änderung passt nicht mehr zu den Einstellungen. Bitte neu öffnen.", "konflikt") from err
         if fehler:
             raise SatzFehler(" ".join(fehler))
-        neuer = L.fh_schreiben(neu, stand, alt) if modul == "fh" else L.ev_schreiben(neu, stand) if modul == "ev" else neu
+        neuer = L.fh_schreiben(neu, stand, alt) if modul == "fh" else neu
         texte = L.unterschied(L.fuelle(alt, L.SAETZE[modul](alt)), L.fuelle(neu, L.SAETZE[modul](neu)))
         if modul == "fh" and neu["wahl"] != alt["wahl"] and not texte:
             texte = ["Heizplan auf weitere Räume übertragen"]

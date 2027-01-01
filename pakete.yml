@@ -3658,3 +3658,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket ruhen Ladelimit, § 14a und Hausanschluss-Schutz 30 Minuten, sobald jemand die Wallbox von Hand umstellt, und nach einem Stromausfall fehlen Ladungen."
+  - id: n2-m8-einstellungen
+    name: "Modul 8, Schritt 2: alle Einstellungen in einer flachen Liste, Startmodus und „Rechtzeitig fertig“ am Auto, ein Schalter mit Modul 13"
+    art: funktion
+    modul: 8
+    kanal: next2
+    versionen: [2027.1.1n48]
+    commits:
+      next2: []
+    braucht: [n2-m8-schutz]
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2027-01-01
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket bleiben die Einstellungen von Modul 8 auf fünf Register, drei Fenster und die Sätze verteilt."

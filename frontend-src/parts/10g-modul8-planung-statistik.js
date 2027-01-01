@@ -6,7 +6,7 @@
     const F = this._wbFcD && this._wbFcD.data, c = this._wb(), adm = this._admin();
     if (!F) return `<div class="card empty">${this._gx("forecast", 40)}<div class="sm" style="margin-top:8px">Vorhersage wird geladen …</div></div>`;
     const H = F.hours || [], PL = F.plan || { ok: false }, SL = (F.slot_min || 60) / 60, now = Date.now();
-    if (!H.length) return `<div class="card empty">${this._gx("forecast", 40)}<div style="margin:8px 0 4px;font-weight:700">Keine Vorhersage verfügbar</div><div class="sm">Wähle einen Preis (Tibber, Octopus Energy oder Preis-Sensor) und eine PV-Prognose (Modul 16 oder Forecast.Solar).</div></div>${this._wbPlan(d, true)}`;
+    if (!H.length) return `<div class="card empty">${this._gx("forecast", 40)}<div style="margin:8px 0 4px;font-weight:700">Keine Vorhersage verfügbar</div><div class="sm">Wähle einen Preis (Tibber, Octopus Energy oder Preis-Sensor) und eine PV-Prognose (Modul 16 oder Forecast.Solar).</div></div>${this._wbFenster()}`;
     const tm = (t) => t.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), dl = PL.deadline ? new Date(PL.deadline) : null;
     const shown = H.map((h, i) => ({ ...h, i, t: new Date(h.t) })).filter((x) => x.t.getTime() + SL * 36e5 > now).slice(0, Math.round(30 / SL)), n = shown.length;
     const W = this._evNarrow() ? 440 : 1000, Hh = 230, pl = 12, pr = 12, top = 30, base = 178, bw = (W - pl - pr) / Math.max(1, n);
@@ -32,23 +32,21 @@
     // Satz: Was passiert bis zur Abfahrt?
     const ws = (PL.wins || []).map((w) => { const a = H[w.s] && new Date(H[w.s].t), b = H[w.e - 1] && new Date(new Date(H[w.e - 1].t).getTime() + SL * 36e5); if (!a) return ""; const tod = a.toDateString() === new Date().toDateString();
       return `${tod ? "heute" : "morgen"} ${tm(a)}–${tm(b)} ${w.share >= 50 ? "mit Sonne" : "zum günstigen Preis"} (${num(w.kwh, 1)} kWh)`; }).filter(Boolean);
-    const say = !PL.ok ? (PL.why === "soc" ? `Für einen Plan fehlt der Ladestand${PL.veh ? ` von <b>${esc(PL.veh)}</b>` : ""}. ${PL.vid && adm ? `<button class="lnk" data-act="wbrvedit" data-v="${esc(PL.vid)}">Sensor wählen oder Ladestand eingeben</button>` : ""}` : "Der Plan wird berechnet …")
+    const say = !PL.ok ? (PL.why === "soc" ? `Für einen Plan fehlt der Ladestand${PL.veh ? ` von <b>${esc(PL.veh)}</b>` : ""}. ${PL.vid && adm ? `<button class="lnk" data-act="n2eaauf" data-k="v:${esc(PL.vid)}">Sensor wählen oder Ladestand eingeben</button>` : ""}` : "Der Plan wird berechnet …")
       : PL.need <= 0.05 ? "<b>Ziel schon erreicht.</b> Bis zur Abfahrt muss nicht geladen werden." : `<b>So wird geladen:</b> ${ws.map(esc).join(", dann ")}.${PL.left > 0.05 ? ` Es fehlen noch ${num(PL.left, 1)} kWh – die kommen zum Schluss mit Netzstrom.` : ""}`;
     const k = (img, l, v, u, sub) => `<div class="evk"><div class="evkh">${img}<span>${l}</span></div><div class="evkv">${v}${u ? `<small>${u}</small>` : ""}</div><div class="evks">${sub}</div></div>`;
     const sh = PL.ok && PL.plan.kwh > 0 ? PL.plan.pv / PL.plan.kwh * 100 : 0, sav = PL.ok ? Math.max(0, PL.imm.cost - PL.plan.cost) : 0;
-    const chip = (key, t) => `<button class="${(c.planStrat || "mix") === key ? "sel" : ""}" data-act="wbplan" data-k="${key}" aria-pressed="${(c.planStrat || "mix") === key}" ${adm ? "" : "disabled"}>${t}</button>`;
+    const an = !!this._wbSnap().planAn, zum = (t) => (adm ? `<button class="lnk" data-act="n2eaauf" data-k="${PL.vid ? `v:${esc(PL.vid)}` : ""}">${t}</button>` : "");
     return `<div class="card evplan"><h2>${this._gx("schedule", 24)}Ladeplan bis zur Abfahrt<span class="evmr">${PL.veh ? esc(PL.veh) + (PL.cap ? ` · ${num(PL.cap, 1)} kWh` : "") : ""}</span></h2>
-      <div class="vrow"><span>Planung steuert die Wallbox<small class="mut" style="display:block">${c.planOn ? "An: Die Wallbox lädt nur in den geplanten Fenstern." : "Aus: Der Plan wird nur angezeigt."}</small></span><button class="sw ${c.planOn ? "on" : ""}" data-act="wbsw" data-k="planOn" aria-pressed="${!!c.planOn}" aria-label="Planung aktiv" ${adm ? "" : "disabled"}></button></div>
-      ${c.planOn && !c.enabled ? `<div class="gst on">${ic("info", 15)}Die Laderegelung ist aus. Schalte sie im Register „Laden“ ein, sonst wird nichts nach Plan geladen.</div>` : ""}
+      <div class="vrow"><span>Rechtzeitig fertig<small class="mut" style="display:block">${an ? (c.enabled ? "An: Die Wallbox lädt mit Sonne, den Rest in den günstigsten Stunden." : "An, aber die Laderegelung ist aus. Es wird nichts nach Plan geladen.") : "Aus: Der Plan wird nur angezeigt."}</small></span>${zum(an ? "Ändern" : "Einstellen")}</div>
       ${PL.ok && PL.day_ok === false ? `<div class="gst on">${ic("info", 15)}<span>An diesem Tag gilt keine Abfahrt (${PL.days === "wk" ? "nur Mo–Fr" : "nur am Wochenende"}). Es gilt der normale Modus.</span></div>` : ""}
-      <div class="evseg">${chip("mix", "Sonne zuerst, dann günstig")}${chip("sun", "Nur Sonne")}${chip("price", "Günstigster Preis")}</div>
-      <div class="mut sm" style="margin:4px 0 6px">Ziel <b>${PL.target != null ? PL.target : c.planSoc} %</b> bis <b>${esc(PL.until || c.planTime)} Uhr</b>${PL.soc != null ? ` · jetzt ${num(PL.soc, 0)} %${PL.est ? " (geschätzt)" : ""}` : ""}${PL.pmax ? ` · bis ${num(PL.pmax, 1)} kW` : ""}${PL.cal ? "" : PL.own ? " · eigene Abfahrt des Fahrzeugs" : ""}</div>
-      ${PL.cal ? `<div class="evcaln" style="margin:0 0 8px">${ic("clock", 15)}<span>Abfahrt aus dem Kalender: <b>„${esc(PL.cal.msg || "Termin")}“</b> um ${esc(new Date(PL.cal.start).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" }))} Uhr – losfahren ${esc(new Date(PL.cal.at).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" }))} Uhr${c.planOn ? "" : ". Die Planung steuert dafür, auch wenn sie sonst aus ist"}.</span></div>` : ""}
+      <div class="mut sm" style="margin:4px 0 6px">Ziel <b>${PL.target != null ? PL.target : c.planSoc} %</b> bis <b>${esc(PL.until || c.planTime)} Uhr</b>${PL.soc != null ? ` · jetzt ${num(PL.soc, 0)} %${PL.est ? " (geschätzt)" : ""}` : ""}${PL.pmax ? ` · bis ${num(PL.pmax, 1)} kW` : ""}</div>
+      ${PL.cal ? `<div class="evcaln" style="margin:0 0 8px">${ic("clock", 15)}<span>Abfahrt aus dem Kalender: <b>„${esc(PL.cal.msg || "Termin")}“</b> um ${esc(new Date(PL.cal.start).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" }))} Uhr – losfahren ${esc(new Date(PL.cal.at).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" }))} Uhr.</span></div>` : ""}
       <div class="evpwrap">${svg}</div>
       <div class="gsleg" style="margin-top:4px"><span><i style="background:#facc15"></i>Sonne (${esc(F.pv_src || "Prognose")})</span><span><i style="background:linear-gradient(90deg,#34d399,#fbbf24,#f87171)"></i>Preis günstig → teuer</span><span><i style="background:transparent;outline:1.5px solid var(--teal)"></i>Ladefenster</span></div>
       <div class="evsay ${PL.ok ? "ok" : "info"}" style="margin:12px 0 0">${this._gx(PL.ok && sh >= 50 ? "sun" : "price", 28, { on: 1 })}<span>${say}</span></div></div>
       ${PL.ok ? `<div class="evks4">${k(this._gx("bolt", 36), "Geplant", num(PL.plan.kwh, 1), "kWh", `${num(PL.soc, 0)} % → ${PL.target} %`)}${k(this._gx("sun", 36, { on: 1 }), "Davon Sonne", num(sh, 0), "%", `${num(PL.plan.pv, 1)} kWh`)}${k(this._gx("euro", 36), "Kosten", num(PL.plan.cost, 2), "€", "Netzstrom im Plan")}${k(this._gx("price", 36), "Ersparnis", num(sav, 2), "€", "gegenüber sofort laden")}</div>` : ""}
-      ${this._wbPlan(d, true)}`;
+      ${this._wbFenster()}`;
   }
   /* A13: Statistik – Zeitraum wie Modul 3/4, Kacheln mit Vergleich, pro 100 km, Fahrzeuge und Karten */
   _evNarrow() { return (window.innerWidth || 1000) < 620; }

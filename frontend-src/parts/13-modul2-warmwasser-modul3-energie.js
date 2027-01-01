@@ -75,7 +75,7 @@
     else if (a === "mdmgr") { this._modal = null; this._renderModal(); this._igOpen = false; this._stOpen = true; this._stA = "md"; this._stS = ""; this._render(); }   /* früheres Fenster „Module“ → Einstellungen › Module */
     else if (a === "mdsf") { this._mdsF = k || ""; this._render(); }
     else if (a === "mdsetup") { this._modal = { type: "wwset" }; this._renderModal(); }
-    else if (a === "mdevset") { this._modal = { type: "evset" }; this._renderModal(); }
+    else if (a === "mdevset") this._eaAuf();
     else if (a === "mdgs") { this._modal = { type: "gsset" }; this._renderModal(); }
     else if (a === "mdbeta") { this._modal = { type: "msset", id: k }; this._renderModal(); }
     else if (a === "mdensetup") { this._modal = { type: "enset", tab: k || "" }; this._renderModal(); }
@@ -112,7 +112,6 @@
     if (m.type === "wwsch") return this._wwSchModal();
     if (m.type === "enset") return this._enSetModal();
     if (m.type === "gsset") return this._gsSetModal();
-    if (m.type === "evset") return this._evSetModal();
     return "";   /* das frühere Fenster „Module“ steht seit 2026.11.4.3b4 unter Einstellungen › Module (_mdsPage) */
   }
 

@@ -100,7 +100,11 @@ def test_warum_nicht():
 
 def test_stand_ist_der_des_fahrzeugs():
     v = {**Q.NOW[0], "mode": "pv", "limit": 100, "dep": {"on": True, "soc": 100, "time": "05:00", "days": "all"}}
-    m, box, hass = S.make(vehicles=[v], mode="off", plan=True, planSoc=60, planTime="09:00")
+    m, box, hass = S.make(vehicles=[v], mode="off", planSoc=60, planTime="09:00")
+
+    async def nichts():
+        return None
+    m.forecast = nichts   # Solar- und Preisprognose brauchen Home Assistant
     Q._haus(hass)
     S.tick(m)
     box.plug()

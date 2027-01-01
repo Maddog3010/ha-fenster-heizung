@@ -55,7 +55,8 @@ def test_nur_rechnen_aendert_nichts_und_aufheben():
 def test_kern_plan_mit_zeiten():
     """N3.1: Ladeplan als Fähigkeit „wallbox.plan“ – Ladefenster mit echten Uhrzeiten aus den Zeitscheiben."""
     CLOCK[0] = datetime(2026, 12, 19, 20, 0, tzinfo=timezone.utc)
-    m, box, hass = make(planOn=True, planSoc=80, planTime="07:00")
+    m, box, hass = make()
+    m.cfg["vehicles"][0]["dep"].update(on=True, soc=80, time="07:00")
     _ohne_prognose(m)
     assert m.kern_plan() is None or m.kern_plan()["fenster"] == [], "ohne Zeitscheiben kein Fenster"
     t0 = CLOCK[0].replace(minute=0)

@@ -27,7 +27,7 @@ ALLE = list(L.SAETZE)
 
 def lesen(m, stand=None):
     s = copy.deepcopy((stand or STAND)[m])
-    return L.fh_lesen(s) if m == "fh" else L.ev_lesen(s) if m == "ev" else s
+    return L.fh_lesen(s) if m == "fh" else s
 
 
 def texte(m, werte=None):
@@ -44,47 +44,7 @@ def test_oeffnen_aendert_nichts(m):
 def test_saetze_lesen_sich_wie_saetze():
     assert texte("ww")[:3] == ["Speicher Montag bis Freitag: 55 °C von 5:00 bis 7:30 und 55 °C von 16:30 bis 21:30", "Speicher am Wochenende: 55 °C von 7:00 bis 10:00 und 55 °C von 17:00 bis 21:30", "Sonst sind es 42 °C, auch wenn niemand da ist."]
     assert texte("fh")[0] == "Täglich: Ab 6:00 sind es 21 °C, ab 22:00 17 °C"
-    assert texte("ev")[0] == "ID.4 lädt nur mit Sonne, ab 1400 W Überschuss."
     assert "Waschmaschine läuft ab 5 W und ist nach 3 Min. Ruhe fertig." in texte("gs")
-
-
-def test_satz_waechst_mit_dem_schalter():
-    assert texte("ev", {"priceOn": True})[-2].startswith("Bei billigem Strom lädt es auch aus dem Netz: ja, bis ")
-    assert any("um 7:00 Uhr, jeden Tag" in t for t in texte("ev", {"abfahrt": "netz"}))
-
-
-def _sperre(**k):
-    return {**lesen("ev"), "priceOn": True, "priceMax": 29, "priceLock": True, "priceLockMax": 29, **k}
-
-
-def test_preissperre_steht_im_satz():
-    assert texte("ev")[-1] == "Bei teurem Strom ist das Netz gesperrt: nein."
-    assert texte("ev", {"priceLock": True})[-1] == "Bei teurem Strom ist das Netz gesperrt: ja, über 50 ct."
-    assert not L.sicht("ev", lesen("ev"), {"priceLock": True, "priceLockMax": 33})["fehler"]
-
-
-def test_preissperre_unter_dem_billigpreis():
-    """Ticket 705d264d72: „billig bis“ von 29 auf 33 ct gestellt, die Sperre blieb unbemerkt bei 29 ct."""
-    assert L.sicht("ev", _sperre(), {})["hinweise"] == []
-    h = L.sicht("ev", _sperre(), {"priceMax": 33})["hinweise"]
-    assert len(h) == 1 and "Über 29 ct ist das Netz gesperrt" in h[0]["text"] and h[0]["tat"] == "Sperre auf 33 ct anheben"
-    s = L.sicht("ev", _sperre(), {"priceMax": 33, **h[0]["werte"]})
-    assert not s["hinweise"] and not s["fehler"]
-    assert L.sicht("ev", _sperre(priceMax=33), {})["hinweise"]          # auch beim Öffnen, ohne Änderung
-    assert L.anwenden(_sperre(), {"priceMax": 33})["priceLockMax"] == 29  # nie von selbst angehoben
-    for aus in ({"priceLock": False}, {"priceOn": False}, {"vehicles.0.mode": "now"}, {"vehicles.0.mode": "off"}):
-        assert not L.sicht("ev", _sperre(priceMax=33), aus)["hinweise"], aus
-
-
-def test_folge_kennt_die_preissperre():
-    def t(w, **k):
-        return L.sicht("ev", _sperre(**k), w)["folgen"]["text"]
-    assert t({"vehicles.0.mode": "minpv"}) == "Ein Teil des Stroms kommt aus dem Netz, aber nur bis 29 ct. Darüber lädt nur die Sonne."
-    assert t({"vehicles.0.mode": "minpv"}, priceLock=False) == "Ein Teil des Stroms kommt immer aus dem Netz."
-    assert "gilt hier nicht" in t({"vehicles.0.mode": "now"})
-    for a in ("netz", "plan"):
-        assert "Über 29 ct bleibt das Netz gesperrt" in t({"abfahrt": a})
-        assert "gesperrt" not in t({"abfahrt": a}, priceLockPlan=True)   # der Ladeplan darf die Sperre durchbrechen
 
 
 def test_sicherheit_ist_nie_in_sätzen_oder_vorlagen():
@@ -93,7 +53,8 @@ def test_sicherheit_ist_nie_in_sätzen_oder_vorlagen():
         c = lesen(m)
         pf = {t["p"] for s in L.SAETZE[m](c) for t in s["teile"] if isinstance(t, dict) and "p" in t} | {p for v in L.VORLAGEN.get(m, lambda _c: [])(c) for p in v["werte"]}
         assert not [p for p in pf if p.split(".")[0] in verboten], (m, pf)
-    assert set(L.VORLAGEN) == {"fh", "ww", "ev", "wx", "rbh"}
+    assert set(L.VORLAGEN) == {"fh", "ww", "wx", "rbh"}
+    assert "ev" not in L.SAETZE, "Modul 8 hat nur noch ein Blatt für alle Einstellungen"
     with pytest.raises(ValueError):
         L.anwenden(lesen("ww"), {"leg.neu": 1})
 
@@ -121,7 +82,6 @@ def test_zeit_dazu_und_weg():
 def test_ueberschneidung_und_falsche_reihenfolge():
     assert L.sicht("ww", lesen("ww"), {"heat.wd.0.to": "17:00"})["fehler"] == ["Speicher Montag bis Freitag: Zwei Zeiten überschneiden sich."]
     assert "dieselbe Uhrzeit" in L.sicht("fh", lesen("fh"), {"plan.wk.0.time": "22:00"})["fehler"][0]
-    assert L.sicht("ev", lesen("ev"), {"startW": 90000})["fehler"] == ["Erlaubt sind 500 W bis 8000 W."]
 
 
 def test_heizplan_taeglich_und_wochenende_anders():
@@ -138,18 +98,6 @@ def test_folgen_sind_gerechnet_nicht_erfunden():
     assert L.sicht("ww", lesen("ww"), {})["folgen"]["text"] == ""
     f = L.sicht("ww", lesen("ww"), next(v for v in L.ww_vorlagen(lesen("ww")) if v["k"] == "komfort")["werte"])["folgen"]
     assert "mehr Wärmeverlust am Tag (geschätzt" in f["text"] and "€" not in f["text"]
-
-
-def test_zwei_fahrzeuge():
-    st = copy.deepcopy(STAND)
-    v = st["ev"]["vehicles"][0]
-    st["ev"]["vehicles"].append({**copy.deepcopy(v), "id": "zoe", "name": "Zoe", "mode": "now"})
-    a = lesen("ev", st)
-    s = L.sicht("ev", a, {"fzg": "zoe"})
-    assert L.lesbar(s["saetze"][1]).startswith("Zoe lädt sofort und voll") and not s["geaendert"]
-    n, f = L.bauen("ev", a, {"fzg": "zoe", "vehicles.1.limit": 90})
-    aus = L.ev_schreiben(n, st["ev"])
-    assert not f and [x["limit"] for x in aus["vehicles"]] == [80, 90] and "fzg" not in aus and "abfahrt" not in aus
 
 
 def test_profil_ueberdeckt_ohne_zu_aendern():
@@ -271,24 +219,6 @@ def test_vorlage_verwerfen_und_zeitfeld(seite):
     assert b.locator("[data-act=n2sas]").is_disabled()
 
 
-def test_preissperre_anheben_im_blatt(seite, monkeypatch):
-    monkeypatch.setitem(STAND, "ev", {**STAND["ev"], "priceOn": True, "priceMax": 29, "priceLock": True, "priceLockMax": 29})
-    pg = seite("iphone", "ev")
-    b = auf(pg)
-    expect(b.locator(".n2peh.warn")).to_have_count(0)
-    b.locator(".n2sau", has_text="29 ct").first.click()
-    b.locator("input[type=number]").fill("33")
-    b.locator("input[type=number]").dispatch_event("change")
-    k = b.locator(".n2peh.warn button")
-    expect(k).to_have_text("Sperre auf 33 ct anheben")
-    assert k.bounding_box()["height"] >= 44
-    k.click()
-    expect(b.locator(".n2peh.warn")).to_have_count(0)
-    b.locator("[data-act=n2sas]").click()
-    pg.wait_for_timeout(300)
-    assert pg.evaluate("() => window.__set[0].werte") == {"priceMax": 33, "priceLockMax": 33}
-
-
 def test_konflikt_bleibt_im_blatt(seite):
     pg = seite()
     b = auf(pg)
@@ -336,7 +266,7 @@ def test_alle_felder_oeffnet_das_bisherige_blatt(seite):
 
 
 @pytest.mark.parametrize("g", ["imac", "iphone"])
-@pytest.mark.parametrize("modul", ["ww", "ev", "wx", "en", "gs", "sf", "dt", "sp", "mu", "ef"])
+@pytest.mark.parametrize("modul", ["ww", "wx", "en", "gs", "sf", "dt", "sp", "mu", "ef"])
 def test_jedes_modul_auf_jedem_geraet(seite, g, modul):
     pg = seite(g, modul)
     b = auf(pg)

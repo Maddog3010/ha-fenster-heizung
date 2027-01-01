@@ -131,9 +131,9 @@ def test_blatt_flackert_nicht(browser_liste):
         pg.evaluate(E.MOCK)
         U.zeige(pg, "ev")
         pg.wait_for_timeout(400)
-        pg.evaluate("""() => { const n = el.shadowRoot.querySelector('sw-modulseite.n2ev'); n.dispatchEvent(new CustomEvent('sw-einstellungen', { bubbles: true, composed: true })); }""")
+        pg.evaluate("() => { el._modal = { type: 'spset' }; el._renderModal(); }")
         pg.wait_for_timeout(400)
-        assert pg.evaluate("() => el._modal && el._modal.type") == "wbset"
+        assert pg.evaluate("() => el._modal && el._modal.type") == "spset"
         pg.evaluate("() => { window.__blatt = el.shadowRoot.querySelector('#modal .sheet'); }")
         for i in range(4):   # neue Sensorwerte im Haus – das Blatt hört auf jede Änderung
             pg.evaluate("""(i) => { const S = Object.assign({}, window.__states); for (const k of Object.keys(S)) if (k.startsWith('sensor.') && !isNaN(+S[k].state)) S[k] = Object.assign({}, S[k], { state: String(+S[k].state + 1), last_updated: new Date().toISOString() });
@@ -146,7 +146,7 @@ def test_blatt_flackert_nicht(browser_liste):
         assert r["neu"] and r["n2"] and r["anim"] == "none" and r["reiter"] <= 1, (bname, r)
         # Schließen und neu öffnen: dann blendet es sich wieder ein
         pg.evaluate("() => { el._modal = null; el._renderModal(); }")
-        pg.evaluate("""() => { const n = el.shadowRoot.querySelector('sw-modulseite.n2ev'); n.dispatchEvent(new CustomEvent('sw-einstellungen', { bubbles: true, composed: true })); }""")
+        pg.evaluate("() => { el._modal = { type: 'spset' }; el._renderModal(); }")
         pg.wait_for_timeout(200)
         assert pg.evaluate("() => el.shadowRoot.querySelector('#modal .sheet').style.animationName") == "", bname
         ctx.close()

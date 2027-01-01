@@ -5,7 +5,7 @@
      Außerhalb des Einstell-Menüs (Zahnrad im Modul) speichern die Module wie bisher sofort.
      E4: dazu Modul 9, 11, 14, 16 (über den Kern) und Modul 2, 3, 4 („md“: gemeinsamer Speicher der Grundmodule, der Entwurf
      liegt dort im Browser und „Speichern“ schickt ihn über den bisherigen Weg ab). */
-  static ST_DR = { evset: "ev", muset: "mu", wxset: "wx", sfset: "sf", tfset: "dt", spset: "sp", wwset: "md", enset: "md", gsset: "md" };
+  static ST_DR = { muset: "mu", wxset: "wx", sfset: "sf", tfset: "dt", spset: "sp", wwset: "md", enset: "md", gsset: "md" };
   _stDrOv(mod, d) { const p = this._stDrP(mod); return p ? { ...d, cfg: { ...(d.cfg || {}), ...p } } : d; }
   /* Grundmodule: Ausgangsstand beim Öffnen merken, Änderungen als Unterschied zählen */
   _stMdFlat() {

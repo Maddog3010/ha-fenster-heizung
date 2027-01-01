@@ -4,7 +4,7 @@ Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich a
 
 ## [2027.1.1n48] - 2027-01-01
 
-Achtundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 schützt jetzt auch dann, wenn du die Wallbox von Hand umstellst, und verliert keine Ladungen mehr. Das ist Schritt 1 der Überarbeitung von Modul 8.
+Achtundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 schützt jetzt auch dann, wenn du die Wallbox von Hand umstellst, und verliert keine Ladungen mehr. Alle Einstellungen stehen an einem Ort. Das sind die Schritte 1 und 2 der Überarbeitung von Modul 8.
 
 ### Neu
 - **Modul 8 · Hausanschluss je Phase:** Liefert dein Zähler den Strom oder die Leistung für L1, L2 und L3, wählst du die drei Sensoren unter „Hausanschluss-Schutz“. Dann zählt die am stärksten belastete Phase
@@ -12,6 +12,10 @@ Achtundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 s
 - **Briefing · Ladeplan:** Nennt neben dem Ladestand auch, bis wann das Auto auf wie viel Prozent lädt und was es etwa kostet
 
 ### Geändert
+- **Modul 8 · Einstellungen an einem Ort:** Eine flache Liste, jede Zeile nennt den Stand. Sie öffnet sich über den Knopf auf der Seite und über Einstellungen › Module. Erst „Speichern“ übernimmt etwas. Die Register „Fahrzeuge“ und „Einstellungen“, die Aufklapp-Bereiche und die Sätze entfallen
+- **Modul 8 · „Startet mit“:** Steht am Auto und gilt bei jedem Anstecken. Was du auf der Seite wählst, gilt bis zum Abstecken
+- **Modul 8 · „Rechtzeitig fertig“:** Ein Schalter am Auto ersetzt Planung, Standard-Abfahrt und „Spätestens mit Netzstrom“. Zuerst lädt Sonne, der Rest kommt in den günstigsten Stunden. Die Auswahl „Nur Sonne“ und „Günstigster Preis“ entfällt
+- **Modul 8 · Hausakku:** Neu ist „Akku bis 30 %, dann das Auto“. „Akku nicht ins Auto entladen“ ist jetzt derselbe Schalter wie in Modul 13
 - **Modul 8 · Hausanschluss-Schutz ohne Messwert:** Meldet der Zähler nichts mehr, lädt die Wallbox nach einer Minute nur noch mit dem Mindeststrom. Nach fünf Minuten kommt eine Meldung aufs Handy. Bisher fiel der Schutz ohne Hinweis aus
 - **Modul 8 · Verbundene Wallbox hat Vorrang:** Die alten Sensoren für Stecker, Laden und Leistung zählen nur noch, wenn die Wallbox selbst nichts meldet
 
@@ -23,6 +27,7 @@ Achtundvierzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 s
 - **Modul 8 · Stand für andere Module:** Gemeldet wurden der allgemeine Modus und die Standard-Abfahrt statt der Werte deines Autos
 
 ### Hinweise
+- **Modul 8 · Deine Einstellungen werden übernommen:** „Rechtzeitig fertig“ ist danach nur an, wenn bisher die Planung oder „Spätestens mit Netzstrom“ an war. Mit „Nur Sonne“ ist es aus. Was geändert wurde, steht im Änderungsverlauf
 - **Hausanschluss-Schutz ohne Netz-Sensor:** Ist der Schutz an, aber kein Sensor gewählt, lädt die Wallbox nur noch mit dem Mindeststrom. Wähle den Sensor in den Haus-Werten oder schalte den Schutz aus
 - **Frühere Ladungen mit 0,00 €:** Bleiben unverändert. Du kannst die Kosten beim Bearbeiten einer Ladung eintragen
 - **Melder testen:** Auch ein Test löst den Ladestopp aus. Tippe danach in Modul 8 auf „Entwarnung“

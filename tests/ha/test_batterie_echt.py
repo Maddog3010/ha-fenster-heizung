@@ -526,7 +526,9 @@ async def test_auto_angesteckt_rechnet_sofort_neu(Q, auto):
 
 
 async def test_auto_mit_ladeplan_und_netzladen_zugleich(Q, auto):
-    auto.cfg.update(planOn=True, planTime="14:00", planSoc=80, planDays="all", planStrat="price")
+    from custom_components.fenster_heizung.wallbox_calc import clean_vehicles, resolve_who
+    auto.cfg.update(vs=4, defVeh="a", vehicles=clean_vehicles([{"id": "a", "name": "Auto", "mode": "pv", "limit": 80, "cap": 60, "dep": {"on": True, "soc": 80, "time": "14:00", "days": "all"}}]))
+    auto.who = resolve_who(auto.cfg, None)
     auto.info = {"car": 3}
     await vor(Q, 1)
     a = Q.snapshot()["auto"]
@@ -534,7 +536,8 @@ async def test_auto_mit_ladeplan_und_netzladen_zugleich(Q, auto):
     ohne = [k["tut"] for k in Q.plan["kurve"]]
     await Q.tun("einstellen", {"auto_netz": True})
     assert "auto" in ohne and [k["tut"] for k in Q.plan["kurve"]].count("netz") >= ohne.count("netz")
-    auto.cfg["mode"] = "off"
+    auto.cfg["vehicles"][0]["mode"] = "off"
+    auto.who = resolve_who(auto.cfg, None)
     await vor(Q, 1)
     assert Q.snapshot()["auto"]["art"] == "off" and not Q.snapshot()["auto"]["fenster"]
 

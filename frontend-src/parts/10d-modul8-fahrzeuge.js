@@ -1,67 +1,3 @@
-  /* Fahrzeuge und Karten (nach dem Vorbild von evcc): Das Fahrzeug wird an der Karte erkannt, die an der Wallbox angelegt wird. */
-  _rfCard(bare) {
-    const sn = this._wbSnap(), c = sn.cfg, adm = this._admin(), cards = (sn.info && sn.info.cards) || [], who = sn.who || null;
-    const nm = (i) => (cards.find((x) => x.i === i) || {}).n || `Karte ${i}`;
-    const MODES = [["off", "Aus"], ["pv", "Sonne"], ["minpv", "Sonne + Netz"], ["now", "Voll"]], ML = Object.fromEntries(MODES);
-    const mode = (id, cur) => `<div class="gschips" style="margin:6px 0">${MODES.map(([k, l]) => `<button class="gsch ${cur === k ? "sel" : ""}" data-act="wbrmode" data-v="${id}" data-k="${k}" aria-pressed="${cur === k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</div>`;
-    /* Build 10: Modus beim Anstecken – mit diesem Modus startet jede neue Ladung („Wie zuletzt“ = wie bisher) */
-    const PLUG = [["last", "Wie zuletzt"], ["pv", "Sonne"], ["minpv", "Sonne + Netz"], ["now", "Voll"]];
-    const plug = (id, cur) => `<div class="mut sm" style="margin-top:8px">Beim Anstecken<small style="display:block">${(cur || "last") === "last" ? "Der zuletzt gewählte Modus bleibt." : "Jede neue Ladung startet mit diesem Modus. Umstellen während der Ladung gilt bis zum Abstecken."}</small></div><div class="gschips" style="margin:6px 0">${PLUG.map(([k, l]) => `<button class="gsch ${(cur || "last") === k ? "sel" : ""}" data-act="wbrplug" data-v="${id}" data-k="${k}" aria-pressed="${(cur || "last") === k}" ${adm ? "" : "disabled"}>${l}</button>`).join("")}</div>`;
-    const lim = (id, val) => `<div class="vrow"><span>Ladelimit</span><div class="step" style="flex:none"><button data-act="wbrlim" data-v="${id}" data-s="-5" aria-label="weniger" ${adm ? "" : "disabled"}>${ic("minus", 18)}</button><b>${val} %</b><button data-act="wbrlim" data-v="${id}" data-s="5" aria-label="mehr" ${adm ? "" : "disabled"}>${ic("plus", 18)}</button></div></div>`;
-    const used = new Set(c.vehicles.flatMap((x) => x.ids));
-    const owner = (i) => c.vehicles.find((x) => x.ids.includes(i)), rfid = !this._wbNoCard(c), socs = sn.socs || {};
-    const assign = `<div class="rfa"><div class="lsec">${ic("shield", 15)}Karten zuordnen</div><div class="mut sm" style="margin:2px 0 6px">Pro Fahrzeug sind beliebig viele Karten möglich. Jede Karte gehört aber nur zu einem Fahrzeug.</div>
-
-      ${cards.length ? cards.map((k) => { const o = owner(k.i), act = who && who.card === k.i; return `<div class="rfc"><div class="rfn"><b>${esc(k.n)}</b>${act ? `<span class="ost home">Aktiv</span>` : ""}<small class="mut">Karte ${k.i} · ${num(k.kwh, 0)} kWh geladen · ${o ? "gehört zu " + esc(o.name) : "keinem Fahrzeug zugeordnet (Gast)"}</small></div>
-        ${c.vehicles.length ? `<div class="gschips" style="margin:4px 0 0">${c.vehicles.map((x) => `<button class="gsch ${o && o.id === x.id ? "sel" : ""}" data-act="wbrassign" data-v="${x.id}" data-k="${k.i}" aria-pressed="${!!(o && o.id === x.id)}" ${adm ? "" : "disabled"}>${esc(x.name)}</button>`).join("")}</div>` : `<div class="mut sm">Lege zuerst ein Fahrzeug an.</div>`}</div>`; }).join("") : `<div class="mut sm">Es wurden noch keine Karten von der Wallbox gelesen. Lege sie in der go-e-App an (Einstellungen → Zugang → RFID-Karten).</div>`}</div>`;
-    const veh = c.vehicles.map((x) => `<div class="rfv"><div class="oper" style="padding:0"><span class="rfpic">${this._evThumb(x)}</span><div class="opi"><b>${esc(x.name)}</b><small>${this._evVehLine(x, socs[x.id])}</small></div>${adm ? `<button class="btn2" data-act="wbrvedit" data-v="${x.id}" style="flex:none">${ic("pencil", 15)} Aussehen &amp; Sensoren</button>` : ""}</div>
-      ${rfid ? `<div class="mut sm" style="margin-top:8px">${x.ids.length ? "Erkannt an: " + x.ids.map((i) => esc(nm(i))).join(", ") : "Noch keine Karte zugeordnet"}</div>
-      <div class="mut sm" style="margin-top:8px">Kennungen (Karten aus der Wallbox)</div>
-      <div class="gschips" style="margin:6px 0">${x.ids.map((i) => `<button class="gsch sel" data-act="wbrrm" data-v="${x.id}" data-k="${i}" aria-label="${esc(nm(i))} entfernen" ${adm ? "" : "disabled"}>${esc(nm(i))} ${ic("close", 12)}</button>`).join("")}</div>
-      ${cards.some((k) => !used.has(k.i)) ? `<div class="mut sm" style="margin-top:4px">Freie Karten antippen, um sie diesem Fahrzeug zuzuordnen</div><div class="gschips" style="margin:6px 0">${cards.filter((k) => !used.has(k.i)).map((k) => `<button class="gsch" data-act="wbrcadd" data-v="${x.id}" data-k="${k.i}" aria-label="${esc(k.n)} zuordnen" ${adm ? "" : "disabled"}>${ic("plus", 12)} ${esc(k.n)}</button>`).join("")}</div>` : (cards.length ? `<div class="mut sm" style="margin-top:4px">Alle Karten der Wallbox sind zugeordnet.</div>` : `<div class="mut sm" style="margin-top:4px">Es sind noch keine Karten in der go-e-App angelegt.</div>`)}` : ""}
-      <div class="mut sm" style="margin-top:8px">${rfid ? "Modus, sobald das Fahrzeug erkannt wird" : "Modus für dieses Fahrzeug"}</div>${mode(x.id, x.mode)}${plug(x.id, x.plug)}${lim(x.id, x.limit)}</div>`).join("");
-    const dv = `<div class="rfa"><div class="lsec">${ic("car", 15)}${rfid ? "Ohne Karte gilt" : "Fahrzeug an dieser Wallbox"}</div><div class="mut sm" style="margin:2px 0 6px">${rfid ? "Wird keine Karte angelegt, gilt dieses Fahrzeug (Ladestand, Modus, Abfahrt). „Keines“: Es gilt der Modus oben." : "Diese Wallbox meldet keine Karten. Wähle, welches Fahrzeug hier lädt – sein Ladestand, Modus und seine Abfahrt gelten."}</div>
-      <div class="gschips">${[["", rfid ? "Keines" : "Keines (Modus oben)"], ...c.vehicles.map((x) => [x.id, x.name])].map(([k, t]) => `<button class="gsch ${(c.defVeh || "") === k ? "sel" : ""}" data-act="wbrvdef" data-v="${k}" aria-pressed="${(c.defVeh || "") === k}" ${adm ? "" : "disabled"}>${esc(t)}</button>`).join("")}</div></div>`;
-    const st = !sn.ok ? ["Wallbox nicht erreichbar", sn.error || "keine Antwort"]
-      : who && who.kind === "vehicle" && who.auto ? [`Es gilt: ${who.name}`, `${rfid ? "Keine Karte angelegt, es gilt das Fahrzeug ohne Karte" : "Fest zugeordnet"}. Modus „${ML[who.mode]}“, Ladelimit ${who.limit} %.`]
-      : !who ? [rfid ? "Keine Kennung erkannt" : "Kein Fahrzeug zugeordnet", c.lock ? "Strom & Wärme verändert nichts, bis eine Karte angelegt wird." : "Es gilt der Modus der Laderegelung oben."]
-      : who.kind === "vehicle" ? [`Erkannt: ${who.name} (Karte „${nm(who.card)}“)`, `Die Regelung arbeitet im Modus „${ML[who.mode]}“ mit Ladelimit ${who.limit} %.`]
-      : [`Erkannt: Gastfahrzeug (Karte „${nm(who.card)}“)`, `Die Karte ist keinem Fahrzeug zugeordnet. Es gilt der Modus „${ML[who.mode]}“.`];
-    return `${bare ? "<div>" : `<div class="card ocard"><h2>${ic("car", 18)}Fahrzeuge${rfid ? " &amp; Karten" : ""}</h2>`}
-      <div class="mut sm" style="margin-bottom:8px">${rfid ? `Jedes Fahrzeug hat eigene Sensoren und ein eigenes Aussehen. Wie bei evcc wird das Fahrzeug an der Karte erkannt, die an der Wallbox angelegt wird. Als Kennung dient der Kartenname aus der go-e-App. Eine Karte gehört zu genau einem Fahrzeug, ein Fahrzeug kann mehrere Karten haben.` : "Jedes Fahrzeug hat eigene Sensoren, eine eigene Akkugröße und ein eigenes Aussehen. Diese Wallbox meldet keine Karten: Unten wählst du, welches Fahrzeug hier lädt."}</div>
-      <div class="gst" style="margin:0 0 10px">${ic(who ? "check" : "info", 15)}<span><b>${esc(st[0])}</b><br>${esc(st[1])}</span></div>
-      ${rfid ? assign : ""}
-      ${veh}
-      ${c.vehicles.length ? dv : ""}
-      ${adm && c.vehicles.length < 6 ? `<button class="lnk" data-act="wbrvnew">${ic("plus", 16)}Fahrzeug hinzufügen</button>` : ""}
-      ${rfid ? `<div class="rfv"><div class="oper" style="padding:0"><span class="oav" style="background:#64748b">${ic("user", 20)}</span><div class="opi"><b>Gastfahrzeug</b><small>Unbekannte Karte</small></div></div>${mode("guest", c.guest.mode)}${plug("guest", c.guest.plug)}${lim("guest", c.guest.limit)}</div>` : ""}
-      ${rfid ? `<div class="vrow"><span>Nur mit erkannter Karte regeln<small class="mut" style="display:block">Ohne angelegte Karte wartet die Regelung. Die eigentliche Sperre kommt von der Zugangskontrolle in der go-e-App („Authentifizierung erforderlich“). Ist sie „Offen“, lädt die go-e auch ohne Karte – dann regelt Strom &amp; Wärme trotzdem mit dem Fahrzeug „ohne Karte“, damit das Ladelimit gilt.</small></span><button class="sw ${c.lock ? "on" : ""}" data-act="wbrlock" aria-pressed="${c.lock}" aria-label="Nur mit erkannter Karte regeln" ${adm ? "" : "disabled"}></button></div>` : ""}
-      <div class="vrow"><span>Nach dem Abstecken zurücksetzen<small class="mut" style="display:block">Die Wallbox wird auf „neutral“ gestellt und die Erkennung vergessen. Sie gilt nur für eine Ladung.</small></span><button class="sw ${c.reset ? "on" : ""}" data-act="wbrreset" aria-pressed="${c.reset}" aria-label="Nach dem Abstecken zurücksetzen" ${adm ? "" : "disabled"}></button></div></div>`;
-  }
-  _rfAct(a, b) {
-    const c = this._wb(), k = b.dataset.k, id = b.dataset.v;
-    const upd = (fn) => { if (id === "guest") this._wbSave({ guest: fn({ ...c.guest }) }); else this._wbSave({ vehicles: c.vehicles.map((x) => (x.id === id ? fn({ ...x }) : x)) }); };
-    if (a === "wbrlock") this._wbSave({ lock: !c.lock });
-    else if (a === "wbrreset") this._wbSave({ reset: !c.reset });
-    else if (a === "wbrmode") upd((x) => ({ ...x, mode: k }));
-    else if (a === "wbrplug") upd((x) => ({ ...x, plug: k }));
-    else if (a === "wbrlim") upd((x) => ({ ...x, limit: Math.max(50, Math.min(100, x.limit + Number(b.dataset.s))) }));
-    else if (a === "wbrrm") upd((x) => ({ ...x, ids: x.ids.filter((i) => i !== Number(k)) }));
-    else if (a === "wbrcadd" || a === "wbrassign") { const n = Number(k), has = (c.vehicles.find((x) => x.id === id) || { ids: [] }).ids.includes(n); this._wbSave({ vehicles: c.vehicles.map((x) => (x.id === id ? { ...x, ids: has ? x.ids.filter((i) => i !== n) : [...x.ids, n] } : { ...x, ids: x.ids.filter((i) => i !== n) })) }, true); }
-
-    else if (a === "wbrvedit") { this._modal = { type: "wbveh", id, back: this._modal && this._modal.type === "evset" ? "evset" : "" }; this._renderModal(); return; }
-    else if (a === "wbrvdone") { const bk = (this._modal || {}).back; this._pkId = null; this._modal = bk ? { type: bk } : null; this._renderModal(); }
-    else if (a === "wbrvdef") this._wbSave({ defVeh: id || "" }, true);
-    else if (a === "wbrvbrand") upd((x) => ({ ...x, brand: x.brand === k ? "" : k }));
-    else if (a === "wbrvbody") upd((x) => ({ ...x, body: k }));
-    else if (a === "wbrvcol") upd((x) => ({ ...x, color: k }));
-    else if (a === "wbrvdel2") { this._wbSave({ vehicles: c.vehicles.filter((x) => x.id !== id), ...(c.defVeh === id ? { defVeh: "" } : {}) }, true); const bk = (this._modal || {}).back; this._modal = bk ? { type: bk } : null; this._renderModal(); }
-    else if (a === "wbrvnew") { const nid = "v" + Date.now().toString(36), n = c.vehicles.length + 1; this._wbSave({ vehicles: [...c.vehicles, { id: nid, name: "Fahrzeug " + n, ids: [], mode: "pv", limit: 80, body: "limousine", color: "blue", cap: 0, ent: { soc: "", odo: "", range: "" } }], ...(!c.vehicles.length ? { defVeh: nid } : {}) }, true); this._modal = { type: "wbveh", id: nid, back: this._modal && this._modal.type === "evset" ? "evset" : "" }; this._renderModal(); return; }
-    else if (a === "wbrvadd") { const n = c.vehicles.length + 1; this._wbSave({ vehicles: [...c.vehicles, { id: "v" + Date.now().toString(36), name: "Fahrzeug " + n, ids: [], mode: "pv", limit: 80 }] }, true); }
-    else if (a === "wbrvdel") this._wbSave({ vehicles: c.vehicles.filter((x) => x.id !== id) }, true);
-    if (this._modal && this._modal.type === "wbveh") this._renderModal();
-    this._render();
-  }
   /* Elektroauto & Wallbox (Beta) */
   _evState() { const s = this._mdState(); return s.ev || (s.ev = { brand: "", model: "", body: "limousine", color: "blue", ent: { soc: "", odo: "", range: "", plug: "", power: "", charging: "" } }); }
   _evNum(eid) { const st = eid && this._hass.states[eid]; if (!st) return null; const v = parseFloat(String(st.state).replace(",", ".")); return isFinite(v) ? (st.attributes.unit_of_measurement === "kW" ? v * 1000 : v) : null; }
@@ -70,7 +6,6 @@
   _evVeh() { const sn = this._wbSnap(), vs = sn.cfg.vehicles || []; return vs.find((x) => x.id === sn.veh) || vs.find((x) => x.id === sn.cfg.defVeh) || (vs.length === 1 ? vs[0] : null) || vs[0] || null; }
   _evLook(v) { v = v === undefined ? this._evVeh() : v; const L = this._evState(); return v ? { brand: v.brand || "", model: v.model || "", body: v.body || "limousine", color: v.color || "blue", name: v.name } : { brand: L.brand, model: L.model, body: L.body, color: L.color, name: "" }; }
   _evTitle(v) { const L = this._evLook(v); return v || (v === undefined && this._evVeh()) ? (L.name || "Fahrzeug") : ([L.brand === "Andere" ? "" : L.brand, L.model].filter(Boolean).join(" ") || "Fahrzeug & Wallbox"); }
-  _evVehLine(x, soc) { const st = this._hass.states, E = x.ent || {}, ok = (e) => e && st[e]; return [soc != null ? `${E.soc ? "" : "≈ "}${num(soc, 0)} %${E.soc ? "" : " geschätzt"}` : E.soc ? (ok(E.soc) ? "Ladestand ohne Wert" : "Ladestand-Sensor fehlt") : "kein Ladestand-Sensor", x.cap ? `Akku ${num(x.cap, 1)} kWh` : "", E.odo && ok(E.odo) ? `${num(this._evNum(E.odo), 0)} km` : ""].filter(Boolean).map(esc).join(" · "); }
   _evThumb(x, w = 96) { const L = this._evLook(x); return `<svg viewBox="282 96 428 164" width="${w}" height="${Math.round(w * 0.383)}" aria-hidden="true">${this._evCarHD(L.body, L.color, { uid: "t" + x.id, port: false }).svg}</svg>`; }
   _evData() {
     const v = this._evVeh(), L = this._evState().ent, E = { ...L, ...(v ? { soc: (v.ent || {}).soc, odo: (v.ent || {}).odo, range: (v.ent || {}).range } : {}) }, st = this._hass.states, S = (e) => (e && st[e] ? String(st[e].state).toLowerCase() : "");
@@ -150,39 +85,6 @@
         ${d.charging ? `<path d="M590 40 L580 52 H588 L585 62 L598 49 H590 Z" fill="#facc15"/>` : `<circle cx="588" cy="50" r="6" fill="${led}"/>`}
         <text x="642" y="57" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${d.soc != null ? num(d.soc, 0) + " %" : "–"}</text></g></svg>`;
   }
-  /* Fahrzeug bearbeiten: Name, Aussehen, Akku, eigene Sensoren, „ohne Karte“ */
-  _wbVehModal() {
-    const m = this._modal, c = this._wb(), x = (c.vehicles || []).find((v) => v.id === m.id);
-    if (!x) return `<div class="ov" data-act="wbrvdone"></div><div class="sheet"><div class="mut">Fahrzeug nicht gefunden.</div><div class="foot2"><button class="btn2 pri" data-act="wbrvdone">Schließen</button></div></div>`;
-    const st = this._hass.states, ks = Object.keys(st), soc = (this._wbSnap().socs || {})[x.id], L = this._evLook(x), rfid = !this._wbNoCard(c);
-    const numS = ks.filter((e) => e.startsWith("sensor.") && !isNaN(parseFloat(st[e].state)));
-    const sel = (k, h) => this._wzSel(numS, (x.ent || {})[k] || "", "wbve", `data-k="${k}" data-v="${x.id}"`, "– keiner –", h);
-    const d = { soc, charging: false, plugged: false, power: null, veh: x };
-    return `<div class="ov" data-act="wbrvdone"></div><div class="sheet wide" role="dialog" aria-modal="true">
-      <div class="sh"><div><b>${esc(x.name)}</b><span>Fahrzeug · Modul 8</span></div><button class="ibtn" data-act="wbrvdone" aria-label="Schließen">${ic("close", 20)}</button></div>
-      <div class="evprev">${(this._evCarport(d, this._evNow(d), 760, 250, { sfx: "sh", sx: 760 - 610, s: 0.86 }))}</div>
-      <div class="mut sm" style="margin:8px 0 4px">Name</div><input class="otxt" type="text" maxlength="30" data-f="wbvn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name des Fahrzeugs">
-      <div class="mut sm" style="margin:8px 0 4px">Marke (nur Beschriftung)</div><div class="gschips">${EV_BRANDS.map((b) => { const on = L.brand === b || (b === "Andere" && L.brand && !EV_BRANDS.includes(L.brand)); return `<button class="gsch ${on ? "sel" : ""}" data-act="wbrvbrand" data-v="${x.id}" data-k="${esc(b)}" aria-pressed="${on}">${esc(b)}</button>`; }).join("")}</div>
-      ${L.brand && !EV_BRANDS.slice(0, -1).includes(L.brand) ? `<input class="otxt" type="text" maxlength="20" data-f="wbvb" data-v="${x.id}" value="${esc(L.brand === "Andere" ? "" : L.brand)}" placeholder="Eigene Marke" aria-label="Eigene Marke" style="margin-top:6px">` : ""}
-      <div class="mut sm" style="margin:6px 0 4px">Modell (optional)</div><input class="otxt" type="text" maxlength="30" data-f="wbvm" data-v="${x.id}" value="${esc(x.model || "")}" placeholder="z. B. Modellname" aria-label="Modell">
-      <div class="mut sm" style="margin:8px 0 4px">Form der Zeichnung</div><div class="gschips">${Object.entries(EV_BODIES).map(([k, t]) => `<button class="gsch ${L.body === k ? "sel" : ""}" data-act="wbrvbody" data-v="${x.id}" data-k="${k}" aria-pressed="${L.body === k}">${t}</button>`).join("")}</div>
-      <div class="mut sm" style="margin:6px 0 4px">Farbe</div><div class="gschips">${Object.entries(EV_COLORS).map(([k, col]) => `<button class="evsw ${L.color === k ? "sel" : ""}" data-act="wbrvcol" data-v="${x.id}" data-k="${k}" style="--c:${col[2]};--c2:${col[1]}" aria-label="${col[0]}" aria-pressed="${L.color === k}" title="${col[0]}"></button>`).join("")}</div>
-      <div class="vrow"><span>Akkugröße<small class="mut" style="display:block">Für Ladeplan und „noch … kWh“. Leer: ${num(c.cap, 1)} kWh aus der Laderegelung.</small></span><span style="flex:none;display:flex;align-items:center;gap:6px"><input class="otxt" style="width:84px;text-align:right" type="text" inputmode="decimal" data-f="wbvc" data-v="${x.id}" value="${x.cap ? num(x.cap, 1) : ""}" placeholder="${num(c.cap, 1)}" aria-label="Akkugröße in kWh"> kWh</span></div>
-      <div class="lsec">${ic("energy", 15)}Sensoren dieses Fahrzeugs</div>
-      <div class="mut sm" style="margin:2px 0 0">Ladestand (Prozent) – für Ladelimit und Ladeplan</div>${sel("soc", /soc|batter|ladestand|akku/i)}
-      ${x.ent.soc ? `<div class="vrow"><span>Ladestand gilt als veraltet nach<small class="mut" style="display:block">Werte aus der Auto-Cloud sind oft älter. Danach rechnet Modul 8 mit dem letzten Wert plus geladener Energie, damit das Ladelimit sicher greift. Gilt für alle Fahrzeuge, 0 = aus.</small></span><div class="step" style="flex:none"><button data-act="wbxsa" data-s="-15" aria-label="kürzer">${ic("minus", 18)}</button><b style="min-width:64px;text-align:center">${c.socAge ? c.socAge + " Min." : "aus"}</b><button data-act="wbxsa" data-s="15" aria-label="länger">${ic("plus", 18)}</button></div></div>` : ""}
-      <div class="mut sm" style="margin:0">Kilometerstand (optional)</div>${sel("odo", /odo|kilometer|km|mileage|stand/i)}
-      <div class="vrow"><span>Jahreskilometer-Grenze<small class="mut" style="display:block">z. B. aus dem Leasing – die Statistik zeigt, ob du auf Kurs bist. Leer: keine Grenze.</small></span><span style="flex:none;display:flex;align-items:center;gap:6px"><input class="otxt" style="width:96px;text-align:right" type="text" inputmode="numeric" data-f="wbvky" data-v="${x.id}" value="${x.kmYear ? num(x.kmYear, 0) : ""}" placeholder="–" aria-label="Jahreskilometer-Grenze"> km</span></div>
-      ${x.kmYear ? `<div class="vrow"><span>Das Jahr beginnt im<small class="mut" style="display:block">Beim Leasing der Monat, in dem der Vertrag begann</small></span><div class="step" style="flex:none"><button data-act="wbkmfrom" data-v="${x.id}" data-s="-1" aria-label="früher">${ic("minus", 18)}</button><b style="min-width:92px;text-align:center">${["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"][(x.kmFrom || 1) - 1]}</b><button data-act="wbkmfrom" data-v="${x.id}" data-s="1" aria-label="später">${ic("plus", 18)}</button></div></div>` : ""}
-      <div class="mut sm" style="margin:0">Reichweite (optional)</div>${sel("range", /reichweite|range/i)}
-      <div class="mut sm" style="margin:0">Wer fährt das Auto meistens? (optional – dann zeigt Modul 8 „unterwegs“)</div>${this._wzSel(ks.filter((e) => e.startsWith("person.")), x.person || "", "wbvp", `data-k="person" data-v="${x.id}"`, "– niemand –", /person/i)}
-      ${!(x.ent || {}).soc ? (() => { const e = (this._wbSnap().est || {})[x.id]; return `<div class="evest"><div><b>Ohne Ladestand-Sensor: Ladestand schätzen</b><small class="mut">${e ? `Geschätzt <b>${num(e.soc, 0)} %</b> · eingegeben ${esc(new Date(e.set).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))} mit ${num(e.at, 0)} %${e.stale ? " · seit dem Abstecken unsicher – bitte neu eingeben" : ""}` : "Gib einmal ein, wie voll der Akku gerade ist (Anzeige im Auto). Beim Laden rechnet Strom &amp; Wärme weiter: geladene kWh × 90 % ÷ Akkugröße."}</small></div>
-        <span class="evesti"><input class="otxt" type="text" inputmode="decimal" data-f="wbvest" placeholder="${e ? num(e.soc, 0) : "z. B. 40"}" aria-label="Ladestand in Prozent"> %<button class="btn2 pri" data-act="wbvestok" data-v="${x.id}">Übernehmen</button></span></div>`; })() : ""}
-      <div class="lsec">${ic("car", 15)}${rfid ? "Erkennung" : "An dieser Wallbox"}</div>
-      <div class="vrow"><span>${rfid ? "Gilt, wenn keine Karte angelegt wird" : "Dieses Fahrzeug lädt hier"}<small class="mut" style="display:block">${rfid ? "Sonst wird das Fahrzeug an seiner Karte erkannt." : "Die Wallbox meldet keine Karten, deshalb wird das Fahrzeug fest zugeordnet."}</small></span><button class="sw ${c.defVeh === x.id ? "on" : ""}" data-act="wbrvdef" data-v="${c.defVeh === x.id ? "" : x.id}" aria-pressed="${c.defVeh === x.id}" aria-label="Fahrzeug ohne Karte"></button></div>
-      <div class="gst">${ic("info", 15)}Die Zeichnung ist allgemein gehalten, ohne Logos und nicht dem Modell nachgebaut. Marke und Modell erscheinen nur als Text.</div>
-      <div class="foot2" style="margin-top:12px"><button class="btn2 dng" data-act="wbrvdel2" data-v="${x.id}">${ic("trash", 16)} Entfernen</button><button class="btn2 pri" data-act="wbrvdone">Fertig</button></div></div>`;
-  }
   _evPage() {
     const adm = this._admin(), d = this._evData();
     if (d.any && true) return this._evPageNew(d);
@@ -191,34 +93,4 @@
       <div class="sm" style="max-width:460px;margin:0 auto 14px">Zeigt Ladestand, Reichweite und Kilometerstand. Die Wallbox ist abgebildet, das Ladekabel erscheint beim Anstecken und leuchtet beim Laden.</div>
       ${adm ? `<button class="btn2 pri" data-act="mdevset" style="flex:none;padding:12px 22px">${ic("tools", 16)} Fahrzeug einrichten</button>` : "Ein Administrator kann das Modul einrichten."}</div>
       ${this._wbAwaySec()}`;
-    const stT = d.charging ? `Lädt${d.power != null ? " mit " + num(d.power / 1000, 1) + " kW" : ""}` : d.plugged ? "Angesteckt, lädt nicht" : "Nicht angesteckt";
-    const tile = (ico, t, v, sub) => `<div class="luroom"><span class="mut lt"><span class="ti">${ic(ico, 15)}</span>${t}</span><span class="lv">${v}</span><span class="mut">${sub}</span></div>`;
-    const bar = d.soc != null ? `<div class="gsbar" style="margin-top:6px" role="progressbar" aria-valuenow="${num(d.soc, 0)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(0, Math.min(100, d.soc))}%;background:${d.soc < 20 ? "#f87171" : "#34d399"}"></i></div>` : "";
-    const wbOn = this._wbOn(), wbTabs = wbOn ? this._wbTabs() + this._wbBar() : "";
-    if (wbOn && this._wbStT() === "plan") return `${this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.")}${wbTabs}${this._wbPlan(d)}`;
-    if (wbOn && this._wbStT() === "set") return `${this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.")}${wbTabs}${this._wbCard(d, "set")}`;
-    if (wbOn && this._wbStT() === "stat") return `${this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.")}${wbTabs}${this._wbStat()}${this._wbAwaySec()}`;
-    return `${this._betaBox("Die Darstellung nutzt die Sensoren, die du in den Einstellungen wählst.")}${wbTabs}
-      <div class="evtop"><div class="card evcard ${d.charging ? "chg" : d.plugged ? "plg" : ""}"><div class="evhead"><b>${ic("car", 18)}${esc(this._evTitle(d.veh))}</b><span class="gsst ${d.charging ? "on" : ""}">${stT}</span></div>${this._evScene(d)}</div>
-      <div class="lugrid">${tile("energy", "Ladestand", d.soc != null ? num(d.soc, 0) + " %" : "–", bar || "kein Sensor")}${tile("car", "Reichweite", d.range != null ? num(d.range, 0) + " km" : "–", d.range != null ? "laut Fahrzeug" : "kein Sensor")}${tile("total", "Kilometerstand", d.odo != null ? num(d.odo, 0) + " km" : "–", d.odo != null ? "gesamt" : "kein Sensor")}${tile("bolt", "Ladeleistung", d.power != null ? num(d.power / 1000, 1) + " kW" : "–", stT)}</div></div>
-      <div class="mcols">${wbOn ? this._wbxToday(d) : ""}${this._wbCard(d)}</div>`;
-  }
-  _evSetModal() {
-    const V = this._evState(), E = V.ent, st = this._hass.states, ks = Object.keys(st), vs = this._wb().vehicles || [], socs = this._wbSnap().socs || {}, wbOn = this._wbOn();
-    this._wbLoad();
-    const num_ = ks.filter((e) => e.startsWith("sensor.") && !isNaN(parseFloat(st[e].state)));
-    const pw = ks.filter((e) => e.startsWith("sensor.") && (st[e].attributes.device_class === "power" || /^k?W$/.test(st[e].attributes.unit_of_measurement || "")));
-    const bin = ks.filter((e) => e.startsWith("binary_sensor.") || e.startsWith("sensor.") || e.startsWith("switch."));
-    const sel = (k, o, none, h) => this._wzSel(o, E[k], "event", `data-k="${k}"`, none || "– keiner –", h);
-    return `<div class="ov" data-act="evdone"></div><div class="sheet wide" role="dialog" aria-modal="true">
-      <div class="sh"><div><b>Elektroauto &amp; Wallbox</b><span>Einstellungen</span></div><button class="ibtn" data-act="evdone" aria-label="Schließen">${ic("close", 20)}</button></div>
-      <div class="lsec">${ic("car", 15)}Fahrzeuge</div>
-      ${vs.length ? vs.map((x) => `<div class="rfv"><div class="oper" style="padding:0"><span class="rfpic">${this._evThumb(x)}</span><div class="opi"><b>${esc(x.name)}</b><small>${this._evVehLine(x, socs[x.id])}</small></div><button class="btn2" data-act="wbrvedit" data-v="${x.id}" style="flex:none">${ic("pencil", 15)} Bearbeiten</button></div></div>`).join("") : `<div class="mut sm">Noch kein Fahrzeug angelegt.</div>`}
-      ${vs.length < 6 ? `<button class="lnk" data-act="wbrvnew">${ic("plus", 16)}Fahrzeug hinzufügen</button>` : ""}
-      <div class="lsec">${ic("bolt", 15)}Wallbox</div>
-      ${wbOn ? `<div class="gst">${ic("check", 15)}<span>${esc(this._wbName())} ist verbunden. Die Sensoren hier brauchst du nur, wenn du andere Werte zeigen willst.</span></div>` : ""}
-      <div class="mut sm" style="margin:2px 0 0">Ladekabel angesteckt (Sensor oder Status der Wallbox)</div>${sel("plug", bin, "", /plug|kabel|cable|connect|angesteckt|status/i)}
-      <div class="mut sm" style="margin:0">Lädt gerade (optional, sonst aus der Ladeleistung)</div>${sel("charging", bin, "", /charging|l(ä|a)dt|lade/i)}
-      <div class="mut sm" style="margin:0">Ladeleistung (Watt)</div>${sel("power", pw, "", /lade|charg|wallbox|power|leistung/i)}
-      <div class="foot2"><button class="btn2 pri" data-act="evdone">Fertig</button></div></div>`;
   }

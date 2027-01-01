@@ -245,7 +245,7 @@ const CSS_N2H = `
 .n2pfq{display:grid;grid-template-columns:32px 130px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;font:500 14px/1.4 var(--sw-schrift-familie)}.n2pfq+.n2pfq{border-top:1px solid var(--sw-linie)}.n2pfq b{font-weight:600}@media(max-width:560px){.n2pfq{grid-template-columns:32px minmax(0,1fr);gap:0 12px}.n2pfq span:first-child{grid-row:1/3}.n2pfq span:last-child{grid-column:2;color:var(--sw-leise)}}
 .n2pfi{padding:4px 16px 16px}.n2pfz{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.n2pfs{display:grid;gap:5px;flex:1 1 180px;font:600 12.5px var(--sw-schrift-familie);color:var(--sw-leise)}.n2per select{font-size:14px;max-width:180px}.n2hero .ch button.c{font-family:inherit;cursor:pointer}.stcard .n2per b{font-size:14.5px}
 /* N7: Reiter vom E-Auto am Handy – vier gleich breite Felder, Symbol über Text */
-@media(max-width:640px){.n2ev [slot=steuerung]{width:100%}.n2ev .evtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin:0;overflow:visible}
+@media(max-width:640px){.n2ev [slot=steuerung]{width:100%}.n2ev .evtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;margin:0;overflow:visible}
 .n2ev .evtabs button{flex-direction:column;justify-content:center;gap:3px;min-height:52px;padding:7px 2px;border-radius:14px;font-size:.76rem}}
 
 /* next2 N6.3 Barrierefreiheit: im hellen Thema Texte in Akzentfarben dunkler (4,5 : 1) */

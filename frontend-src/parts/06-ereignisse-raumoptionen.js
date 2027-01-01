@@ -133,6 +133,7 @@
     this._onInput(hid); this._onChange(hid);
   }
   _onChange(t) {
+    if (t.dataset && t.dataset.ea && t.type === "hidden" && this._eaB) { this._eaFeld(t.dataset.ea, t.value); return; }   /* Uhrzeit im Einstellungen-Blatt von Modul 8 */
     if (t.dataset && t.dataset.sap && this._n2Sa && this._n2Sa.eb) { if (t.type === "time") { if (t.value) this._n2SaSetze({ [t.dataset.sap]: t.value }); } else if (t.value !== "" && isFinite(+t.value)) this._n2SaSetze({ [t.dataset.sap]: +t.value }); return; }   /* Sätze im Einstellungen-Blatt von Modul 1 */
     if (t.dataset && t.dataset.f && t.dataset.f.startsWith("fhx")) { this._fhxChange(t); return; }
     if (this._advInput && this._advInput(t)) return;

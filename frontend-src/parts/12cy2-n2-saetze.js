@@ -2,7 +2,7 @@
      Der Knopf „Einstellungen“ einer Modulseite öffnet ein Blatt mit Sätzen statt Feldern: Vorlage, Sätze, Räume, Folgen,
      Verlauf. Alles rechnet das Backend (kern/saetze.py): Hier liegt nur der Entwurf {Pfad: Wert}; jede Änderung holt das Blatt neu,
      gespeichert wird erst mit „Speichern“. „Alle Felder“ öffnet die bisherigen Einstellungen; fehlt der Dienst, öffnen sie sich direkt. */
-  static N2SA = ["ww", "ev", "wx", "en", "gs", "sf", "dt", "sp", "mu", "ef", "abrechnung", "rb", "rbh"];
+  static N2SA = ["ww", "wx", "en", "gs", "sf", "dt", "sp", "mu", "ef", "abrechnung", "rb", "rbh"];
   static N2SA_F = {   /* Fühler je Aufgabe: Einheit und Name; Leistung, Netz, Akku stehen schon in N2_SV */
     speicher: { t: "Oben im Speicher", unit: /°C/, name: /speicher|warmwasser|boiler|\bww\b|ww_|puffer|oben|tank/i, not: /vorlauf|rücklauf|ruecklauf|außen|aussen|raum|zimmer/i, v: 1 },
     preis: { t: "Strompreis", unit: /ct|€|EUR/i, name: /preis|price|tarif|strom|energy_cost|nordpool|epex|tibber/i, not: /gas|wasser|einspeis/i },

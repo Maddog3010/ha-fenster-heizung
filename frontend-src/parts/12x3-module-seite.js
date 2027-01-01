@@ -69,7 +69,6 @@
   /* Reiter aus den Abschnitten; plus = zusätzlicher Reiter neben den eigenen Reitern des Moduls (gilt für deren ersten) */
   static MS_TAB = {
     wwset: [["Speicher", /^Speicher/], ["Heizen", /^Wärmeerzeuger/], ["Zirkulation", /^Zirkulation/]],
-    evset: [["Fahrzeuge", /^Fahrzeuge/], ["Wallbox", /^Wallbox/]],
     spset: [["Quelle", /^(Prognose-Quelle|Anlagen|Eigene|Dach|Standort)/], ["Ertrag", /^(Tatsächlicher|Korrigierte)/], ["Ansicht", /^Ansicht/], ["Prüfung", /^Einrichtungs-Check/]],
     efxmgr: [["Kacheln", /^(Haus|Kacheln|Bilder)/], ["Vorlagen", /^(Schnellstart|Vorlagen)/], ["Aussehen", /^(Aussehen|Linien|Kopfbereich)/], ["Prüfung", /^Prüfung/]],
     wxset: { plus: ["Quellen", /^(Wetterstation|Amtliche|Datenquellen|Wetterkarte)/] },
