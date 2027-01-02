@@ -3793,7 +3793,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n53]
     commits:
-      next2: []
+      next2: ["897e5295"]
     braucht: [n2-energiebuch-karte]
     ruhend: []
     risiko: gering
