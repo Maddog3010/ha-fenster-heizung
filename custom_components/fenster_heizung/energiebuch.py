@@ -57,6 +57,12 @@ NACHTRAG_NACH_S = 90      # nach dem Start warten, bis Preise und Sensoren da si
 NACHTRAG_ALLE_S = 3600
 
 
+def _vorladen() -> None:
+    """Die übrigen Dateien des Energiebuchs gleich beim Start laden. Ersetzt HACS später den Ordner, läuft bis zum Neustart alles mit dem alten Stand weiter."""
+    from . import energiebuch_module, energiebuch_weitere, modul_basis, wallbox_plan  # noqa: F401, PLC0415
+    from .module.abrechnung import logic  # noqa: F401, PLC0415
+
+
 def split_flows(pv: float, grid_import: float, charge: float, discharge: float, pv2: float = 0.0) -> list[float]:
     """Leistungen (W) → die Werte in W (Reihenfolge FIELDS). pv ist die Summe aller Anlagen, pv2 der Anteil der zweiten."""
     pv = max(pv, 0.0)
@@ -122,6 +128,10 @@ class EnergiebuchManager:
         if isinstance(d, dict):
             self.entg = d.get("entg") is True
             self.monate = {str(m): x for m, x in (d.get("monate") or {}).items() if isinstance(x, dict) and isinstance(x.get("o"), dict) and isinstance(x.get("m"), dict)}
+        try:
+            _vorladen()
+        except ImportError as err:   # unvollständig kopiert oder mitten in einem Update: zählen geht trotzdem
+            _LOGGER.warning("Energiebuch: Eine Datei fehlt (%s). Home Assistant neu starten, hilft das nicht, Strom & Wärme in HACS erneut herunterladen", err)
         self._ts = time.time()
         self._nt_ts = self._ts + NACHTRAG_NACH_S
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_S)))

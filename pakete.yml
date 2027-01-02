@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n52   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n53   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3786,3 +3786,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket bleiben 4 °C und 12 Stunden fest, und angekündigter Regen sperrt die Rollläden auch mit Regenmelder."
+  - id: n2-energiebuch-vorladen
+    name: "Energiebuch: lädt seine Dateien beim Start, kein Fehler mehr während eines HACS-Updates"
+    art: korrektur
+    modul: eb
+    kanal: next2
+    versionen: [2027.1.1n53]
+    commits:
+      next2: []
+    braucht: [n2-energiebuch-karte]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2027-01-02
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket kann kurz nach dem Start „No module named …“ im Fehlerprotokoll stehen, wenn HACS gerade den Ordner ersetzt."

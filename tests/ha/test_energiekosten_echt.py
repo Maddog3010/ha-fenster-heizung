@@ -52,3 +52,42 @@ async def test_kosten_ueberleben_den_neustart(haus):  # noqa: F811
     for u in neu._unsubs:
         u()
     assert eb is not neu
+
+
+async def test_nachtrag_laeuft_weiter_wenn_hacs_den_ordner_ersetzt(haus, monkeypatch, caplog):  # noqa: F811
+    """Fehler daece01227e4: Zwischen Start und erstem Nachtrag (90 s) fehlte energiebuch_module.py. Nach dem Start wird nichts mehr von der Platte gebraucht."""
+    import sys
+    from custom_components.fenster_heizung import energiebuch as E
+    pk = "custom_components.fenster_heizung"
+    namen = [f"{pk}.energiebuch_module", f"{pk}.energiebuch_weitere"]
+    for n in namen:   # wie direkt nach dem Start von Home Assistant
+        monkeypatch.delitem(sys.modules, n, raising=False)
+        monkeypatch.delattr(sys.modules[pk], n.rsplit(".", 1)[1], raising=False)
+    eb = E.EnergiebuchManager(haus.h)
+
+    async def leer():
+        return None
+    eb._store.async_load = leer
+    eb._kern_anmelden = lambda: None
+    await eb.async_start()
+    for u in eb._unsubs:
+        u()
+    monkeypatch.setattr(sys.modules[pk], "__path__", ["/gibt/es/nicht"])   # der Ordner ist gerade weg
+    eb._save = lambda now=False: None
+    caplog.clear()
+    await eb.async_nachtrag()
+    assert "fehlgeschlagen" not in caplog.text and eb.mon_tag == _tag()
+
+
+async def test_start_ohne_datei_zaehlt_trotzdem(haus, monkeypatch, caplog):  # noqa: F811
+    from custom_components.fenster_heizung import energiebuch as E
+
+    def fehlt():
+        raise ModuleNotFoundError("No module named 'x'")
+    monkeypatch.setattr(E, "_vorladen", fehlt)
+    eb = E.EnergiebuchManager(haus.h)
+    eb._kern_anmelden = lambda: None
+    await eb.async_start()
+    assert eb._unsubs and "Eine Datei fehlt" in caplog.text
+    for u in eb._unsubs:
+        u()

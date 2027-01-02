@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n53] - 2027-01-02
+
+Dreiundfünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: eine Korrektur für das Energiebuch.
+
+### Behoben
+- **Energiebuch · Update über HACS:** Ersetzte HACS den Ordner kurz nach einem Neustart, konnte „No module named …“ im Fehlerprotokoll stehen (daece01227e4). Das Energiebuch lädt seine Dateien jetzt gleich beim Start. Fehlt wirklich eine, zählt es weiter und sagt im Protokoll, was zu tun ist
+
 ## [2027.1.1n52] - 2027-01-02
 
 Zweiundfünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: In Modul 6 stellst du selbst ein, wann die Rollläden bei Frost und Nässe stehen bleiben. Mit echten Rollläden ist das noch nicht getestet.
