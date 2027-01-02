@@ -3745,7 +3745,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n50]
     commits:
-      next2: ["f4c761c3"]
+      next2: ["f4c761c3", "da45063b"]
     braucht: [n2-m18-szenen]
     ruhend: []
     risiko: mittel
