@@ -3802,3 +3802,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket kann kurz nach dem Start „No module named …“ im Fehlerprotokoll stehen, wenn HACS gerade den Ordner ersetzt."
+  - id: n2-m1-raum-ohne-thermostat
+    name: "Modul 1: Einstellungen speichern auch mit Räumen ohne Thermostat oder Fenster, Blatt springt beim Antippen nicht mehr nach oben"
+    art: fehler
+    modul: 1
+    kanal: next2
+    versionen: [2027.1.1n54]
+    commits:
+      next2: ["b5ad12d2"]
+    braucht: []
+    ruhend: []
+    risiko: niedrig
+    ab_werk: an
+    getestet: 2027-01-02
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket verhindert ein einziger Raum ohne Thermostat, dass sich irgendein Raum in Modul 1 speichern lässt."
