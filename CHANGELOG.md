@@ -2,7 +2,7 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [2027.1.1n50] - 2027-01-01
+## [2027.1.1n50] - 2027-01-02
 
 Fünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 18 zeigt deine Räume als Bilder, die mit dem Licht heller werden. Das Licht hört auf den Schalter, und die Regeln vergessen nach einem Neustart nichts mehr. Eigene Szenen legst du jetzt direkt hier an. Regeln stehen als Sätze da. Das sind die Schritte 1 bis 4 der Fertigstellung von Modul 18. Die Nummern n47 und n49 wurden nicht veröffentlicht.
 
@@ -13,11 +13,10 @@ Fünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 18 zeigt 
 - **Modul 18 · Tür auf:** Licht an, solange eine Tür offen ist, zum Beispiel im Keller oder Abstellraum
 - **Modul 18 · Weißton nach Tageszeit:** Tagsüber neutral, abends warm, nachts noch wärmer. Farbiges Licht und Szenen mit fester Farbe bleiben, wie sie sind
 - **Modul 18 · „Warum?“:** Zeigt, was die Regeln geschaltet haben, mit „Aus lassen“. „Alle weg“, „Abends“ und vergessenes Licht stehen auch auf „Heute“ und lassen sich dort zurücknehmen
-- **Modul 18 · Vergessenes Licht:** Kann je Raum von selbst ausgehen, statt nur gemeldet zu werden
 - **Modul 18 · „Zurück“:** Stellt das Licht von vor der Szene wieder her
 - **Modul 18 · Szenen überall:** Auch als Schnellaktion auf „Heute“, auf NFC-Tags und im Tablet-Modus. Starten kann sie jeder im Haus, ändern nur ein Administrator
 - **Modul 18 · Raum-Blatt:** Antippen öffnet Helligkeit, Weißton und Farbe für den ganzen Raum, darunter jede Lampe und die Regeln, die hier gelten
-- **Modul 18 · Vergessenes Licht:** Brennt Licht zu lange und ist niemand im Raum, kommt eine Meldung aufs Handy mit dem Knopf „Ausschalten“, dazu ein Hinweis auf „Heute“. In der Ruhezeit wartet die Meldung. Welche Handys sie bekommen, wählst du in den Einstellungen von Modul 18
+- **Modul 18 · Vergessenes Licht:** Brennt Licht zu lange und ist niemand im Raum, kommt eine Meldung aufs Handy mit dem Knopf „Ausschalten“, dazu ein Hinweis auf „Heute“. In der Ruhezeit wartet die Meldung. Auf Wunsch geht das Licht je Raum von selbst aus. Beides stellst du in den Einstellungen von Modul 18 ein
 - **Modul 18 · Nachtzeit:** Ab wann Regeln die Helligkeit für nachts nehmen, ist jetzt einstellbar
 
 ### Geändert
