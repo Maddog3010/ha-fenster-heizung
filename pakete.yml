@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n54   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n55   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3818,3 +3818,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket verhindert ein einziger Raum ohne Thermostat, dass sich irgendein Raum in Modul 1 speichern lässt."
+  - id: n2-m1-geraeteblatt
+    name: "Modul 1: neue Menüs für Luftentfeuchter und Elektroheizer, Jetzt trocknen, Jetzt heizen, Pause bis morgen früh, Ziel wie der Heizplan"
+    art: funktion
+    modul: 1
+    kanal: next2
+    versionen: [2027.1.1n55]
+    commits:
+      next2: ["150d4e62"]
+    braucht: []
+    ruhend: []
+    risiko: mittel
+    ab_werk: an
+    getestet: 2027-01-02
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket bleiben die alten Menüs, der Standort lässt sich dort nicht bestätigen, und Entfeuchter und Heizer lassen sich nicht von Hand starten."
