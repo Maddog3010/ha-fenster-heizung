@@ -3777,7 +3777,7 @@ pakete:
     kanal: next2
     versionen: [2027.1.1n52]
     commits:
-      next2: []
+      next2: ["18b5c429"]
     braucht: [n2-m6-rolllaeden]
     ruhend: []
     risiko: gering
