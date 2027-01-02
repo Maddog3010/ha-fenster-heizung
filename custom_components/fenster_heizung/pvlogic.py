@@ -16,6 +16,7 @@ STATUS_OFF = "aus"
 STATUS_SOC = "soc"
 
 # Zusatzheizung bei Frost (Netzstrom)
+STATUS_JETZT = "jetzt"  # „Jetzt heizen“: von Hand gestartet, auch mit Netzstrom
 STATUS_FROST = "frost"  # heizt zu
 FROST_WAIT = "frost_wartet"  # Heizkörper bekommt zuerst Zeit
 FROST_WARM = "frost_warm"

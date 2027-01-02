@@ -44,6 +44,8 @@
     const seg = (k, opts) => `<div class="seg oseg">${opts.map(([v, l]) => `<button class="${d[k] === v ? "sel" : ""}" data-act="ehxseg" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`;
     const step = (k, unit, s, lo, hi, dec = 0) => `<div class="lfstep"><button class="ibtn" data-act="ehxstep" data-k="${k}" data-v="${-s}" data-lo="${lo}" data-hi="${hi}" aria-label="weniger">${ic("minus", 16)}</button><b>${num(d[k], dec)}<small> ${unit}</small></b><button class="ibtn" data-act="ehxstep" data-k="${k}" data-v="${s}" data-lo="${lo}" data-hi="${hi}" aria-label="mehr">${ic("plus", 16)}</button></div>`;
     const tin = (k, lbl) => `<span class="tin">${this._tIn(esc(d[k]), false, lbl)}<input type="hidden" data-f="ehxt" data-k="${k}" value="${esc(d[k])}" aria-label="${lbl}"></span>`;
+    if (M.confirm) return this._ehConfirmModal(M, room, Math.max(...W));
+    if (M.thema) return this._gbEhThema(M, d, room, W, row, step, seg, tin);
     let body = "", ok = true;
     if (M.step === 1) {
       const C = this._ehCands(), sug = C.free.filter((e) => S.EH_HINT.test(e + " " + ((st[e].attributes || {}).friendly_name || ""))).slice(0, 4);
@@ -76,7 +78,7 @@
         <div class="lsec">${ic("pencil", 15)}Name</div><input class="otxt" type="text" maxlength="40" data-f="ehxname" value="${esc(d.name)}" aria-label="Name des Heizers">
         <div class="ehsum"><span>${ic("bolt", 15)}<b>${esc(this._wzName(d.entity))}</b></span><span>${ic("home", 15)}<b>${esc(room ? room.name : "–")}</b></span><span>${ic("flame", 15)}<b>${W.map((w) => num(w, 0)).join(" · ")} W</b></span></div>
         ${row("Wann soll er heizen?", this._pv().sensor ? "„Frost“ heizt auch mit Netzstrom zu, wenn der Raum zu kalt bleibt." : "Ohne PV-Sensor bleibt „PV-Überschuss“ ohne Wirkung. „Frost“ heizt mit Netzstrom.", seg("mode", [["pv", "PV-Überschuss"], ["frost", "Frost"], ["both", "Beides"]]))}
-        ${pvm ? row("Heizen bis", fr ? "Gilt für PV-Überschuss." : "Der Heizer schaltet ab, sobald der Raum so warm ist.", step("target", "°C", 0.5, 10, 30, 1)) : ""}
+        ${pvm ? row("Heizen bis", d.plan ? "Gilt, solange der Raum keinen aktiven Heizplan hat. Sonst folgt das Ziel dem Heizplan." : fr ? "Gilt für PV-Überschuss." : "Der Heizer schaltet ab, sobald der Raum so warm ist.", step("target", "°C", 0.5, 10, 30, 1)) : ""}
         ${pvm ? row("Thermostate, solange er heizt", `Ausschalten: Die Heizkörper des Raums ruhen, danach regeln sie wieder.${fr ? " Bei Frost bleiben sie immer an." : ""}`, seg("thermo", [["off", "Ausschalten"], ["on", "Weiterlaufen"]])) : ""}
         ${pvm && W.length > 1 && d.entity.startsWith("climate.") ? row("Stufen regeln", "Automatisch: höhere Stufe bei mehr Überschuss.", seg("auto", [["on", "Automatisch"], ["off", "Fest"]])) : ""}
         ${fr ? this._ehFrostRows(d, room, W, row, step, tin) : ""}
@@ -84,7 +86,6 @@
         ${d.more ? row("Priorität", "1 wird zuerst versorgt, wenn Überschuss oder Netzgrenze nicht für alle reichen.", step("prio", "", 1, 1, 9)) + (pvm ? row(fr ? "PV erlaubt ab" : "Erlaubt ab", "Optional. Leer = ganztägig.", tin("from", "Erlaubt ab")) + row(fr ? "PV erlaubt bis" : "Erlaubt bis", "", tin("to", "Erlaubt bis")) + (d.from || d.to ? `<button class="lnk" data-act="ehxnotime">Zeitfenster entfernen</button>` : "") : "") : ""}
         ${!M.edit ? `<button class="btn2" data-act="ehxtest" style="width:100%;margin:8px 0 0" ${M.testUntil && M.testUntil > Date.now() ? "disabled" : ""}>${ic("play", 15)} ${M.testUntil && M.testUntil > Date.now() ? `Testlauf läuft noch ${Math.ceil((M.testUntil - Date.now()) / 1000)} s …` : "Testlauf (30 Sekunden ein)"}</button><div class="mut sm" style="margin:4px 0 0">Prüft, ob Modul 1 das Gerät schalten kann – unabhängig vom Überschuss. Danach ist es wieder wie vorher.</div>` : ""}
         <div class="gst on">${ic(pvm ? "sun" : "bolt", 15)}${!pvm ? "Heizt nur bei Frost, mit Netzstrom." : fr ? `Heizt mit PV-Überschuss. Bei Frost zusätzlich mit Netzstrom.${this._pv().sensor ? "" : " Den Netz-Sensor für PV wählst du unter Haus › Energiequellen."}` : this._pvNow() != null ? `Heizt nur mit PV-Überschuss. Gerade frei: ${wfmt(Math.max(0, this._pvNow()))}${this._pvNow() >= Math.min(...W) ? " – er könnte gleich starten." : "."}` : "Heizt nur mit PV-Überschuss. Den Netz-Sensor wählst du unter Haus › Energiequellen."}</div>`;
-      if (M.confirm) return this._ehConfirmModal(M, room, Math.max(...W));
     }
     return `<div class="ov" data-act="ehxcancel"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Elektroheizer ${M.edit ? "bearbeiten" : "hinzufügen"}">
       <div class="sh"><div><b>Elektroheizer ${M.edit ? "bearbeiten" : "hinzufügen"}</b><span>Schritt ${pos + 1} von ${steps.length}${room && M.fixed ? " · " + esc(room.name) : ""}</span></div><button class="ibtn" data-act="ehxcancel" aria-label="Schließen">${ic("close", 20)}</button></div>
@@ -130,7 +131,7 @@
     const M = this._modal, d = M.d, W = this._ehSteps(d); if (M.busy) return;
     if (d.mode !== "pv" && !d.frost_ok) { M.confirm = [false, false, false]; this._renderModal(); const sh = this.shadowRoot.querySelector("#modal .sheet"); if (sh) sh.scrollTop = 0; return; }
     M.busy = true; this._renderModal();
-    const heater = { room: d.room, entity: d.entity, name: d.name.trim(), steps: W, watt: Math.max(...W), target: d.target, thermo: d.thermo, auto: d.auto, prio: d.prio, from: d.from || null, to: d.to || null, ...this._ehFrostData(d) };
+    const heater = { room: d.room, entity: d.entity, name: d.name.trim(), steps: W, watt: Math.max(...W), target: d.target, thermo: d.thermo, auto: d.auto, prio: d.prio, from: d.from || null, to: d.to || null, plan: !!d.plan, ...this._ehFrostData(d) };
     if (M.edit) { delete heater.room; delete heater.entity; }
     try {
       const r = M.edit ? await this._hass.callWS({ type: "fenster_heizung/heizer_update", hid: M.edit, heater }) : await this._hass.callWS({ type: "fenster_heizung/heizer_add", heater });
@@ -182,29 +183,12 @@
       <div class="gst ${pvn != null ? "on" : ""}">${ic(pvn != null ? "bolt" : "info", 15)}${pvn != null ? `Aktuell ${wfmt(pvn)} Überschuss, ${wfmt(this._htrTotal())} an Heizer verteilt.` : "Noch kein Sensor gewählt."}</div></div></div>
       ${prices}`;
   }
-  /* Geräte-Blatt eines Heizers (Raumkarte, Liste) */
-  _ehDevSheet(r) {
-    const adm = this._admin(), h = r.htr, on = htrOn(h), ps = this._ehPaused(r), e = this._ehOf(r.id), st = h ? stepsOf(h) : [];
-    if (!h) return "";
-    const it = (act, icon, t, sub, cls = "") => `<button class="rk2mi ${cls}" data-act="${act}" data-id="${esc(r.id)}">${ic(icon, 20)}<span><b>${t}</b><small>${sub}</small></span>${ic("chev", 16)}</button>`;
-    return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
-      <div class="sh"><div><b>${esc(this._ehName(r))}</b><span>${esc(r.name)} · ${esc((h.entity || "").split(".")[0] === "climate" ? "Klima-Gerät" : "Schalter")}${ps ? " · pausiert" : ""}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-      <div class="rk2sht">${this._gx("heater", 64, { stage: on ? Math.min(3, h.stufe || 2) : 0, on })}</div>${this._htrBox(r)}
-      ${adm ? `<div class="rk2menu" style="margin-top:10px">
-        ${it("ehxedit", "pencil", "Bearbeiten", `Name, Leistung${st.length > 1 ? ` (${st.length} Stufen)` : ""}, ${htrFrost(h) ? "PV oder Frost, Regeln" : "Heizen bis, Zeitfenster"}`)}
-        ${it("ehxmove", "home", "In anderen Raum stellen", "Statistik und Einstellungen ziehen mit")}
-        ${it("ehxpause", ps ? "play" : "pause", ps ? "Fortsetzen" : "Pausieren", ps ? `Heizt wieder ${this._ehModeText(h.modus)}` : "Bleibt eingerichtet, heizt nicht")}
-        ${it("ehxdel", "trash", "Heizer entfernen", "Gerät aus, Thermostate zurück, 30 Tage im Papierkorb", "dng")}
-        ${it("hrep", "chart", "Bericht", "Überschuss, Stufen und Raumtemperatur eines Tages")}</div>` : ""}
-      ${e ? "" : `<div class="mut sm" style="margin:8px 0 0">Wird geladen …</div>`}
-      <div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
-  }
   _ehEditOpen(room) {
     const r = this._ehRooms().find((x) => x.id === room), e = this._ehOf(room); if (!r || !r.htr || !e) { this._toast("Heizer wird noch geladen"); this._ehLoad(); return; }
     const S = this.constructor, st = (e.steps && e.steps.length ? e.steps : [e.watt || 1500]), T = S.EH_TPL.find((x) => x[2].join() === st.join());
     this._pkId = null;
     this._modal = { type: "ehwiz", step: 3, fixed: true, edit: e.id, back: this._modal, busy: false, err: "",
-      d: { room, entity: e.entity, name: e.name, tpl: T ? T[0] : "own", steps: T ? T[2] : st, txt: st.join(", "), target: Number(e.target) || 21, thermo: e.thermo === "on" ? "on" : "off", auto: e.auto === "off" ? "off" : "on", prio: Number(e.prio) || 5, from: (e.from || "").slice(0, 5), to: (e.to || "").slice(0, 5), more: !!(e.from || Number(e.prio) !== 5), ...this._ehFrostDraft(e) } };
+      d: { room, entity: e.entity, name: e.name, tpl: T ? T[0] : "own", steps: T ? T[2] : st, txt: st.join(", "), target: Number(e.target) || 21, plan: e.plan === "on", thermo: e.thermo === "on" ? "on" : "off", auto: e.auto === "off" ? "off" : "on", prio: Number(e.prio) || 5, from: (e.from || "").slice(0, 5), to: (e.to || "").slice(0, 5), more: !!(e.from || Number(e.prio) !== 5), ...this._ehFrostDraft(e) } };
     this._renderModal();
   }
   _ehMoveModal() {

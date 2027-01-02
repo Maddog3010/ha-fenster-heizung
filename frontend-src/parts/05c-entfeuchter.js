@@ -25,7 +25,7 @@
     if (L.on && L.stall) return ["warn", "läuft nicht an"];
     if (L.on && L.has_pw) return ["wait", "Standby"];  /* Schalter an, Leistung unter „läuft ab … W“ */
     if (L.on) return ["run", "an"];
-    return { wait_pv: ["wait", "wartet auf Sonne"], no_pv: ["off", "aus · kein Überschuss"], full: ["warn", "Tank voll"], window: ["wait", "pausiert"], vent: ["wait", "lüften"], day_off: ["off", "heute aus"], pause: ["warn", "pausiert"], no_hum: ["warn", "aus"], no_loc: ["off", "aus"] }[L.code] || ["off", "aus"];
+    return { jetzt: ["wait", "startet gleich"], wait_pv: ["wait", "wartet auf Sonne"], no_pv: ["off", "aus · kein Überschuss"], full: ["warn", "Tank voll"], window: ["wait", "pausiert"], vent: ["wait", "lüften"], day_off: ["off", "heute aus"], pause: ["warn", "pausiert"], no_hum: ["warn", "aus"], no_loc: ["off", "aus"] }[L.code] || ["off", "aus"];
   }
   _lfSince(ts) { if (!ts) return ""; const m = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60)); return m < 60 ? `seit ${m} Min.` : `seit ${Math.floor(m / 60)} h ${m % 60} min`; }
   _lfRoomName(id) { const r = ((this._lf() || {}).rooms || []).find((x) => x.id === id); return r ? r.name : ""; }
@@ -43,17 +43,10 @@
     if (L.length === 1) { const d = away[0]; return `<button class="lfmove" data-act="lfxmove" data-d="${esc(d.id)}" data-k="${esc(rid)}">${ic("fan", 15)}<span><b>Entfeuchter hierher stellen</b><small>${esc(where(d))}</small></span></button>`; }
     return `<div class="lfmove lfmany">${ic("fan", 15)}<span><b>Entfeuchter hierher stellen</b><span class="lfmb">${away.map((d) => `<button class="btn2" data-act="lfxmove" data-d="${esc(d.id)}" data-k="${esc(rid)}" title="${esc(where(d))}">${esc(d.name)}<small>${esc(where(d))}</small></button>`).join("")}</span></span></div>`;
   }
+  /* Tablet-Modus: Stand und Bedienung wie im Geräte-Blatt (12cc3) */
   _lfBox1(d) {
-    const S = d.S, L = S.live || {}, [k, t] = this._lfState(L), adm = this._admin();
-    const tank = L.fill != null ? `Tank ${Math.min(100, Math.round(L.fill * 100))} %` : L.full ? "Tank voll" : "";
-    const sub = [L.on ? this._lfSince(L.since) : "", tank, L.today_min ? `heute ${hmin(L.today_min)}` : ""].filter(Boolean).join(" · ");
-    const A = S.ask || {}, conf = !A.phase || A.phase === "off" ? "" : `<div class="lfconf ${A.conf ? "ok" : "open"}">${ic(A.conf ? "check" : "pin", 13)}${esc(A.conf ? (A.how === "auto" ? "Standort heute wie gestern übernommen" : A.how === "nfc" ? "Standort heute per NFC-Tag bestätigt" : "Standort heute bestätigt") : A.phase === "wait" ? "Standort gilt wie gestern, die Abfrage kommt später" : "Standort heute noch nicht bestätigt")}<button class="lnk" data-act="lfxhist" data-d="${esc(d.id)}">Verlauf</button></div>`;
-    const boost = (L.boost ? `<em class="lfboost">${ic(L.boost === "pv" ? "sun" : "bolt", 12)}${L.boost === "pv" ? "PV" : "günstig"}</em>` : "") + (L.night ? `<em class="lfboost lfnight">${ic("moon", 12)}Nacht${L.quiet_on ? " · leise" : ""}</em>` : "");
-    const msgs = (L.msgs || []).filter((m) => m[0] !== "noloc" || !A.conf).map((m) => `<div class="lfmsg">${ic("alert", 13)}${esc(m[1])}</div>`).join("");
-    return `<div class="lfbox ${k}"><div class="lfh"><span class="lfi">${ic("fan", 18)}</span><div class="lft"><b>${esc(d.name)} <em class="lfhere">hier</em>${boost}</b><span>${esc(sub || (d.kind === "watch" ? "nur beobachten" : "Modul 1 regelt"))}</span></div><span class="lfst">${esc(t)}</span>${adm ? `<button class="ibtn" data-act="lfxset" data-d="${esc(d.id)}" aria-label="Entfeuchter einstellen">${ic("sliders", 16)}</button>` : ""}</div>
-      ${L.fill != null ? `<div class="lfbar"><i style="width:${Math.min(100, Math.round(L.fill * 100))}%"></i></div>` : ""}
-      <div class="lfwhy"><b>Warum?</b> ${esc((L.why || []).join(" "))}${L.hint ? `<br><span class="lfhint">${esc(L.hint)}</span>` : ""}</div>${msgs}${conf}
-      <div class="lfbtns"><button class="btn2" data-act="lfxloc" data-d="${esc(d.id)}">${ic("pin", 15)} Standort ändern</button>${S.off_day ? `<button class="btn2" data-act="lfxon" data-d="${esc(d.id)}">${ic("check", 15)} Wieder regeln</button>` : `<button class="btn2" data-act="lfxoff" data-d="${esc(d.id)}">${ic("close", 15)} Heute aus</button>`}<button class="btn2" data-act="lfxstat" data-d="${esc(d.id)}">${ic("chart", 15)} Statistik</button>${L.full || (L.fill != null && L.fill > 0.05) ? `<button class="btn2" data-act="lfxtank" data-d="${esc(d.id)}">${ic("drop", 15)} Tank geleert</button>` : ""}${(L.msgs || []).some((m) => m[0] === "filter") ? `<button class="btn2" data-act="lfxfilt" data-d="${esc(d.id)}">${ic("check", 15)} Filter gereinigt</button>` : ""}</div></div>`;
+    const L = d.S.live || {}, T = this._gbLfText(d), r = { id: d.S.loc };
+    return `<div class="gbbx" style="--c:${T.col}"><div class="gbbh">${this._gx("dehumid", 38, { lvl: L.fill != null ? Math.min(100, Math.round(L.fill * 100)) : L.full ? 100 : 30, on: !!L.running })}<b>${esc(d.name)}</b><span class="fhch"><i></i>${esc(T.chip)}</span></div>${this._gbLfInhalt(d, r)}</div>`;
   }
   _lfLocCard1(dev) {
     const D = this._lf(), S = dev.S, R = D.rooms || [], A = S.ask || {}, hasLoc = S.loc && R.some((r) => r.id === S.loc), due = A.phase === "open" || A.phase === "missed";
@@ -112,10 +105,7 @@
       <div class="lfbtns"><button class="btn2" data-act="${S.off_day ? "lfxon" : "lfxoff"}" data-d="${esc(dev.id)}">${S.off_day ? "Heute wieder in Betrieb" : "Heute nicht in Betrieb"}</button></div>`;
   }
   _lfLocModal() {
-    const dev = this._lfDev(this._modal.d); if (!dev) return "";
-    return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
-      <div class="sh"><div><b>Wo steht der ${esc(dev.name)}?</b><span>Modul 1 regelt mit Luftfeuchte und Fenstern dieses Raums</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-      ${this._lfTiles(dev)}<div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
+    const dev = this._lfDev(this._modal.d); return dev ? this._gbOrt(dev) : "";
   }
   /* Geräteliste (Schritt 3: bis zu vier Geräte) */
   _lfListOpen() { const D = this._lf(), all = (D && D.cfg && D.cfg.devs) || []; if (!all.length) { this._lfSetOpen(null); return; } this._modal = { type: "lflist" }; this._renderModal(); }
@@ -167,8 +157,9 @@
         ${d.kind === "plug" ? `<div class="gst">${ic("info", 15)}<div>Das Gerät muss auf Dauerbetrieb stehen und nach einer Stromunterbrechung von selbst wieder anlaufen. Bitte am Gerät prüfen. Die Steckdose muss für die Leistung des Geräts ausgelegt sein.</div></div>` : ""}`;
     } else if (M.tab === "ziel") {
       body = `<div class="lsec">${ic("drop", 15)}Zielfeuchte</div>
-        ${row("Einschalten über", "Obergrenze, gilt immer", step("hi", "%", 1, 35, 90))}
-        ${row("Ausschalten bei", "Untergrenze", step("lo", "%", 1, 30, 85))}
+        ${d.pv_only ? row("Mit Sonne einschalten ab", "", step("boost_hi", "%", 1, d.lo + 1, 90)) : row("Einschalten über", "Obergrenze, gilt immer", step("hi", "%", 1, 35, 90))}
+        ${row("Ausschalten bei", d.pv_only ? "" : "Untergrenze", step("lo", "%", 1, 30, d.pv_only ? Math.min(85, d.boost_hi - 1) : 85))}
+        ${d.pv_only ? row("Schimmelschutz ab", "läuft auch ohne Sonne, 0 = aus", step("pv_safe", "%", 1, 0, 95)) : ""}
         ${row("Bei Abwesenheit oder Urlaub", "Einschalten über (nur Schutz vor Schimmel)", step("hi_away", "%", 1, 35, 95))}
         <div class="lsec">${ic("clock", 15)}Gegen ständiges Schalten</div>
         ${row("Mindestlaufzeit", "", step("minrun", "Min.", 5, 0, 120))}
@@ -220,11 +211,9 @@
       const po = !!d.pv_only;
       body = `<div class="lsec">${ic("sun", 15)}Betrieb</div>
         <div class="lfkind">${[[false, "Nach Feuchte", "Läuft, wenn die Feuchte es braucht. Optional früher bei PV oder günstigem Strom."], [true, "Nur mit PV-Überschuss", "Läuft nur, wenn Solarstrom übrig ist. Bei sehr hoher Feuchte schützt der Schimmelschutz."]].map(([v, l, h]) => `<button class="${po === v ? "sel" : ""}" data-act="lfxseg" data-k="pv_only" data-v="${v}"><b>${l}</b><span>${h}</span></button>`).join("")}</div>
-        ${po ? `${row("Einschalten über", `mit Überschuss, zwischen Untergrenze ${num(d.lo, 0)} % und Obergrenze ${num(d.hi, 0)} %`, step("boost_hi", "%", 1, d.lo + 1, d.hi))}
-        ${row("Überschuss mindestens", "Einspeisung ins Netz, sein eigener Verbrauch zählt mit", step("pv_min", "W", 50, 0, 5000))}
+        ${po ? `        ${row("Überschuss mindestens", "Einspeisung ins Netz, sein eigener Verbrauch zählt mit", step("pv_min", "W", 50, 0, 5000))}
         ${row("Start nach", "so lange muss der Überschuss anhalten", step("pv_on", "Min.", 1, 0, 30))}
         ${row("Aus nach", "so lange ohne Überschuss (kurze Wolken überbrücken)", step("pv_off", "Min.", 1, 0, 60))}
-        ${row("Schimmelschutz ab", "läuft auch ohne Sonne, 0 = aus", step("pv_safe", "%", 1, 0, 95))}
         ${row("Batterie-Ladung zählt ab", "lädt die Hausbatterie und ist sie so voll, zählt die Ladeleistung als Überschuss, 0 = nie", step("pv_soc", "%", 5, 0, 100))}` : ""}
         ${po ? "" : `<div class="lsec">${ic("sun", 15)}Vorziehen bei günstigem Strom</div>
         <div class="mut sm" style="margin:-2px 0 6px">Bei PV-Überschuss oder günstigem Strom startet der Entfeuchter schon früher und trocknet vor. Die Obergrenze gilt immer, auch ohne günstigen Strom.</div>
@@ -243,6 +232,8 @@
         ${!M.isNew && d.filter_h ? `<button class="lnk" data-act="lfxfilt" data-d="${esc(d.id)}" style="margin:6px 0 0">${ic("check", 14)} Filter gereinigt, Zähler auf 0</button>` : ""}
         <div class="gst">${ic("info", 15)}<div>Für eigene Automationen gibt es das Ereignis <b>fenster_heizung_entfeuchter</b> mit type start, stop, tank_full oder location, dazu Gerät, Name und Raum.</div></div>`;
     }
+    if (M.thema && !M.del) return this._gbBlatt(this._gbThKopf(tabs.find((t) => t[0] === M.tab)[1] === "Ziel" ? "Zielfeuchte" : tabs.find((t) => t[0] === M.tab)[1], d.name), `<div>${M.tab === "ziel" && this._lfDev(d.id) ? this._gbFeuchte({ ...this._lfDev(d.id), ...d, S: this._lfDev(d.id).S }) : ""}${body}</div>${M.err ? `<div class="gbox">${esc(M.err)}</div>` : ""}${M.tab === "geraet" ? `<button class="gbde" data-act="lfxdel">${ic("trash", 19)}<span><b>Entfeuchter entfernen</b><small>Statistik und Verlauf werden gelöscht</small></span></button>` : ""}`,
+      `<button class="btn2" data-act="gbxzur">Zurück</button><button class="btn2 pri" data-act="lfxsave">Speichern</button>`, d.name);
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
       <div class="sh">${M.back ? `<button class="ibtn" data-act="lfxlist" aria-label="Zurück zur Geräteliste">${ic("back", 20)}</button>` : ""}<div style="flex:1"><b>${esc(d.name || "Luftentfeuchter")}</b><span>${M.isNew ? "Neues Gerät" : "Modul 1 · Luftentfeuchter"} · gilt für alle Nutzer</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
       <div class="seg lftabs">${tabs.map(([k, l]) => `<button class="${M.tab === k ? "sel" : ""}" data-act="lfxtab" data-k="${k}">${l}</button>`).join("")}</div>
@@ -289,7 +280,7 @@
     return false;
   }
   async _lfSave(devs, msg) {
-    try { const r = await this._hass.callWS({ type: "fenster_heizung/lf_set", cfg: { devs } }); this._lfD = { ...r, ts: Date.now() }; this._modal = devs.length > 1 ? { type: "lflist" } : null; this._renderModal(); this._render(); this._toast(msg); }
+    try { const r = await this._hass.callWS({ type: "fenster_heizung/lf_set", cfg: { devs } }); this._lfD = { ...r, ts: Date.now() }; const z = this._modal && this._modal.zur; this._modal = z && devs.some((x) => x.id === z.d) ? z : devs.length > 1 ? { type: "lflist" } : null; this._renderModal(); this._render(); this._toast(msg); }
     catch (e) { this._toast("Speichern fehlgeschlagen"); }
   }
   _lfAct(a, b) {
@@ -297,7 +288,7 @@
     if (a === "lfxset") { did ? this._lfSetOpen(did) : this._lfListOpen(); return; }
     if (a === "lfxlist") { this._lfListOpen(); return; }
     if (a === "lfxnew") { this._lfSetOpen(null); return; }
-    if (a === "lfxloc") { this._modal = { type: "lfloc", d: did }; this._renderModal(); return; }
+    if (a === "lfxloc") { this._modal = { type: "lfloc", d: did, zur: M ? { ...M } : null }; this._renderModal(); return; }
     if (a === "lfxpick") { this._lfCmd("loc", b.dataset.k, did); if (M && M.type === "lfloc") { this._modal = null; this._renderModal(); } return; }
     if (a === "lfxmove") { this._lfCmd("loc", b.dataset.k, did).then((r) => { if (r) this._toast(`${(this._lfDev(did) || {}).name || "Entfeuchter"} steht jetzt in ${this._lfRoomName(b.dataset.k)}`); }); return; }
     if (a === "lfxoff") { this._lfCmd("off_today", "", did); return; }
@@ -329,6 +320,7 @@
     else if (a === "lfxsave") {
       M.err = !d.ent ? "Bitte das Gerät wählen (Reiter „Gerät“)." : d.lo >= d.hi ? "Die Untergrenze muss unter der Obergrenze liegen." : "";
       if (M.err) { M.tab = !d.ent ? "geraet" : M.tab; this._renderModal(); return; }
+      if (d.pv_only && d.boost_hi > d.hi) { d.hi = d.boost_hi; d.hi_away = Math.max(d.hi_away, d.hi); }   /* die Obergrenze liegt nie unter dem Start mit Sonne */
       const rec = { ...d, name: String(d.name || "").trim() || "Luftentfeuchter" }, i = all.findIndex((x) => x.id === d.id);
       const list = i >= 0 ? all.map((x) => (x.id === d.id ? rec : x)) : [...all, rec];
       this._lfSave(list, i >= 0 ? "Entfeuchter gespeichert" : `„${rec.name}“ hinzugefügt`);

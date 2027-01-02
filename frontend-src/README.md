@@ -22,7 +22,8 @@ Das Ergebnis ist byte-gleich zur bisherigen Einzeldatei (Zwischenschritt, ohne T
 | 04-kern | Grundgerüst der Komponente, Hilfsfunktionen |
 | 05-modul1-fenster-heizung | Modul 1: Räume, Kopfkarte, Heizung, PV-Heizer |
 | 05b-messraum, 05c-entfeuchter | Modul 1: Messraum, Luftentfeuchter |
-| 05n-elektroheizer | Modul 1: Elektroheizer 2.0 – Einrichtungs-Assistent (Gerät, Raum, Leistung, Fertig), Liste unter Geräte › Elektroheizer mit PV-Regeln, Geräte-Blatt (Bearbeiten, Pausieren, Raum wechseln, Entfernen mit Rückgängig), Papierkorb, Leistung messen, Testlauf |
+| 05n-elektroheizer | Modul 1: Elektroheizer 2.0 – Einrichtungs-Assistent (Gerät, Raum, Leistung, Fertig), Liste unter Geräte › Elektroheizer mit PV-Regeln, Raum wechseln, Entfernen mit Rückgängig, Papierkorb, Leistung messen, Testlauf |
+| 12cc3-n2-geraeteblatt, 03zy5b-stile-geraeteblatt | Modul 1: Geräte-Blatt für Luftentfeuchter und Elektroheizer (Stand, Bedienleiste, Karten, Woche, Themen), auch im Tablet-Modus; „Jetzt trocknen“, „Jetzt heizen“, „Wo steht er heute?“ |
 | 05e-raumkarte | Modul 1: Raumkarte 2.0 – Raumbilder (7 Typen + Messraum), Temperatur-Ring, Heizplan-Band, Fenster-Uhr, Menü „⋯“ |
 | 05d-grafik | Gemeinsame Grafik-Bibliothek: HD-Symbolsatz (41 Symbole, inkl. Haus-Bilder für Modul 19), Herkunfts-Ring, Prozentzeile, „noch ~ Min.“, Zuordnung alter Symbole |
 | 03p-stile-kopf-szene, 05d2-kopf-szene | Kopfleiste Variante D (nur next, 2026.12.2n51): Vektor-Szene je Bereich hinter der Kopfleiste (Akzentfarbe, Wellen, Motiv, große Modulnummer), HD-Symbole in den Kopf-Knöpfen; wird nach jedem Neuaufbau über `_kdApply` auf die vorhandene Kopfleiste gelegt |

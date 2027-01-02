@@ -122,14 +122,14 @@
       if (hv) { if (h.leistung_sensor) { heat = parseFloat(hv.s); if (!isFinite(heat)) heat = 0; } else if (["on", "heat", "auto", "heat_cool"].includes(hv.s)) { const stp = stepsOf(h), pi = (h.presets || []).indexOf(hv.a && hv.a.preset_mode); heat = pi >= 0 && stp[pi] ? stp[pi] : stp[0] || Number(h.watt) || 0; } else heat = 0; }
       const pv = at(ps, m); let ex = pv ? parseFloat(pv.s) : 0; if (!isFinite(ex)) ex = 0; if (p.sign === "import") ex = -ex;
       const tv = at(ts, m), temp = tv && tv.a && tv.a.current_temperature != null ? Number(tv.a.current_temperature) : null;
-      pts.push({ t: m, heat, pv: htrFrost(h) ? (p.sensor && pv ? Math.max(0, ex + heat) : 0) : Math.max(0, ex) + heat, temp });  /* bei Frost zählt Netzbezug nicht als PV */
+      pts.push({ t: m, heat, pv: p.sensor && pv ? Math.max(0, ex + heat) : 0, temp });  /* Netzbezug zählt nicht als PV (Frost, „Jetzt heizen“) */
     }
-    const fr = htrFrost(h), grid = (q, w) => fr && q.pv < w * 0.5;
+    const fr = htrFrost(h), grid = (q, w) => q.pv < w * 0.5;
     let wasGrid = false;
     let kwh = 0, pvk = 0, mins = 0; const ev = []; let prev = 0;
     for (const q of pts) {
       kwh += (q.heat * 5) / 60000; pvk += (Math.min(q.heat, q.pv) * 5) / 60000; if (q.heat > 0) mins += 5;
-      if (q.heat > 0 && prev === 0) ev.push({ t: q.t, c: "#34d399", x: "Heizer an", y: `${grid(q, q.heat) ? "Netzstrom (Frost)" : "Überschuss " + wfmt(q.pv)}${stepsOf(h).length > 1 ? " · Stufe " + (stepsOf(h).indexOf(q.heat) + 1) : ""}${h.thermo_aus ? " · Thermostat aus" : ""}` });
+      if (q.heat > 0 && prev === 0) ev.push({ t: q.t, c: "#34d399", x: "Heizer an", y: `${grid(q, q.heat) ? `Netzstrom${fr ? " (Frost)" : ""}` : "Überschuss " + wfmt(q.pv)}${stepsOf(h).length > 1 ? " · Stufe " + (stepsOf(h).indexOf(q.heat) + 1) : ""}${h.thermo_aus ? " · Thermostat aus" : ""}` });
       if (q.heat === 0 && prev > 0) ev.push({ t: q.t, c: "#94a3b8", x: "Heizer aus", y: wasGrid || h.modus === "frost" ? "Zuheizen beendet" : q.temp != null && q.temp >= (Number(h.ziel) || 99) - 0.3 ? `Zieltemperatur ${num(h.ziel, 1)} °C erreicht` : "Überschuss zu gering" }); if (h.thermo_aus && q.heat === 0 && prev > 0) ev[ev.length - 1].y += " · Thermostat regelt wieder";
       if (q.heat > 0 && prev > 0 && q.heat !== prev) ev.push({ t: q.t, c: q.heat > prev ? "#fbbf24" : "#fb923c", x: q.heat > prev ? "Stufe erhöht" : "Stufe verringert", y: `${wfmt(prev)} → ${wfmt(q.heat)}${grid(q, q.heat) ? "" : ` bei ${wfmt(q.pv)} Überschuss`}` });
       if (q.heat > 0) wasGrid = grid(q, q.heat);
@@ -435,13 +435,10 @@
   }
   _soc() { return this._enSocAll(); }  /* Hausakku: mehrere Speicher zusammen, nach Kapazität gewichtet */
   _soc1() { const p = this._pv(), st = p.soc_sensor && this._hass.states[p.soc_sensor], v = st && parseFloat(st.state); return isFinite(v) ? v : null; }
+  /* Tablet-Modus: Stand und Bedienung des Heizers wie im Geräte-Blatt (12cc3) */
   _htrBox(r) {
-    const h = r.htr; if (!h) return "";
-    const [, c] = HTR[h.status] || HTR.aus, on = htrOn(h), share = h.heute_kwh > 0 ? Math.round((h.heute_pv_kwh / h.heute_kwh) * 100) : null, many = stepsOf(h).length > 1;
-    const head = on ? `${many ? `Stufe ${h.stufe} von ${stepsOf(h).length} · ` : ""}${h.status === "frost" ? "Zuheizen bei Frost (Netzstrom) · " : many ? "" : "Heizt mit PV-Überschuss · "}${wfmt(h.watt_now)}` : this._htrLab(h);
-    return `<div class="htr ${c}${h.status === "frost" ? " frun" : ""}"><div class="htrh"><span class="htri">${ic("bolt", 18)}</span><div class="htrt"><b>Elektroheizer</b><span>${head}</span></div>
-      <button class="why" data-act="hrep" data-id="${esc(r.id)}" aria-label="Heizer-Bericht">${ic("chart", 13)}Bericht</button>${r.htrSw ? `<button class="sw ${r.htrOn ? "on" : ""}" data-act="sw" data-sw="${esc(r.htrSw)}" aria-pressed="${!!r.htrOn}" aria-label="Elektroheizer ein oder aus"></button>` : ""}</div>
-      ${this._stepBar(h)}${htrFrost(h) ? this._htrFrostMeta(h, share) : `<div class="htrm"><span>${num(h.heute_kwh, 1)} kWh heute${share != null ? ` · ${share} % PV` : ""}</span><span>${hmin(h.heute_min)} Laufzeit</span><span>Ziel ${num(h.ziel, 1)} °C</span></div>`}${this._htrKeep(h) ? `<div class="htrn">${ic("check", 13)}Bei Frost bleiben die Heizkörper an</div>` : h.modus !== "frost" && h.thermo_aus ? (on ? `<div class="htrn">${ic("check", 13)}Thermostat ist aus, solange der Heizer läuft</div>` : `<div class="htrn mut">${ic("clock", 13)}Thermostat regelt, bis der Heizer startet</div>`) : ""}</div>`;
+    if (!r.htr) return "";
+    const T = this._gbEhText(r, this._gbStufen(r.htr)); return `<div class="gbbx" style="--c:${T.col}"><div class="gbbh">${this._gx("heater", 38, { stage: htrOn(r.htr) ? Math.min(3, r.htr.stufe || 2) : 0, on: htrOn(r.htr) })}<b>${esc(this._ehName(r))}</b><span class="fhch"><i></i>${esc(T.chip)}</span></div>${this._gbEhInhalt(r)}</div>`;
   }
   _presetRows(d, st, row) {
     const e = st[d.htr_entity]; if (!d.htr_entity || !d.htr_entity.startsWith("climate.") || !e) return "";
@@ -453,18 +450,6 @@
       ${row("Zieltemperatur am Gerät", "Das Gerät hat ein eigenes Thermostat (aktuell " + num(e.attributes.temperature, 0) + " °C). Es würde sonst vorzeitig abschalten.", this._seg2(d, "htr_devtemp", [["max", "Auf " + num(e.attributes.max_temp || 35) + " °C"], ["keep", "Unverändert"]]))}`;
   }
   _seg2(d, k, opts) { return `<div class="seg oseg">${opts.map(([v, l]) => `<button class="${d[k] === v ? "sel" : ""}" data-act="oset" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`; }
-  _stepScale(h) {
-    if (h.modus === "frost") return "";
-    const st = stepsOf(h), p = this._pv(); let av = this._pvNow(); if (av != null) av = Math.max(0, av - this._htrRooms().filter((x) => x.htr !== h && (x.htr.prio || 9) < (h.prio || 9)).reduce((a, x) => a + (Number(x.htr.watt_now) || 0), 0)); if (av == null || h.status === "warm" || h.status === "aus" || h.status === "zeit") return "";
-    const th = st.map((w) => w + p.reserve), max = Math.max(av, th[th.length - 1]) * 1.05, pc = (w) => Math.min(100, (w / max) * 100);
-    const i = h.status === "pv" ? (h.stufe || 1) - 1 : -1, auto = h.auto !== "off";
-    const up = i >= 0 && th[i + 1] != null ? th[i + 1] : null, hint = !auto ? `Feste Vorgabe: läuft nur auf der höchsten Stufe, ab ${wfmt(th[th.length - 1])}.` : i < 0 ? "" : `Regelt automatisch: ${up != null ? `ab ${wfmt(up)} Stufe ${i + 2}, ` : "höchste Stufe erreicht, "}unter ${wfmt(th[i])} ${i > 0 ? "Stufe " + i : "aus"}.`;
-    return `<div class="stsc" aria-label="Überschuss im Verhältnis zu den Stufen"><div class="stbar"><i style="width:${pc(av)}%"></i>${th.map((w, k) => `<u style="left:${pc(w)}%" class="${av >= w ? "ok" : ""}"><b>${k + 1}</b></u>`).join("")}</div><div class="stlb"><span>Für diesen Heizer frei: ${wfmt(av)}</span></div></div>${hint ? `<div class="htrn">${ic("bolt", 13)}${hint}</div>` : ""}`;
-  }
-  _stepBar(h) {
-    const st = stepsOf(h), p = this._pv();
-    return `${st.length > 1 ? `<div class="stp">${st.map((w, i) => `<span class="${htrOn(h) && h.stufe === i + 1 ? "on" : ""}"><b>${i + 1}</b>${wfmt(w)}${h.presets && h.presets[i] ? `<small>${esc(h.presets[i])}</small>` : ""}</span>`).join("")}</div>` : ""}${this._stepScale(h)}${h.status === "wartet" ? `<div class="htrn mut">${ic("bolt", 13)}Startet ab ${wfmt(st[0] + p.reserve)} Überschuss (Stufe 1 plus ${wfmt(p.reserve)} Reserve)</div>` : ""}`;
-  }
   _airLite(r) {
     if (r.airOff || r.humEid) return null;
     const h = this._hass, t = this._rt(r, "dew").t;

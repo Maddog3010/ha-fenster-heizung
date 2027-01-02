@@ -46,6 +46,7 @@ from .pvlogic import (
     FROST_WAIT,
     FROST_WARM,
     STATUS_FROST,
+    STATUS_JETZT,
     STATUS_OFF,
     STATUS_PV,
     STATUS_SOC,
@@ -83,6 +84,17 @@ CMD_GRACE_S = 90  # so lange darf ein Gerät nach einem Befehl noch den alten Zu
 STOP_WATCH_S = 180  # so lange wird nach dem Ende der Zusatzheizung geprüft, ob das Gerät wirklich aus ist
 EFFECT_S = 3600  # nach so viel Zuheizen muss der Raum wärmer sein
 EFFECT_MIN = 0.3
+JETZT_MAX_MIN = 120  # „Jetzt heizen“: nie länger am Stück, auch nicht „bis zum Ziel“
+JETZT_MIN = (30, 60)  # wählbare Laufzeiten in Minuten
+PAUSE_ENDE_H = 6  # „Pause bis morgen früh“ endet um 06:00 Uhr
+
+
+def naechster_morgen(jetzt) -> float:
+    """Zeitstempel der nächsten 06:00 Uhr (Ortszeit)."""
+    ende = jetzt.replace(hour=PAUSE_ENDE_H, minute=0, second=0, microsecond=0)
+    if ende <= jetzt:
+        ende += timedelta(days=1)
+    return ende.timestamp()
 
 
 class HeaterRoom:
@@ -116,6 +128,8 @@ class HeaterRoom:
         self.cost = 0.0  # Netzstrom heute in Euro
         self.effect: dict[str, float] | None = None
         self.warned: dict[str, str] = {}
+        self.jetzt: dict[str, Any] | None = None  # „Jetzt heizen“: {"bis": Zeitstempel, "ziel": bool}
+        self.pause_until: float | None = None  # „Pause bis morgen früh“: dann geht die Automatik wieder an
 
     @property
     def hass(self) -> HomeAssistant:
@@ -156,8 +170,13 @@ class HeaterRoom:
             v = c.get(key)
             return float(default if v in (None, "") else v)
 
+        target = val("htr_target", 22)
+        plan = c.get("htr_plan") == "on"
+        if plan:
+            target = self.plan_ziel(target)
         return {
             "mode": mode,
+            "plan": plan,
             "frost": {
                 "out": val("htr_frost_out", 0),
                 "target": val("htr_frost_target", 21),
@@ -173,7 +192,7 @@ class HeaterRoom:
             "climate": climate,
             "steps": steps,
             "presets": presets,
-            "target": float(c.get("htr_target") or 22.0),
+            "target": target,
             "prio": int(c.get("htr_prio") or 5),
             "start": c.get("htr_from") or None,
             "end": c.get("htr_to") or None,
@@ -181,6 +200,15 @@ class HeaterRoom:
             "auto": c.get("htr_auto") != "off",
             "thermo_off": c.get("htr_thermo") != "on",
         }
+
+    def plan_ziel(self, fest: float) -> float:
+        """Ziel aus dem Heizplan des Raums; bei Abwesenheit die Absenkung. Ohne aktiven Heizplan gilt der feste Wert."""
+        fn = getattr(self.ctrl, "plan_target", None)
+        soll = fn() if fn is not None else None
+        if soll is None:
+            return fest
+        weg = self.ctrl.away_temp
+        return float(soll) if weg is None else min(float(soll), float(weg))
 
     def power(self, c: dict[str, Any] | None = None, stage: int | None = None) -> float:
         c = c or self.cfg()
@@ -298,6 +326,7 @@ class HeaterRoom:
         if (self.stage > 0 or self.saved or self.dev_temp is not None) and eid and self.hass.states.get(eid) is not None:  # nach dem Neuladen ist die Stufe unbekannt
             await self.async_apply({"entity": eid, "climate": eid.startswith("climate."), "presets": [], "devtemp": "max"}, 0)
         self.stage, self.pending, self.started = 0, None, None
+        self.jetzt = None
         self.pv_stage, self.frost_on, self.orphan = 0, False, False
         self.frost, self.frost_status, self.frost_rest, self.effect = frost_state(), None, None, None
         self.status = STATUS_OFF
@@ -319,6 +348,59 @@ class HeaterRoom:
         if not soc_ok:
             return STATUS_SOC
         return None
+
+    # --- Jetzt heizen und Pause --------------------------------------------
+    def jetzt_ziel(self, c: dict[str, Any]) -> float:
+        return c["frost"]["target"] if c["mode"] == "frost" else c["target"]
+
+    def jetzt_sperre(self, c: dict[str, Any]) -> str | None:
+        """Warum „Jetzt heizen“ nicht geht oder endet; None: erlaubt."""
+        if self.ctrl.active or self.ctrl.window_open():
+            return "Ein Fenster ist offen"
+        if self.ctrl.away_temp is not None:
+            return "Bei Abwesenheit oder Urlaub heizt der Heizer nicht von Hand"
+        temp = self.ctrl.room_temperature()
+        if temp is not None and temp >= self.jetzt_ziel(c):
+            return "Der Raum ist schon warm genug"
+        return None
+
+    async def async_jetzt(self, arg: str) -> str | None:
+        """„Jetzt heizen“ starten. Gibt einen Grund zurück, wenn es gerade nicht geht."""
+        c = self.cfg()
+        if c is None:
+            return "Elektroheizer ist nicht eingerichtet"
+        ziel = arg == "ziel"
+        if not ziel and arg not in [str(m) for m in JETZT_MIN]:
+            return "Laufzeit unbekannt"
+        if self.current_stage(c) is None:
+            return "Das Gerät ist gerade nicht erreichbar"
+        if ziel and self.ctrl.room_temperature() is None:
+            return "Ohne Raumtemperatur geht „bis zum Ziel“ nicht"
+        grund = self.jetzt_sperre(c)
+        if grund:
+            return grund
+        self.manual_on, self.pause_until = True, None
+        self.jetzt = {"bis": time.time() + (JETZT_MAX_MIN if ziel else int(arg)) * 60, "ziel": ziel}
+        await self.ctrl._save()
+        self.ctrl._signal()
+        return None
+
+    async def async_pause(self, bis_morgen: bool) -> None:
+        await self.async_set_manual(False, naechster_morgen(dt_util.now()) if bis_morgen else None)
+
+    async def jetzt_pruefen(self, c: dict[str, Any], now: float) -> bool:
+        """Je Takt: Pause und „Jetzt heizen“ beenden, wenn es so weit ist. True: der Heizer soll von Hand laufen."""
+        if not self.manual_on and self.pause_until and now >= self.pause_until:
+            await self.async_set_manual(True)
+        if self.jetzt is None:
+            return False
+        blind = self.jetzt["ziel"] and self.ctrl.room_temperature() is None  # „bis zum Ziel“ braucht die Raumtemperatur
+        if self.manual_on and now < self.jetzt["bis"] and not blind and self.jetzt_sperre(c) is None:
+            return True
+        self.jetzt = None
+        await self.ctrl._save()
+        self.ctrl._signal()
+        return False
 
     # --- Zusatzheizung bei Frost -------------------------------------------
     def frost_temp(self) -> float | None:
@@ -455,6 +537,8 @@ class HeaterRoom:
         self.history = {k: [float(x) for x in v] for k, v in hist.items() if isinstance(v, list)} if isinstance(hist, dict) else {}
         if "manual_on" in raw:
             self.manual_on = raw.get("manual_on") is not False
+            bis = raw.get("pause_until")
+            self.pause_until = float(bis) if isinstance(bis, (int, float)) and not self.manual_on else None
         self._roll()
 
     def reset_stats(self) -> None:
@@ -477,6 +561,9 @@ class HeaterRoom:
             "watt_now": self.power(c),
             "presets": c["presets"] if any(c["presets"]) else [],
             "ziel": c["target"],
+            "ziel_plan": c["plan"],
+            "jetzt": None if self.jetzt is None else {"bis": round(self.jetzt["bis"]), "ziel": self.jetzt["ziel"]},
+            "pause_bis": None if self.manual_on or not self.pause_until else round(self.pause_until),
             "status": self.status,
             "prio": c["prio"],
             "heute_kwh": round(self.kwh, 2),
@@ -506,6 +593,8 @@ class HeaterRoom:
     def data(self) -> dict[str, Any]:
         return {
             "manual_on": self.manual_on,
+            "pause_until": self.pause_until,
+            "jetzt": self.jetzt,
             "saved": self.saved,
             "dev_temp": self.dev_temp,
             "day": self._day,
@@ -524,6 +613,10 @@ class HeaterRoom:
         if not isinstance(raw, dict):
             return
         self.manual_on = raw.get("manual_on") is not False
+        bis = raw.get("pause_until")
+        self.pause_until = float(bis) if isinstance(bis, (int, float)) and not self.manual_on else None
+        jz = raw.get("jetzt")
+        self.jetzt = {"bis": float(jz["bis"]), "ziel": bool(jz.get("ziel"))} if isinstance(jz, dict) and isinstance(jz.get("bis"), (int, float)) else None
         saved = raw.get("saved")
         self.saved = saved if isinstance(saved, dict) else {}
         dt = raw.get("dev_temp")
@@ -544,8 +637,11 @@ class HeaterRoom:
         self.cost = float(raw.get("cost") or 0)
         self._roll()
 
-    async def async_set_manual(self, on: bool) -> None:
+    async def async_set_manual(self, on: bool, pause_until: float | None = None) -> None:
+        """Automatik an oder Pause; beendet „Jetzt heizen“."""
         self.manual_on = on
+        self.pause_until = None if on else pause_until
+        self.jetzt = None
         await self.ctrl._save()
         self.ctrl._signal()
 
@@ -681,9 +777,11 @@ class PvManager:
         minrun = float(pv.get("minrun", 10)) * 60
 
         items = []
+        hand: set[int] = set()  # Heizer mit „Jetzt heizen“
         for ctrl in rooms:
             h = ctrl.heater
             c = h.cfg()
+            await h.jetzt_pruefen(c, now)
             real = h.current_stage(c)
             if real is not None:
                 if h.orphan:  # lief ohne Regelung: die Frostregel entscheidet jetzt sofort, ob er weiterlaufen darf
@@ -703,6 +801,7 @@ class PvManager:
                         h.frost_on = False
                         h.frost["run"] = None
                         h.frost["pause"] = now + FROST_PAUSE_S
+                        h.jetzt = None
                 elif real != h.stage:
                     if h.stage == 0 and now - h.frost_stop_at < STOP_WATCH_S:  # Zusatzheizung beendet, Gerät noch an
                         if now - h.cmd_at > CMD_GRACE_S:
@@ -712,6 +811,8 @@ class PvManager:
                         h.stage = h.pv_stage = real  # Gerät wurde von außen geschaltet oder nach einem Neustart erkannt
                         h.started = now if real > 0 else None
                         h.pending = None
+            if h.jetzt is not None:
+                hand.add(id(h))
             h.update_warm(c)
             soc_ok = soc_allows(soc, float(pv.get("soc_min", 0)) if has_soc else 0, h.pv_stage > 0)
             if c["mode"] == "frost":  # keine PV-Regel; Fenster und Schalter gelten trotzdem sofort
@@ -761,7 +862,10 @@ class PvManager:
             h.frost_status, h.frost_rest = status, rest
             if on:
                 wants.append({"id": id(h), "prio": c["prio"], "steps": c["steps"], "want": f["stage"]})
-        granted = frost_grid(wants, float(fcfg["watt"]))
+        # „Jetzt heizen“: höchste Stufe, ohne Wartezeit; die Netzleistung der Frost-Heizer sinkt um so viel
+        handw = sum(float(c["steps"][-1]) for _, h, c, _, offline in items if id(h) in hand and not offline)
+        granted = frost_grid([w for w in wants if w["id"] not in hand], max(0.0, float(fcfg["watt"]) - handw))
+        granted.update({id(h): len(c["steps"]) for _, h, c, _, offline in items if id(h) in hand and not offline})
 
         # 3. Schalten
         sonne_w = 0.0
@@ -803,12 +907,15 @@ class PvManager:
             elif was_frost and new == 0:
                 h.frost_stop_at = now
             outdoor = h.outdoor_temp() if c["mode"] == "both" else None
-            keep = c["mode"] == "frost" or (c["mode"] == "both" and (frost_drives or (outdoor is not None and outdoor < c["frost"]["out"])))  # bei Frost bleiben die Heizkörper an
+            von_hand = frost_drives and id(h) in hand
+            keep = von_hand or c["mode"] == "frost" or (c["mode"] == "both" and (frost_drives or (outdoor is not None and outdoor < c["frost"]["out"])))  # bei Frost bleiben die Heizkörper an
             if h.stage > 0 and c["thermo_off"] and not keep and not h.saved and not ctrl.active:
                 await h.thermo_off()
             if h.saved and (h.stage == 0 or not c["thermo_off"] or keep):
                 await h.restore_thermostats()
-            if frost_drives:
+            if von_hand:
+                h.status = STATUS_JETZT
+            elif frost_drives:
                 h.status = STATUS_FROST
             elif h.stage > 0 and pvs > 0:
                 h.status = STATUS_PV
@@ -843,6 +950,6 @@ class PvManager:
         price = preis(self.hass, "strom")
         for ctrl, h, c, _, _ in items:
             w = heater_w.get(str(id(h)), 0.0)
-            h.account(w, shares.get(str(id(h)), 0.0), dt, frost=h.frost_on, ct=price["ct"] if price else None)
+            h.account(w, shares.get(str(id(h)), 0.0), dt, frost=h.frost_on and h.status != STATUS_JETZT, ct=price["ct"] if price else None)
             if h.frost_on:
                 await h.async_effect(dt, h.frost_temp())

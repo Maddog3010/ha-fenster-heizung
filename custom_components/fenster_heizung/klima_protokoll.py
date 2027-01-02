@@ -21,6 +21,7 @@ from .pvlogic import (
     FROST_PRICE,
     FROST_SENSOR,
     FROST_WARM,
+    STATUS_JETZT,
     STATUS_OFF,
     STATUS_SOC,
     STATUS_TIME,
@@ -50,7 +51,9 @@ def heizer(h: HeaterRoom, c: dict[str, Any], frost: bool, export: float | None) 
         protokoll(ctrl.hass, "fh", "heizer_aus", f"{raum}: Elektroheizer aus", warum[0].upper() + warum[1:], frage=f"{raum}: Warum ist der Elektroheizer aus?",
                   satz=f"Der Elektroheizer ist aus: {warum}.", gruende=ist, zusammen=1800, **kern)
         return
-    if frost:
+    if h.status == STATUS_JETZT:
+        G, unter, satz = ist, "Von Hand gestartet", "„Jetzt heizen“ wurde angetippt. Der Elektroheizer läuft bis zum Ende der Zeit oder bis zum Ziel, auch mit Netzstrom."
+    elif frost:
         aussen = h.outdoor_temp()
         G = [*([grund("Außentemperatur", f"unter {grad(c['frost']['out'])}", grad(aussen))] if aussen is not None else []), *ist]
         unter, satz = "Zusatzheizung bei Frost", "Draußen ist es sehr kalt und der Raum wird allein nicht warm genug. Der Elektroheizer hilft mit Netzstrom."

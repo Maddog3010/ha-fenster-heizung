@@ -333,13 +333,9 @@
   }
   _rkDevSheet(m) {
     const r = this._collect().find((x) => x.id === m.id) || this._msList().find((x) => x.id === m.id); if (!r) return "";
-    if (m.type === "rkhtr") return this._ehDevSheet(r);  /* Elektroheizer 2.0: Geräte-Blatt mit Bearbeiten, Pausieren, Raum wechseln */
+    if (m.type === "rkhtr") return this._gbEhSheet(r);  /* Geräte-Blätter: 12cc3 */
     const d = this._lfDev(m.d); if (!d) return "";
-    const L = d.S.live || {};
-    return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">
-      <div class="sh"><div><b>${esc(d.name)}</b><span>Luftentfeuchter · ${esc(r.name)}</span></div><button class="ibtn" data-act="close" aria-label="Schließen">${ic("close", 20)}</button></div>
-      <div class="rk2sht">${this._gx("dehumid", 64, { lvl: L.fill != null ? Math.round(L.fill * 100) : L.full ? 100 : 30, on: !!(L.running || (L.on && !L.has_pw)) })}</div>${this._lfBox1(d)}
-      <div class="foot2"><button class="btn2 pri" data-act="close">Fertig</button></div></div>`;
+    return this._gbLfSheet(d, r);
   }
   /* Mini-Raumbild für eine Raum-ID (Raum oder Messraum), z. B. in der Entfeuchter-Standortkarte und im PV-Heizer-Block */
   _rkMiniById(id, cls = "") {

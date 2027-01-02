@@ -172,6 +172,7 @@ def _heater(raw: dict, out: dict[str, Any]) -> None:
     out["htr_devtemp"] = "keep" if raw.get("htr_devtemp") == "keep" else "max"
     out["htr_auto"] = "off" if raw.get("htr_auto") == "off" else "on"
     out["htr_thermo"] = "on" if raw.get("htr_thermo") == "on" else "off"
+    out["htr_plan"] = "on" if raw.get("htr_plan") == "on" else "off"
     out["htr_from"] = _time(raw, "htr_from")
     out["htr_to"] = _time(raw, "htr_to")
     if bool(out["htr_from"]) != bool(out["htr_to"]):

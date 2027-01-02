@@ -61,6 +61,8 @@ _HM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _NOTIFY = re.compile(r"^notify\.[a-z0-9_]{1,120}$")
 MISS = ("same", "pause", "hint")
 NIGHT_MODES = ("hi", "off")
+JETZT_MIN = (60, 120)         # „Jetzt trocknen“: wählbare Laufzeiten in Minuten
+JETZT_ZIEL_MIN = 240          # … „bis zur Untergrenze“ höchstens so lange
 QUIET_MODES = ("sleep", "night", "quiet", "silent", "schlaf", "nacht", "leise", "ruhe", "comfort_sleep")
 ACT_PREFIX = "FHLF_"          # Aktionen der Handy-Benachrichtigung: FHLF_<Gerät>_L_<Standort> und FHLF_<Gerät>_OFF (alt: FHLF_L_…)
 PUSH_ROOMS = 3                # so viele Raum-Tasten in der Benachrichtigung (Android zeigt höchstens drei)
@@ -274,6 +276,11 @@ def decide(dev: dict[str, Any], ctx: dict[str, Any], is_on: bool) -> tuple[bool 
         return False, True, "no_hum", [f"Luftfeuchte in {ctx.get('loc_name') or 'diesem Raum'} fehlt. Sicherheitshalber aus."]
     if ctx.get("open"):
         return False, True, "window", [f"Fenster offen ({', '.join(ctx['open'])}). Lüften hilft gerade mehr."]
+    jz = ctx.get("jetzt")
+    if jz:  # „Jetzt trocknen“: von Hand gestartet, auch ohne Sonne und nachts; Mindest- und Sperrzeit gelten weiter
+        if jz["ziel"] and hum <= dev["lo"]:
+            return False, False, "target", [f"Ziel erreicht: Feuchte {hum:.0f} % ist bei {dev['lo']:.0f} % oder darunter."]
+        return True, False, "jetzt", [f"Von Hand gestartet: läuft bis {jz['uhr']} Uhr" + (f", höchstens bis {dev['lo']:.0f} %." if jz["ziel"] else ".")]
     away, night = bool(ctx.get("away")), bool(ctx.get("night"))
     if night and dev.get("n_mode") == "off":
         return False, True, "night", [f"Nachtmodus bis {dev['n_to']} Uhr: Der Entfeuchter bleibt aus."]
@@ -335,6 +342,7 @@ from homeassistant.util import dt as dt_util  # noqa: E402
 from .backup import SafeStore  # noqa: E402
 from .verlauf import merke
 from .const import CONF_HUMIDITY, CONF_ROOM_TEMP, CONF_THERMOSTATS, CONF_WINDOWS, DOMAIN, PANEL_URL  # noqa: E402
+from .eingabe import EingabeFehler
 from .melden import empfaenger, senden
 try:
     from .kern import sonne
@@ -354,7 +362,7 @@ def _fnum(st: Any) -> float | None:
 def new_state() -> dict[str, Any]:
     """Laufzustand eines Geräts. days: je Tag min, kwh, eur, lit. locs: je Tag {"l": Standort oder "off", "h": Art}."""
     return {"loc": "", "off_day": "", "on_ts": 0.0, "off_ts": 0.0, "days": {}, "locs": {}, "tank_h": 0.0, "full_ts": 0.0,
-            "conf_day": "", "sent_day": "", "miss_day": "", "filter_h": 0.0, "high_ts": 0.0, "sent": {}, "held": [], "q_prev": ""}
+            "conf_day": "", "sent_day": "", "miss_day": "", "filter_h": 0.0, "high_ts": 0.0, "sent": {}, "held": [], "q_prev": "", "jetzt": None}
 
 
 def load_state(s: Any) -> dict[str, Any]:
@@ -369,6 +377,7 @@ def load_state(s: Any) -> dict[str, Any]:
         "high_ts": float(s.get("high_ts") or 0), "sent": {str(k): str(v) for k, v in (s.get("sent") or {}).items()},
         "held": [x for x in (s.get("held") or []) if isinstance(x, dict) and isinstance(x.get("t"), str)][-10:],
         "q_prev": str(s.get("q_prev") or ""),
+        "jetzt": {"bis": float(s["jetzt"]["bis"]), "ziel": bool(s["jetzt"].get("ziel"))} if isinstance(s.get("jetzt"), dict) and isinstance(s["jetzt"].get("bis"), (int, float)) else None,
     })
     days = s.get("days") if isinstance(s.get("days"), dict) else {}
     st["days"] = {str(k): {f: float((v or {}).get(f) or 0) for f in ("min", "kwh", "eur", "lit")} for k, v in days.items() if isinstance(v, dict)}
@@ -603,6 +612,8 @@ class EntfeuchterManager:
         if st is None or st.state in ("unavailable", "unknown"):
             return None
         dom, a = eid.split(".")[0], st.attributes or {}
+        jz = self._ds(dev["id"])["jetzt"]
+        modus = "min" if jz and not jz["ziel"] else dev["tgt_mode"]   # „Jetzt trocknen“ auf Zeit: das Gerät darf nicht vorher aufhören
         if dom == "humidifier":
             lo_dev, cur = a.get("min_humidity", 30), a.get("humidity")
         elif dom == "select":
@@ -610,7 +621,7 @@ class EntfeuchterManager:
             if not opts:
                 return None
             nums = sorted(opts, key=lambda o: float(re.match(r"^\d+", str(o)).group()))
-            if dev["tgt_mode"] == "lo":
+            if modus == "lo":
                 pick = next((o for o in reversed(nums) if float(re.match(r"^\d+", str(o)).group()) <= dev["lo"]), nums[0])
             else:
                 pick = nums[0]
@@ -621,7 +632,7 @@ class EntfeuchterManager:
             lo_dev = float(lo_dev)
         except (TypeError, ValueError):
             lo_dev = 30.0
-        want = lo_dev if dev["tgt_mode"] == "min" else max(lo_dev, float(dev["lo"]))
+        want = lo_dev if modus == "min" else max(lo_dev, float(dev["lo"]))
         step = a.get("step") or 1
         try:
             want = round(want / float(step)) * float(step)
@@ -856,6 +867,14 @@ class EntfeuchterManager:
                "day_off": ("pause" if (ds["locs"].get(today) or {}).get("h") == "pause" else True) if ds["off_day"] == today else False}
         night = in_night(dev, dt_util.now().strftime("%H:%M"))
         ctx["night"] = night
+        jz = ds["jetzt"]
+        if jz:
+            grund = ("day_off" if ctx["day_off"] else "zeit" if now >= jz["bis"] else "loc" if not ctx["loc"] else "full" if full else "window" if open_w
+                     else "hum" if hum is None else "ziel" if jz["ziel"] and hum <= dev["lo"] else "")
+            if grund:
+                ds["jetzt"] = jz = None   # danach gilt wieder die Automatik
+            else:
+                ctx["jetzt"] = {**jz, "uhr": dt_util.as_local(dt_util.utc_from_timestamp(jz["bis"])).strftime("%H:%M")}
         if dev["kind"] != "watch":
             await self._quiet(dev, ds, night and dev["n_quiet"])
         if not night and ds["held"]:
@@ -947,6 +966,7 @@ class EntfeuchterManager:
             "since": ds["on_ts"] if on else ds["off_ts"], "today_min": round((ds["days"].get(today) or {}).get("min", 0.0), 1),
             "msgs": msgs, "filter_h": round(ds["filter_h"], 1), "night": night, "held": len(ds["held"]),
             "has_pw": bool(dev["power"]) or self._has_action(dev), "stall": stall, "run_w": dev["run_w"], "quiet": self._qmode(dev), "quiet_on": bool(ds["q_prev"]), "price": price, "pv_w": round(pv_w) if pv_w is not None else None, "pv_only": dev["pv_only"], "pv_ok": pv_ok,
+            "jetzt": dict(jz) if jz else None,
         }
 
     # ---- Tägliche Standortabfrage (Schritt 2)
@@ -1076,6 +1096,28 @@ class EntfeuchterManager:
         await self._tick()
         return self.snapshot()
 
+    def _jetzt_sperre(self, dev: dict[str, Any], ds: dict[str, Any], arg: str) -> str:
+        """Warum „Jetzt trocknen“ gerade nicht geht ("" = es geht)."""
+        room, live = self._room(ds["loc"]), self.live.get(dev["id"], {})
+        if arg != "ziel" and arg not in [str(m) for m in JETZT_MIN]:
+            return "Laufzeit unbekannt"
+        if dev["kind"] == "watch":
+            return "Dieses Gerät wird nur beobachtet, Modul 1 schaltet es nicht"
+        if not dev["ent"] or self._is_on(dev) is None:
+            return "Das Gerät ist gerade nicht erreichbar"
+        if room is None:
+            return "Wähle zuerst, in welchem Raum der Entfeuchter steht"
+        if live.get("full"):
+            return "Der Wassertank ist voll"
+        if any((s := self.hass.states.get(w)) is not None and s.state in ("on", "open") for w in room.get("win") or []):
+            return "Ein Fenster ist offen"
+        hum = _fnum(self.hass.states.get(room["hum"])) if room["hum"] else None
+        if hum is None:
+            return "Die Luftfeuchte des Raums fehlt"
+        if arg == "ziel" and hum <= dev["lo"]:
+            return f"Die Feuchte ist schon bei {dev['lo']:.0f} % oder darunter"
+        return ""
+
     async def async_cmd(self, cmd: str, arg: str = "", did: str = "", how: str = "ok") -> dict[str, Any]:
         dev = self.dev(did)
         if dev is None:
@@ -1093,11 +1135,22 @@ class EntfeuchterManager:
                     self._event(dev, "location")
         elif cmd == "off_today":
             ds["off_day"], ds["conf_day"] = today, today
+            ds["jetzt"] = None
             ds["locs"][today] = {"l": "off", "h": "ok"}
         elif cmd == "on_today":
             ds["off_day"] = ""
             if ds["loc"]:
                 ds["locs"][today] = {"l": ds["loc"], "h": (ds["locs"].get(today) or {}).get("h") or "ok"}
+        elif cmd == "jetzt":
+            grund = self._jetzt_sperre(dev, ds, arg)
+            if grund:
+                raise EingabeFehler(grund)
+            if ds["off_day"] == today:
+                ds["off_day"] = ""
+                ds["locs"][today] = {"l": ds["loc"], "h": "ok"}
+            ds["jetzt"] = {"bis": time.time() + (JETZT_ZIEL_MIN if arg == "ziel" else int(arg)) * 60, "ziel": arg == "ziel"}
+        elif cmd == "jetzt_aus":
+            ds["jetzt"] = None
         elif cmd == "tank_empty":
             ds["tank_h"], ds["full_ts"] = 0.0, 0.0
             ds["sent"].pop("full", None)

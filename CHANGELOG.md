@@ -2,6 +2,31 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n55] - 2027-01-02
+
+Fünfundfünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Luftentfeuchter und Elektroheizer in Modul 1 haben neue Menüs mit gleichem Aufbau und lassen sich von Hand starten.
+
+### Neu
+- **Modul 1 · „Jetzt trocknen“:** Der Luftentfeuchter läuft 1 Stunde, 2 Stunden oder bis zur Untergrenze, auch ohne Sonne und nachts. Ein voller Tank oder ein offenes Fenster beendet den Lauf
+- **Modul 1 · „Jetzt heizen“:** Der Elektroheizer läuft 30 Minuten, 1 Stunde oder bis zum Ziel, höchstens 2 Stunden. Strom und Kosten stehen vorher da. Ziel erreicht, offenes Fenster oder Abwesenheit beendet den Lauf
+- **Modul 1 · „Pause bis morgen früh“:** Der Heizer schaltet die Automatik um 06:00 Uhr selbst wieder ein
+- **Modul 1 · Ziel wie der Heizplan:** Der Heizer heizt auf Wunsch bis zur Temperatur, die der Heizplan des Raums gerade vorgibt
+
+### Geändert
+- **Modul 1 · Menüs von Entfeuchter und Heizer:** Raumbild, Stand, Bedienleiste, Woche und sechs Einstellungen mit ihrem Stand. Jede Einstellung öffnet nur ihr Thema
+- **Modul 1 · Feuchte als Skala:** Zeigt, wo der Raum liegt und ab wann der Entfeuchter läuft
+- **Modul 1 · Standort:** „Ja, steht hier“ bestätigt direkt im Menü. „Woanders“ zeigt die Räume mit Bild
+- **Modul 1 · Heizstufen:** Stufen und Überschuss sind eine Leiste. „Heizer entfernen“ liegt unter „Gerät“
+- **Modul 1 · Entfeuchter nur mit Sonne:** Einschaltwert und Schimmelschutz stehen unter „Zielfeuchte“ statt unter „Strom“
+- **Tablet-Modus · Geräte & Luft:** Gleiche Anzeige und Bedienung wie im Menü
+
+### Behoben
+- **Modul 1 · Heizer-Bericht:** Netzstrom zählte bei Heizern ohne Frostbetrieb als Sonnenstrom
+
+### Hinweise
+- **„Jetzt trocknen“ und „Jetzt heizen“:** Nutzen auch Netzstrom und stehen allen im Haushalt offen, wie bisher der Schalter am Heizer
+- **Nach einem Neustart:** Die Restzeit läuft weiter. Solange Home Assistant beendet ist, bleibt der Heizer aus
+
 ## [2027.1.1n54] - 2027-01-02
 
 Vierundfünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Die Einstellungen von Modul 1 lassen sich wieder speichern, auch wenn ein Raum kein Thermostat hat.

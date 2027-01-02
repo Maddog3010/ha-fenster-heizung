@@ -48,6 +48,7 @@ FIELD_MAP = {
     "steps": "htr_steps",
     "watt": "htr_watt",
     "target": "htr_target",
+    "plan": "htr_plan",  # Ziel folgt dem Heizplan des Raums
     "prio": "htr_prio",
     "from": "htr_from",
     "to": "htr_to",
@@ -70,7 +71,7 @@ CFG_KEYS = tuple(FIELD_MAP.values())
 # Grundwerte eines Raums ohne Heizer (wie clean_options sie für ein leeres Formular liefert)
 EMPTY = {
     "htr_on": "off", "htr_entity": None, "htr_steps": [], "htr_watt": 1500, "htr_target": 22.0, "htr_prio": 5,
-    "htr_from": None, "htr_to": None, "htr_presets": [], "htr_devtemp": "max", "htr_auto": "on", "htr_thermo": "off",
+    "htr_from": None, "htr_to": None, "htr_presets": [], "htr_devtemp": "max", "htr_auto": "on", "htr_thermo": "off", "htr_plan": "off",
     "htr_mode": "pv", "htr_frost_out": 0.0, "htr_frost_target": 21.0, "htr_frost_wait": 20, "htr_frost_from": "06:00:00",
     "htr_frost_to": "22:00:00", "htr_frost_run": 60, "htr_frost_day": 8, "htr_frost_stage": 1, "htr_frost_ok": "off",
 }
@@ -101,7 +102,7 @@ def to_options(inp: dict[str, Any]) -> dict[str, Any]:
         if k not in inp:
             continue
         v = inp[k]
-        if k in ("auto",) and isinstance(v, bool):
+        if k in ("auto", "plan") and isinstance(v, bool):
             v = "on" if v else "off"
         if k == "frost_ok" and isinstance(v, bool):
             v = "on" if v else "off"
@@ -414,6 +415,7 @@ class HeizerManager:
             ctrl = self._ctrl(h["room"])
             item["live"] = ctrl.heater.attrs() if ctrl is not None else None
             item["manual_on"] = ctrl.heater.manual_on if ctrl is not None else True
+            item["pause_until"] = getattr(ctrl.heater, "pause_until", None) if ctrl is not None else None
             item["autos"] = self._autos(h["room"])
             heaters.append(item)
         return {"heaters": heaters, "trash": [public(t) for t in self.st["trash"]]}
@@ -505,6 +507,26 @@ class HeizerManager:
             self._save()
         return public(h)
 
+    async def async_cmd(self, hid: str, cmd: str, arg: str = "") -> dict[str, Any]:
+        """Tägliche Bedienung: auto, jetzt (arg: Minuten oder „ziel“), pause (arg: „morgen“ oder leer)."""
+        h = by_id(self.st, hid)
+        if h is None:
+            raise EingabeFehler("Elektroheizer nicht gefunden")
+        ctrl = self._ctrl(h["room"])
+        if ctrl is None:
+            raise EingabeFehler("Raum ist gerade nicht geladen")
+        if cmd == "pause":
+            await ctrl.heater.async_pause(arg == "morgen")
+        elif cmd == "auto":
+            await ctrl.heater.async_set_manual(True)
+        elif cmd == "jetzt":
+            err = await ctrl.heater.async_jetzt(arg)
+            if err:
+                raise EingabeFehler(err)
+        else:
+            raise EingabeFehler("Befehl unbekannt")
+        return public(h)
+
     async def async_move(self, hid: str, room: str, target: float | None = None) -> dict[str, Any]:
         """Heizer in einen anderen Raum stellen; Statistik und Schalterstellung ziehen mit."""
         h = by_id(self.st, hid)
@@ -529,7 +551,7 @@ class HeizerManager:
         move: dict[str, Any] = {}
         if ctrl is not None:
             await ctrl.heater.release()  # im alten Raum: Gerät aus, Thermostate zurück
-            move = {**ctrl.heater.stats_data(), "manual_on": ctrl.heater.manual_on}
+            move = {**ctrl.heater.stats_data(), "manual_on": ctrl.heater.manual_on, "pause_until": getattr(ctrl.heater, "pause_until", None)}
             ctrl.heater.reset_stats()
             await ctrl._save()
         nctrl = self._ctrl(room)

@@ -1318,6 +1318,16 @@ async def ws_heizer_update(hass: HomeAssistant, connection, msg: dict) -> None:
     await _heizer_do(hass, connection, msg, lambda m: m.async_update(msg["hid"], msg["heater"]))
 
 
+# Automatik, „Jetzt heizen“ und Pause darf jeder im Haushalt (wie der Schalter „Elektroheizer aktiv“)
+@websocket_api.websocket_command({
+    vol.Required("type"): "fenster_heizung/heizer_cmd", vol.Required("hid"): str,
+    vol.Required("cmd"): vol.In(["auto", "jetzt", "pause"]), vol.Optional("arg", default=""): str,
+})
+@websocket_api.async_response
+async def ws_heizer_cmd(hass: HomeAssistant, connection, msg: dict) -> None:
+    await _heizer_do(hass, connection, msg, lambda m: m.async_cmd(msg["hid"], msg["cmd"], msg["arg"]))
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command({
     vol.Required("type"): "fenster_heizung/heizer_remove", vol.Required("hid"): str, vol.Optional("keep_stats", default=True): bool,
@@ -3294,14 +3304,19 @@ async def ws_lf_set(hass: HomeAssistant, connection, msg: dict) -> None:
 
 
 # Standort setzen, heute aus/an und „Tank geleert“ darf jeder im Haushalt (tägliche Bedienung)
-@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/lf_cmd", vol.Required("cmd"): vol.In(["loc", "off_today", "on_today", "tank_empty", "filter_reset", "ask_test"]), vol.Optional("arg", default=""): str, vol.Optional("dev", default=""): str})
+@websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/lf_cmd", vol.Required("cmd"): vol.In(["loc", "off_today", "on_today", "tank_empty", "filter_reset", "ask_test", "jetzt", "jetzt_aus"]), vol.Optional("arg", default=""): str, vol.Optional("dev", default=""): str})
 @websocket_api.async_response
 async def ws_lf_cmd(hass: HomeAssistant, connection, msg: dict) -> None:
     mgr = hass.data.get(DOMAIN, {}).get("entfeuchter")
     if mgr is None:
         connection.send_error(msg["id"], "not_ready", "Luftentfeuchter ist noch nicht bereit")
         return
-    connection.send_result(msg["id"], await mgr.async_cmd(msg["cmd"], msg.get("arg") or "", msg.get("dev") or ""))
+    try:
+        res = await mgr.async_cmd(msg["cmd"], msg.get("arg") or "", msg.get("dev") or "")
+    except ValueError as err:
+        connection.send_error(msg["id"], _eingabe_code(err), str(err))
+        return
+    connection.send_result(msg["id"], res)
 
 
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/ef_link", vol.Required("start"): str, vol.Required("end"): str})
@@ -3975,7 +3990,7 @@ async def ws_tikko_bild(hass: HomeAssistant, connection, msg: dict) -> None:
 
 def async_register_api(hass: HomeAssistant) -> None:
     for command in (
-        ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_raumregeln_get, ws_raumregeln_set, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
+        ws_get_state, ws_set_layout, ws_haus_get, ws_haus_set, ws_log_get, ws_log_undo, ws_mw_get, ws_set_plan, ws_set_presence, ws_get_options, ws_raumregeln_get, ws_raumregeln_set, ws_set_options, ws_heizer_get, ws_heizer_add, ws_heizer_update, ws_heizer_cmd, ws_heizer_remove, ws_heizer_restore, ws_heizer_purge, ws_heizer_test,
         ws_lounge_get, ws_erfolge_get, ws_wishes_get, ws_wishes_vote, ws_wishes_idea, ws_wishes_forget, ws_erfolge_ereignis, ws_raetsel, ws_raetsel_mond, ws_raetsel_fund, ws_raetsel_kette, ws_erfolge_export, ws_erfolge_import, ws_rangliste, ws_bilder_list, ws_bilder_get, ws_bilder_save, ws_bilder_delete, ws_get_general, ws_set_general, ws_get_update, ws_beta_gate, ws_settings_get, ws_settings_patch, ws_get_learning, ws_restore,
         ws_get_diag, ws_clear_diag, ws_get_modules, ws_bak_list, ws_bak_restore, ws_ebk_get, ws_ebk_set, ws_ebk_test, ws_ebk_run, ws_gs_get, ws_gs_runs, ws_gs_remind, ws_brief_get, ws_brief_set, ws_brief_test, ws_set_modules, ws_set_wasser, ws_wasser_cmd,
         ws_err_list, ws_err_cfg, ws_err_report, ws_ver, ws_mess, ws_wb_get, ws_wb_set, ws_away_get, ws_away_set, ws_wb_test, ws_wb_keba_test, ws_wb_scan, ws_wb_ha_test, ws_wb_est, ws_wb_odo, ws_wb_odo_hist, ws_wb_who, ws_wb_session, ws_wb_import, ws_wb_sessions, ws_wb_assign, ws_preise, ws_wb_quick, ws_wb_once, ws_plan_heute, ws_eb_tage, ws_wb_stats, ws_wb_forecast, ws_tb_get, ws_tb_test, ws_tb_set, ws_oc_get, ws_oc_test, ws_oc_set, ws_wx_get, ws_wx_set, ws_wx_test, ws_wx_ack, ws_wx_pause, ws_wx_close, ws_wx_vor, ws_tarif_get, ws_tarif_set, ws_tarif_sub, ws_tarif_remind, ws_tarif_test, ws_tarif_check,

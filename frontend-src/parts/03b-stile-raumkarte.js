@@ -75,7 +75,6 @@ const CSS_RK = `
 .rk2tank{display:block;height:5px;border-radius:3px;margin-top:5px;max-width:120px;background:color-mix(in srgb,var(--primary-text-color) 15%,transparent);overflow:hidden}.rk2tank i{display:block;height:100%;background:#38bdf8;border-radius:3px}
 .rk2dvn{position:absolute;right:-2px;top:-2px;min-width:17px;height:17px;border-radius:99px;background:var(--amber);color:#1a1200;font-size:.68rem;font-weight:800;display:grid;place-items:center;padding:0 4px}
 .rk2dv .sw{flex:none}
-.rk2sht{display:grid;place-items:center;margin:2px 0 8px}
 .room.rk2 .lfmove{margin-top:0;width:auto;box-sizing:border-box}
 @media(prefers-reduced-motion:reduce){.rk2stp i{animation:none!important}}
 .rk2tag{font-size:.68rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#fff;background:rgba(10,14,18,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:99px;padding:5px 10px}

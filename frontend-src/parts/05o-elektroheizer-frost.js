@@ -73,13 +73,6 @@
     if (h.status === "zeit" && h.modus === "frost") return "Außerhalb der Uhrzeit";
     return base;
   }
-  _htrKeep(h) { const f = h.frost; return !!(htrFrost(h) && f && (h.status === "frost" || (f.aussen != null && f.aussen < f.grenze))); }
-  _htrFrostMeta(h, share) {
-    const f = h.frost || {}, kwh = Number(h.heute_kwh) || 0, net = Math.max(0, kwh - (Number(h.heute_pv_kwh) || 0)), cost = num(Number(h.heute_kosten) || 0, 2), both = h.modus === "both";
-    const meta = both ? [`${num(kwh, 1)} kWh heute${share != null ? ` · ${share} % PV` : ""}`, `${cost} € Netzstrom`, `PV bis ${num(h.ziel, 1)} °C · Frost bis ${num(f.ziel, 1)} °C`] : [`${num(net, 1)} kWh Netz heute`, `${cost} €`, `Ziel ${num(f.ziel, 1)} °C`];
-    const info = [f.aussen != null ? `Draußen ${num(f.aussen, 1)} °C` : "Draußen unbekannt", f.raum != null ? `Raum ${num(f.raum, 1)} °C` : "Raumsensor ohne Werte", `Frostgrenze ${num(f.grenze, 1)} °C`].join(" · ");
-    return `<div class="htrm">${meta.map((m) => `<span>${m}</span>`).join("")}</div><div class="htrn mut">${ic("thermo", 13)}${info}</div>`;
-  }
   /* Modul 14: Hinweis auf die Preisgrenze der Frost-Heizer */
   _ehTarifCard(S) {
     const hs = this._htrRooms().filter((r) => htrFrost(r.htr)); if (!hs.length) return "";
