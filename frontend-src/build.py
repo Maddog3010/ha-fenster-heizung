@@ -26,10 +26,12 @@ def _short(txt: str, n: int = 140) -> str:
 def releases() -> list[dict]:
     """Stabile Versionen (ohne b1, b2 …) mit kurzen Änderungspunkten aus CHANGELOG.md."""
     out: list[dict] = []
+    # In einer stabilen Version zählen auch die Vorabversionen nicht, sonst füllen sie die Liste und die letzten stabilen fehlen
+    stabil = not re.search(r"[bnx]\d+$", json.loads(MANIFEST.read_text(encoding="utf-8")).get("version", ""))
     text = CHANGELOG.read_text(encoding="utf-8")
     for sec in re.split(r"^## ", text, flags=re.M)[1:]:
         m = re.match(r"\[([^\]]+)\]\s*-\s*(\d{4}-\d{2}-\d{2})", sec)
-        if not m or "b" in m.group(1):
+        if not m or "b" in m.group(1) or (stabil and re.search(r"[nx]\d+$", m.group(1))):
             continue
         items, chips, fix = [], [], False
         for line in sec.splitlines():

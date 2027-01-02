@@ -235,7 +235,7 @@
   /* ---- Versionen & Updates */
   _syVersionen() {
     if (this._modal && this._modal.sub === "mod") return this._mvModModal();
-    const cur = this._ver || "", nx = vnext(cur), bt = vbeta(cur), u = this._upd, g = this._gen || {}, neu = u && u.latest && vgt(u.latest, cur), L = (nx || bt ? REL : REL.filter((r) => !vbeta(r.v) && !vnext(r.v))).slice(0, 5), M = this._mvAll(), reif = M.filter((x) => modSt(x) === "ok" || !x.beta).length;
+    const cur = this._ver || "", nx = vnext(cur), bt = vbeta(cur), u = this._upd, g = this._gen || {}, neu = u && u.latest && vgt(u.latest, cur), L = (nx || bt ? REL : REL.filter((r) => !vbeta(r.v) && !vnext(r.v))).slice(0, 5), M = this._mvAll(), reif = M.filter((x) => modSt(x) === "stabil").length;
     const kanal = nx ? "Next, nur mit Sponsor Max" : bt ? "Beta, eine Testversion" : "Stabil", x = `href="https://github.com/Maddog3010/ha-fenster-heizung/releases" target="_blank" rel="noopener"`;
     return this._dsBlatt("Versionen &amp; Updates", this._syKopf(neu ? "Update da" : u && u.error ? "Nicht geprüft" : "Aktuell", neu || (u && u.error) ? "wa" : "ok", esc(neu ? u.latest : cur || "–"), `${neu ? `Installiert ist ${esc(cur)} · ` : ""}Kanal ${kanal}${u && u.error ? `. ${esc(u.error)}` : ""}`, `<div class="syb">${neu ? this._syKnopf("Was ist neu?", "news", true) : ""}${this._syKnopf("Jetzt prüfen", "chk", !neu)}</div>`)
       + this._dsKarte(this._dsZeile("Auf neue Versionen hinweisen", `Installiert wird ${this._isMkt() ? "im Marketplace" : "in HACS"}`, this._dsSw("Auf neue Versionen hinweisen", "gupd", "", g.updates !== false)))

@@ -31,7 +31,7 @@ REG_KEY = f"{DOMAIN}_safestores"
 
 LABELS = {
     "saetze": "Regeln („Immer so“)", "profil": "Haus-Profile", "hausplan": "Hausplan", "meldestelle": "Mitteilungen und Ruhezeit", "koennen": "Gelerntes (Geräte, Schlafbedarf)",
-    "tarif": "Modul 14 Stromtarif", "away": "Räume bei Abwesenheit", "n2_user": "Persönliche Ansicht je Benutzer", "waermekern": "Modul 1 Wärme-Kern", "mx_extras": "Sponsor Max: Extras", "advent": "Adventskalender", "saison": "Weihnachten",
+    "tarif": "Modul 14 Stromtarif", "away": "Räume bei Abwesenheit", "n2_user": "Persönliche Ansicht je Benutzer", "mx_extras": "Sponsor Max: Extras", "advent": "Adventskalender", "saison": "Weihnachten",
     "layout": "Aussehen des Dashboards", "coach": "Energie-Coach", "waechter": "Wächter (Sponsor Max)", "autopilot": "Heizplan-Assistent (Sponsor Max)", "general": "Allgemeine Einstellungen", "raumregeln": "Modul 1 Regeln fürs Haus", "waermekern": "Modul 1 Abgleich mit dem Gaszähler", "presence": "Anwesenheit",
     "wasser": "Modul 2 bis 4 (Warmwasser, Energie, Gerätestrom)", "geraete": "Modul 4 Messwerte", "energiebuch": "Haus-Energiebuch",
     "wallbox": "Modul 8 Wallbox", "wallbox_stats": "Modul 8 Statistik", "batterie": "Modul 13 Batteriespeicher", "beschattung": "Modul 6 Rollläden", "solar": "Modul 16 Solar-Prognose",

@@ -31,7 +31,7 @@ def clean_away(data: Any) -> dict[str, Any]:
         if not isinstance(r, dict):
             continue
         rid, day = str(r.get("id") or ""), str(r.get("d") or "")
-        kwh, eur, km = _num(r.get("kwh"), 0.001, 500), _num(r.get("eur"), 0, 1000), _num(r.get("km") or 0, 0, 5000)
+        kwh, eur, km = _num(r.get("kwh"), 0.01, 500), _num(r.get("eur"), 0, 1000), _num(r.get("km") or 0, 0, 5000)
         if not _ID.match(rid) or rid in seen or not _DATE.match(day) or kwh is None or eur is None or km is None:
             continue
         seen.add(rid)

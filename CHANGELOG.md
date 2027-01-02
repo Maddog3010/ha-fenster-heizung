@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n56] - 2027-01-02
+
+Sechsundfünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: kleine Korrekturen vor dem Release 2027.1.1.
+
+### Behoben
+- **Versionen & Updates · Zahl der stabilen Module:** Dort stand „4 stabil“, richtig sind 13
+- **Versionen & Updates · Letzte Versionen:** In einer stabilen Version fehlten ältere stabile Versionen, weil die Vorabversionen die Liste füllten. Die Korrekturen 2026.12.2.3 bis 2026.12.2.11 stehen jetzt auch im Änderungsverlauf
+- **Modul 8 und 20 · Laden unterwegs:** Eine Menge unter 0,01 kWh wurde zu 0 und konnte die Abrechnungen mit einem Fehler stoppen
+
 ## [2027.1.1n55] - 2027-01-02
 
 Fünfundfünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Luftentfeuchter und Elektroheizer in Modul 1 haben neue Menüs mit gleichem Aufbau und lassen sich von Hand starten.
@@ -1687,6 +1696,104 @@ Erste NEXT-Version für 2026.12.3. Der Stand entspricht 2026.12.2n92 und enthäl
 ### Geändert
 - **Versionszählung:** Die NEXT-Versionen zählen ab jetzt für 2026.12.3. Eine Version 2026.12.2nNN wäre älter als die stabile 2026.12.2 und würde nicht mehr als Update angeboten
 - **Fernschalter:** Der Zwischenspeicher des Fernschalters steht im Kern-Katalog der Speicher
+
+## [2026.12.2.11] - 2026-12-30
+
+Die Einstellungen von Modul 11 lassen sich wieder aus dem Einstellungsmenü öffnen.
+
+### Behoben
+- **Modul 11 · Einstellungen öffneten sich nicht:** Ein Tipp auf „Rauch- & Sicherheitsmelder“ unter Einstellungen → Module blieb ohne sichtbare Wirkung. Jetzt öffnet sich das Modul direkt im Reiter „Einstellungen“, auch aus der Suche und aus dem Messwerk
+- **Modul 11 · Einstellungen im Tablet-Modus:** Der Knopf „Einstellungen“ öffnet dort jetzt das Einstellungsfenster
+
+## [2026.12.2.10] - 2026-12-29
+
+Ein nicht erreichbares Tesla-Klima zählt nicht mehr als Programmfehler.
+
+### Behoben
+- **Modul 1 · TeslaException beim Stellen:** Führt die Tesla-Integration einen Befehl nicht aus (zum Beispiel weil das Auto nicht erreichbar ist), versucht Strom & Wärme es später noch einmal, statt einen Programmfehler zu melden
+
+## [2026.12.2.9] - 2026-12-24
+
+Seiten bleiben beim Lesen stehen, Schalter reagieren sofort und Module springen nicht mehr weg.
+
+### Behoben
+- **Modul 8 · Seite sprang nach oben:** Unten in der Statistik rutschte die Seite bei jedem neuen Wert ein Stück nach oben. Sie bleibt jetzt stehen, auch in Laden, Planung, Fahrzeuge und Einstellungen
+- **Alle Module · Scrollposition:** Wird eine Seite kurz niedriger, kehrt sie danach an die alte Stelle zurück. Aufgeklappte Bereiche lösen keinen Sprung mehr aus
+- **Alle Module · Schalter in Fenstern:** Ein Schalter in einem offenen Fenster (zum Beispiel „Fensterregelung in diesem Raum“) legt jetzt sofort sichtbar um. Klappt das Schalten nicht, springt er zurück und es erscheint ein Hinweis
+- **Alle Module · Offene Fenster:** Jedes Fenster zeigt jetzt laufend die aktuellen Werte. Scrollstelle und angefangene Eingaben bleiben dabei erhalten
+- **Alle Module · Sprung in den Hausfluss:** Fehlte der Sponsor-Status eine Weile, konnte die Ansicht später von selbst in den Hausfluss wechseln. Wer schon auf einer anderen Seite ist, bleibt dort
+- **Karten · Schrift zu klein und zu grau:** In Karten auf der Startseite und in Modulen mit verschiebbaren Karten waren Überschriften, Werte und Knöpfe teils versehentlich klein und grau. Sie haben wieder ihre richtige Größe und Farbe
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten und die Seite einmal neu laden
+
+## [2026.12.2.8] - 2026-12-24
+
+Das Haus schaltet pünktlich auf „Abwesend“.
+
+### Behoben
+- **Modul 1 · Automatisch abwesend:** Das Haus schaltet jetzt nach der eingestellten Wartezeit um. Bisher begann sie bei jedem Ortswechsel einer Person (zum Beispiel Arbeit, unterwegs, Sport) von vorn, dadurch dauerte es oft viel länger
+- **Modul 1 · Neustart und Ausfall der Ortung:** Beides startet die Wartezeit nicht mehr neu
+- **Modul 1 · Eigene Home-Zone:** Beim Verlassen gilt immer die volle Wartezeit. Bisher konnte das Haus sofort umschalten
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten
+
+## [2026.12.2.7] - 2026-12-21
+
+Der Hinweis auf fehlende Messräume erklärt seine Knöpfe und lässt sich dauerhaft abstellen.
+
+### Neu
+- **Modul 1 · Fehlende Messräume:** Neuer Knopf „Nicht mehr fragen“. Der Hinweis kommt für diese Räume dann nicht mehr, bei anderen fehlenden Räumen weiterhin
+
+### Geändert
+- **Modul 1 · Fehlende Messräume:** Unter jedem Knopf steht jetzt, was er bewirkt. „Nicht jetzt“ heißt „Später“
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten
+
+## [2026.12.2.6] - 2026-12-20
+
+Modul 4 zeigt wieder die beste Startzeit nach der Solar-Prognose.
+
+### Behoben
+- **Modul 4 · Beste Startzeit:** Seit dem Umbau von Modul 16 (2026.11.3) kam die Stundenprognose nicht mehr in Modul 4 an. Geräte zeigten deshalb keine beste Startzeit, auch wenn Modul 16 Werte für heute und morgen hatte. Jetzt kommt die Prognose wieder an, aus derselben Quelle wie in Modul 16 (Forecast.Solar, Solcast, eigene Prognose oder Sensor), auch wenn Modul 16 ausgeschaltet ist
+- **Modul 4 · Rückfall auf das 7-Tage-Mittel:** Fehlt die Prognose, rechnet Modul 4 wieder mit dem Mittel der letzten 7 Tage, statt gar keine Startzeit zu zeigen
+- **Morgen-Briefing, Wächter „Woche voraus“ und Haus-Autopilot:** Die Sonnenwerte aus Modul 16 fehlten dort aus demselben Grund und sind wieder da
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten. Die beste Startzeit erscheint nach dem nächsten Prognose-Abruf (spätestens nach 30 Minuten)
+
+## [2026.12.2.5] - 2026-12-16
+
+Tickets lassen sich wieder senden, wenn früher eine Test-Adresse für den Chat eingetragen war.
+
+### Behoben
+- **Support · Test-Adresse:** Eine früher für den Chat eingetragene Test-Adresse zeigte auf den alten Vermittler, der keine Tickets kennt („Das ging nicht (unknown)“). Sie wird beim Start einmal verworfen, danach gilt wieder der normale Support-Dienst
+
+## [2026.12.2.4] - 2026-12-16
+
+Der Support nennt jetzt den Grund, wenn ein Ticket nicht gesendet werden kann.
+
+### Behoben
+- **Support · Fehlermeldungen:** Statt „Das ging nicht.“ steht jetzt, woran es liegt (z. B. Support-Dienst noch nicht aktualisiert, Anfrage abgelehnt). Home Assistant schreibt die Antwort des Dienstes zusätzlich ins Protokoll
+
+## [2026.12.2.3] - 2026-12-16
+
+Der Support-Chat ist jetzt ein Ticket-System mit geführtem Formular.
+
+### Neu
+- **Support · Tickets:** Statt eines Chats legst du ein Ticket an: mit Betreff, Art (Frage, Fehler, Wunsch), Verlauf und Status (offen, in Arbeit, wartet auf dich, gelöst). Alle deine Tickets stehen in einer Liste, neue Antworten zeigt ein Punkt, dazu kommen die Meldung in Home Assistant und auf Wunsch eine Mitteilung aufs Handy
+- **Support · Geführtes Formular:** Du wählst durch Antippen: Art, betroffenes Modul und Folgefragen, die auf deine Antworten aufbauen (z. B. bei „Fehlermeldung“: wo sie erscheint). Am Ende kannst du noch einen Zusatztext schreiben, ein Bild und die Diagnose anhängen. Betreff und Text entstehen automatisch
+- **Support · Hinweis:** Auf der Startseite erscheint einmalig eine Karte „Neu: Support per Ticket“ mit drei Knöpfen (Frage, Fehler, Wunsch). Sie verschwindet mit dem ✕ oder sobald du den Support öffnest
+- **Statistik-Worker Build 29 · Tickets:** Der Entwickler beantwortet Tickets im Worker-Dashboard (Reiter „Tickets“); Telegram meldet nur noch „Neues Ticket“ bzw. „Antwort“
+
+### Geändert
+- **Support:** Der bisherige Chat-Verlauf wird nicht übernommen. Mit dem Papierkorb löschst du alle Tickets hier und im Worker
+
+### Hinweise
+- Nach dem Update Home Assistant neu starten und die Seite neu laden
+- Für den Entwickler: Worker neu deployen und `migrate-build29.sql` ausführen
 
 ## [2026.12.2.2] - 2026-12-16
 

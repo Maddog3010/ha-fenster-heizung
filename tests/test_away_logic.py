@@ -40,3 +40,10 @@ def test_ungueltige_werden_verworfen():
 def test_obergrenze():
     rows = [{"id": f"i{n}", "d": "2026-12-09", "kwh": 1, "eur": 1} for n in range(400)]
     assert len(clean_away({"rows": rows})["rows"]) == 300
+
+
+def test_winzige_menge_faellt_weg():
+    """Unter 0,01 kWh wurde auf 0,0 gerundet, danach teilte Modul 20 beim Preis je kWh durch null."""
+    r = {"id": "a", "d": "2027-01-01", "eur": 1, "km": 0}
+    assert clean_away({"rows": [{**r, "kwh": 0.004}]})["rows"] == []
+    assert clean_away({"rows": [{**r, "kwh": 0.01}]})["rows"][0]["kwh"] == 0.01

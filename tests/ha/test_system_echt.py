@@ -120,6 +120,8 @@ async def test_verlauf_und_ruecknahme_je_modul(haus):  # noqa: F811
     h = haus.h
     S = h.data[D]
     V = S["verlauf"]
+    await S["wallbox"]._tick(None)   # die einmalige Übernahme alter Einstellungen (vs 4) gehört nicht zum Verlauf dieses Tests
+    assert S["wallbox"].cfg["vs"] == 4
     vor = _stand(S)
     vor = json.loads(json.dumps(vor))
     await S["haus"].async_set({"gas": {**S["haus"].data["gas"], "price": 9.9}})

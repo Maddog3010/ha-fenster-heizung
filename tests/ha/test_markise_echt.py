@@ -375,13 +375,13 @@ async def test_wartung_zaehlt_fahrten(A):
     n0 = A.fahrten[K] if K in A.fahrten else 0
     r = await w.async_save_task({"name": "Rollladen prüfen", "every": 2, "unit": "y", "last": "2027-07-01", "cov": K, "ziel": 10})
     t = next(x for x in r["tasks"] if x["id"] == r["id"])
-    assert t["stand"] == n0 and t["fahrten"] == 0 and K in [z["e"] for z in r["zaehler"]] and MA in [z["e"] for z in r["zaehler"]]
+    assert t["zae"]["stand"] == n0 and t["zahl"] == 0 and {K, MA} <= {z["id"] for z in r["zaehler"]}
     A.fahrten[K] = n0 + 9
     await A.tun("fahren", {"e": K, "ziel": 100})
     s = await w.snapshot()
     assert s["tasks"][0]["st"] == "due" and s["tasks"][0]["voll"] and s["sum"]["due"] == 1 and w.kern_termine(True)[0]["ampel"] == "due"
     s = await w.async_done(r["id"])
-    assert s["tasks"][0]["st"] == "ok" and s["tasks"][0]["fahrten"] == 0
+    assert s["tasks"][0]["st"] == "ok" and s["tasks"][0]["zahl"] == 0
     assert (await w.async_undo(r["id"]))["tasks"][0]["st"] == "due"
 
 
