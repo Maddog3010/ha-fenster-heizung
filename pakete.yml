@@ -30,7 +30,7 @@ seit: ["67a6710", "6b04578", "d9b76aa"]   # ältere Commits werden nicht geprüf
 main: 2026.12.2
 beta: 2026.12.3b1
 next: 2026.12.3n52
-next2: 2027.1.1n51   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
+next2: 2027.1.1n52   # Neuaufbau-Zweig (Plan docs/next2/PLAN.md)
 
 pakete:
 
@@ -3770,3 +3770,19 @@ pakete:
     status: offen
     lounge: nein
     weglassen: "Ohne dieses Paket zählt Akku-Strom als Netzstrom, der Plan kennt keinen Ladeverlust, und Auto, Heizstab, Heizer und Entfeuchter streiten sich um dieselbe Sonne."
+  - id: n2-m6-frost
+    name: "Modul 6: Frost und Nässe einstellbar, geschützte Rollläden ausgenommen, Regenmelder zählt vor der Vorhersage"
+    art: funktion
+    modul: 6
+    kanal: next2
+    versionen: [2027.1.1n52]
+    commits:
+      next2: []
+    braucht: [n2-m6-rolllaeden]
+    ruhend: []
+    risiko: gering
+    ab_werk: an
+    getestet: 2027-01-02
+    status: offen
+    lounge: nein
+    weglassen: "Ohne dieses Paket bleiben 4 °C und 12 Stunden fest, und angekündigter Regen sperrt die Rollläden auch mit Regenmelder."

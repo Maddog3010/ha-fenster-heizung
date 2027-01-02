@@ -213,3 +213,40 @@ async def test_naesse_wird_gemerkt(haus):  # noqa: F811
         assert b._wetter()[1]
         b.nass = time.time() - 13 * 3600
         assert not b._wetter()[1]
+
+
+async def test_geschuetzt_faehrt_trotz_frost(R):
+    from custom_components.fenster_heizung.beschattung import Einwand
+    await geprueft(R)
+    await R.tun("einstellen", {"sturm": "naeher", "laeden": [{**x, "geschuetzt": x["e"] == K} for x in R.cfg["laeden"]]})
+    for e in (K, T):
+        R.S(e, "open", {"current_position": 30, "supported_features": 15, "device_class": "shutter", "friendly_name": e})
+    R.wetterlage[:] = [True, True, 1.0]
+    await R.haus.vor(minutes=3)
+    assert [x[0] for x in R.sp] == [K]
+    await R.tun("fahren", {"e": K, "ziel": 0})
+    with pytest.raises(Einwand, match="angefroren"):
+        await R.tun("fahren", {"e": T, "ziel": 0})
+    R.wetterlage[1] = False                                                  # taut es noch im Sturm, wird nachgeholt
+    R.sp.clear()
+    await R.haus.vor(minutes=2)
+    assert T in [x[0] for x in R.sp]
+
+
+async def test_frost_grenzen_und_regenmelder(haus):  # noqa: F811
+    b, w = haus.h.data[D]["beschattung"], haus.h.data[D]["wetter"]
+    b.nass, w._now = time.time() - 5 * 3600, {"temp": 2.0}
+    nass = [{"regen": 2.0, "bedingung": "rainy"}]
+    with patch.object(w, "active", lambda: True), patch.object(w, "kern_vorhersage", lambda n=1: []):
+        for f, soll in (({}, True), ({"std": 4}, False), ({"unter": 2}, False), ({"unter": 3}, True), ({"an": False}, False)):
+            b.cfg["frost"] = {"an": True, "unter": 4, "std": 12, **f}
+            assert b._wetter()[1] is soll, f
+    b.cfg["frost"], b.nass = {"an": True, "unter": 4, "std": 12}, 0.0
+    with patch.object(w, "active", lambda: True), patch.object(w, "kern_vorhersage", lambda n=1: nass):
+        w.cfg["wet"] = "sensor.regen"
+        haus.h.states.async_set("sensor.regen", "trocken")
+        assert not b._wetter()[1] and b.nass_von == "melder"
+        haus.h.states.async_set("sensor.regen", "unavailable")               # Melder weg: Die Vorhersage übernimmt
+        assert b._wetter()[1] and b.nass_von == ""
+        s = b.snapshot()["wetter"]
+        assert s["nass"] > 0 and s["nassq"] == ""

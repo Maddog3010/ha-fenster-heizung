@@ -501,13 +501,15 @@ class MarkiseTeil:
     # ---- Außenjalousien und Stoffrollos: eigene Windgrenze
     async def _wind_takt(self, frost: bool) -> None:
         X = [x for x in self.cfg["laeden"] if x["wind"] and x["probe"]]
-        if not X or frost:
+        if not X:
             return
         u, jetzt = self.umwelt(), time.time()
         gefahren: list[str] = []
         warum = ""
         for x in X:
             e = x["e"]
+            if L.friert(x, frost):
+                continue
             G = [g for g in M.gruende({"grenze": x["wind"], "gewitter": False, "regen": False, "abend": False}, u, jetzt, 0, dt_util.now().tzinfo)]
             if not G:
                 if self._windig.get(e, 0) and jetzt - self._windig[e] > M.NACH_WIND:

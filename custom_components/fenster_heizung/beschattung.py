@@ -58,6 +58,7 @@ class BeschattungManager(MarkiseTeil, SonnenTeil, ZeitenTeil):
         self._store = SafeStore(hass, 1, f"{DOMAIN}_beschattung")
         self.cfg = L.sauber(None)
         self.nass = 0.0                               # zuletzt nass (Zeitstempel)
+        self.nass_von = ""                            # wer Nässe meldet: "melder", "sensor" oder "" = Vorhersage
         self.fahrt: dict[str, dict[str, Any]] = {}    # Antrieb → {"ziel", "start", "versuch", "bis"}
         self.fehler: dict[str, str] = {}
         self._zeit: dict[str, asyncio.Task[Any]] = {}  # Fahrten nach Zeit (Antrieb ohne Prozentangabe)
@@ -163,20 +164,24 @@ class BeschattungManager(MarkiseTeil, SonnenTeil, ZeitenTeil):
     # ---- Wetter
     def _wetter(self) -> tuple[bool, bool, float | None]:
         """(Sturm, Frost und Nässe, Außentemperatur) aus Modul 9."""
+        from .wetter import wet_state  # noqa: PLC0415
+
         w = self._mgr("wetter")
         try:
             if w is None or not w.active():
                 return False, False, None
             sturm = any(x["art"] == "storm" and not x.get("vorab") and not x.get("kommt") for x in w.kern_warnungen() or [])
             t = (w._now or {}).get("temp")  # noqa: SLF001
-            fc = w.kern_vorhersage(1) or []
             regen = self.hass.states.get(w.cfg.get("wet") or "binary_sensor.-")
-            if (regen is not None and regen.state == "on") or (fc and (fc[0].get("regen") or 0) >= 0.1):
+            menge = (w._now or {}).get("rain") if (w._now or {}).get("rain_src") == "sensor" else None  # noqa: SLF001
+            nass, self.nass_von = L.niederschlag(wet_state(regen.state) if regen is not None else None, menge, (w.kern_vorhersage(1) or [{}])[0])
+            if nass:
                 if time.time() - self.nass > 600:
                     self.nass = time.time()
                     self._speichern()
             t = float(t) if isinstance(t, (int, float)) else None
-            return sturm, t is not None and t < L.FROST_C and time.time() - self.nass < L.NASS_H * 3600, t
+            F = self.cfg["frost"]
+            return sturm, F["an"] and t is not None and t < F["unter"] and time.time() - self.nass < F["std"] * 3600, t
         except Exception:  # noqa: BLE001 - ohne Wetter fährt man trotzdem von Hand
             _LOGGER.debug("Beschattung: Wetter nicht lesbar", exc_info=True)
             return False, False, None
@@ -359,7 +364,7 @@ class BeschattungManager(MarkiseTeil, SonnenTeil, ZeitenTeil):
             raise ValueError("Der Antrieb ist gerade nicht erreichbar.")
         if self._offen(self._kontakte(x, self._raum(e))) is True and x["tuer"]:
             raise ValueError("Schließ zuerst die Tür. Die Probe fährt den Rollladen ein Stück herunter.")
-        if self._wetter()[1]:
+        if L.friert(x, self._wetter()[1]):
             raise ValueError("Es ist kalt und nass. Mach die Probe, wenn sicher nichts angefroren ist.")
         self._zeit_weg(e)
         self.fahrt.pop(e, None)
@@ -417,13 +422,13 @@ class BeschattungManager(MarkiseTeil, SonnenTeil, ZeitenTeil):
         if not sturm:
             self._sturm_fertig.clear()
             return
-        if self.cfg["sturm"] == "aus" or frost:
+        if self.cfg["sturm"] == "aus":
             return
         gefahren = {0: [], 100: []}
         for x in self.cfg["laeden"]:
             e = x["e"]
             z = self.ist(x)
-            if not x["probe"] or z is None or e in self.fahrt or e in self._sturm_fertig:
+            if not x["probe"] or z is None or e in self.fahrt or e in self._sturm_fertig or L.friert(x, frost):
                 continue
             offen = self._offen(self._kontakte(x, self._raum(e)))
             ziel = L.sturmziel(self.cfg["sturm"], z, offen is True, offen is None)
@@ -537,7 +542,7 @@ class BeschattungManager(MarkiseTeil, SonnenTeil, ZeitenTeil):
     def _einstellen(self, d: dict[str, Any]) -> None:
         if "markisen" in d:
             self._markisen_setzen(d["markisen"])
-        neu = L.sauber({**self.cfg, **{k: v for k, v in d.items() if k in ("laeden", "schatten", "sturm", "weg", "melden", "hinweis", "pause", "land", "zeiten", "hitze", "waerme", "rauch", "quelle", "sensor", "urlaub", "haus")}})
+        neu = L.sauber({**self.cfg, **{k: v for k, v in d.items() if k in ("laeden", "schatten", "sturm", "frost", "weg", "melden", "hinweis", "pause", "land", "zeiten", "hitze", "waerme", "rauch", "quelle", "sensor", "urlaub", "haus")}})
         alt = {x["e"]: x for x in self.cfg["laeden"]}
         for x in neu["laeden"]:
             st, _ = self._st(x["e"])
@@ -597,7 +602,7 @@ class BeschattungManager(MarkiseTeil, SonnenTeil, ZeitenTeil):
         return {"cfg": self.cfg, "an": self.aktiv(), "laeden": [self.einer(x, jetzt, *P) for x in self.cfg["laeden"]],
                 "sonne": {"h": round(jetzt[0], 1), "a": round(jetzt[1], 1), "bogen": B, "seiten": {s: L.zeiten(B, s, self.cfg["weg"][s]) for s in L.SEITEN},
                           "richt": {r: L.zeiten(B, r, self.cfg["weg"][L.hauptseite(r)]) for r in L.RICHTUNGEN}},
-                "mond": self._mond(), "wetter": {"da": bool(w is not None and w.active()), "sturm": sturm, "frost": frost, "t": t}, "auto": self._zeiten_stand(), "hitze": self._sonne_stand(), "markisen": self._mstand_alle(), "mwetter": self._mwetter()}
+                "mond": self._mond(), "wetter": {"da": bool(w is not None and w.active()), "sturm": sturm, "frost": frost, "t": t, "nass": int(self.nass), "nassq": self.nass_von}, "auto": self._zeiten_stand(), "hitze": self._sonne_stand(), "markisen": self._mstand_alle(), "mwetter": self._mwetter()}
 
     # ---- Kern (nur lesend)
     def kern_status(self) -> list[dict[str, Any]] | None:

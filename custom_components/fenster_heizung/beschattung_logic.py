@@ -28,8 +28,9 @@ HELL = -3             # Sonnenhöhe in Grad, ab der es hell genug ist, etwa 20 M
 RUHE_BIS_H = 4        # „bis zum nächsten Morgen“
 LAENDER = ("", "BW", "BY", "BE", "BB", "HB", "HH", "HE", "MV", "NI", "NW", "RP", "SL", "SN", "ST", "SH", "TH", "AT", "-")   # "" = bundesweit, "-" = keine Feiertage
 BREIT = 80            # so weit seitlich darf die Sonne noch auf ein Fenster scheinen, in Grad
-FROST_C = 4           # darunter fährt nach Nässe nichts von selbst (Anleitungen der Hersteller)
-NASS_H = 12
+FROST_C = 4           # Vorgabe: darunter fährt nach Nässe nichts von selbst (Anleitungen der Hersteller)
+NASS_H = 12           # Vorgabe: so viele Stunden nach Regen oder Schnee
+SCHNEE = ("snowy", "snowy-rainy", "hail")
 KEIN_ROLLLADEN = ("garage", "gate", "door", "damper", "window")   # Geräteklassen, die nie gefahren werden
 _TOR = re.compile(r"(?<!fenster)\btor\b|garagen?tor|hoftor|einfahrtstor|gartentor|garage|schranke|\bgate\b", re.I)
 _MARKISE = re.compile(r"markise|awning|sonnensegel|pergola", re.I)
@@ -55,7 +56,7 @@ def laden_sauber(x: Any) -> dict[str, Any] | None:
         return None
     k = x.get("kontakt")
     return {"e": x["e"], "name": str(x.get("name") or "").strip()[:40], "seite": x.get("seite") if x.get("seite") in RICHTUNGEN else "",
-            "kontakt": k if isinstance(k, str) and (k == "-" or _BIN.match(k)) else "", "tuer": bool(x.get("tuer")),
+            "kontakt": k if isinstance(k, str) and (k == "-" or _BIN.match(k)) else "", "tuer": bool(x.get("tuer")), "geschuetzt": bool(x.get("geschuetzt")),
             "probe": x.get("probe") if x.get("probe") in ("ok", "um") else "", "zeit": int(_zahl(x.get("zeit"), 0, 180, 0)), "hitze": x.get("hitze") is not False, "wind": int(_zahl(x.get("wind"), 0, 90, 0))}
 
 
@@ -92,6 +93,12 @@ def waerme_sauber(w: Any) -> dict[str, Any]:
     return {"stufe": _wahl(w.get("stufe"), STUFEN, "aus"), "unter": int(_zahl(w.get("unter"), 0, 20, 12))}
 
 
+def frost_sauber(f: Any) -> dict[str, Any]:
+    """Frost und Nässe: an, unter welcher Temperatur, wie viele Stunden nach Regen oder Schnee."""
+    f = f if isinstance(f, dict) else {}
+    return {"an": f.get("an") is not False, "unter": int(_zahl(f.get("unter"), 0, 5, FROST_C)), "std": int(_zahl(f.get("std"), 2, 12, NASS_H))}
+
+
 def umzug_sauber(u: Any) -> dict[str, Any]:
     """Was Modul 9 vor dem Umzug gefahren hat, für den Rückweg."""
     u = u if isinstance(u, dict) else {}
@@ -110,7 +117,7 @@ def sauber(c: Any) -> dict[str, Any]:
     return {"haus": _haus(c.get("haus"), L, mk), "laeden": L, "schatten": int(_zahl(c.get("schatten"), 30, 90, 70)), "sturm": c.get("sturm") if c.get("sturm") in STURM else "aus",
             "weg": {s: int(_zahl(h.get(s), 0, 60, 0)) for s in SEITEN}, "melden": bool(c.get("melden", True)),
             "hinweis": bool(c.get("hinweis")), "pause": _wahl(c.get("pause"), ("morgen", "naechste"), "morgen"), "land": _wahl(c.get("land"), LAENDER, ""),
-            "hitze": hitze_sauber(c.get("hitze")), "waerme": waerme_sauber(c.get("waerme")), "rauch": bool(c.get("rauch")),
+            "frost": frost_sauber(c.get("frost")), "hitze": hitze_sauber(c.get("hitze")), "waerme": waerme_sauber(c.get("waerme")), "rauch": bool(c.get("rauch")),
             "urlaub": {"stufe": _wahl((c.get("urlaub") if isinstance(c.get("urlaub"), dict) else {}).get("stufe"), STUFEN, "aus")}, "markisen": mk,
             "quelle": _wahl(c.get("quelle"), QUELLEN, "auto"), "sensor": c["sensor"] if isinstance(c.get("sensor"), str) and _SENSOR.match(c["sensor"]) else "",
             "umzug": _wahl(c.get("umzug"), ("", "nein", "ja"), ""), "umzug_alt": umzug_sauber(c.get("umzug_alt")),
@@ -241,6 +248,18 @@ def zeiten(B: list[list[float]], richtung: str, weg: int = 0) -> list[list[int]]
 
 
 # ---------------------------------------------------------------- Schutz
+def friert(x: dict[str, Any], frost: bool) -> bool:
+    """Könnte dieser Rollladen angefroren sein? Wer vor Regen geschützt liegt, wird nicht nass."""
+    return frost and not x.get("geschuetzt")
+
+
+def niederschlag(melder: bool | None, menge: float | None, stunde: dict[str, Any]) -> tuple[bool, str]:
+    """(nass?, wer es meldet). Was gemessen wird, zählt vor der Vorhersage. Schnee zählt immer, denn viele Regenmelder erkennen ihn nicht."""
+    if melder is None and menge is None:
+        return (stunde.get("regen") or 0) >= 0.1, ""
+    return melder is True or (menge or 0) > 0.05 or stunde.get("bedingung") in SCHNEE, "melder" if melder is not None else "sensor"
+
+
 def einwand(x: dict[str, Any], ist: int | None, ziel: int, offen: bool | None, frost: bool, sturm: bool) -> str:
     """Was gegen diese Fahrt spricht (Text) oder leer. offen None = Kontakt da, aber ohne Antwort. Rang: Tür, Frost, Sturm."""
     runter = ist is None or ziel > ist
@@ -249,7 +268,7 @@ def einwand(x: dict[str, Any], ist: int | None, ziel: int, offen: bool | None, f
             return "Die Tür ist offen. Du könntest dich aussperren." if x["tuer"] else "Das Fenster ist offen."
         if offen is None and x["tuer"]:
             return "Der Kontakt an der Tür antwortet nicht. Ist sie wirklich zu?"
-    if frost:
+    if friert(x, frost):
         return "Es ist kalt und nass. Der Rollladen könnte angefroren sein."
     if sturm and 0 < ziel < 100:
         return "Bei Sturm soll ein Rollladen ganz offen oder ganz zu sein."

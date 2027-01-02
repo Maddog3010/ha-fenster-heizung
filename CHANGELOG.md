@@ -2,6 +2,25 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n52] - 2027-01-02
+
+Zweiundfünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: In Modul 6 stellst du selbst ein, wann die Rollläden bei Frost und Nässe stehen bleiben. Mit echten Rollläden ist das noch nicht getestet.
+
+### Neu
+- **Modul 6 · Frost und Nässe einstellen:** Temperatur von 0 bis 5 °C, Wartezeit nach Regen oder Schnee von 2 bis 12 Stunden, oder ganz aus. Ab Werk bleibt es bei 4 °C und 12 Stunden. Du findest es unter „Automatik“ und in den Einstellungen von Modul 6
+- **Modul 6 · Vor Regen geschützt:** Rollläden unter Dach oder Balkon nimmst du einzeln aus. Sie fahren auch bei Frost von selbst
+- **Modul 6 · Warum steht er still?** Unter „Automatik“ steht, wann es zuletzt nass war und wann die Sperre endet
+
+### Geändert
+- **Modul 6 · Regenmelder zählt vor der Vorhersage:** Ist in Modul 9 ein Regenmelder oder Regensensor eingerichtet, zählt angekündigter Regen nicht mehr. Angekündigter Schnee und Hagel zählen weiter, denn viele Melder erkennen sie nicht. Fällt der Melder aus, gilt wieder die Vorhersage
+
+### Behoben
+- **Modul 6 · Regenmelder mit Text:** Melder, die „nass“ und „trocken“ statt an und aus melden, wurden nicht erkannt
+
+### Hinweise
+- **Frost und Nässe ausschalten:** Modul 6 fährt dann auch bei Eis. Ein angefrorener Rollladen kann dabei kaputtgehen
+- **Markise:** Ihr Frostschutz bleibt unverändert
+
 ## [2027.1.1n51] - 2027-01-02
 
 Einundfünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 rechnet genauer und teilt sich Sonne, Preis und Verbrauch mit den anderen Modulen. Das ist Schritt 4 der Überarbeitung. Mit echter Wallbox ist noch nichts davon getestet.

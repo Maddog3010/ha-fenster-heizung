@@ -375,7 +375,7 @@ class SonnenTeil:
     async def _waerme_takt(self, hoch: float | None, sonnig: bool | None, sturm: bool, frost: bool) -> None:
         """Ein Rollladen, der tagsüber noch zu ist, geht bei Sonne auf – nie vor der Uhrzeit fürs Öffnen."""
         W = self.cfg["waerme"]
-        if W["stufe"] == "aus" or sturm or frost or self.rauch_seit:
+        if W["stufe"] == "aus" or sturm or self.rauch_seit:
             return
         jetzt, tag0 = time.time(), self._bogen_am(0)[0]
         A = self.cfg["zeiten"]["auf"]
@@ -388,7 +388,7 @@ class SonnenTeil:
             start = L.um_uhr(tag0, y["aufz"]) if y and y["auf"] == "zeit" else frueh
             if (y and y["auf"] == "nie") or (A["art"] == "nie" and not (y and y["auf"] == "zeit")):
                 continue
-            if not x["probe"] or z is None or z < 50 or e in self.fahrt or self.hand.get(e, 0) > jetzt or jetzt < start or (ab and jetzt > ab - 3600) or not self._waerme_an(x, hoch, sonnig):
+            if not x["probe"] or L.friert(x, frost) or z is None or z < 50 or e in self.fahrt or self.hand.get(e, 0) > jetzt or jetzt < start or (ab and jetzt > ab - 3600) or not self._waerme_an(x, hoch, sonnig):
                 continue
             if self._waerme_gesagt.get(e) == tag0.date() or self.zahl["n"].get(e, 0) >= 4:
                 continue

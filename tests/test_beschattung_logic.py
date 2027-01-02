@@ -335,3 +335,20 @@ def test_mondphase_waechst_und_bahn_ist_ganz():
     assert abs(t(2026, 12, 24, 1, 28) - 180) < 1 and min(t(2027, 1, 7, 20, 24), 360 - t(2027, 1, 7, 20, 24)) < 1 and 0 < t(2026, 12, 16) < 180 < t(2026, 12, 28)
     B = L.mondbahn(datetime(2026, 12, 25, tzinfo=timezone.utc), 51.16, 10.45)
     assert len(B) == 181 and B[-1][0] - B[0][0] == 60 * 3600 and all(-90 <= b[1] <= 90 and 0 <= b[2] <= 360 for b in B)
+
+
+def test_frost_einstellung():
+    assert L.sauber({})["frost"] == {"an": True, "unter": 4, "std": 12}
+    assert L.frost_sauber({"an": False, "unter": -5, "std": 99}) == {"an": False, "unter": 0, "std": 12}
+    assert L.frost_sauber({"unter": "x", "std": 1}) == {"an": True, "unter": 4, "std": 2}
+    L2 = L.sauber({"laeden": [{"e": "cover.a", "geschuetzt": True}, {"e": "cover.b"}]})["laeden"]
+    assert [x["geschuetzt"] for x in L2] == [True, False] and [L.friert(x, True) for x in L2] == [False, True] and not L.friert(L2[1], False)
+    assert not L.einwand(L2[0], 0, 100, False, True, False) and "angefroren" in L.einwand(L2[1], 0, 100, False, True, False)
+
+
+@pytest.mark.parametrize(("melder", "menge", "stunde", "soll"), [
+    (None, None, {"regen": 0.1}, (True, "")), (None, None, {"regen": None}, (False, "")), (None, None, {}, (False, "")),
+    (False, None, {"regen": 3.0, "bedingung": "rainy"}, (False, "melder")), (True, None, {}, (True, "melder")), (None, 0.0, {"regen": 3.0}, (False, "sensor")), (None, 0.4, {}, (True, "sensor")),
+    (False, 0.4, {}, (True, "melder")), (False, None, {"bedingung": "snowy"}, (True, "melder"))])
+def test_niederschlag_gemessen_vor_vorhersage(melder, menge, stunde, soll):
+    assert L.niederschlag(melder, menge, stunde) == soll

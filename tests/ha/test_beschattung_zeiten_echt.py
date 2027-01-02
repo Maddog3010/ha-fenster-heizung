@@ -235,3 +235,10 @@ async def test_heute_und_saetze(B):
 
 async def test_raumkarte_nennt_die_naechste_fahrt(B):
     assert B._naechste(B._x(K), B._plan(0)) == "schließt um 18:00 Uhr"
+
+
+async def test_geschuetzt_schliesst_trotz_frost(B):
+    await B.tun("einstellen", {"laeden": [{**x, "geschuetzt": x["e"] == K} for x in B.cfg["laeden"]]})
+    B.wetterlage[:] = [False, True, 1.0]
+    await bis(B, 18, 0)
+    assert {y[0] for y in B.sp} == {K} and set(B.sperr) == {T, Z}

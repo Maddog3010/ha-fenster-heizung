@@ -223,7 +223,7 @@ class ZeitenTeil:
                 return "Fenster ist offen", "fenster", True
         if ist is None:
             return "Antrieb ist nicht erreichbar", "weg", True
-        if frost:
+        if L.friert(x, frost):
             return "kalt und nass", "frost", True
         if ziel and x["e"] in self._windig:
             return "zu windig für diesen Behang", "wind", True

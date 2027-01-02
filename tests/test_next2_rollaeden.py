@@ -922,3 +922,20 @@ def test_nachts_zeigt_das_haus_die_mondseite(seite):
     az = pg.evaluate("() => { const t = el._rbZeit(); return el._rbD.mond.bahn.reduce((a, b) => (Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a))[2]; }")
     s = pg.evaluate("() => el._rbS()")
     assert s in "OSWN" and (s == "NOSW"[round(az / 90) % 4] or not pg.evaluate("(w) => el._rbD.laeden.some((x) => el._rbhWo(x) === w)", "NOSW"[round(az / 90) % 4]))
+
+
+def test_frost_und_naesse_einstellen(seite):
+    S = mit_plan(frost=True, t=2.0, nass=int(datetime(2026, 12, 19, 5, 40, tzinfo=TZ).timestamp()), nassq="")
+    pg = seite(S)
+    _klick(pg, '[data-act="n2rbtab"][data-k="auto"]')
+    assert "5:40 Uhr" in " ".join(_t(pg, ".rbau .raz")) and "17:40 Uhr" in " ".join(_t(pg, ".rbau .raz"))
+    _klick(pg, '.rbau [data-act="n2rbfo"]')
+    for k, v in (("unter", "1"), ("std", "6")):
+        pg.evaluate("([k, v]) => { const x = el.shadowRoot.querySelector(`sw-blatt.n2rbb [data-rbfr=${k}]`); x.value = v; x.dispatchEvent(new Event('change', { bubbles: true })); }", [k, v])
+    _klick(pg, 'sw-blatt.n2rbb [data-act="n2rbgs"][data-k="cover.kueche"]')
+    _klick(pg, 'sw-blatt.n2rbb [data-act="n2rbsave"]')
+    d = _acts(pg)[-1][1]
+    assert d["frost"] == {"an": True, "unter": 1, "std": 6} and [x["e"] for x in d["laeden"] if x["geschuetzt"]] == ["cover.kueche"]
+    _klick(pg, '.rbau [data-act="n2rbfo"]')
+    _klick(pg, 'sw-blatt.n2rbb [data-act="n2rbfr"]')
+    assert not _t(pg, "sw-blatt.n2rbb [data-rbfr]") and "auch bei Eis" in " ".join(_t(pg, "sw-blatt.n2rbb .n2peh"))
