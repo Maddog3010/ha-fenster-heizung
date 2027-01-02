@@ -195,7 +195,7 @@ async def test_auto_nach_plan_und_ziel_zur_abfahrt(P):
     await P.einstellen({"stufen": {"auto": "steuern"}})
     B = [b for b in P.plan["bloecke"] if b["zeile"] == "auto"]
     assert B and P.auto(), {k: v for k, v in wb.plan_view().items() if k in ('ok', 'why', 'need', 'deadline', 'soc', 'target')} | {'bl': P.plan['bloecke'], 'an': P.haus.h.data[D]['kern'].modul_aktiv('ev'), 'car': wb.info.get('car')}
-    assert sum(b["kwh"] for b in B) == pytest.approx(10, abs=0.2) and all(b["e"] <= P.ein["auto"]["bis"] for b in B)
+    assert sum(b["kwh"] for b in B) == pytest.approx(10 / 0.9, abs=0.2) and all(b["e"] <= P.ein["auto"]["bis"] for b in B)
     erster = B[0]
     P.haus.h.states.async_set("sensor.netz", "500", {"unit_of_measurement": "W"})
     if erster["s"] > dt_util.now().timestamp() + 120:

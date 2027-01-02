@@ -1691,11 +1691,24 @@ async def _away_store(hass: HomeAssistant) -> tuple[Any, dict[str, Any]]:
     return store["away_store"], store["away"]
 
 
+def _away_m20(hass: HomeAssistant) -> dict[str, Any]:
+    """Unterwegs geladen, eingetragen in Modul 20 (nur zum Anzeigen und Mitrechnen), und ob Modul 20 die eigenen Einträge übernimmt."""
+    from .modul_basis import modul_an  # noqa: PLC0415
+
+    m = hass.data.get(DOMAIN, {}).get("abrechnung")
+    try:
+        if m is None or not modul_an(hass, "abrechnung"):
+            return {"m20": [], "m20autos": []}
+        return {"m20": m.weg_fuer_m8(), "m20autos": [v["m8"] for v in m.data["fahrzeuge"] if v.get("m8")]}
+    except Exception:  # noqa: BLE001 - Modul 20 darf die Auswertung nicht sperren
+        return {"m20": [], "m20autos": []}
+
+
 @websocket_api.websocket_command({vol.Required("type"): "fenster_heizung/away_get"})
 @websocket_api.async_response
 async def ws_away_get(hass: HomeAssistant, connection, msg: dict) -> None:
     _, data = await _away_store(hass)
-    connection.send_result(msg["id"], {"ok": True, **data})
+    connection.send_result(msg["id"], {"ok": True, **data, **_away_m20(hass)})
 
 
 @websocket_api.require_admin
@@ -1706,7 +1719,7 @@ async def ws_away_set(hass: HomeAssistant, connection, msg: dict) -> None:
     data = clean_away(msg["data"])
     hass.data[DOMAIN]["away"] = data
     await s.async_save(data)
-    connection.send_result(msg["id"], {"ok": True, **data})
+    connection.send_result(msg["id"], {"ok": True, **data, **_away_m20(hass)})
 
 
 @websocket_api.require_admin
@@ -3323,11 +3336,12 @@ async def ws_ef_link(hass: HomeAssistant, connection, msg: dict) -> None:
         from .wallbox_plan import mitgebracht  # noqa: PLC0415
         days = wb._st.get("days") or {}
         pv = sum(v.get("pv", 0.0) for k, v in days.items() if s <= k < e)
-        grid = sum(v.get("grid", 0.0) for k, v in days.items() if s <= k < e)
+        bat = sum(v.get("bat", 0.0) for k, v in days.items() if s <= k < e)
+        grid = sum(v.get("grid", 0.0) for k, v in days.items() if s <= k < e) - bat
         o = wb._st.get("open")  # laufende Ladung ist schon in den Tageswerten, nicht doppelt zählen
         w = wb.cfg.get("wbx") or {}
         ents = [x for x in ((w.get("ent") or {}).get(r) for r in ("power", "energy", "total")) if x] if w.get("kind") == "ha" else []
-        out["wb"] = {"pv": round(pv, 4), "net": round(grid, 4), "ents": ents, "first": min(days) if days else "", "live": bool(o),
+        out["wb"] = {"pv": round(pv, 4), "bat": round(bat, 4), "net": round(grid, 4), "ents": ents, "first": min(days) if days else "", "live": bool(o),
                      "vor": mitgebracht(wb._st, s), "nach": mitgebracht(wb._st, e)}  # Ladungen über die Grenzen des Zeitraums
     connection.send_result(msg["id"], out)
 

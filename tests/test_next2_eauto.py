@@ -386,3 +386,44 @@ def test_tablet_zeigt_dieselben_zahlen(browser):
     pg.evaluate("() => { el._tm2Unl = Date.now() + 1e9; el._act('tm2evfull', Object.assign(document.createElement('button'), {})); }")
     assert not fehler, fehler
     ctx.close()
+
+
+def test_kosten_getrennt_und_eintraege_aus_modul_20(browser):
+    for g in ("imac", "iphone"):
+        ctx, pg, fehler = _seite(browser, g)
+        pg.evaluate("""() => { const d = new Date(), t = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          el._wbStD.data = { days: [{ d: t, pv: 10, grid: 10, bat: 4, fe: 0.8, ba: 0.36, cost: 1.8, full: 6, km: 0, veh: {} }], sessions: [] };
+          el._wbAwayD = { home: 30, loaded: true, rows: [{ id: 'a', d: t, o: 'Autohof', kwh: 20, eur: 10, km: 0 }], m20: [{ id: 'e1', d: t, o: 'Ionity', kwh: 10, eur: 6, km: 0, veh: 'ID.4' }], m20autos: ['ID.4'] };
+          el._wbTab = 'stat'; el._render(); el._n2EvbAct('n2evb', 'zahlen'); }""")
+        pg.wait_for_timeout(400)
+        assert "20 % Akku, 30 % Netz" in pg.evaluate("() => el.shadowRoot.querySelector('.m8 sw-bilanz').getAttribute('werte')")
+        b = pg.locator("sw-blatt.n2evb")
+        t = " ".join(b.inner_text().split())
+        for x in ("Netzstrom zu Hause 6,0 kWh 1,80 €", "Unterwegs 30,0 kWh 16,00 €", "Sonne nicht eingespeist 10,0 kWh 0,80 €", "0,36 €", "sind das 18,96 €"):
+            assert x in t, (x, t)
+        pg.evaluate("() => el._n2EvbAct('n2evb', 'unterwegs')")
+        pg.wait_for_timeout(400)
+        t = " ".join(b.inner_text().split())
+        assert "eingetragen in Modul 20" in t and "Einmal eintragen genügt" in t and b.locator("[data-act=wbawdel]").count() == 1
+        assert not fehler, fehler
+        ctx.close()
+
+
+def test_gelernter_verbrauch_und_grenze_der_goe(browser):
+    ctx, pg, fehler, b = _blatt(browser)
+    pg.evaluate("() => { const s = el._wbD.snap; s.verbrauch = { w: 420, von: 210, bis: 980 }; s.eta = { v: 0.87, gelernt: true }; s.einphasig = true; s.hausplan = true; }")
+    b.locator("[data-act=n2eas][data-k=laden]").click()
+    pg.wait_for_timeout(300)
+    t = b.inner_text()
+    assert "210 bis 980 W" in t and "lädt nur mit einer Phase" in t and "Hausplan" in t and b.locator("[data-ea=baseW]").count() == 0
+    b.locator("[data-k=baseAuto]").click()
+    pg.wait_for_timeout(300)
+    assert b.locator("[data-ea=baseW]").count() == 1, "ohne Lernen gilt der feste Wert"
+    pg.evaluate("() => { el._eaB.seite = 'schutz'; el._eaNeu(); }")
+    pg.wait_for_timeout(300)
+    b.locator("[data-k=selfLimit]").click()
+    b.locator("[data-act=n2easave]").click()
+    pg.wait_for_timeout(400)
+    assert pg.evaluate("() => { const c = window.__gesendet[0]; return [c.baseAuto, c.selfLimit, Object.keys(c).length]; }") == [False, True, 2]
+    assert not fehler, fehler
+    ctx.close()

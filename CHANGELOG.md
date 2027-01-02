@@ -2,6 +2,29 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n51] - 2027-01-02
+
+Einundfünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 8 rechnet genauer und teilt sich Sonne, Preis und Verbrauch mit den anderen Modulen. Das ist Schritt 4 der Überarbeitung. Mit echter Wallbox ist noch nichts davon getestet.
+
+### Neu
+- **Modul 8 · Kosten getrennt:** Strom aus dem Hausakku ist ein eigener Posten, in der Auswertung violett. Unter „Kosten“ steht, was du bezahlt hast, und darunter, was dir an Einspeisevergütung entgeht. Gilt für neue Ladungen
+- **Modul 8 · Ladeverlust:** Wird je Auto aus deinen Ladungen gelernt, ab zwei größeren Ladungen mit Ladestand-Sensor. Bis dahin gelten 90 %. Der Ladeplan rechnet damit, das Auto wird rechtzeitig voll
+- **Modul 8 · Einphasige Autos:** Werden nach zwei Minuten erkannt und dann mit mehr Strom auf einer Phase geladen
+- **Modul 8 · Ladelimit auch in der go-e:** Auf Wunsch stoppt die go-e selbst, wenn Home Assistant ausfällt. Steht unter „Schutz“ und ist ab Werk aus
+- **Modul 8 und 20 · Unterwegs geladen:** Einmal eintragen genügt, egal in welchem Modul. Es zählt bei den Fahrtkosten und im Energiebuch. Bei mehreren Autos wählst du das Auto dazu
+- **Hausplan · Reihenfolge bei Überschuss:** Auto, Heizstab, Elektroheizer und Entfeuchter bekommen die Sonne in der Reihenfolge, die im Hausplan steht. Wer weiter hinten steht, macht Platz. Ohne Hausplan behält wie bisher der Erste den Überschuss
+
+### Geändert
+- **Modul 8 · Ein Preis für alle:** Hat Modul 14 eine Preisreihe, gilt sie auch für Ladeplan, „Günstig laden“ und „Netz sperren“. Aufschläge, Steuer und Netzentgelt-Zeiten zählen damit mit
+- **Modul 8 und Hausplan · Verbrauch des Hauses:** Statt fester 400 W gilt der gelernte Verlauf aus dem Energiebuch, Werktag und Wochenende getrennt. Abschaltbar
+- **Modul 8 und Hausplan · Ladeplan am Stück:** Viertelstunden-Preise führen nicht mehr zu vielen kurzen Starts. Eine Pause muss mindestens 5 ct sparen
+- **Modul 8 · Ruhiger bei Wolken:** Mehr Strom gibt es erst, wenn der Überschuss bleibt, zurück geht es weiter sofort. Drei Phasen brauchen zwei Minuten genug Sonne
+
+### Behoben
+- **Modul 8 · Ausfälle beim Laden:** War die Wallbox oder Home Assistant nicht erreichbar, fehlte die Energie. Jetzt wird sie aus dem Zähler der Wallbox nachgetragen
+- **Modul 8 · Fehlstart auf drei Phasen:** Meldete der Netz-Sensor verzögert, schaltete die Regelung beim Start kurz auf drei Phasen
+- **Energiebuch · Auto:** Strom aus dem Hausakku galt beim Auto als Netzstrom
+
 ## [2027.1.1n50] - 2027-01-02
 
 Fünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Modul 18 zeigt deine Räume als Bilder, die mit dem Licht heller werden. Das Licht hört auf den Schalter, und die Regeln vergessen nach einem Neustart nichts mehr. Eigene Szenen legst du jetzt direkt hier an. Regeln stehen als Sätze da. Das sind die Schritte 1 bis 4 der Fertigstellung von Modul 18. Die Nummern n47 und n49 wurden nicht veröffentlicht.

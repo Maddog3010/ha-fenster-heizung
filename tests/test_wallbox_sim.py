@@ -60,7 +60,7 @@ def _load():
     _stub("fh8sim.backup", SafeStore=_Store)
     out = {}
     try:
-        for name in ("const", "geraete_calc", "wallbox_adapter", "wallbox_calc", "wallbox_plan", "wallbox", "diagnostics"):
+        for name in ("const", "haus_verbrauch", "geraete_calc", "wallbox_adapter", "wallbox_calc", "wallbox_plan", "wallbox", "diagnostics"):
             spec = importlib.util.spec_from_file_location(f"fh8sim.{name}", ROOT / f"{name}.py")
             mod = importlib.util.module_from_spec(spec)
             sys.modules[f"fh8sim.{name}"] = mod

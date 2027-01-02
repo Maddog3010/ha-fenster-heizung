@@ -224,6 +224,13 @@ class HausplanDienst:
             self._fehlt("price", "Strompreis", "Der Plan rechnet mit 30 ct. Eintragen unter Einstellungen › Haus.", "dt")
         elif ein["preis"] and ein["preis"][-1]["s"] + ein["preis"][-1]["d"] < now.timestamp() + 20 * 3600:
             self._fehlt("price", "Preise für morgen", "Sie kommen meist gegen 13 Uhr. Bis dahin zählt der Durchschnitt.", "dt")
+        from ..haus_verbrauch import ueblich  # noqa: PLC0415
+        from ..wallbox_plan import zusammenlegen  # noqa: PLC0415
+
+        ein["glatt"] = zusammenlegen
+        if (fn := ueblich(self.hass, now)) is not None:
+            t0 = now.replace(minute=0, second=0, microsecond=0)
+            ein["grund"] = {int((t0 + timedelta(hours=h)).timestamp()): fn(t0 + timedelta(hours=h)) for h in range(25)}
         for f in (self._e_akku, self._e_auto, self._e_ww, self._e_heizung, self._e_geraete):
             try:
                 r = f(ein, now)
@@ -251,6 +258,8 @@ class HausplanDienst:
         if w is None or not w.regelt() or w.cfg.get("alarm"):
             return
         ein["grund_kw"] = float(w.cfg.get("baseW") or 400) / 1000
+        if not w.cfg.get("baseAuto", True):
+            ein.pop("grund", None)
         if (w.info or {}).get("car") in (None, 1):
             return
         await w.forecast()

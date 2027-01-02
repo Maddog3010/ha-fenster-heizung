@@ -190,13 +190,14 @@ def sicht(start: str, end: str, days: dict[str, list[float]], kdays: dict[str, l
         wert, eigen = (k[2] / k[5] if k[5] > 0.0005 else k[0] / k[3] if k[3] > 0.0005 else 0.0) if k else 0.0, [0.0, 0.0, 0.0]
         fd = max(0.0, float(feed(d))) if feed is not None else 0.0
         a = (auto or {}).get(d) or {}
-        ak, ae = float(a.get("grid", 0.0)), float(a.get("cost", 0.0))
+        ab = float(a.get("bat", 0.0))   # Strom aus dem Hausakku: kein Netzstrom, eigener Posten
+        ak, ae = max(0.0, float(a.get("grid", 0.0)) - ab), float(a.get("cost", 0.0))
         sk, se, sg = dict.fromkeys(GRUPPEN, 0.0), dict.fromkeys(GRUPPEN, 0.0), dict.fromkeys(GRUPPEN, 0.0)
         fz = a.get("veh") or {}
         summe = sum(float(v.get("kwh", 0.0)) for v in fz.values())
         for n, f in fz.items():
             teil = float(f.get("kwh", 0.0)) / summe if summe > 0 else 0.0
-            dazu(g_auto, n, ak * teil, float(f.get("cost", 0.0)), float(a.get("pv", 0.0)) * teil)
+            dazu(g_auto, n, ak * teil, float(f.get("cost", 0.0)), float(a.get("pv", 0.0)) * teil, ab * teil)
         for i, r in (gs_days.get(d) or {}).items():
             if i in weg:
                 continue

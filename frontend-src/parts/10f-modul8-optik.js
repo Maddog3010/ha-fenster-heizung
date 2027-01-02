@@ -76,7 +76,7 @@
     const sn = this._wbSnap(), c = sn.cfg, i = sn.info || {}, w = sn.want || {}, who = sn.who, v = d.veh, wbOn = this._wbOn(c);
     const dep = v && v.dep && v.dep.on ? v.dep : null, limit = who ? who.limit : v ? v.limit : c.limit;
     const goal = dep ? Math.min(dep.soc, limit) : limit, cap = (v && v.cap) || c.cap, soc = d.soc;
-    const need = soc != null ? Math.max(0, (goal - soc) / 100 * cap) : null, pw = d.power != null ? d.power : 0;
+    const need = soc != null ? Math.max(0, (goal - soc) / 100 * cap) / ((sn.eta || {}).v || 1) : null, pw = d.power != null ? d.power : 0;
     const sun = d.charging && pw > 0 && w.surplus_w != null ? Math.max(0, Math.min(100, w.surplus_w / pw * 100)) : null;
     let done = null;
     if (d.charging && pw > 500 && need != null && need > 0.05) { const t = new Date(Date.now() + need / (pw / 1000) * 36e5); if (t - Date.now() < 36 * 36e5) done = t; }

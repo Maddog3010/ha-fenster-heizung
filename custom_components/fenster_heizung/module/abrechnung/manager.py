@@ -155,7 +155,21 @@ class Modul(FestesModul):
     def _car_entries(self, v: dict[str, Any], sessions: list[dict[str, Any]], solar_ct: float) -> list[dict[str, Any]]:
         if not v.get("m8") or v["antrieb"] not in ("elektro", "hybrid"):
             return v["eintraege"]
-        return L.merge_m8(v["eintraege"], L.m8_entries(sessions, v["m8"], solar_ct))
+        orig = next((x for x in self.data["fahrzeuge"] if x["id"] == v["id"]), v)
+        weg = L.weg_aus_m8(orig, self.data["fahrzeuge"], self._weg_rows())
+        return sorted([*L.merge_m8(v["eintraege"], L.m8_entries(sessions, v["m8"], solar_ct)), *weg], key=lambda x: x["t"])
+
+    def _weg_rows(self) -> list[dict[str, Any]]:
+        """Unterwegs geladen, eingetragen in Modul 8."""
+        return list((self.hass.data.get(DOMAIN, {}).get("away") or {}).get("rows") or [])
+
+    def weg_fuer_m8(self) -> list[dict[str, Any]]:
+        return L.weg_fuer_m8(self.data["fahrzeuge"], self._weg_rows())
+
+    def mit_weg(self) -> dict[str, Any]:
+        """Daten für das Energiebuch: dazu, was in Modul 8 als „Unterwegs“ eingetragen ist."""
+        F = self.data["fahrzeuge"]
+        return {**self.data, "fahrzeuge": [{**v, "eintraege": sorted([*v["eintraege"], *L.weg_aus_m8(v, F, self._weg_rows())], key=lambda x: x["t"])} for v in F]}
 
     async def _dyn_refresh(self) -> None:
         """Stundenvergleich dynamisch/fest: Netzbezug je Stunde aus dem Haus-Energiebuch, Börsenpreise je Stunde aus dem Tibber-Verlauf.

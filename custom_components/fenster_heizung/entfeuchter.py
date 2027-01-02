@@ -336,6 +336,10 @@ from .backup import SafeStore  # noqa: E402
 from .verlauf import merke
 from .const import CONF_HUMIDITY, CONF_ROOM_TEMP, CONF_THERMOSTATS, CONF_WINDOWS, DOMAIN, PANEL_URL  # noqa: E402
 from .melden import empfaenger, senden
+try:
+    from .kern import sonne
+except ImportError:  # Einzeltests ohne Home Assistant
+    sonne = None  # type: ignore[assignment]
 from .speicher import gesamt, leistung, liste, soc_jetzt
 
 
@@ -828,6 +832,8 @@ class EntfeuchterManager:
             ds["full_ts"] = now
             self._event(dev, "tank_full")
         pv_w = (export + (pw if running else 0)) if export is not None else None  # eigener Verbrauch zählt zum Überschuss
+        if pv_w is not None and sonne:
+            pv_w += sonne.dazu(self.hass, "entf")   # wer im Hausplan weiter hinten steht, macht Platz
         bat_w = self._bat_charge_w(dev)
         if pv_w is not None and bat_w:
             pv_w += bat_w  # Batterie lädt und ist voll genug: diese Leistung darf der Entfeuchter nehmen
@@ -899,6 +905,8 @@ class EntfeuchterManager:
                 ds["on_ts"] = now
             else:
                 ds["off_ts"] = now
+        if sonne:   # läuft das Gerät nur wegen der Sonne, macht es Platz, wenn jemand weiter vorne steht
+            sonne.melden(self.hass, f"entf:{did}", pw if running and want is not False and code.startswith("pv_") else 0.0)
         if on and not ds["on_ts"]:
             ds["on_ts"] = now
         if did in self._was and self._was[did] != running:

@@ -25,6 +25,10 @@ from .diag import diag_log
 from . import wasser_protokoll
 from .geraete_calc import clean_ev, clean_gs
 from .pvlogic import grid_to_export, soc_allows
+try:
+    from .kern import sonne
+except ImportError:  # Einzeltests ohne Home Assistant
+    sonne = None  # type: ignore[assignment]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -763,6 +767,8 @@ class WasserManager:
         if E["rod"]:
             rod_on = self._is_on(E["rod"])
             avail, soc_ok = self._surplus(rod_on)
+            if avail is not None and sonne:
+                avail += sonne.dazu(self.hass, "ww")   # wer im Hausplan weiter hinten steht, macht Platz
             if control is not None and control >= SAFE_MAX:
                 rod_want = False
             else:
@@ -786,6 +792,9 @@ class WasserManager:
                     wasser_protokoll.stab(self, rod_want, control, avail, soc_ok, away)
                 if rod_want:
                     self._ours.add(E["rod"])
+            if sonne:
+                an = rod_on if rod_want is None else rod_want
+                sonne.melden(self.hass, "ww", cfg["pv"]["watt"] if an and not eingriff and (plan is None or not plan["stab"] or plan["sonne"]) else 0.0)
 
         # Pumpe
         pump_want = None

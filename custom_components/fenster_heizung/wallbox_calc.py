@@ -32,7 +32,7 @@ DEFAULT: dict[str, Any] = {
     "cap": 60, "batOn": True, "batSoc": 30, "priceOn": False, "priceMax": 18, "priceLock": False, "priceLockMax": 50, "priceLockPlan": False,
     "lock": False, "reset": True, "vehicles": [], "guest": {"mode": "off", "limit": 80, "plug": "last"}, "socAge": 45,
     "guard": {"on": False, "maxA": 35, "ph": ["", "", ""]}, "notify": {"start": True, "goal": True, "plan": True, "off": True, "long": False, "cmd": True, "to": []},
-    "planOn": False, "planStrat": "mix", "planSrc": "auto", "pvSrc": "auto", "baseW": 400,
+    "planOn": False, "planStrat": "mix", "planSrc": "auto", "pvSrc": "auto", "baseW": 400, "baseAuto": True, "selfLimit": False,
     "vs": 2, "defVeh": "", "look": "new", "batProtect": True, "carFirst": False, "dim": {"on": False, "ent": "", "kw": 4.2}, "pdf": {"ct": 30.0, "name": "", "art": "cost"}, "wbx": {"kind": "goe", "plat": "", "name": "", "ent": {}, "ph": 3},
     "smoke": True, "alarm": None,
 }
@@ -93,6 +93,7 @@ def clean_wb(raw: Any) -> dict[str, Any]:
         "planSrc": raw.get("planSrc") if raw.get("planSrc") in PLAN_SRCS else "auto",
         "pvSrc": raw.get("pvSrc") if raw.get("pvSrc") in PV_SRCS else "auto",
     }
+    out["baseAuto"], out["selfLimit"] = bool(raw.get("baseAuto", True)), bool(raw.get("selfLimit", False))
     out["baseW"] = _int(raw.get("baseW"), 0, 3000, d["baseW"])
     out["minA"] = _int(raw.get("minA"), 6, MAX_A, d["minA"])
     out["maxA"] = max(_int(raw.get("maxA"), 6, MAX_A, d["maxA"]), out["minA"])
@@ -376,7 +377,7 @@ def plan_due(cfg: dict[str, Any], soc: float | None, now: datetime) -> tuple[boo
     """(muss jetzt geladen werden?, fehlende kWh, spätester Start). Ohne Ladestand keine Planung."""
     if not cfg["plan"] or soc is None:
         return False, 0.0, None
-    need = max(0.0, (cfg["planSoc"] - soc) / 100 * cfg["cap"])
+    need = max(0.0, (cfg["planSoc"] - soc) / 100 * cfg["cap"]) / float(cfg.get("eta") or 1.0)
     if need <= 0.2:
         return False, 0.0, None
     if cfg.get("planAt"):  # Abfahrt aus dem Kalender: fester Zeitpunkt
@@ -404,6 +405,22 @@ def price_lock(cfg: dict[str, Any], price_ct: float | None, free: bool = False) 
     if price_ct <= cfg["priceLockMax"]:
         return ""
     return "free" if free else "locked"
+
+
+RUHE_AMP_S = {1: 60, 2: 30, -1: 20, -2: 0}  # so lange muss eine Änderung bestehen: 1 A mehr, mehrere A mehr, 1 A weniger, mehrere A weniger
+RUHE_PH_S = 120  # so lange muss der Überschuss für andere Phasen sprechen
+
+
+def _ruhig_amp(amp: int, jetzt: Any, mem: dict[str, Any], now_ts: float) -> int:
+    """Wolken: Erhöht wird erst, wenn der Überschuss bleibt. Zurück geht es schnell, damit kaum Netzstrom fließt."""
+    if not isinstance(jetzt, int) or amp == jetzt:
+        mem["amp_since"] = None
+        return amp
+    mem["amp_since"] = mem.get("amp_since") or now_ts
+    if now_ts - mem["amp_since"] < RUHE_AMP_S[max(-2, min(2, amp - jetzt))]:
+        return jetzt
+    mem["amp_since"] = None
+    return amp
 
 
 DONE_SOC_GAP = 3  # „fertig“ glauben wir nur, wenn der Ladestand höchstens so viele Prozentpunkte unter dem Limit liegt
@@ -501,14 +518,24 @@ def _decide(cfg: dict[str, Any], inp: dict[str, Any], mem: dict[str, Any], now_t
     cur_ph = inp.get("cur_ph")
     if charging and cur_ph in (1, 3) and ph != cur_ph and last is not None and now_ts - last < PHASE_HOLD_S:
         ph = cur_ph  # Phasen nicht zu oft umschalten
+    if charging and inp.get("ruhig") and cur_ph in (1, 3) and ph != cur_ph and cfg["ph"] == "auto":
+        mem["ph_since"] = mem.get("ph_since") or now_ts   # kurze Spitzen und ein träger Netz-Sensor schalten nicht um
+        if now_ts - mem["ph_since"] < (RUHE_PH_S if ph == 3 else min(RUHE_PH_S, cfg["offMin"] * 60)):
+            ph = cur_ph
+        else:
+            mem["ph_since"] = None
+    else:
+        mem["ph_since"] = None
     if settle and mem.get("ph_set") in (1, 3):
         ph = mem["ph_set"]  # während das Auto nach dem Umschalten neu startet, nicht gleich wieder zurückschalten
     amp = min(cfg["maxA"], int(surplus // (VOLT * ph)))
     out.update(ph=ph, psm=1 if ph == 1 else 2)
     if cfg["mode"] == "minpv":
-        out.update(frc=2, amp=min(cfg["maxA"], max(cfg["minA"], amp)), state="minpv", reason=out["reason"] + f"Mindestens {cfg['minA']} A, mehr bei Überschuss.")
+        out.update(frc=2, amp=_ruhig_amp(min(cfg["maxA"], max(cfg["minA"], amp)), inp.get("amp_now"), mem, now_ts), state="minpv", reason=out["reason"] + f"Mindestens {cfg['minA']} A, mehr bei Überschuss.")
         mem["above_since"] = mem["below_since"] = None
         return out
+    if charging and amp >= cfg["minA"]:
+        amp = max(cfg["minA"], _ruhig_amp(amp, inp.get("amp_now"), mem, now_ts))
     enough = amp >= cfg["minA"] and surplus >= cfg["startW"] if not charging else amp >= cfg["minA"]
     if enough:
         mem["below_since"] = None

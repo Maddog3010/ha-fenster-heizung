@@ -11,8 +11,8 @@
     return { d0, d1, prev };
   }
   _evAgg(days, d0, d1) {
-    const key = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`, a = key(d0), b = key(d1), T = { pv: 0, grid: 0, aw: 0, cost: 0, full: 0, km: 0, veh: {} };
-    days.filter((r) => r.d >= a && r.d < b).forEach((r) => { T.pv += r.pv; T.grid += r.grid; T.aw += r.aw || 0; T.cost += r.cost; T.full += r.full || 0; T.km += r.km || 0;
+    const key = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`, a = key(d0), b = key(d1), T = { pv: 0, grid: 0, aw: 0, bat: 0, fe: 0, ba: 0, weg: 0, cost: 0, full: 0, km: 0, veh: {} };
+    days.filter((r) => r.d >= a && r.d < b).forEach((r) => { T.pv += r.pv; T.grid += r.grid; T.aw += r.aw || 0; T.bat += r.bat || 0; T.fe += r.fe || 0; T.ba += r.ba || 0; T.weg += r.weg || 0; T.cost += r.cost; T.full += r.full || 0; T.km += r.km || 0;
       Object.entries(r.veh || {}).forEach(([n, x]) => { const v = T.veh[n] || (T.veh[n] = { kwh: 0, cost: 0, km: 0 }); v.kwh += x.kwh; v.cost += x.cost; v.km += x.km || 0; }); });
     T.kwh = T.pv + T.grid + T.aw; return T;
   }

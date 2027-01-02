@@ -1595,7 +1595,7 @@ def gas_mirror(c: dict[str, Any], today: date) -> dict[str, Any]:
 
 def m8_entries(sessions: list[dict[str, Any]], name: str, solar_ct: float) -> list[dict[str, Any]]:
     """Ladungen aus Modul 8 (Ladestatistik) als Einträge „Laden zuhause“ für die Fahrtkosten.
-    Kosten = Netzanteil laut Modul 8 + Solaranteil × Bewertung des Solarstroms (0 €, entgangene Einspeisung oder Vertragspreis)."""
+    Kosten = Netzanteil laut Modul 8 + Anteil aus Sonne und Hausakku × Bewertung des Solarstroms (0 €, entgangene Einspeisung oder Vertragspreis)."""
     out = []
     for s in sessions or []:
         if str(s.get("veh") or "") != name or s.get("running"):
@@ -1604,7 +1604,7 @@ def m8_entries(sessions: list[dict[str, Any]], name: str, solar_ct: float) -> li
         kwh, pv, cost = float(s.get("kwh") or 0), float(s.get("pv") or 0), float(s.get("cost") or 0)
         if ts is None or kwh < 0.05:
             continue
-        eur = round(cost + pv * solar_ct / 100, 2)
+        eur = round(cost + (pv + float(s.get("bat") or 0)) * solar_ct / 100, 2)
         out.append({"id": "m8" + ts.strftime("%y%m%d%H%M"), "t": ts.isoformat(timespec="minutes"), "art": "laden_haus", "menge": round(kwh, 2), "preis": round(eur / kwh, 4),
                     "betrag": eur, "km": None, "voll": False, "note": f"{round(pv / kwh * 100)} % Solar" if pv > 0 else "", "src": "modul8", "fix": "sonst",
                     "solar": round(pv / kwh * 100, 1)})
@@ -1618,6 +1618,31 @@ def merge_m8(entries: list[dict[str, Any]], m8: list[dict[str, Any]]) -> list[di
     first = m8[0]["t"]
     keep = [e for e in entries if not (e["art"] == "laden_haus" and e["t"] >= first)]
     return sorted(keep + m8, key=lambda x: x["t"])
+
+
+def _weg_auto(r: dict[str, Any], fahrzeuge: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Fahrzeug zu einer Zeile „Unterwegs“ aus Modul 8. Ohne Auto nur, wenn es genau ein verknüpftes gibt."""
+    L = [v for v in fahrzeuge if v.get("m8") and v["antrieb"] in ("elektro", "hybrid")]
+    return next((v for v in L if v["m8"] == r["veh"]), None) if r.get("veh") else L[0] if len(L) == 1 else None
+
+
+def _gleich(e: dict[str, Any], r: dict[str, Any]) -> bool:
+    """Dieselbe Ladung unterwegs, in beiden Modulen eingetragen: gleicher Tag, gleiche Menge."""
+    return e["art"] == "laden_weg" and e["t"][:10] == r["d"] and abs((e.get("menge") or 0) - r["kwh"]) <= 0.1
+
+
+def weg_aus_m8(v: dict[str, Any], fahrzeuge: list[dict[str, Any]], rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Unterwegs geladen, eingetragen in Modul 8, als Einträge „Laden unterwegs“ für dieses Fahrzeug. Doppelt Eingetragenes zählt einmal."""
+    return [{"id": "m8w" + r["id"], "t": f"{r['d']}T12:00", "art": "laden_weg", "menge": r["kwh"], "preis": round(r["eur"] / r["kwh"], 4), "betrag": r["eur"], "km": None, "voll": False,
+             "note": r.get("o") or "", "src": "modul8", "fix": "sonst", "solar": 0.0}
+            for r in rows or [] if _weg_auto(r, fahrzeuge) is v and not any(_gleich(e, r) for e in v["eintraege"])]
+
+
+def weg_fuer_m8(fahrzeuge: list[dict[str, Any]], rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Der umgekehrte Weg: in Modul 20 eingetragenes Laden unterwegs für die Auswertung in Modul 8."""
+    return [{"id": e["id"], "d": e["t"][:10], "o": e.get("note") or "", "kwh": e["menge"], "eur": e["betrag"], "km": 0, "veh": v["m8"]}
+            for v in fahrzeuge if v.get("m8") for e in v["eintraege"]
+            if e["art"] == "laden_weg" and e.get("menge") and e.get("betrag") is not None and not any(_gleich(e, r) and _weg_auto(r, fahrzeuge) is v for r in rows or [])]
 
 
 # --------------------------------------------------------------------------- v0.9: Sensoren für Home Assistant

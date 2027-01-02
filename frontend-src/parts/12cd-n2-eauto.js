@@ -133,7 +133,7 @@
     const haus = T.pv + T.grid, so = haus > 0 ? T.pv / haus * 100 : 0;
     const bil = [
       { titel: "Geladen", wert: num(T.kwh, T.kwh < 100 ? 1 : 0), einheit: "kWh", mehr: "ladungen", vergleich: T.aw > 0.05 ? `davon ${num(T.aw, 0)} unterwegs` : `${ses.length} ${ses.length === 1 ? "Ladung" : "Ladungen"}` },
-      { titel: "Sonne", wert: haus > 0 ? num(so, 0) : "–", einheit: haus > 0 ? "%" : "", art: "sonne", mehr: "zahlen", vergleich: haus > 0 ? `${num(100 - so, 0)} % Netz` : "nichts zu Hause geladen" },
+      { titel: "Sonne", wert: haus > 0 ? num(so, 0) : "–", einheit: haus > 0 ? "%" : "", art: "sonne", mehr: "zahlen", vergleich: haus > 0 ? T.bat > 0.05 ? `${num(T.bat / haus * 100, 0)} % Akku, ${num(Math.max(0, 100 - so - T.bat / haus * 100), 0)} % Netz` : `${num(100 - so, 0)} % Netz` : "nichts zu Hause geladen" },
       { titel: "Kosten", wert: num(T.cost, 2), einheit: "€", mehr: "zahlen", vergleich: T.km > 0 ? `${num(T.cost / T.km * 100, 2)} € je 100 km` : T.aw > 0.05 ? "mit unterwegs" : "für Netzstrom" },
       { titel: "Gefahren", wert: T.km > 0 ? num(T.km, 0) : "–", einheit: T.km > 0 ? "km" : "", mehr: "km", vergleich: T.km > 0 && T.kwh > 0 ? `${num(T.kwh / T.km * 100, 1)} kWh je 100 km` : T.km > 0 ? "nicht geladen" : "Kilometerstand fehlt" },
     ];

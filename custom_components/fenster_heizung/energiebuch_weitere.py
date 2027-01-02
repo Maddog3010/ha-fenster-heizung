@@ -191,7 +191,7 @@ def quelle(hass: HomeAssistant, seit: str = "") -> dict[str, Any]:
     try:
         ab, wa, mu = s.get("abrechnung"), s.get("wartung"), s.get("muell")
         if ab is not None and modul_an(hass, "abrechnung"):
-            q["abr"] = ab.data
+            q["abr"] = ab.mit_weg() if hasattr(ab, "mit_weg") else ab.data
         if wa is not None:
             q["wartung"] = wa.kosten_termine()
         if mu is not None and modul_an(hass, "muell"):

@@ -45,8 +45,9 @@ def build_slots(now: datetime, pv_kw: dict[datetime, float], prices: list[dict[s
     return out
 
 
-def pv_from_wh(wh_period: dict[Any, Any], base_kw: float, tz: Any) -> dict[datetime, float]:
-    """Forecast.Solar (wh_period je Stunde) in Überschuss-kW je Stundenbeginn: Erzeugung minus Grundverbrauch."""
+def pv_from_wh(wh_period: dict[Any, Any], base_kw: Any, tz: Any) -> dict[datetime, float]:
+    """Forecast.Solar (wh_period je Stunde) in Überschuss-kW je Stundenbeginn: Erzeugung minus Verbrauch des Hauses.
+    base_kw: fester Wert in kW oder eine Funktion Stundenbeginn → kW (gelernter Verlauf)."""
     out: dict[datetime, float] = {}
     for k, v in (wh_period or {}).items():
         try:
@@ -57,7 +58,7 @@ def pv_from_wh(wh_period: dict[Any, Any], base_kw: float, tz: Any) -> dict[datet
         t = t.astimezone(tz) if tz else t
         h = t.replace(minute=0, second=0, microsecond=0)
         out[h] = out.get(h, 0.0) + wh / 1000.0  # Viertelstunden werden zu Stunden addiert
-    return {h: max(0.0, kw - base_kw) for h, kw in out.items()}
+    return {h: max(0.0, kw - (base_kw(h) if callable(base_kw) else base_kw)) for h, kw in out.items()}
 
 
 # ---- Plan
@@ -89,6 +90,55 @@ def einmal_gueltig(once: dict[str, Any] | None, now: datetime) -> bool:
     return at > now
 
 
+BLOCK_CT = 5.0  # so viel darf eine Ladepause weniger kosten (Cent)
+
+
+def zusammenlegen(sel: dict[int, float], cand: list[int], voll: Any, preis: Any, mehr_ct: float = BLOCK_CT) -> dict[int, float]:
+    """Zerstückelten Plan glätten: Ein Ladefenster wandert an ein anderes, wenn das höchstens mehr_ct kostet.
+
+    Viertelstunden-Preise schwanken um Bruchteile eines Cents, jeder Start belastet aber Schütz und Auto. voll(i) = höchste Energie im Slot,
+    preis(i, kWh) = Kosten in Cent. Die geladene Energie bleibt gleich."""
+    darf = {i for i in cand if voll(i) > 0.01}
+
+    def laeufe(w: dict[int, float]) -> list[list[int]]:
+        out: list[list[int]] = []
+        for i in sorted(w):
+            if out and out[-1][-1] == i - 1:
+                out[-1].append(i)
+            else:
+                out.append([i])
+        return out
+
+    def summe(w: dict[int, float]) -> float:
+        return sum(preis(i, e) for i, e in w.items())
+
+    wahl = dict(sel)
+    while len(L := laeufe(wahl)) > 1:
+        jetzt, bester = summe(wahl), None
+        for weg in L:
+            neu = {i: e for i, e in wahl.items() if i not in weg}
+            offen = sum(wahl[i] for i in weg)
+            for i in neu:   # zuerst angefangene Viertelstunden auffüllen
+                plus = min(offen, max(0.0, voll(i) - neu[i]))
+                neu[i], offen = neu[i] + plus, offen - plus
+            while offen > 0.01:
+                rand = [i for i in {x for j in neu for x in (j - 1, j + 1)} - set(neu) if i in darf]
+                if not rand:
+                    break
+                i = min(rand, key=lambda x: (preis(x, voll(x)) / voll(x), x))
+                neu[i] = min(offen, voll(i))
+                offen -= neu[i]
+            if offen > 0.01 or len(laeufe(neu)) >= len(L):
+                continue
+            plus = summe(neu) - jetzt
+            if plus <= mehr_ct * (len(L) - len(laeufe(neu))) and (bester is None or plus < bester[0]):
+                bester = (plus, neu)
+        if bester is None:
+            break
+        wahl = bester[1]
+    return wahl
+
+
 def _cost(slots: list[dict[str, Any]], sel: dict[int, float]) -> dict[str, float]:
     kwh = pv = cost = 0.0
     for i, e in sel.items():
@@ -104,10 +154,12 @@ def _cost(slots: list[dict[str, Any]], sel: dict[int, float]) -> dict[str, float
 def plan_calc(slots: list[dict[str, Any]], now: datetime, o: dict[str, Any]) -> dict[str, Any]:
     """Günstigste Ladefenster bis zur Uhrzeit.
 
-    o: strat (mix/sun/price), target (%), soc (%), cap (kWh), until ("HH:MM"), pmax (kW), minkw (kW), rank ("price" oder "level")
+    o: strat (mix/sun/price), target (%), soc (%), cap (kWh), until ("HH:MM"), pmax (kW), minkw (kW), rank ("price" oder "level"),
+    eta (Anteil, der im Auto ankommt), feed (Einspeisevergütung in ct, sie entgeht beim Laden mit Sonne)
     """
     strat, pmax = o["strat"], float(o["pmax"])
-    need = max(0.0, (o["target"] - o["soc"]) / 100 * o["cap"])
+    need = max(0.0, (o["target"] - o["soc"]) / 100 * o["cap"]) / float(o.get("eta") or 1.0)
+    feed = float(o.get("feed") or 0.0)
     dl = deadline(now, o["until"])
     sun, level = strat == "sun", o.get("rank") == "level"
     cand = [i for i, s in enumerate(slots) if s["t"] + timedelta(hours=s["h"]) > now and s["t"] + timedelta(hours=s["h"]) <= dl]
@@ -133,7 +185,7 @@ def plan_calc(slots: list[dict[str, Any]], now: datetime, o: dict[str, Any]) -> 
         if sun:
             return -s["pv"]
         base = LEVEL_RANK.get(s.get("level") or "NORMAL", 2) * 100 + price if level else price
-        return base if strat == "price" else (LEVEL_RANK.get(s.get("level") or "NORMAL", 2) * 100 if level else 0) + price * (1 - share(i))
+        return base if strat == "price" else (LEVEL_RANK.get(s.get("level") or "NORMAL", 2) * 100 if level else 0) + price * (1 - share(i)) + feed * share(i)
 
     pool = [i for i in cand if not sun or slots[i]["pv"] >= o["minkw"]]
     pool.sort(key=key)
@@ -147,6 +199,13 @@ def plan_calc(slots: list[dict[str, Any]], now: datetime, o: dict[str, Any]) -> 
             continue
         sel[i] = e
         left -= e
+    if sel and not sun and not level and slots[min(sel)]["h"] < 1:
+        def ct(i: int, e: float) -> float:
+            sonne = min(e, slots[i]["pv"] * slots[i]["h"])
+            return (e - sonne) * (slots[i]["price"] or 0.0) + sonne * feed
+
+        ganz = [i for i in pool if slots[i]["t"] >= now or i in sel]   # die laufende Viertelstunde nicht neu dazunehmen
+        sel = zusammenlegen(sel, ganz, lambda i: pw(i) * slots[i]["h"], ct)
     imm: dict[int, float] = {}
     l2 = need
     for i in cand:
@@ -290,6 +349,10 @@ def empty_stats() -> dict[str, Any]:
     return {"days": {}, "sessions": [], "open": None, "odo": None, "odos": {}, "est": {}, "odoset": {}, "goe": {}, "odod": {}}
 
 
+def _neben_sauber(v: dict[str, Any]) -> dict[str, float]:
+    return {k: float(v[k]) for k in ("bat", "fe", "ba") if v.get(k) and float(v[k]) > 0}
+
+
 def clean_stats(raw: Any) -> dict[str, Any]:
     st = empty_stats()
     if not isinstance(raw, dict):
@@ -300,7 +363,7 @@ def clean_stats(raw: Any) -> dict[str, Any]:
             continue
         try:
             st["days"][k] = {"pv": float(v.get("pv", 0)), "grid": float(v.get("grid", 0)), "cost": float(v.get("cost", 0)), "full": float(v.get("full", 0)), "km": max(0.0, float(v.get("km", 0))),
-                             **({"tsum": float(v["tsum"]), "tw": float(v["tw"])} if v.get("tw") else {}),
+                             **({"tsum": float(v["tsum"]), "tw": float(v["tw"])} if v.get("tw") else {}), **_neben_sauber(v),
                              "veh": {str(n)[:30]: {"kwh": float(x.get("kwh", 0)), "cost": float(x.get("cost", 0)), **({"km": max(0.0, float(x["km"]))} if x.get("km") else {})} for n, x in (v.get("veh") or {}).items() if isinstance(x, dict)}}
         except (TypeError, ValueError):
             continue
@@ -308,7 +371,7 @@ def clean_stats(raw: Any) -> dict[str, Any]:
         if isinstance(s, dict) and s.get("start"):
             try:
                 st["sessions"].append({"start": str(s["start"]), "min": float(s.get("min", 0)), "veh": str(s.get("veh") or "Unbekannt")[:30], "kwh": float(s.get("kwh", 0)),
-                                       "pv": float(s.get("pv", 0)), "cost": float(s.get("cost", 0)), **({"card": str(s["card"])[:30]} if s.get("card") else {}),
+                                       "pv": float(s.get("pv", 0)), "cost": float(s.get("cost", 0)), **_neben_sauber(s), **({"card": str(s["card"])[:30]} if s.get("card") else {}),
                                        **({"odo": float(s["odo"])} if s.get("odo") is not None and 0 <= float(s["odo"]) < 5e6 else {}),
                                        **({"odo0": float(s["odo0"])} if s.get("odo0") is not None and 0 <= float(s["odo0"]) < 5e6 else {}),
                                        **({"note": str(s["note"])[:80]} if s.get("note") else {}), **({"biz": True} if s.get("biz") else {}),
@@ -328,15 +391,26 @@ def clean_stats(raw: Any) -> dict[str, Any]:
             datetime.fromisoformat(str(o["start"]))
             datetime.fromisoformat(str(o["last"]))
             st["open"] = {"start": str(o["start"])[:25], "last": str(o["last"])[:25], "kwh": max(0.0, float(o.get("kwh", 0))), "pv": max(0.0, float(o.get("pv", 0))),
-                          "cost": max(0.0, float(o.get("cost", 0))), "veh": str(o.get("veh") or "Unbekannt")[:30],
+                          "cost": max(0.0, float(o.get("cost", 0))), **_neben_sauber(o), "veh": str(o.get("veh") or "Unbekannt")[:30],
                           **({"card": str(o["card"])[:30]} if o.get("card") else {})}
             for k in ("odo", "odo0"):
                 if o.get(k) is not None and 0 <= float(o[k]) < 5e6:
                     st["open"][k] = float(o[k])
+            w = o.get("eta")
+            if isinstance(w, dict) and w.get("v"):
+                st["open"]["eta"] = {"v": str(w["v"])[:12], **{k: float(w[k]) for k in ("a", "ka", "b", "kb", "cap")}, **({"los": True} if w.get("los") else {})}
             if isinstance(o.get("unk"), dict):
                 st["open"]["unk"] = {str(k)[:10]: [max(0.0, float(v[0])), max(0.0, float(v[1]))] for k, v in o["unk"].items() if isinstance(v, (list, tuple)) and len(v) == 2}
-        except (TypeError, ValueError):
+        except (KeyError, TypeError, ValueError):
             st["open"] = None
+    for k, L in (raw.get("eta") or {}).items() if isinstance(raw.get("eta"), dict) else []:   # gelernter Ladeverlust je Auto
+        if re.fullmatch(r"[a-z0-9]{1,12}", str(k)) and isinstance(L, list):
+            st.setdefault("eta", {})[str(k)] = [float(x) for x in L if isinstance(x, (int, float)) and 0.6 <= x <= 1.1][-10:]
+    z = raw.get("zt")
+    if isinstance(z, dict) and all(isinstance(z.get(k), (int, float)) for k in ("wh", "ts")):   # letzter Zählerstand der Wallbox
+        st["zt"] = {"wh": float(z["wh"]), "ts": float(z["ts"])}
+    if isinstance(raw.get("ph1"), list):   # Autos, die nur einphasig laden
+        st["ph1"] = [str(x)[:12] for x in raw["ph1"] if re.fullmatch(r"[a-z0-9]{1,12}", str(x))][:20]
     # Aus go-e übernommene Ladungen (Session-ID → Tag): zählen nie doppelt in den Tageswerten, auch wenn die Ladung gelöscht wurde
     g = raw.get("goe") if isinstance(raw.get("goe"), dict) else {}
     st["goe"] = {str(k)[:20]: str(v)[:10] for k, v in g.items() if re.fullmatch(r"[0-9A-Za-z_-]{1,20}", str(k)) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v))}
@@ -526,12 +600,84 @@ def odo_manual(st: dict[str, Any], vid: str, veh: str, odo: float, today: date) 
     return {"ok": True, "km": round(diff, 1), "days": len(days), "base": False}
 
 
+NEBEN = ("bat", "fe", "ba")  # kWh aus dem Hausakku, entgangene Einspeisung (€), Akku-Strom (€)
+AKKU_WIRK = 0.9  # so viel vom gespeicherten Strom kommt wieder heraus
+
+
+def _plus(z: dict[str, Any], x: dict[str, float], f: float = 1.0) -> None:
+    """Nebenwerte dazuzählen (f = -1: abziehen). Felder ohne Wert fehlen, alte Einträge bleiben dadurch unverändert."""
+    for k in NEBEN:
+        v = z.get(k, 0.0) + f * x.get(k, 0.0)
+        if v > 1e-9:
+            z[k] = v
+        else:
+            z.pop(k, None)
+
+
+def _netz(s: dict[str, Any]) -> float:
+    """Nur der Strom aus dem Netz: ohne Sonne und ohne Hausakku."""
+    return max(0.0, s["kwh"] - s["pv"] - s.get("bat", 0.0))
+
+
+def _neu_teilen(s: dict[str, Any], d: dict[str, Any] | None, pv: float, kwh: float) -> dict[str, float]:
+    """Nebenwerte einer geänderten Ladung: entgangene Einspeisung im Verhältnis zur Sonne, Akku höchstens so viel, wie neben ihr Platz hat."""
+    bat0 = s.get("bat", 0.0)
+    bat = min(bat0 * (kwh / s["kwh"] if s["kwh"] > 0 else 0.0), max(0.0, kwh - pv))
+    neu = {"bat": bat, "fe": s.get("fe", 0.0) * pv / s["pv"] if s["pv"] > 0 else 0.0, "ba": s.get("ba", 0.0) * bat / bat0 if bat0 > 0 else 0.0}
+    if d is not None:
+        _plus(d, s, -1)
+        _plus(d, neu)
+    for k in NEBEN:
+        s.pop(k, None)
+    s.update({k: round(v, 4) for k, v in neu.items() if v > 1e-9})
+    return neu
+
+
 EST_EFF = 0.9  # Ladeverluste: so viel der geladenen Energie kommt im Akku an
 
 
 def est_set(st: dict[str, Any], vid: str, soc: float, now: datetime) -> None:
     """B4: Ladestand von Hand angeben („Auto hat jetzt 40 %“) – Ausgangspunkt für die Schätzung."""
     st["est"][vid] = {"soc": min(100.0, max(0.0, float(soc))), "at": min(100.0, max(0.0, float(soc))), "set": now.isoformat(timespec="minutes"), "stale": False}
+
+
+def eta_note(st: dict[str, Any], vid: str, soc: float | None, cap: float) -> None:
+    """Ladeverlust lernen: Ladestand am Anfang und Ende der laufenden Ladung merken (nur vom Sensor des Autos, nie geschätzt)."""
+    o = st.get("open")
+    if not o or soc is None or not vid or cap <= 0:
+        return
+    w = o.get("eta")
+    if not w or w["v"] != vid:
+        o["eta"] = {"v": vid, "a": soc, "ka": o["kwh"], "b": soc, "kb": o["kwh"], "cap": cap}
+    elif soc > w["b"]:  # nur an der Stelle, an der die Anzeige weiterspringt: dann passen Prozent und kWh zusammen
+        if w["b"] == w["a"] and not w.get("los"):
+            w.update(a=soc, ka=o["kwh"], los=True)
+        w.update(b=soc, kb=o["kwh"])
+
+
+def eta_learn(st: dict[str, Any], w: dict[str, Any] | None) -> float | None:
+    """Nach der Ladung auswerten: Was im Auto ankam, geteilt durch das, was die Wallbox abgegeben hat. Erst ab 15 % und 3 kWh."""
+    if not w:
+        return None
+    d, kwh = w["b"] - w["a"], w["kb"] - w["ka"]
+    if d < 15 or kwh < 3:
+        return None
+    x = d / 100 * w["cap"] / kwh
+    if not 0.6 <= x <= 1.1:  # Auto zwischendurch gefahren oder falsche Akkugröße
+        return None
+    L = st.setdefault("eta", {}).setdefault(w["v"], [])
+    L.append(round(x, 4))
+    del L[:-10]
+    return x
+
+
+def eta(st: dict[str, Any], vid: str) -> tuple[float, bool]:
+    """(Anteil, der im Auto ankommt, gelernt?). Ohne zwei gute Ladungen gilt der übliche Wert."""
+    L = sorted((st.get("eta") or {}).get(vid) or [])
+    if len(L) < 2:
+        return EST_EFF, False
+    m = L[len(L) // 2] if len(L) % 2 else (L[len(L) // 2 - 1] + L[len(L) // 2]) / 2
+    return round(min(1.0, max(0.7, m)), 3), True
 
 
 def est_add(st: dict[str, Any], vid: str, kwh: float, cap: float) -> None:
@@ -542,16 +688,23 @@ def est_add(st: dict[str, Any], vid: str, kwh: float, cap: float) -> None:
     e["soc"] = min(100.0, e["soc"] + kwh * EST_EFF / cap * 100)
 
 
-def add_energy(st: dict[str, Any], now: datetime, dt_s: float, power_w: float, surplus_w: float | None, price_ct: float | None, veh: str, card: str = "") -> None:
-    """Energie eines Taktes auf Sonne und Netz aufteilen und mit dem Preis zum Zeitpunkt bewerten."""
+def add_energy(st: dict[str, Any], now: datetime, dt_s: float, power_w: float, surplus_w: float | None, price_ct: float | None, veh: str, card: str = "", akku_w: float = 0.0, feed_ct: float | None = None) -> None:
+    """Energie eines Taktes auf Sonne, Hausakku und Netz aufteilen und mit dem Preis zum Zeitpunkt bewerten.
+
+    grid = alles außer Sonne, bat = der Teil davon aus dem Hausakku. cost ist nur der bezahlte Netzstrom. Getrennt daneben stehen
+    fe (entgangene Einspeisung für den Sonnenstrom) und ba (Akku-Strom: entgangene Einspeisung samt Speicherverlust)."""
     if power_w <= 0 or dt_s <= 0:
         return
     kwh = power_w * dt_s / 3.6e6
     pv_share = min(1.0, max(0.0, (surplus_w or 0.0) / power_w))
     pv, grid = kwh * pv_share, kwh * (1 - pv_share)
     price = price_ct if price_ct is not None else 0.0
-    cost = grid * price / 100
-    d = st["days"].setdefault(now.date().isoformat(), {"pv": 0.0, "grid": 0.0, "cost": 0.0, "full": 0.0, "km": 0.0, "veh": {}})
+    bat = min(grid, kwh * max(0.0, akku_w) / power_w)
+    cost = (grid - bat) * price / 100
+    fc = max(0.0, feed_ct or 0.0) / 100
+    neben = {"bat": bat, "fe": pv * fc, "ba": bat * fc / AKKU_WIRK}
+    d = _day(st, now.date().isoformat())
+    _plus(d, neben)
     d["pv"] += pv
     d["grid"] += grid
     d["cost"] += cost
@@ -564,6 +717,7 @@ def add_energy(st: dict[str, Any], now: datetime, dt_s: float, power_w: float, s
         o["kwh"] += kwh
         o["pv"] += pv
         o["cost"] += cost
+        _plus(o, neben)
         if veh == UNKNOWN:
             u = o.setdefault("unk", {}).setdefault(now.date().isoformat(), [0.0, 0.0])
             u[0] += kwh
@@ -631,7 +785,7 @@ def close_session(st: dict[str, Any]) -> dict[str, Any] | None:
         mins = (datetime.fromisoformat(o["last"]) - datetime.fromisoformat(o["start"])).total_seconds() / 60
     except (ValueError, TypeError):
         mins = 0.0
-    st["sessions"].insert(0, {"start": o["start"], "min": round(mins, 1), "veh": o["veh"], "kwh": round(o["kwh"], 3), "pv": round(o["pv"], 3), "cost": round(o["cost"], 4), **({"card": o["card"]} if o.get("card") else {}),
+    st["sessions"].insert(0, {"start": o["start"], "min": round(mins, 1), "veh": o["veh"], "kwh": round(o["kwh"], 3), "pv": round(o["pv"], 3), "cost": round(o["cost"], 4), **{k: round(o[k], 4) for k in NEBEN if o.get(k)}, **({"card": o["card"]} if o.get("card") else {}),
                                 **({"odo": round(o["odo"], 1)} if o.get("odo") is not None else {}), **({"odo0": round(o["odo0"], 1)} if o.get("odo0") is not None else {})})
     del st["sessions"][KEEP_SESSIONS:]
     return st["sessions"][0]
@@ -685,6 +839,7 @@ def session_edit(st: dict[str, Any], start: str, ch: dict[str, Any], now: dateti
             d["grid"] = max(0.0, d["grid"] - (s["kwh"] - s["pv"]))
             d["cost"] = max(0.0, d["cost"] - s["cost"])
             d["full"] = max(0.0, d["full"] - s["kwh"] * fr)
+            _plus(d, s, -1)
             v = d["veh"].get(s["veh"])
             if v:
                 v["kwh"] = max(0.0, v["kwh"] - s["kwh"])
@@ -735,8 +890,10 @@ def session_edit(st: dict[str, Any], start: str, ch: dict[str, Any], now: dateti
                 s.pop("orig")
             log.append(f"Menge: {_fmt(old)} → {_fmt(k)} kWh" + (f" (davon {_fmt(take)} kWh bisher in keiner Ladung, Tageswerte unverändert)" if take > 0.005 else ""))
             keep = s.get("cost") if s.get("pcost") else None  # von Hand gesetzte Kosten bleiben
-            s["kwh"], s["pv"], s["cost"] = k, round(s["pv"] + apv + dpv, 3), round(s["cost"] + ac + dc, 4)
-            target = keep if keep is not None else (round(max(0.0, k - s["pv"]) * s["pct"] / 100, 4) if s.get("pct") is not None else None)
+            npv = round(s["pv"] + apv + dpv, 3)
+            _neu_teilen(s, d, npv, k)
+            s["kwh"], s["pv"], s["cost"] = k, npv, round(s["cost"] + ac + dc, 4)
+            target = keep if keep is not None else (round(_netz(s) * s["pct"] / 100, 4) if s.get("pct") is not None else None)
             if target is not None:
                 if d is not None:
                     d["cost"] = max(0.0, d["cost"] + target - s["cost"])
@@ -759,16 +916,17 @@ def session_edit(st: dict[str, Any], start: str, ch: dict[str, Any], now: dateti
         sh = max(0.0, min(100.0, float(ch["sun"])))
         npv = round(s["kwh"] * sh / 100, 3)
         if abs(npv - s["pv"]) >= 0.005:
-            dpv, g_old = npv - s["pv"], max(0.0, s["kwh"] - s["pv"])
+            dpv, g_old = npv - s["pv"], _netz(s)
             per = s["pct"] / 100 if s.get("pct") is not None else (s["cost"] / g_old if g_old > 0.01 else None)
             if d is not None:
                 d["pv"] = max(0.0, d["pv"] + dpv)
                 d["grid"] = max(0.0, d["grid"] - dpv)
             old_sh = s["pv"] / s["kwh"] * 100 if s["kwh"] > 0 else 0.0
             log.append(f"Sonnenanteil: {round(old_sh)} % → {round(sh)} %")
+            _neu_teilen(s, d, npv, s["kwh"])
             s["pv"] = npv
             if per is not None and not s.get("pcost"):
-                nc = round(max(0.0, s["kwh"] - npv) * per, 4)
+                nc = round(_netz(s) * per, 4)
                 if d is not None:
                     d["cost"] = max(0.0, d["cost"] + nc - s["cost"])
                     vv = d["veh"].get(s["veh"])
@@ -779,7 +937,7 @@ def session_edit(st: dict[str, Any], start: str, ch: dict[str, Any], now: dateti
                 s["cost"] = nc
     if ch.get("ct") is not None:
         ct = round(max(0.0, min(500.0, float(ch["ct"]))), 2)
-        grid = max(0.0, s["kwh"] - s["pv"])
+        grid = _netz(s)
         old_ct = s["cost"] / grid * 100 if grid > 0 else s.get("pct")
         nc = round(grid * ct / 100, 4)
         if abs(nc - s["cost"]) >= 0.005 or s.get("pct") != ct:
@@ -879,6 +1037,7 @@ def sessions_clear(st: dict[str, Any], mode: str) -> int:
     if mode == "all":
         for d in (st.get("days") or {}).values():
             d["pv"] = d["grid"] = d["cost"] = d["full"] = 0.0
+            _plus(d, dict(d), -1)
             d["veh"] = {k: {"kwh": 0.0, "cost": 0.0, "km": v["km"]} for k, v in (d.get("veh") or {}).items() if v.get("km")}
         st["goe"] = {}
     return n
@@ -1027,6 +1186,7 @@ def session_merge(st: dict[str, Any], s: dict[str, Any], now: datetime) -> dict[
     p["min"] = round(max(mins, 0.0), 1)
     for k, r in (("kwh", 3), ("pv", 3), ("cost", 4)):
         p[k] = round(p[k] + s[k], r)
+    _plus(p, s)
     if "orig" in p or "orig" in s:
         p["orig"] = round(p.get("orig", p["kwh"] - s["kwh"]) + s.get("orig", s["kwh"]), 3)
     if not p.get("card") and s.get("card"):
@@ -1082,7 +1242,7 @@ def days_by_start(days: list[dict[str, Any]], sessions: list[dict[str, Any]]) ->
     herausgenommen und am Starttag eingetragen. Energie ohne Ladung (Liste gelöscht, Neustart während des Ladens) bleibt an
     ihrem Tag. Kilometer und Temperatur bleiben unverändert, die gespeicherten Werte auch."""
     rest = {r["d"]: {**r, "veh": {n: dict(v) for n, v in r["veh"].items()}} for r in days}
-    out = {k: {**r, "pv": 0.0, "grid": 0.0, "cost": 0.0, "full": 0.0, "veh": {n: {"kwh": 0.0, "cost": 0.0, "km": v.get("km", 0.0)} for n, v in r["veh"].items()}} for k, r in rest.items()}
+    out = {k: {**r, "pv": 0.0, "grid": 0.0, "cost": 0.0, "full": 0.0, **{x: 0.0 for x in NEBEN if x in r}, "veh": {n: {"kwh": 0.0, "cost": 0.0, "km": v.get("km", 0.0)} for n, v in r["veh"].items()}} for k, r in rest.items()}
 
     def add(k: str, pv: float, grid: float, cost: float, full: float) -> None:
         o = out.setdefault(k, {"d": k, "pv": 0.0, "grid": 0.0, "cost": 0.0, "full": 0.0, "km": 0.0, "veh": {}})
@@ -1130,6 +1290,14 @@ def days_by_start(days: list[dict[str, Any]], sessions: list[dict[str, Any]]) ->
             rest[k]["cost"] -= t
             left -= t
         add(k0, pv, kwh - pv, cost, full * kwh / got if got > 0.001 else cost)
+        for q in NEBEN:
+            if left := float(s.get(q) or 0):
+                out[k0][q] = out[k0].get(q, 0.0) + left
+                for k in span:
+                    t = min(left, rest[k].get(q, 0.0))
+                    if t > 0:
+                        rest[k][q] -= t
+                        left -= t
         veh = s.get("veh") or UNKNOWN
         left, left_c = kwh, cost
         for own in (True, False):  # erst das Fahrzeug der Ladung, dann Gast/Unbekannt und andere
@@ -1150,10 +1318,11 @@ def days_by_start(days: list[dict[str, Any]], sessions: list[dict[str, Any]]) ->
     for k, r in rest.items():
         if r["pv"] + r["grid"] >= DAY_REST_KWH:
             add(k, r["pv"], r["grid"], r["cost"], r["full"])
+            _plus(out[k], r)
             for m, v in r["veh"].items():
                 if v["kwh"] >= DAY_REST_KWH:
                     add_veh(k, m, v["kwh"], v["cost"])
-    return [{**r, "pv": round(r["pv"], 3), "grid": round(r["grid"], 3), "cost": round(r["cost"], 4), "full": round(r["full"], 4),
+    return [{**r, "pv": round(r["pv"], 3), "grid": round(r["grid"], 3), "cost": round(r["cost"], 4), "full": round(r["full"], 4), **{x: round(r[x], 4) for x in NEBEN if x in r},
              "veh": {m: {**v, "kwh": round(v["kwh"], 3), "cost": round(v["cost"], 4)} for m, v in r["veh"].items()}} for _k, r in sorted(out.items())]
 
 
@@ -1190,12 +1359,12 @@ def mitgebracht(st: dict[str, Any], tag: str) -> float:
 
 def stats_view(st: dict[str, Any]) -> dict[str, Any]:
     days = [{"d": k, "pv": round(v["pv"], 3), "grid": round(v["grid"], 3), "cost": round(v["cost"], 4), "full": round(v["full"], 4), "km": round(v.get("km", 0.0), 1),
-             **({"t": round(v["tsum"] / v["tw"], 1)} if v.get("tw") else {}),
+             **({"t": round(v["tsum"] / v["tw"], 1)} if v.get("tw") else {}), **{x: round(v[x], 4) for x in NEBEN if x in v},
              "veh": {n: {"kwh": round(x["kwh"], 3), "cost": round(x["cost"], 4), "km": round(x.get("km", 0.0), 1)} for n, x in v["veh"].items()}} for k, v in sorted(st["days"].items())]
     ses = list(st["sessions"])
     o = st.get("open")
     if o and o["kwh"] >= 0.05:
-        ses.insert(0, {**({"card": o["card"]} if o.get("card") else {}), "start": o["start"], "min": 0.0, "veh": o["veh"], "kwh": round(o["kwh"], 3), "pv": round(o["pv"], 3), "cost": round(o["cost"], 4), "running": True,
+        ses.insert(0, {**({"card": o["card"]} if o.get("card") else {}), "start": o["start"], "min": 0.0, "veh": o["veh"], "kwh": round(o["kwh"], 3), "pv": round(o["pv"], 3), "cost": round(o["cost"], 4), **{k: round(o[k], 4) for k in NEBEN if o.get(k)}, "running": True,
                     **({"odo": round(o["odo"], 1)} if o.get("odo") is not None else {})})
     # days: Energie am Tag, an dem sie geflossen ist („Heute“) · sdays: jede Ladung am Starttag (Ladestatistik, passt zur Liste)
     run = [{**ses[0], "last": o.get("last")}, *ses[1:]] if ses and ses[0].get("running") else ses

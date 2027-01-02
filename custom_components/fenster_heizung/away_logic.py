@@ -35,5 +35,5 @@ def clean_away(data: Any) -> dict[str, Any]:
         if not _ID.match(rid) or rid in seen or not _DATE.match(day) or kwh is None or eur is None or km is None:
             continue
         seen.add(rid)
-        rows.append({"id": rid, "d": day, "o": clean_text(r.get("o")), "kwh": round(kwh, 2), "eur": round(eur, 2), "km": int(round(km))})
+        rows.append({"id": rid, "d": day, "o": clean_text(r.get("o")), "kwh": round(kwh, 2), "eur": round(eur, 2), "km": int(round(km)), **({"veh": v} if (v := clean_text(r.get("veh"))[:30]) else {})})
     return {"home": int(round(home)) if home is not None else 30, "rows": rows}

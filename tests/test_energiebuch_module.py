@@ -177,3 +177,9 @@ def test_weitere_kosten_alter_monate():
     r = {x["id"]: x["eur"] for x in M.weitere_mit(jetzt, alt, "2027-06-01", "2026-12-01", "2027-01-01")}
     assert r == {"gas": 90.0, "muell": pytest.approx(14.2)}
     assert M.weitere_mit(jetzt, alt, "2026-01-01", "2026-12-01", "2027-01-01") == jetzt("", "")
+
+
+def test_akku_strom_des_autos_ist_kein_netzstrom():
+    auto = {D1: {"pv": 1.0, "grid": 10.0, "bat": 4.0, "cost": 1.8, "veh": {"BYD": {"kwh": 11.0, "cost": 1.8}}}}
+    t = next(z for z in _sicht(auto=auto, gs_days={})["zeilen"] if z["id"] == "ev")["teile"][0]
+    assert (t["kwh"], t["pv"], t["bat"], t["eur"]) == (6.0, 1.0, 4.0, 1.8)

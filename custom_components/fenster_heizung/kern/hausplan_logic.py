@@ -5,7 +5,8 @@ bekommt ein Gerät nach dem anderen in der eingestellten Reihenfolge die Zeit, i
 nur die entgangene Einspeisung, Netzstrom den Preis der Viertelstunde. Was es nimmt, steht den nächsten nicht mehr zur Verfügung.
 
 Eingaben (`ein`), jede darf fehlen – dann fehlt nur ihr Anteil:
-  jetzt (Zeitstempel), tz, pv {Stundenbeginn: kWh}, preis [{"s","d","ct"}], fix (ct), einspeise (ct), grund_kw,
+  jetzt (Zeitstempel), tz, pv {Stundenbeginn: kWh}, preis [{"s","d","ct"}], fix (ct), einspeise (ct), grund_kw, grund {Stundenbeginn: kW} (gelernter Verbrauch),
+  glatt (Funktion, die zerstückelte Ladezeiten zusammenlegt),
   akku {"soc","cap","kw"}, auto {"kwh","bis","kw","name","ziel","ohne":[[s,e]]}, ww {"kwh","kw","von","bis","ziel","ohne"}, heizung {"kwh","kw","k","von","bis","ohne"},
   geraete [{"id","name","typ","kwh","min","ohne"}], reihenfolge, fest {Zeile: Block, der schon läuft oder zugesagt ist}, weg (niemand da)
 """
@@ -15,8 +16,8 @@ from datetime import datetime, tzinfo
 from typing import Any
 
 SLOT, N = 900, 96
-RANG = ("auto", "akku", "ww", "geraete", "einspeisen")
-RANG_NAME = {"auto": "Ziel des Autos", "akku": "Akku für den Abend", "ww": "Warmwasser und Vorheizen", "geraete": "Geräte", "einspeisen": "Einspeisen"}
+RANG = ("auto", "akku", "ww", "geraete", "heizer", "entf", "einspeisen")   # heizer und entf plant der Hausplan nicht, sie stehen nur für die Sonne in der Reihe
+RANG_NAME = {"auto": "Ziel des Autos", "akku": "Akku für den Abend", "ww": "Warmwasser und Vorheizen", "geraete": "Geräte", "heizer": "Elektroheizer", "entf": "Entfeuchter", "einspeisen": "Einspeisen"}
 AKKU_REST, AKKU_WIRK = 0.10, 0.9         # bleibt im Akku, Verlust beim Laden und Entladen
 TAG_VON, TAG_BIS = 6, 22                  # Geräte nur am Tag starten
 SPANNE = 0.25                             # so weit kann die Solar-Prognose danebenliegen
@@ -25,7 +26,12 @@ STUFEN = ("zeigen", "vorschlagen", "steuern")
 
 def reihenfolge(raw: Any) -> list[str]:
     r = [x for x in raw if x in RANG] if isinstance(raw, list) else []
-    return list(dict.fromkeys([*r, *RANG]))
+    r = list(dict.fromkeys(r))
+    neu = [x for x in RANG if x not in r]
+    if "einspeisen" in r:   # gespeicherte Reihenfolge ohne die neuen Zeilen: sie kommen vor das Einspeisen
+        i = r.index("einspeisen")
+        return [*r[:i], *neu, *r[i:]]
+    return [*r, *neu]
 
 
 def _z(v: float, n: int = 1) -> str:
@@ -45,13 +51,14 @@ def raster(ein: dict[str, Any]) -> list[dict[str, float]]:
     fix = ein.get("fix")
     werte = [x["ct"] for x in P]
     mittel = sum(werte) / len(werte) if werte else fix if fix is not None else 30.0
+    grund, fest = ein.get("grund") or {}, float(ein.get("grund_kw") or 0.4)
     out, k = [], 0
     for i in range(N):
         t = t0 + i * SLOT
         while k < len(P) and P[k]["s"] + P[k]["d"] <= t:
             k += 1
         ct = P[k]["ct"] if k < len(P) and P[k]["s"] <= t else None
-        out.append({"t": t, "pv": float(pv.get(t // 3600 * 3600, 0.0)) / 4, "ct": float(ct if ct is not None else mittel), "da": 1.0 if ct is not None else 0.0})
+        out.append({"t": t, "pv": float(pv.get(t // 3600 * 3600, 0.0)) / 4, "ct": float(ct if ct is not None else mittel), "da": 1.0 if ct is not None else 0.0, "g": float(grund.get(t // 3600 * 3600, fest)) / 4})
     return out
 
 
@@ -59,9 +66,8 @@ class _Rechner:
     def __init__(self, ein: dict[str, Any]) -> None:
         self.ein, self.R = ein, raster(ein)
         self.tz, self.t0 = ein.get("tz"), self.R[0]["t"]
-        g = float(ein.get("grund_kw") or 0.4) / 4
-        self.grund = g
-        self.frei = [max(0.0, r["pv"] - g) for r in self.R]   # kWh Sonne, die das Haus nicht selbst braucht
+        self.grund = sum(r["g"] for r in self.R) / N
+        self.frei = [max(0.0, r["pv"] - r["g"]) for r in self.R]   # kWh Sonne, die das Haus nicht selbst braucht
         self.feed = float(ein.get("einspeise") if ein.get("einspeise") is not None else 8.0)
 
     def i(self, t: float) -> int:
@@ -130,6 +136,8 @@ def _auto(R: _Rechner, x: dict[str, Any]) -> list[dict[str, Any]]:
             break
         wahl[a] = min(voll, need)
         need -= voll
+    if wahl and R.ein.get("glatt"):
+        wahl = R.ein["glatt"](wahl, list(range(bis)), lambda _a: voll, lambda a, e: R.kosten(a, e)[0])
     out, idx = [], sorted(wahl)
     while idx:
         a = b = idx.pop(0)
@@ -163,11 +171,11 @@ def _akku(R: _Rechner, x: dict[str, Any]) -> list[dict[str, Any]]:
             geladen, letzte = e * AKKU_WIRK, b + 1
             out.append({"id": f"akku@{R.t0 + a * SLOT}", "zeile": "akku", "s": R.t0 + a * SLOT, "e": R.t0 + (b + 1) * SLOT, "kwh": round(e, 1), "sonne": 100, "quelle": "sonne", "ct": 0.0, "eur": 0.0, "netz_kwh": 0.0, "titel": "Akku lädt", "voll": e >= platz / AKKU_WIRK * 0.95})
     vorrat = max(0.0, soc / 100 * cap + geladen - AKKU_REST * cap) * (AKKU_WIRK if geladen else 1.0)
-    a = next((k for k in range(letzte, N) if R.R[k]["pv"] < R.grund), None)
+    a = next((k for k in range(letzte, N) if R.R[k]["pv"] < R.R[k]["g"]), None)
     if a is not None and vorrat >= 0.3:
         b, rest = a, vorrat
-        while b < N and rest > 0 and R.R[b]["pv"] < R.grund:
-            rest -= R.grund - R.R[b]["pv"]
+        while b < N and rest > 0 and R.R[b]["pv"] < R.R[b]["g"]:
+            rest -= R.R[b]["g"] - R.R[b]["pv"]
             b += 1
         out.append({"id": f"akku@{R.t0 + a * SLOT}", "zeile": "akku", "s": R.t0 + a * SLOT, "e": R.t0 + b * SLOT, "kwh": round(vorrat - max(0.0, rest), 1), "sonne": 0, "quelle": "akku", "ct": 0.0, "eur": 0.0, "netz_kwh": 0.0, "titel": "Akku versorgt das Haus"})
     return out
@@ -185,8 +193,7 @@ def _fest(R: _Rechner, b: dict[str, Any]) -> dict[str, Any]:
 def simulieren(ein: dict[str, Any], lasten: list[tuple[float, float, float]], faktor: float = 1.0) -> dict[str, float]:
     """Der Tag mit diesen Lasten [(Start, Ende, kWh)]: Kosten in Euro (Bezug minus Einspeisung) und Sonnenanteil in %. faktor: Solar-Prognose mal so viel."""
     R = raster(ein)
-    t0, g = R[0]["t"], float(ein.get("grund_kw") or 0.4) / 4
-    last = [g] * N
+    t0, last = R[0]["t"], [r["g"] for r in R]
     for s, e, kwh in lasten:
         a, b = int((s - t0) // SLOT), int((e - t0) // SLOT)
         n = max(1, b - a)
@@ -328,7 +335,7 @@ def warum(ein: dict[str, Any], b: dict[str, Any], R: _Rechner) -> dict[str, Any]
     if b.get("ziel") and z == "ww":
         G.append({"n": "Höchstens", "soll": f"{_z(b['ziel'], 0)} °C", "ist": "eingehalten", "ok": True})
     if b.get("rang"):
-        G.append({"n": "Reihenfolge", "soll": "", "ist": f"Platz {b['rang']} von 6", "ok": True})
+        G.append({"n": "Reihenfolge", "soll": "", "ist": f"Platz {b['rang']} von {len(RANG) + 1}", "ok": True})
     return {"text": s, "gruende": G}
 
 

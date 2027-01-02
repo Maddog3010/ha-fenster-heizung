@@ -21,10 +21,15 @@ from .backup import SafeStore
 from .verlauf import merke
 from .const import DOMAIN
 from .melden import empfaenger, senden
-from .stromanbieter import NAMEN, direkt
+from .haus_verbrauch import ueblich
+from .stromanbieter import NAMEN, ZEITREIHE, direkt
 from .speicher import gesamt, leistung, liste, soc_jetzt
 from .geraete_calc import grid_import_w, rate_eur, watts
 from . import keba
+try:
+    from .kern import sonne
+except ImportError:  # Einzeltests ohne Home Assistant
+    sonne = None  # type: ignore[assignment]
 from .wallbox_adapter import DIRECT, KNOWN, WALLBOXISH, known_names, GoeAdapter, HaAdapter, KebaAdapter, WallboxError, guess_roles, manual_change
 from .wallbox_calc import (
     CAR_CHARGING, CAR_DONE, CAR_IDLE, CAR_WAIT, EXTERN_HOLD_S, SCHEMA, VOLT, cal_pick, clean_wb, clean_wbx, commands, decide, guard_limit, guard_phases, migrate_v2, migrate_v4, parse_nrg,
@@ -34,7 +39,7 @@ from .wallbox_calc import (
 STALE_S = 180  # B6: so alt darf der Netz-Sensor sein, sonst wird nicht mehr erhöht
 from .wallbox_plan import (
     add_energy, add_km, add_temp, build_slots, odo_history, odo_manual, clean_stats, close_session, day_ok, deadline, einmal_gueltig, est_add, est_set, nach_hausplan, plan_calc, plan_mode, prices_from_attr, prune, pv_from_wh, session_edit, session_tick, assign_unknown,
-    stats_view, import_plan, import_apply, UNKNOWN, sessions_bulk, sessions_clear, reconcile_days, fenster_aus, lade_vorschau,
+    stats_view, import_plan, import_apply, UNKNOWN, sessions_bulk, sessions_clear, reconcile_days, eta, eta_learn, eta_note, fenster_aus, lade_vorschau,
 )
 
 EVENT_DONE = "fenster_heizung_ladung_beendet"
@@ -48,7 +53,7 @@ ALARM_ARTEN = ("smoke", "heat", "gas")  # Melder aus Modul 11, die das Laden sto
 BLIND_GRACE_S, BLIND_NOTE_S = 60, 300  # Hausanschluss-Schutz ohne Messwert: so lange gilt der letzte Wert, danach Mindeststrom, dann Meldung
 LOG_MAX = 200  # Build 10: so viele Entscheidungen werden gespeichert
 TIMEOUT_S = 5
-KEYS = ("car", "amp", "psm", "frc", "nrg", "wh", "eto", "fwv", "sse", "typ", "fna", "err", "alw", "acu", "pnp", "cbl", "ama", "trx", "cards", "acs")
+KEYS = ("car", "amp", "psm", "frc", "nrg", "wh", "eto", "fwv", "sse", "typ", "fna", "err", "alw", "acu", "pnp", "cbl", "ama", "trx", "cards", "acs", "dwo")
 CAR_TEXT = {0: "Unbekannt", 1: "Nicht angesteckt", 2: "Lädt", 3: "Wartet aufs Auto", 4: "Fertig geladen", 5: "Fehler"}
 
 
@@ -102,7 +107,7 @@ class GoeClient:
         return data
 
     async def set(self, values: dict[str, int]) -> None:
-        q = "&".join(f"{k}={json.dumps(int(v))}" for k, v in values.items() if k in ("frc", "amp", "psm"))
+        q = "&".join(f"{k}={json.dumps(None if v is None else int(v))}" for k, v in values.items() if k in ("frc", "amp", "psm", "dwo"))
         if not q:
             return
         res = await self._get("/api/set?" + q)
@@ -128,7 +133,7 @@ def summarize(st: dict[str, Any]) -> dict[str, Any]:
         "car": car, "car_text": CAR_TEXT.get(car, "–"), "amp": st.get("amp"), "psm": st.get("psm"), "frc": st.get("frc"),
         "power": n["power"], "cur": n["amp"], "phases": n["phases"], "session_wh": st.get("wh"), "total_wh": st.get("eto"),
         "fw": st.get("fwv"), "serial": st.get("sse"), "type": st.get("typ"), "name": st.get("fna"), "err": st.get("err"),
-        "cable": st.get("cbl"), "ama": st.get("ama"), "trx": trx, "cards": cards,
+        "dwo": st.get("dwo"), "cable": st.get("cbl"), "ama": st.get("ama"), "trx": trx, "cards": cards,
         "acs": st.get("acs") if isinstance(st.get("acs"), int) and not isinstance(st.get("acs"), bool) else None,  # Kartenpflicht: 0 offen, 1 Karte nötig
     }
 
@@ -156,6 +161,9 @@ class WallboxManager:
         self._st_store = SafeStore(hass, 1, f"{DOMAIN}_wallbox_stats")
         self._st: dict[str, Any] = clean_stats(None)
         self._last_ts: float | None = None
+        self._ueb: list[tuple[float, float]] = []   # Überschuss der letzten Sekunden
+        self._ph1_ts: float | None = None
+        self._dwo = False   # eigene Energiegrenze in der go-e gesetzt
         self._st_day = ""
         self._fc: tuple[float, dict[str, Any]] | None = None  # Zwischenspeicher der Vorhersage
         self._fc_busy = False
@@ -217,6 +225,11 @@ class WallboxManager:
         lg = await self._log_store.async_load()
         if isinstance(lg, list):
             self.log.extend(e for e in lg[:LOG_MAX] if isinstance(e, dict) and isinstance(e.get("x"), str) and isinstance(e.get("t"), str))
+        try:  # „Unterwegs“ für Modul 20 und das Energiebuch bereithalten
+            from .api import _away_store
+            await _away_store(self.hass)
+        except Exception:  # noqa: BLE001 - dann kommt es mit dem ersten Öffnen der Auswertung
+            _LOGGER.debug("Unterwegs-Einträge nicht geladen", exc_info=True)
         try:
             fixed = reconcile_days(self._st)  # b33: Fahrzeug-Werte der Tage an die Ladungen angleichen
             self.check = {"t": dt_util.now().isoformat(timespec="minutes"), "fixed": fixed, "ok": True}
@@ -555,7 +568,30 @@ class WallboxManager:
     def surplus(self, wb_power: float) -> float | None:
         """Überschuss in Watt: Einspeisung ins Netz plus die Leistung der Wallbox – ohne das, was der Hausakku gerade abgibt (v0.9)."""
         chg, dis = self._bat()
-        return surplus_adj(self.surplus_raw(wb_power), chg, dis, self.cfg["batProtect"], self.cfg["carFirst"])
+        s = surplus_adj(self.surplus_raw(wb_power), chg, dis, self.cfg["batProtect"], self.cfg["carFirst"])
+        return None if s is None else s + (sonne.dazu(self.hass, "auto") if sonne else 0.0)   # wer im Hausplan weiter hinten steht, macht Platz
+
+    def _ruhig(self, surplus: float | None, now_ts: float) -> float | None:
+        """Kleinster Überschuss der letzten 20 Sekunden: Kurze Spitzen und ein träger Netz-Sensor lösen nichts aus, Rückgänge gelten sofort."""
+        if surplus is None:
+            self._ueb = []
+            return None
+        self._ueb = [x for x in self._ueb if 0 <= now_ts - x[0] < 20] + [(now_ts, surplus)]
+        return min(x[1] for x in self._ueb)
+
+    def _akku_fuer_stats(self, wb_power: float, sonne: float | None) -> float:
+        """Hausakku-Anteil für die Ladestatistik (W): was weder aus dem Netz noch von der Sonne kommt, höchstens was der Akku abgibt."""
+        raw = self.surplus_raw(wb_power)
+        return 0.0 if raw is None else min(self._bat()[1], max(0.0, raw - (sonne or 0.0)))
+
+    def _feed_ct(self) -> float | None:
+        """Einspeisevergütung in ct/kWh (Vertrag oder Haus-Werte)."""
+        try:
+            from .preisdienst import preis
+            p = preis(self.hass, "einspeisung")
+            return float(p["ct"]) if p and p.get("ct") is not None else None
+        except Exception:  # noqa: BLE001 - ohne Vergütung entgeht nichts
+            return None
 
     def _price_ct(self) -> float | None:
         pvc = {**self._pv_cfg(), **(self._haus().get("price") or {})}
@@ -576,8 +612,16 @@ class WallboxManager:
     def _use_direkt(self) -> tuple[str, Any] | None:
         return self._direkt() if self.cfg["planSrc"] != "sensor" else None
 
+    def _m14(self) -> Any:
+        """Modul 14 mit laufender Preisreihe: ein Preis für alle, samt Aufschlägen, Steuer und Netzentgelt-Zeiten. Nicht beim Festpreis."""
+        tm = self.hass.data.get(DOMAIN, {}).get("tarif") if self.cfg["planSrc"] == "auto" else None
+        return tm if tm is not None and getattr(tm, "src", "") in ZEITREIHE and getattr(tm, "series", None) else None
+
     def _price_now(self, now: Any) -> float | None:
-        """Aktueller Preis in ct/kWh: vom Anbieter (Tibber, Octopus), sonst aus dem Preis-Sensor von Modul 1."""
+        """Aktueller Preis in ct/kWh: gemeinsame Preisreihe (Modul 14), sonst vom Anbieter (Tibber, Octopus), sonst aus dem Preis-Sensor von Modul 1."""
+        tm = self._m14()
+        if tm is not None and (v := tm.at(now)) is not None:
+            return float(v)
         an = self._use_direkt()
         if an is not None:
             v = an[1].current_ct(now)
@@ -609,9 +653,10 @@ class WallboxManager:
         """Strompreis für den Chip im Banner (v0.9 Build 4): ct/kWh, Stufe und Quelle.
         Zuerst der Preis, mit dem die Regelung rechnet; sonst der Preisdienst (Modul 20, Haus-Werte, auch Festpreis)."""
         now = dt_util.now()
-        ct, src, lvl, an = self._price_now(now), "", "", self._use_direkt()
+        ct, src, lvl, an, tm = self._price_now(now), "", "", self._use_direkt(), None
         if ct is not None:
-            src = an[0] if an is not None and an[1].current_ct(now) is not None else "Preis-Sensor"
+            tm = self._m14()
+            src = tm.src_name if tm is not None and tm.at(now) is not None else an[0] if an is not None and an[1].current_ct(now) is not None else "Preis-Sensor"
         else:
             p = self._preisdienst(now)
             if not p or p.get("ct") is None:
@@ -621,6 +666,8 @@ class WallboxManager:
                 return {"ct": round(ct, 1), "lvl": "fix", "src": "Festpreis" if src == "Haus-Werte" else src}
         if self.cfg["priceOn"] and ct <= self.cfg["priceMax"]:
             lvl = "billig"
+        elif tm is not None and tm.at(now) is not None:
+            lvl = {"cheap": "guenstig", "neg": "guenstig", "dear": "teuer"}.get((tm.kern_jetzt() or {}).get("stufe"), "normal")
         elif an is not None and src == an[0]:
             c = an[1]._cache or {}
             day = [p["ct"] for p in c.get("prices") or [] if p["start"].astimezone(now.tzinfo).date() == now.date()]
@@ -917,6 +964,59 @@ class WallboxManager:
         v = self.cur_vehicle()
         return float(v["cap"]) if v and v.get("cap") else float(self.cfg["cap"])
 
+    def _verbrauch_view(self) -> dict[str, Any] | None:
+        """Gelernter Verbrauch für die Einstellungen: {"w": Mittel in Watt, "von", "bis"}; None, solange Tage fehlen."""
+        f = ueblich(self.hass, dt_util.now())
+        if f is None:
+            return None
+        d0 = dt_util.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        L = [f(d0 + timedelta(hours=h)) * 1000 for h in range(24)]
+        return {"w": round(sum(L) / 24), "von": round(min(L)), "bis": round(max(L))}
+
+    def _eta(self) -> tuple[float, bool]:
+        """(Anteil der geladenen Energie, der im Auto ankommt, gelernt?)"""
+        v = self.cur_vehicle()
+        return eta(self._st, v["id"] if v else "")
+
+    def _einphasig(self) -> bool:
+        v = self.cur_vehicle()
+        return bool(v and v["id"] in (self._st.get("ph1") or []))
+
+    def _phasen_lernen(self, cur: dict[str, Any], now_ts: float) -> None:
+        """Lädt ein Auto trotz drei freier Phasen zwei Minuten lang nur auf einer, merkt sich das Modul 8. Mit drei Phasen gemessen: wieder vergessen."""
+        v, i, L = self.cur_vehicle(), self.info, self._st.get("ph1") or []
+        if v is None or i.get("car") != CAR_CHARGING or cur.get("psm") != 2 or (i.get("power") or 0) < 1000 or i.get("phases") not in (1, 3):
+            self._ph1_ts = None
+        elif i["phases"] == 3:
+            self._ph1_ts = None
+            if v["id"] in L:
+                L.remove(v["id"])
+        elif v["id"] not in L:
+            self._ph1_ts = self._ph1_ts or now_ts
+            if now_ts - self._ph1_ts >= 120:
+                self._st["ph1"] = [*L, v["id"]]
+                self._add(f"{v['name']} lädt nur mit einer Phase. Modul 8 regelt jetzt auf dieser Phase mit mehr Strom.")
+
+    async def _eigengrenze(self, cl: Any, cfg: dict[str, Any]) -> None:
+        """Ladelimit auch in der go-e hinterlegen (Energiegrenze in Wh), damit es ohne Home Assistant gilt. 5 % Reserve; nach dem Abstecken wieder frei."""
+        if cl.kind != "goe" or "dwo" not in self.info:
+            return
+        alt, soc, wh = self.info["dwo"], self._soc(), self.info.get("session_wh")
+        an = cfg["selfLimit"] and self.regelt() and self.info.get("car") not in (None, CAR_IDLE)
+        if not an or soc is None or wh is None or cfg["limit"] >= 100:
+            neu = None
+            if alt is None or not (cfg["selfLimit"] or self._dwo):
+                return  # eine Grenze aus der go-e-App bleibt unangetastet
+        else:
+            neu = round((float(wh) + max(0.0, cfg["limit"] - soc) / 100 * cfg["cap"] * 1000 / cfg["eta"] * 1.05) / 500 + 0.5) * 500
+            if alt is not None and abs(neu - alt) < 1000:
+                return
+        try:
+            await cl.set({"dwo": neu}, self.cfg["maxA"])
+            self._dwo = neu is not None
+        except WallboxError as err:
+            _LOGGER.debug("Wallbox: eigene Grenze nicht gesetzt: %s", err)
+
     def _bat_ok(self) -> bool:
         if not self.cfg["batOn"]:
             return True
@@ -959,7 +1059,9 @@ class WallboxManager:
 
     def _eff_cfg(self, who: dict[str, Any] | None) -> dict[str, Any]:
         """Einstellungen, die gerade gelten: Modus/Limit/Abfahrt des Fahrzeugs, Lab „Ladeziel nach Kalender“, feste Phasen."""
-        cfg = {**self.cfg, "cap": self._cap()}
+        cfg = {**self.cfg, "cap": self._cap(), "eta": self._eta()[0]}
+        if cfg["ph"] == "auto" and self._einphasig():
+            cfg["ph"] = "1"  # dieses Auto nutzt nur eine Phase: dort mit vollem Strom statt auf dreien mit wenig
         if cfg["vs"] >= 4:   # „Rechtzeitig fertig“ steht am Fahrzeug. „Sonne + Netz“ und „Voll“ laden ohnehin weiter, dort zählt nur der späteste Start
             an = who is not None and who["kind"] == "vehicle" and bool((who.get("dep") or {}).get("on"))
             cfg.update(plan=an, planOn=an and who["mode"] == "pv", planStrat="mix")
@@ -1043,6 +1145,8 @@ class WallboxManager:
             if self.cfg.get("vs", 1) < SCHEMA:
                 await self._migrate()
             await self._run()
+            if sonne:
+                sonne.melden(self.hass, "auto", self._sonne_last())
             self._prot("takt")
         finally:
             self._busy = False
@@ -1135,6 +1239,7 @@ class WallboxManager:
             self._card = None
             self.who = None
             self._mem.update(above_since=None, below_since=None)
+            await self._eigengrenze(cl, self._eff_cfg(None))
             if cur.get("frc") != 0:
                 await self._apply(cl, {"frc": 0}, "Abgesteckt: Die Wallbox ist wieder auf „neutral“.")
             return
@@ -1164,7 +1269,9 @@ class WallboxManager:
         if self._plug_new and who is not None:  # Build 10: Modus beim Anstecken, sobald klar ist, wer lädt
             who = await self._plug_apply(who)
             self.who = who
+        self._phasen_lernen(cur, now_ts)
         cfg = self._eff_cfg(who)
+        await self._eigengrenze(cl, cfg)
         # Jemand hat von Hand umgestellt: nicht dagegen regeln
         pending = self._pend_check(cur, cl.kind, now_ts)
         if not pending and now_ts >= self._calm_until and manual_change(self._last_set, cur, cl.kind, self._set_ts, now_ts):
@@ -1239,8 +1346,9 @@ class WallboxManager:
         user_full = cfg["mode"] == "now" and not planned  # „Voll“ und Schnellstart wählt man bewusst: nie gesperrt
         locked = lst == "locked" and not user_full and not broke
         inp = {
-            "car": self.info["car"], "surplus_w": self.surplus(wb_w), "soc": self._soc(), "bat_ok": self._bat_ok(),
-            "price_ct": price, "cur_ph": self.info["phases"], "locked": locked,
+            "car": self.info["car"], "surplus_w": self._ruhig(self.surplus(wb_w), now_ts), "soc": self._soc(), "bat_ok": self._bat_ok(),
+            "price_ct": price, "cur_ph": {1: 1, 2: 3}.get(cur.get("psm")) or self.info["phases"], "locked": locked,
+            "ruhig": True, "amp_now": cur.get("amp") if cur.get("frc") == 2 and not locked else None,
         }
         self.want = decide(cfg, inp, self._mem, now_ts, dt_util.now())
         if self._eingriff == "weiter":  # next2 N7: Pause zurückgenommen – kleinster Strom, bis Ziel oder abgesteckt
@@ -1279,6 +1387,11 @@ class WallboxManager:
                 self._mem["ph_set"] = 1 if cmd["psm"] == 1 else 3
             await self._apply(cl, cmd, self.want["reason"])
 
+    def _sonne_last(self) -> float:
+        """Watt, die das Auto gerade wegen der Sonne zieht. „Voll“, Ladeplan und günstiger Strom machen keinen Platz."""
+        i = self.info if self.ok else {}
+        return float(i.get("power") or 0.0) if i.get("car") == CAR_CHARGING and (self.want or {}).get("state") == "pv" else 0.0
+
     def _count(self, st_car: int | None) -> None:
         """Ladestatistik: Energie dieses Taktes auf Sonne und Netz aufteilen und mit dem aktuellen Preis bewerten."""
         now, ts = dt_util.now(), time.time()
@@ -1293,8 +1406,20 @@ class WallboxManager:
         cv = self.cur_vehicle()
         w = self.cfg["wbx"]  # Stecker nur verlässlich, wenn die Wallbox ihn meldet (go-e immer, andere mit Status- oder Stecker-Entität)
         sure = self.ok and st_car is not None and (w["kind"] != "ha" or bool(w["ent"].get("plug") or w["ent"].get("status")))
+        if (x := self._zaehler(ts)) is not None:   # Funkstille: Der Zähler der Wallbox weiß, wie viel geladen wurde
+            sek, avg, ab = x
+            if not self._st.get("open"):
+                session_tick(self._st, dt_util.as_local(dt_util.utc_from_timestamp(ab)), True, max(avg, 201.0), None, self._odo())
+            s = self.sun_for_stats(power)
+            add_energy(self._st, now, sek, avg, s, self._cost_ct(now), veh, card, self._akku_fuer_stats(power, s), self._feed_ct())
+            self._add(f"{sek / 60:.0f} Min. ohne Verbindung: {f'{avg * sek / 3.6e6:.1f}'.replace('.', ',')} kWh laut Zähler der Wallbox nachgetragen.")
+            dt = 0.0
+        if cv and charging:
+            eta_note(self._st, cv["id"], self._num(cv["ent"].get("soc") or ""), self._cap())
+        merk = (self._st.get("open") or {}).get("eta")
         done = session_tick(self._st, now, charging, power, (st_car != CAR_IDLE) if sure else None, self._odo())
         if done:
+            eta_learn(self._st, merk)
             self._fire_done(done)
         add_km(self._st, now, self._odo(), cv["id"] if cv else "", cv["name"] if cv else "")
         gm = self.hass.data.get(DOMAIN, {}).get("general")
@@ -1304,7 +1429,8 @@ class WallboxManager:
             except Exception:  # noqa: BLE001 - die Temperatur ist nur für die Statistik
                 pass
         if charging and power > 0 and dt > 0:
-            add_energy(self._st, now, dt, power, self.sun_for_stats(power), self._cost_ct(now), veh, card)  # Sonne = Überschuss, höchstens die Solarleistung
+            s = self.sun_for_stats(power)
+            add_energy(self._st, now, dt, power, s, self._cost_ct(now), veh, card, self._akku_fuer_stats(power, s), self._feed_ct())  # Sonne = Überschuss, höchstens die Solarleistung
             if cv and not cv["ent"].get("soc"):
                 est_add(self._st, cv["id"], power * dt / 3.6e6, self._cap())
             elif cv and cv["id"] in self._soc_trk:  # Build 10: für den Fall, dass der Ladestand-Sensor veraltet
@@ -1314,6 +1440,17 @@ class WallboxManager:
             self._st_day = day
             prune(self._st, now.date())
         self._stats_sichern(ts, charging, bool(done))
+
+    def _zaehler(self, ts: float) -> tuple[float, float, float] | None:
+        """(Sekunden, mittlere Watt, Beginn) einer Lücke ohne Verbindung, wenn der Zähler der Wallbox weitergelaufen ist. Sonst None."""
+        tot, alt = self.info.get("total_wh"), self._st.get("zt")
+        if not isinstance(tot, (int, float)) or tot <= 0:
+            return None
+        self._st["zt"] = {"wh": float(tot), "ts": ts}
+        if not alt:
+            return None
+        sek, wh = ts - alt["ts"], tot - alt["wh"]
+        return (sek, wh / sek * 3600, alt["ts"]) if 60 < sek <= 86400 and 50 <= wh <= sek / 3600 * 25000 else None
 
     def _stats_sichern(self, ts: float, charging: bool, done: bool) -> None:
         """Ladestatistik regelmäßig schreiben. Ein vorgemerktes Speichern wird nicht jeden Takt neu verschoben –
@@ -1342,7 +1479,7 @@ class WallboxManager:
         cfg = self._eff_cfg(self.who)
         goal = cfg["planSoc"] if cfg["planOn"] or cfg["plan"] else cfg["limit"]
         goal = min(goal, cfg["limit"])
-        need = max(0.0, (goal - soc) / 100 * self._cap()) if soc is not None else None
+        need = max(0.0, (goal - soc) / 100 * self._cap()) / cfg["eta"] if soc is not None else None
         done = dt_util.now() + timedelta(hours=need / (pw / 1000)) if need and pw > 500 else None
         nxt = None
         if cfg["planOn"] and self._slots:
@@ -1372,7 +1509,8 @@ class WallboxManager:
     # ---- Planung nach Preis und PV-Prognose
     async def _pv_forecast(self, now: Any) -> tuple[dict[Any, float], dict[str, Any], str]:
         """Überschuss-kW je Stunde aus Forecast.Solar (Aktion forecast_solar.get_forecast) oder aus einem eigenen Sensor."""
-        base_kw = self.cfg["baseW"] / 1000
+        fest, gelernt = self.cfg["baseW"] / 1000, ueblich(self.hass, now) if self.cfg["baseAuto"] else None
+        base_kw = gelernt or fest
         info: dict[str, Any] = {"found": False}
         wh: dict[Any, float] = {}
         src = self.cfg["pvSrc"]
@@ -1434,6 +1572,10 @@ class WallboxManager:
 
     async def _price_list(self, now: Any) -> tuple[list[dict[str, Any]], str, str]:
         """Preise je Stunde oder Viertelstunde: (Liste, Quelle, Auflösung h/q/lvl)."""
+        tm = self._m14()
+        if tm is not None and (rows := tm.kern_verlauf_fein(48)):
+            return ([{"start": dt_util.as_local(dt_util.utc_from_timestamp(x["s"])), "ct": x["ct"], "level": None} for x in rows], f"Modul 14 · {tm.src_name}",
+                    "q" if any(x["d"] == 900 for x in rows) else "h")
         an = self._use_direkt()
         if an is not None:
             tb = an[1]
@@ -1510,7 +1652,7 @@ class WallboxManager:
         ph = 1 if cfg["ph"] == "1" else 3
         lock = cfg["priceLockMax"] if cfg["priceLock"] and not cfg["priceLockPlan"] and not self._lock_free else None
         return {"lock": lock, "strat": cfg["planStrat"], "target": cfg["planSoc"], "soc": soc, "cap": cfg["cap"], "until": cfg.get("planAt") or cfg["planTime"],
-                "pmax": round(cfg["maxA"] * VOLT * ph / 1000, 2), "minkw": max(1.4, cfg["startW"] / 1000), "rank": "level" if res == "lvl" else "price"}
+                "pmax": round(cfg["maxA"] * VOLT * ph / 1000, 2), "minkw": max(1.4, cfg["startW"] / 1000), "rank": "level" if res == "lvl" else "price", "eta": cfg.get("eta") or 1.0, "feed": self._feed_ct() or 0.0}
 
     async def _plan_now(self, cfg: dict[str, Any], now: Any) -> dict[str, Any] | None:
         """Planung für jetzt. None = nicht planbar (zum Beispiel Ladestand unbekannt) – dann gilt der normale Modus."""
@@ -2069,6 +2211,8 @@ class WallboxManager:
             "plugInfo": self.plug_info if self.info.get("car") not in (None, CAR_IDLE) else None,
             "cmd": {**{k: self._cmd[k] for k in ("ok", "fail", "last")}, "pend": bool(self._pend and self._pend["warned"])},
             "socEst": self.soc_est, "check": self.check,
+            "eta": dict(zip(("v", "gelernt"), self._eta(), strict=True)), "einphasig": self._einphasig(), "preisM14": self._m14() is not None, "hausplan": bool(sonne and sonne.aktiv(self.hass)),
+            "verbrauch": self._verbrauch_view(),
             "planAn": bool(self._eff_cfg(self.who if self.who is not None else resolve_who(self.cfg, self._card))["planOn"]),
             "sperre13": b.cfg.get("auto_sperre") if (b := self._speicher()) is not None else None,
         }

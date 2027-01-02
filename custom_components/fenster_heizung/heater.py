@@ -29,6 +29,10 @@ from .const import (
 from .speicher import soc_jetzt, soc_sensoren
 from .preisdienst import preis
 from .stromanbieter import ZEITREIHE
+try:
+    from .kern import sonne
+except ImportError:  # Einzeltests ohne Home Assistant
+    sonne = None  # type: ignore[assignment]
 from .pvlogic import (
     FROST_AWAY,
     FROST_CONFIRM,
@@ -717,7 +721,7 @@ class PvManager:
             items.append((ctrl, h, c, blocked, real is None))
 
         running = sum(h.power(c) for _, h, c, _, _ in items)
-        avail = available_surplus(export, running) if export is not None else 0.0
+        avail = available_surplus(export, running) + (sonne.dazu(self.hass, "heizer") if sonne else 0.0) if export is not None else 0.0   # wer im Hausplan weiter hinten steht, macht Platz
         plan = allocate(
             [{"id": id(h), "prio": c["prio"], "steps": c["steps"], "auto": c["auto"],
               "cur": 0 if c["mode"] == "frost" else h.pv_stage, "blocked": blocked is not None or c["mode"] == "frost"}
@@ -760,6 +764,7 @@ class PvManager:
         granted = frost_grid(wants, float(fcfg["watt"]))
 
         # 3. Schalten
+        sonne_w = 0.0
         heater_w: dict[str, float] = {}
         for ctrl, h, c, blocked, offline in items:
             if offline:  # Gerät nicht erreichbar: nichts schalten
@@ -825,12 +830,15 @@ class PvManager:
             if h.frost_status == FROST_WARM:
                 h.effect = None
             heater_w[str(id(h))] = h.power(c)
+            sonne_w += h.power(c) if not frost_drives else 0.0
             if was_frost != h.frost_on:
                 await ctrl._save()
             if (h.stage, h.status, h.frost_status, h.frost_on) != old or h.frost_rest is not None:
                 ctrl._store.async_delay_save(ctrl._data, 30)
                 ctrl._signal()
         # ohne Netz-Sensor ist kein PV-Anteil bekannt
+        if sonne:
+            sonne.melden(self.hass, "heizer", sonne_w)
         shares = pv_share(heater_w, export) if export is not None else {}
         price = preis(self.hass, "strom")
         for ctrl, h, c, _, _ in items:
