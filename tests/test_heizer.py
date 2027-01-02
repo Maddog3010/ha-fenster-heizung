@@ -257,7 +257,7 @@ def test_manager_move_carries_stats_and_pause():
     sys.modules.setdefault("homeassistant.helpers", types.ModuleType("homeassistant.helpers")).entity_registry = er
     sys.modules["homeassistant.config_entries"] = types.SimpleNamespace(ConfigEntryState=types.SimpleNamespace(LOADED="loaded"))
     sys.modules["fhpkg.api"] = types.SimpleNamespace(_current_options=lambda e: dict(e.options))
-    sys.modules["fhpkg.options"] = types.SimpleNamespace(clean_options=lambda raw: dict(raw))
+    sys.modules["fhpkg.options"] = types.SimpleNamespace(clean_options=lambda raw, leer=frozenset(): dict(raw), ohne_geraet=lambda cfg: frozenset())
     try:
         e1, e2 = _Entry("r1", "Büro", _on()), _Entry("r2", "Schlafzimmer", {"thermostats": ["climate.schlaf"]})
         e1.runtime_data, e2.runtime_data = _Ctrl(), _Ctrl()
@@ -305,7 +305,7 @@ def test_manager_remove_restore_purge_and_test_run():
     sys.modules.setdefault("homeassistant.helpers", types.ModuleType("homeassistant.helpers")).entity_registry = er
     sys.modules["homeassistant.config_entries"] = types.SimpleNamespace(ConfigEntryState=types.SimpleNamespace(LOADED="loaded"))
     sys.modules["fhpkg.api"] = types.SimpleNamespace(_current_options=lambda e: dict(e.options))
-    sys.modules["fhpkg.options"] = types.SimpleNamespace(clean_options=lambda raw: dict(raw))
+    sys.modules["fhpkg.options"] = types.SimpleNamespace(clean_options=lambda raw, leer=frozenset(): dict(raw), ohne_geraet=lambda cfg: frozenset())
     try:
         e1, e2 = _Entry("r1", "Büro", _on()), _Entry("r2", "Bad", {})
         e1.runtime_data, e2.runtime_data = _Ctrl(), _Ctrl()

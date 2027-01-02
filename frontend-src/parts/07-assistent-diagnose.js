@@ -371,6 +371,7 @@
     if (this._stEmb()) { if (this.shadowRoot.getElementById("stpage") && this._stPgT === this._stEmbK()) this._stPageFill(); else this._render(); return; }
     if (this._stEmbWas) { this._stEmbWas = false; this._renderModal0(); if (this._stOpen) { this._render(); return; } }
     this._renderModal0(); this._dkApply(this.shadowRoot.getElementById("modal")); if (this._n2Blatt) this._n2Blatt();
+    const S = this._fhSc; this._fhSc = null; if (S) S.forEach(([q, y]) => { const e = y && this.shadowRoot.querySelector(`#modal ${q}`); if (e) e.scrollTop = y; });   /* erst als Blatt hat der Inhalt eine feste Höhe und lässt sich zurückrollen */
   }
   _stPageFill() {
     const sr = this.shadowRoot, box = sr.getElementById("modal"), pg = sr.getElementById("stpage");
@@ -389,14 +390,14 @@
   }
   _renderModal0() {
     const box = this.shadowRoot.getElementById("modal"), m = this._modal;
-    const old = box.querySelector(".sheet"), top = old ? old.scrollTop : 0;
+    const old = box.querySelector(".sheet"), top = old ? old.scrollTop : 0; this._fhSc = null;
     if (!m) { box.innerHTML = ""; return; }
     const r = this._collect().find((x) => x.id === m.id) || this._msList().find((x) => x.id === m.id) || { name: "" };
     if (m.type === "fh" || m.type === "fhr") {   /* Modul 1: eigene Rollbereiche im Blatt behalten ihre Stelle */
       const L = [".fhxl", ".fhxc"].map((q) => { const e = this.shadowRoot.querySelector(`#modal ${q}`); return [q, e ? e.scrollTop : 0]; });
       if (m.type === "fh" && m.tab) { m.s = this.constructor.FHX_ALT[m.tab] || ""; delete m.tab; }
       box.innerHTML = m.type === "fh" ? this._fhxModal() : this._fhrModal(); if (!box.innerHTML) { this._modal = null; return; }
-      L.forEach(([q, y]) => { const e = box.querySelector(q); if (e) e.scrollTop = y; }); const sh = box.querySelector(".sheet"); if (sh) sh.scrollTop = top;
+      this._fhSc = [...L, [".sheet", top]]; this._fhSc.forEach(([q, y]) => { const e = box.querySelector(q); if (e) e.scrollTop = y; });
       if (m.type === "fhr" && m.tab === "v") { const dd = box.querySelector(".rdays"); if (dd) dd.scrollLeft = m.keepScroll ?? 99999; if (this._repData) { const D = this._repData, ev = D.ev.find((e) => e.c === "#60a5fa"), last = D.pts[D.pts.length - 1].t; this._repHover(ev ? ev.t + 2 : Math.min(12 * 60, last)); } }
       return;
     }

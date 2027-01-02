@@ -438,10 +438,10 @@ class HeizerManager:
     def _write_room(self, entry, fields: dict[str, Any]) -> None:
         """Felder des Raums setzen; prüft wie der Raum-Dialog und lädt den Raum über den Update-Listener neu."""
         from .api import _current_options  # noqa: PLC0415
-        from .options import clean_options  # noqa: PLC0415
+        from .options import clean_options, ohne_geraet  # noqa: PLC0415
 
         cur = _current_options(entry)
-        cleaned = clean_options({**cur, **fields})  # ValueError mit lesbarer Meldung
+        cleaned = clean_options({**cur, **fields}, ohne_geraet(cur))  # ValueError mit lesbarer Meldung
         self.hass.config_entries.async_update_entry(entry, options=cleaned)
 
     async def async_add(self, inp: dict[str, Any]) -> dict[str, Any]:
@@ -649,10 +649,10 @@ class HeizerManager:
     def _check(self, entry, fields: dict[str, Any]) -> None:
         """Felder vorab prüfen, ohne zu speichern (gleiche Regeln wie der Raum-Dialog)."""
         from .api import _current_options  # noqa: PLC0415
-        from .options import clean_options  # noqa: PLC0415
+        from .options import clean_options, ohne_geraet  # noqa: PLC0415
 
         merged = {**_current_options(entry), **fields}
-        clean_options(merged)
+        clean_options(merged, ohne_geraet(merged))
         if merged.get("htr_mode") in ("frost", "both"):
             if not merged.get("room_temp_sensor"):
                 raise EingabeFehler(f"Für die Zusatzheizung bei Frost braucht „{entry.title}“ einen Raumtemperatur-Sensor (Raumeinstellungen)")

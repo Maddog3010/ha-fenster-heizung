@@ -11,8 +11,8 @@
   ];
   /* art: zahl | wahl | zeit | text | ent (eine Entität) | liste (mehrere). x = nur „Experte“. s = Bereich fürs Haus, fehlt er, gehört das Feld nur dem Raum */
   static FHX_F = {
-    window_sensors: { t: "Fenster", art: "liste", dom: ["binary_sensor"], muss: "ein Fensterkontakt" },
-    thermostats: { t: "Thermostate", art: "liste", dom: ["climate"], muss: "ein Thermostat" },
+    window_sensors: { t: "Fenster", art: "liste", dom: ["binary_sensor"], muss: "ein Fensterkontakt", ohne: "Ohne Fensterkontakt pausiert die Heizung hier nicht von selbst." },
+    thermostats: { t: "Thermostate", art: "liste", dom: ["climate"], muss: "ein Thermostat", ohne: "Ohne Thermostat meldet dieser Raum nur offene Fenster. Heizplan und Absenken wirken hier nicht." },
     room_temp_sensor: { t: "Temperaturfühler", art: "ent", dom: ["sensor"], cls: "temperature", h: "Misst, was im Raum ankommt, nicht am heißen Heizkörper. Fällt er aus, regelt das Thermostat allein weiter." },
     humidity_sensor: { t: "Feuchtefühler", art: "ent", dom: ["sensor"], cls: "humidity", h: "Für Lüftungstipps, Schimmelwarnung und Entfeuchter." },
     pr_entity: { t: "Präsenzmelder", art: "ent", dom: ["binary_sensor", "sensor", "input_boolean"], re: /pr[äa]sen|bewegung|motion|occup|mmwave|fp2|anwesen|personen|people/i, cls2: ["occupancy", "presence", "motion"], h: "Ist jemand im Raum, wird auf die Wohlfühltemperatur geheizt." },
@@ -218,7 +218,7 @@
   }
   _fhxRaum(id, x) {
     const F = this.constructor.FHX_F, d = x.d, abw = this._fhxAbw(x), r = this._collect(true).find((c) => c.id === id), m = this._modal;
-    const eigen = Object.entries(F).filter(([, f]) => !f.s && !f.x && (!f.wenn || f.wenn(d))).map(([k, f]) => `${this._fhxZeile(f.t, f.h || "", this._fhxFeld(k, this._fhxWert(d, k), id, d))}${m.fehlt && f.muss && !d[k].length ? `<div class="omiss err" role="alert">${ic("alert", 15)}<span>Mindestens ${f.muss} gehört zu jedem Raum.</span></div>` : ""}`).join("");
+    const eigen = Object.entries(F).filter(([, f]) => !f.s && !f.x && (!f.wenn || f.wenn(d))).map(([k, f]) => `${this._fhxZeile(f.t, f.h || "", this._fhxFeld(k, this._fhxWert(d, k), id, d))}${!f.muss || d[k].length ? "" : !x.o[k].length ? `<div class="n2peh"><b aria-hidden="true">i</b><span>${f.ohne}</span></div>` : m.fehlt ? `<div class="omiss err" role="alert">${ic("alert", 15)}<span>Hier fehlt ${f.muss}. Wähle einen Ersatz oder tippe auf „Verwerfen“.</span></div>` : ""}`).join("");
     const regeln = Object.entries(F).filter(([k, f]) => f.s && (!f.wenn || f.wenn(d))).map(([k, f]) => {
       const a = abw.includes(k), auf = m.auf === k, h = this._fhxHaus(k);
       return `<div class="fhxr${a ? " ab" : ""}"><button class="fhxrk" data-act="fhxauf" data-k="${k}" aria-expanded="${auf}"><span><b>${f.t}</b><small>${esc(this._fhxText(k, this._fhxWert(d, k), d))}${a ? ` · im Haus ${esc(this._fhxText(k, h))}` : ""}</small></span><em>${a ? "weicht ab" : "wie im Haus"}</em></button>${a ? `<button class="fhxz0" data-act="fhxhaus" data-k="${k}" data-r="${esc(id)}" aria-label="${esc(f.t)}: wieder wie im Haus" title="Wieder wie im Haus">↺</button>` : ""}${auf ? `<div class="fhxre">${this._fhxFeld(k, this._fhxWert(d, k), id, d)}</div>` : ""}</div>`; }).join("");
@@ -344,7 +344,7 @@
     const f = this.shadowRoot.querySelector(".fhxf"); if (f) { f.querySelector("span").textContent = "Bitte erst speichern oder verwerfen"; f.classList.remove("pulse"); void f.offsetWidth; f.classList.add("pulse"); }
     return true;
   }
-  async _fhxSchreib(A) {
+  async _fhxSchreib(A, zurueck) {
     if (Object.keys(A.H).length) await this._hass.callWS({ type: "fenster_heizung/raumregeln_set", werte: A.H });
     if (Object.keys(A.G).length) { const x = await this._hass.callWS({ type: "fenster_heizung/set_general", general: { ...this._gen, ...A.G } }); if (x && x.general) { this._gen = { ...this._gen, ...x.general }; this._st = x.status || null; } }
     if (Object.keys(A.P).length) this._cfg.presence = await this._hass.callWS({ type: "fenster_heizung/set_presence", presence: { ...A.P, keep_mode: true } });
@@ -352,13 +352,15 @@
     for (const [id, p] of Object.entries(A.R)) {   /* nur die geänderten Felder auf den aktuellen Stand setzen: Änderungen von anderswo bleiben */
       const f = await this._hass.callWS({ type: "fenster_heizung/get_options", entry_id: id });
       const o = (f && f.options) || {}, g = (v) => (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length) ? "" : JSON.stringify(v));
-      if (Object.keys(p).some((k) => g(o[k]) !== g(p[k]))) await this._hass.callWS({ type: "fenster_heizung/set_options", entry_id: id, options: { ...o, ...p } });   /* folgt der Raum dem Haus, hat er den Wert schon */
+      if (Object.keys(p).some((k) => g(o[k]) !== g(p[k]))) await this._hass.callWS({ type: "fenster_heizung/set_options", entry_id: id, options: { ...o, ...p }, ...(zurueck ? { zurueck: true } : {}) });   /* folgt der Raum dem Haus, hat er den Wert schon */
     }
   }
   async _fhxSpeichern() {
     const E = this._fhE, m = this._modal; if (!E || E.busy) return;
-    const leer = Object.entries(E.R || {}).find(([, x]) => !x.d.window_sensors.length || !x.d.thermostats.length);
-    if (leer) { m.s = "rau"; m.r = leer[0]; m.fehlt = true; this._renderModal(); this._toast(`${leer[1].name} braucht mindestens ein Fenster und ein Thermostat`); return; }
+    /* Nur was hier gerade geleert wurde, hält das Speichern auf. Räume, die schon immer ohne Thermostat oder Fenster sind, bleiben so. */
+    const F = this.constructor.FHX_F, fehlt = (x) => Object.keys(F).find((k) => F[k].muss && !x.d[k].length && x.o[k].length);
+    const leer = Object.entries(E.R || {}).find(([, x]) => fehlt(x));
+    if (leer) { m.s = "rau"; m.r = leer[0]; m.fehlt = true; this._renderModal(); this._fhxOben(); this._toast(`${leer[1].name}: Es fehlt ${F[fehlt(leer[1])].muss}`); return; }
     const halb = Object.entries(E.R || {}).find(([, x]) => !x.d.block_from !== !x.d.block_to);
     if (halb) { this._toast(`Sperrzeit in ${halb[1].name}: bitte Beginn und Ende angeben`); return; }
     const A = this._fhxGeaendert(), Z = { H: {}, R: {}, G: {}, P: {}, L: {} }, S = this._n2Sa;
@@ -373,7 +375,7 @@
       E.busy = false; const t = { s: m.s, r: m.r }; this._toast((e && e.message) || "Speichern fehlgeschlagen");
       if (this._modal === m) { const w = E; this._fhxVerwerfenTeil(w); this._modal = { type: "fh", ...t }; this._renderModal(); } return;
     }
-    const zurueck = () => { const f = satz && satz.id ? this._hass.callWS({ type: "fenster_heizung/saetze_zurueck", nr: satz.id }) : Promise.resolve(); return f.then(() => this._fhxSchreib(Z)).then(() => { this._fhxVerwerfen(); this._toast("Zurückgenommen"); this._fhxFrisch(); }).catch((e) => this._toast((e && e.message) || "Rückgängig ging nicht")); };
+    const zurueck = () => { const f = satz && satz.id ? this._hass.callWS({ type: "fenster_heizung/saetze_zurueck", nr: satz.id }) : Promise.resolve(); return f.then(() => this._fhxSchreib(Z, true)).then(() => { this._fhxVerwerfen(); this._toast("Zurückgenommen"); this._fhxFrisch(); }).catch((e) => this._toast((e && e.message) || "Rückgängig ging nicht")); };
     this._fhxVerwerfen(); this._n2SaMeldung("Gespeichert", zurueck); this._fhxFrisch();
   }
   /* Fehler mitten im Speichern: Der Entwurf bleibt, nur der Ausgangsstand wird neu geholt – so zählt nur noch, was fehlt */

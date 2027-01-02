@@ -138,7 +138,59 @@ def test_raum_ohne_thermostat_wird_nicht_gespeichert(seite):
     pg.wait_for_timeout(300)
     pg.click("[data-act=fhxweg][data-k=thermostats]")
     assert _speichern(pg) == []
-    assert "Mindestens ein Thermostat" in pg.locator(".fhxc").inner_text()
+    assert "Hier fehlt ein Thermostat" in pg.locator(".fhxc").inner_text()
+
+
+def test_raeume_ohne_thermostat_halten_andere_nicht_auf(seite):
+    """Ticket 517ae21932: Flur EG und Küche hatten nie ein Thermostat. Trotzdem muss sich das Schlafzimmer speichern lassen – und der Raum selbst."""
+    pg = seite()
+    pg.evaluate("() => { window.__opt.e_ku.thermostats = []; window.__opt.e_bad.window_sensors = []; el._fhE = null; el._fhxAuf('rau', 'e_sz'); }")
+    pg.wait_for_timeout(300)
+    pg.evaluate("() => el._fhxNimm('notify_after', 'e_sz', 5)")
+    w = _speichern(pg)
+    assert [x["entry_id"] for x in w] == ["e_sz"] and pg.evaluate("() => window.__opt.e_sz.notify_after") == 5
+    pg.evaluate("() => { el._fhxAuf('rau', 'e_ku'); }")
+    pg.wait_for_timeout(300)
+    t = pg.locator(".fhxc").inner_text()
+    assert "Ohne Thermostat meldet dieser Raum nur offene Fenster" in t and pg.locator(".fhxc .omiss").count() == 0
+    pg.evaluate("() => { el._fhxNimm('notify_after', 'e_ku', 7); el._fhxNimm('action', 'e_bad', 'off'); }")
+    assert len(_speichern(pg)) == 2 and pg.evaluate("() => [window.__opt.e_ku.notify_after, window.__opt.e_ku.thermostats, window.__opt.e_bad.action]") == [7, [], "off"]
+    # Haus-Wert geht weiter an alle, auch an diese Räume
+    pg.evaluate("() => el._fhxNimm('open_delay', '', 120)")
+    _speichern(pg)
+    assert pg.evaluate("() => [window.__opt.e_ku.open_delay, window.__opt.e_bad.open_delay]") == [120, 120]
+
+
+def test_erstes_thermostat_laesst_sich_zuruecknehmen(seite):
+    pg = seite()
+    pg.evaluate("() => { window.__opt.e_ku.thermostats = []; el._fhE = null; el._fhxAuf('rau', 'e_ku'); }")
+    pg.wait_for_timeout(300)
+    pg.evaluate("() => el._fhxNimm('thermostats', 'e_ku', ['climate.neu'])")
+    _speichern(pg)
+    assert pg.evaluate("() => window.__opt.e_ku.thermostats") == ["climate.neu"]
+    pg.get_by_text("Rückgängig").first.click()
+    pg.wait_for_timeout(800)
+    assert pg.evaluate("() => window.__opt.e_ku.thermostats") == []
+
+
+@pytest.mark.parametrize("groesse", ["imac", "ipad", "iphone"])
+@pytest.mark.parametrize("ziel", ["[data-act=fhxauf][data-k=notify_service]", "[data-act=fhxauf][data-k=air_every]", "[data-act=pkopen] >> nth=2"])
+def test_antippen_springt_nicht_nach_oben(seite, groesse, ziel):
+    pg = seite(groesse)
+    pg.evaluate("() => el._fhxAuf('rau', 'e_bad')")
+    pg.wait_for_timeout(500)
+    f = pg.locator(".fhxc").locator(ziel).first
+    f.evaluate("(e) => e.scrollIntoView({ block: 'center' })")
+    pg.wait_for_timeout(150)
+    vor, y = pg.evaluate("() => el.shadowRoot.querySelector('.fhxc').scrollTop"), f.bounding_box()["y"]
+    assert vor > 20
+    f.click()
+    pg.wait_for_timeout(500)
+    assert abs(pg.evaluate("() => el.shadowRoot.querySelector('.fhxc').scrollTop") - vor) < 3 and abs(f.bounding_box()["y"] - y) < 3
+    if groesse != "iphone":   # anderer Bereich beginnt weiter oben
+        pg.click(".fhxl [data-k=mel]")
+        pg.wait_for_timeout(200)
+        assert pg.evaluate("() => el.shadowRoot.querySelector('.fhxc').scrollTop") == 0
 
 
 def test_fehler_beim_speichern_behaelt_den_rest(seite):

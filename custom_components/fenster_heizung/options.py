@@ -126,7 +126,7 @@ def _num(raw: dict, key: str) -> float | int:
     return int(round(val)) if whole else round(val, 2)
 
 
-def _entity_list(raw: dict, key: str, domain: str) -> list[str]:
+def _entity_list(raw: dict, key: str, domain: str, leer: bool = False) -> list[str]:
     vals = raw.get(key)
     if not isinstance(vals, list):
         vals = []
@@ -136,7 +136,7 @@ def _entity_list(raw: dict, key: str, domain: str) -> list[str]:
             raise EingabeFehler(f"{LABELS[key]}: ungültige Entität „{str(v)[:40]}“")
         if v not in out:
             out.append(v)
-    if not out:
+    if not out and not leer:
         raise EingabeFehler(f"{LABELS[key]}: mindestens eine Entität wählen")
     return out[:20]
 
@@ -188,13 +188,18 @@ def _heater(raw: dict, out: dict[str, Any]) -> None:
         raise EingabeFehler("Elektroheizer: Das Gerät darf nicht zugleich Heizungsthermostat des Raums sein")
 
 
-def clean_options(raw: Any) -> dict[str, Any]:
-    """Raumeinstellungen prüfen und in das Format des Optionsdialogs bringen."""
+def ohne_geraet(cfg: dict[str, Any]) -> frozenset[str]:
+    """Welche Pflichtlisten sind in diesem Raum schon leer? Der Dialog von Home Assistant legt auch Räume ohne Thermostat oder ohne Fenster an."""
+    return frozenset(k for k in (CONF_WINDOWS, CONF_THERMOSTATS) if not cfg.get(k))
+
+
+def clean_options(raw: Any, leer: frozenset[str] = frozenset()) -> dict[str, Any]:
+    """Raumeinstellungen prüfen und in das Format des Optionsdialogs bringen. `leer`: Listen, die in diesem Raum leer bleiben dürfen."""
     if not isinstance(raw, dict):
         raise EingabeFehler("Ungültige Einstellungen")
     out: dict[str, Any] = {
-        CONF_WINDOWS: _entity_list(raw, CONF_WINDOWS, "binary_sensor"),
-        CONF_THERMOSTATS: _entity_list(raw, CONF_THERMOSTATS, "climate"),
+        CONF_WINDOWS: _entity_list(raw, CONF_WINDOWS, "binary_sensor", CONF_WINDOWS in leer),
+        CONF_THERMOSTATS: _entity_list(raw, CONF_THERMOSTATS, "climate", CONF_THERMOSTATS in leer),
     }
     for key in (CONF_OPEN_DELAY, CONF_CLOSE_DELAY, CONF_SETBACK_TEMP, CONF_OUTDOOR_MAX,
                 CONF_NOTIFY_AFTER, CONF_HEAT_POWER, CONF_ROOM_AREA, CONF_HEAT_LOAD,

@@ -80,7 +80,7 @@ JS = """([opt, waerme, admin, haus]) => {
   window.__states = st; const mk0 = window.__mkHass, E = el._hass.entities, D = el._hass.devices, vor = el._hass.callWS;
   const ws = async (m) => { const t = m.type.replace('fenster_heizung/', ''), S = () => window.__fhw.push(JSON.parse(JSON.stringify(m)));
     if (t === 'get_options') { if (window.__fehlOpt === 'lesen') throw { message: 'Nicht erreichbar' }; return { options: JSON.parse(JSON.stringify(O[m.entry_id])) }; }
-    if (t === 'set_options') { S(); if (window.__fehlOpt === m.entry_id) throw { message: 'Speichern abgelehnt' }; O[m.entry_id] = JSON.parse(await window.__clean(JSON.stringify(m.options))); return { ok: true }; }
+    if (t === 'set_options') { S(); if (window.__fehlOpt === m.entry_id) throw { message: 'Speichern abgelehnt' }; O[m.entry_id] = JSON.parse(await window.__clean(JSON.stringify([m.options, O[m.entry_id], !!m.zurueck]))); return { ok: true }; }
     if (t === 'raumregeln_get') return { werte: JSON.parse(JSON.stringify(H)) };
     if (t === 'raumregeln_set') { S(); const neu = JSON.parse(await window.__regeln(JSON.stringify([H, m.werte, O]))); Object.assign(H, neu[0]); Object.entries(neu[1]).forEach(([k, v]) => { O[k] = v; }); return { werte: H }; }
     if (t === 'set_general') { S(); return { general: m.general }; }
@@ -108,11 +108,16 @@ def waerme() -> dict:
     return {k: {"heute": round(3.1 * v, 2), "gestern_bis": round(3.6 * v, 2), "kern": kern(k), "tage": [[f"2026-12-{6 + i:02d}", None if i < 3 else round((20 - t) * v * 0.42, 2), t] for i, t in enumerate(temp)]} for k, v in f.items()}
 
 
+def _gespeichert(neu: dict, alt: dict, zurueck: bool) -> dict:
+    """Wie api.ws_set_options: Was im Raum schon leer war, darf leer bleiben."""
+    return OPT.clean_options(neu, OPT.ohne_geraet(neu if zurueck else alt))
+
+
 def einrichten(pg, admin: bool = True) -> None:
     """Nach dem MOCK aus test_next2_fenster.py bzw. musterhaus.einrichten() aufrufen."""
     stand = _satz_stand()
     if not getattr(pg, "_fh_da", False):
-        pg.expose_function("__clean", lambda o: json.dumps(OPT.clean_options(json.loads(o))))
+        pg.expose_function("__clean", lambda a: json.dumps(_gespeichert(*json.loads(a))))
         pg.expose_function("__fhsatz", lambda w: json.dumps(SATZ.sicht("fh", SATZ.fh_lesen(copy.deepcopy(stand)), json.loads(w))))
         pg.expose_function("__regeln", lambda a: json.dumps(regeln(*json.loads(a))))
         pg.route("http://sw.test/fenster_heizung_static/img/**", _bild)

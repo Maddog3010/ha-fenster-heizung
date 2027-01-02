@@ -37,7 +37,7 @@ from .const import (
 )
 from .garten import ws_garten_get, ws_garten_reset, ws_garten_save
 from .general import clean_general
-from .options import clean_options
+from .options import clean_options, ohne_geraet
 from .presence import clean_presence
 from .wasser import clean_modules, clean_wasser
 
@@ -657,7 +657,7 @@ async def _uebernehmen(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, A
         if entry is None or not isinstance(opts, dict):
             continue
         try:
-            hass.config_entries.async_update_entry(entry, options=clean_options(opts))
+            hass.config_entries.async_update_entry(entry, options=clean_options(opts, ohne_geraet(opts)))
             done += 1
         except ValueError:
             skipped_opts += 1  # Entitäten gibt es hier evtl. nicht: Raum behält seine Einstellungen
@@ -1204,6 +1204,7 @@ async def ws_get_options(hass: HomeAssistant, connection, msg: dict) -> None:
         vol.Required("type"): "fenster_heizung/set_options",
         vol.Required("entry_id"): str,
         vol.Required("options"): dict,
+        vol.Optional("zurueck"): bool,   # Rückgängig: der Raum darf wieder so leer sein, wie er war
     }
 )
 @websocket_api.async_response
@@ -1213,7 +1214,7 @@ async def ws_set_options(hass: HomeAssistant, connection, msg: dict) -> None:
         connection.send_error(msg["id"], "not_found", "Raum nicht gefunden")
         return
     try:
-        cleaned = clean_options(msg["options"])
+        cleaned = clean_options(msg["options"], ohne_geraet(msg["options"] if msg.get("zurueck") else _current_options(entry)))
     except ValueError as err:
         connection.send_error(msg["id"], _eingabe_code(err), str(err))
         return

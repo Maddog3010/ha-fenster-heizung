@@ -6,6 +6,7 @@ import pytest
 pytest.importorskip("pytest_homeassistant_custom_component")
 from test_protokoll_echt import haus  # noqa: E402, F401
 from homeassistant.helpers import entity_registry as er  # noqa: E402
+from custom_components.fenster_heizung import api  # noqa: E402
 from custom_components.fenster_heizung.mx_extras import clean_cfg  # noqa: E402
 from custom_components.fenster_heizung.raumregeln import REGELN, altdaten, benutzt, haeufigste, raum_werte  # noqa: E402
 
@@ -62,6 +63,53 @@ async def test_geraete_aendern_laedt_den_raum_neu(haus):  # noqa: F811
     haus.h.config_entries.async_update_entry(_e(haus, "bad"), options={"window_sensors": ["binary_sensor.bad", "binary_sensor.zwei"]})
     await haus.h.async_block_till_done()
     assert _e(haus, "bad").runtime_data is not ctrl
+
+
+async def test_raum_ohne_thermostat_laesst_sich_speichern(haus):  # noqa: F811
+    """Ticket 517ae21932: Der Dialog von Home Assistant legt Räume ohne Thermostat an. Ihre Einstellungen müssen sich ändern lassen."""
+    h = haus.h
+    h.states.async_set("binary_sensor.eg", "off")
+    fl = await h.config_entries.flow.async_init(D, context={"source": "user"})
+    r = await h.config_entries.flow.async_configure(fl["flow_id"], {"name": "Flur EG", "window_sensors": ["binary_sensor.eg"], "thermostats": []})
+    await h.async_block_till_done()
+    rid = r["result"].entry_id
+
+    class Verbindung:
+        user = type("U", (), {"is_admin": True, "id": "u", "name": "Admin"})()
+
+        def __init__(self):
+            self.antwort = {}
+
+        def send_result(self, _i, r=None):
+            self.antwort = {"success": True, "result": r}
+
+        def send_error(self, _i, _c, t):
+            self.antwort = {"success": False, "error": t}
+
+    async def ruf(n, **kw):
+        t = kw.pop("t")
+        fn, c = getattr(api, f"ws_{t}"), Verbindung()
+        fn(h, c, fn._ws_schema({"id": n, "type": f"{D}/{t}", "entry_id": rid, **kw}))
+        await h.async_block_till_done()
+        return c.antwort
+
+    o = (await ruf(1, t="get_options"))["result"]["options"]
+    assert o["thermostats"] == []
+    x = await ruf(2, t="set_options", options={**o, "notify_after": 5})
+    assert x["success"], x
+    await h.async_block_till_done()
+    e = h.config_entries.async_get_entry(rid)
+    assert e.options["notify_after"] == 5 and e.options["thermostats"] == [] and e.state.value == "loaded"
+    assert not (await ruf(3, t="set_options", options={**o, "window_sensors": []}))["success"], "ein vorhandener Kontakt geht nicht still verloren"
+    h.states.async_set("climate.eg", "heat", {"temperature": 20})
+    assert (await ruf(4, t="set_options", options={**o, "thermostats": ["climate.eg"]}))["success"]
+    await h.async_block_till_done()
+    assert not (await ruf(5, t="set_options", options=o))["success"]
+    assert (await ruf(6, t="set_options", options=o, zurueck=True))["success"], "Rückgängig stellt den Stand davor her"
+    await h.async_block_till_done()
+    h.states.async_set("binary_sensor.eg", "on")
+    await haus.vor(minutes=3)
+    assert h.config_entries.async_get_entry(rid).state.value == "loaded"
 
 
 async def test_unbenutzte_pausen_sensoren_gehen_benutzte_bleiben(haus, tmp_path):  # noqa: F811

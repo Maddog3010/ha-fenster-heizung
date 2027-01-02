@@ -53,6 +53,17 @@ def test_missing_entity_is_an_input_hint(raw, text):
     assert type(err.value).__name__ == "EingabeFehler" and str(err.value) == text
 
 
+def test_leere_listen_bleiben_nur_wo_sie_schon_leer_waren():
+    _e, _c, _p, options = _load("eingabe", "const", "pvlogic", "options")
+    alt = {"window_sensors": ["binary_sensor.f"], "thermostats": []}
+    assert options.ohne_geraet(alt) == {"thermostats"} and options.ohne_geraet({}) == {"thermostats", "window_sensors"}
+    assert options._entity_list(alt, "thermostats", "climate", True) == []
+    with pytest.raises(ValueError, match="Heizungsthermostate: mindestens eine"):
+        options.clean_options(alt)
+    with pytest.raises(ValueError, match="Fenstersensoren: mindestens eine"):
+        options.clean_options({**alt, "window_sensors": []}, options.ohne_geraet(alt))
+
+
 def test_input_checks_never_raise_plain_value_error():
     for name in ("options.py", "praesenz.py", "heizer.py"):
         assert "raise ValueError(" not in (PKG / name).read_text(encoding="utf-8"), name

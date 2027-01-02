@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an „Strom & Wärme“. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2027.1.1n54] - 2027-01-02
+
+Vierundfünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: Die Einstellungen von Modul 1 lassen sich wieder speichern, auch wenn ein Raum kein Thermostat hat.
+
+### Behoben
+- **Modul 1 · Speichern:** Ein einziger Raum ohne Thermostat oder ohne Fensterkontakt verhinderte das Speichern für alle Räume. Solche Räume halten das Speichern nicht mehr auf und zeigen einen Hinweis, was dort nicht wirkt
+- **Modul 1 · Seite sprang nach oben:** Beim Antippen eines Feldes in den Einstellungen rollte das Blatt an den Anfang. Jetzt bleibt es stehen
+- **Sichern & Wiederherstellen:** Räume ohne Thermostat oder ohne Fensterkontakt behalten beim Zurückspielen ihre Einstellungen
+
+### Geändert
+- **Modul 1 · Letztes Thermostat entfernt:** Die Meldung nennt den Raum und was dort fehlt
+
 ## [2027.1.1n53] - 2027-01-02
 
 Dreiundfünfzigste Vorabversion der neuen Oberfläche für Sponsor Max: eine Korrektur für das Energiebuch.
